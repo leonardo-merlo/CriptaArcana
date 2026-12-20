@@ -1,5 +1,12 @@
 # Cripta Arcana
 
+## Continuidade e revisão visual
+
+- Antes de planejar ou alterar o jogo, leia [o plano e o estado atual](PLANO.md). Ao concluir uma etapa, atualize o andamento, os testes, as pendências e o próximo passo nesse arquivo. Guarde evidências da sala em [docs/pedra-negra](docs/pedra-negra/README.md).
+- Sempre comece o trabalho visual por uma **imagem de referência** específica. Vale para personagens, inimigos, armas, ataques, efeitos, mapas, biomas e interface. Reutilize uma referência aprovada ou crie e apresente uma antes de modelar ou implementar. Siga o [protocolo visual](docs/referencias/README.md). Para uma correção sem mudança de direção, use a referência existente.
+- Salve referências no projeto. Compare a referência com uma captura real na câmera de jogo, registre diferenças e peça avaliação do Leo. Não use a captura da implementação como se fosse o conceito aprovado.
+- Preserve a separação entre a prévia local e a campanha. Priorize soluções simples e desempenho. Não instale dependências, faça publicação ou envie alterações ao GitHub sem autorização.
+
 ## Desenvolvimento
 
 Edite os arquivos em `src/` e rode `node build.mjs` a partir desta pasta. Abra o `index.html` gerado no navegador. O build usa somente o Node.js. O jogo usa Three.js e fontes pelos mesmos endereços da versão original.

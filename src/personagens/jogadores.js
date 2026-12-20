@@ -18,7 +18,13 @@ function makePlayer(slot, input, char) {
   return pl;
 }
 function removePlayers() {
-  for (const pl of players) { scene.remove(pl.mesh, pl.ring, pl.aimRing, pl.revRing); pl.ring.material.dispose(); pl.aimRing.material.dispose(); pl.revRing.material.dispose(); pl.light.intensity = 0; }
+  for (const pl of players) {
+    const trail=pl.mesh.userData.trail;
+    if(trail){ trail.geometry.dispose(); trail.material.dispose(); }
+    scene.remove(pl.mesh, pl.ring, pl.aimRing, pl.revRing);
+    pl.ring.material.dispose(); pl.aimRing.material.dispose(); pl.revRing.material.dispose();
+    pl.light.intensity = 0;
+  }
   players.length = 0;
 }
 function placePlayers() {
@@ -35,6 +41,7 @@ function updPlayer(dt, I) {
   P.mx = I.mx; P.mz = I.mz;
   const ml = Math.hypot(I.mx, I.mz);
   if (P.dead) {
+    if (P.cut) cancelTravelerCut(P);
     P.mesh.rotation.z = Math.min(Math.PI / 2, P.mesh.rotation.z + dt * 4); P.shield.visible = false; P.aimRing.visible = false;
     P.mesh.position.set(P.pos.x, 0.2, P.pos.z); P.ring.position.set(P.pos.x, 0.04, P.pos.z); P.light.position.set(P.pos.x, 2.4, P.pos.z); return;
   }
@@ -96,13 +103,14 @@ function updPlayer(dt, I) {
   P.mesh.visible = !(P.invuln > 0 && !P.leap && !P.dash && !P.charge && P.invuln < 0.35 && Math.floor(S.clock * 20) % 2);
   P.castT = Math.max(0, P.castT - dt);
   const ud = P.mesh.userData;
+  ud.animateTraveler?.(P,ml,dt);
   if (ud.orb) ud.orb.scale.setScalar(1 + P.castT * 5 + Math.sin(S.clock * 6) * 0.1);
   if (ud.spin) for (const s of ud.spin) { s.rotation.x += dt * 2.2; s.rotation.y += dt * 3; }
   if (ud.sats) ud.sats.forEach((s, i) => { const a = S.clock * 3 + i * Math.PI; s.position.set(ud.satC[0] + Math.sin(a) * 0.32, ud.satC[1] + Math.cos(a * 0.7) * 0.08, ud.satC[2] + Math.cos(a) * 0.32); });
   if (ud.cape) ud.cape.rotation.x = 0.12 + (ml ? 0.35 + Math.sin(P.walk * 4.4) * 0.08 : Math.sin(S.clock * 1.6 + P.slot) * 0.04);
   P.punch = Math.max(0, P.punch - dt);
   if (ud.fists) ud.fists.forEach((f, i) => { f.position.z = 0.32 + (i === P.punchSide ? P.punch * 4 : 0); });
-  if (ud.sword) { const k = P.punch > 0 ? 1 - Math.min(1, P.punch / 0.14) : 1, sd = P.punchSide ? 1 : -1; ud.sword.rotation.x = 1.0 + (P.punch > 0 ? (k - 0.4) * 2.4 : Math.sin(P.walk * 0.5) * 0.04); ud.sword.rotation.z = P.punch > 0 ? sd * (0.9 - k * 1.5) : 0.12; }
+  if (ud.sword && !ud.grip) { const k = P.punch > 0 ? 1 - Math.min(1, P.punch / 0.14) : 1, sd = P.punchSide ? 1 : -1; ud.sword.rotation.x = 1.0 + (P.punch > 0 ? (k - 0.4) * 2.4 : Math.sin(P.walk * 0.5) * 0.04); ud.sword.rotation.z = P.punch > 0 ? sd * (0.9 - k * 1.5) : 0.12; }
   if (ud.hammer) ud.hammer.rotation.x = P.punch > 0 ? -1.6 + (0.22 - P.punch) * 10 : 0;
   P.shield.visible = P.shielding;
   if (P.shielding) { P.shield.rotation.y += dt * 1.5; P.shield.scale.setScalar(1 + Math.sin(S.clock * 12) * 0.03); }

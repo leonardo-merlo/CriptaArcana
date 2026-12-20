@@ -2,7 +2,11 @@
 function shoot(o) {
   const size = o.size || 0.3;
   let m;
-  if (o.arrow) { m = new THREE.Group(); const sh = new THREE.Mesh(G('arrowSh', () => { const ge = new THREE.CylinderGeometry(0.5, 0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); sh.scale.set(size * 0.45, size * 0.45, 2.2);
+  if(o.src?.mesh?.userData.archer){
+    m=new THREE.Mesh(archerModel.getObjectByName('shaft').geometry,BM(0xffc14a));
+    m.rotation.set(Math.PI/2,Math.atan2(o.dx,o.dz),0,'YXZ');
+  }
+  else if (o.arrow) { m = new THREE.Group(); const sh = new THREE.Mesh(G('arrowSh', () => { const ge = new THREE.CylinderGeometry(0.5, 0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); sh.scale.set(size * 0.45, size * 0.45, 2.2);
     const aura = new THREE.Mesh(sh.geometry, BM(o.trail ?? o.color)); aura.scale.set(size * 0.9, size * 0.9, 2.4); aura.material = aura.material.clone(); aura.material.transparent = true; aura.material.opacity = 0.45;
     const tip = new THREE.Mesh(G('arrowTip', () => { const ge = new THREE.ConeGeometry(0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); tip.scale.set(size * 0.9, size * 0.9, 0.5); tip.position.z = 1.35;
     m.add(sh, aura, tip); m.rotation.y = Math.atan2(o.dx, o.dz); }
@@ -59,6 +63,7 @@ function updProjs(dt) {
             }
           }
           p.color = pl.color; p.trail = 0xffffff; p.m.material = BM(pl.color);
+          if(p.src?.mesh?.userData.archer) p.m.rotation.y=Math.atan2(p.vx,p.vz);
           pl.energy = Math.max(0, pl.energy - 5 * pl.shieldCost);
           emit(p.x, 1, p.z, pl.color, 12, { speed: 4, up: 2, life: 0.35, size: 0.5 });
           if (!S.hints.reflectFirst) { S.hints.reflectFirst = true; floatText(pl.pos.x, 2.6, pl.pos.z, 'Refletido!', '#8fd0ff', 'big'); }

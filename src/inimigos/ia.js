@@ -1,6 +1,7 @@
 /* ---------- inimigos ---------- */
 function spawnEnemy(type, x, z) {
-  const T = ETYPES[type], mesh = T.build();
+  const T = ETYPES[type], mesh = guardModel && type==='pr_guarda' ? buildOrderGuard()
+    : archerModel && type==='pr_besteiro' ? buildOrderArcher() : T.build();
   mesh.position.set(x, 0, z); scene.add(mesh);
   const mats = [];
   mesh.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !mats.includes(o.material)) mats.push(o.material); });
@@ -12,18 +13,24 @@ function spawnEnemy(type, x, z) {
   mesh.scale.setScalar(0.01);
   emit(x, 0.3, z, BIOMES[S.biome].spawnC, 26, { speed: 2, up: 4, life: 0.8, size: 0.6, grav: 1, spread: 1.2 });
   if(MAP.B.key===DUNGEON.biome && S.cur?.state==='active') e.encounter=S.cur;
-  if (mobVisuals[type]) e.visualReady = installMobVisual(e,mobVisuals[type]).catch(error => console.error('Modelo 3D',type,error));
+  if (mobVisuals[type] && !mesh.userData.orderPose) e.visualReady = installMobVisual(e,mobVisuals[type]).catch(error => console.error('Modelo 3D',type,error));
   enemies.push(e); return e;
 }
 function dealDamage(e, a, color = '#ffffff', cls = '') {
   if (e.dead || e.inv > 0) return;
   a = Math.round(a); if (a <= 0) return;
   e.hp -= a; e.flash = 0.09;
+  if (e.mesh.userData.orderPose) {
+    const heavy=S.inBasic && P?.cut?.heavy;
+    e.recoil=heavy ? .32 : .19;
+    if (e.mesh.userData.archer && (heavy || e.hp<=0)) interruptArcher(e);
+  }
   floatText(e.pos.x + rand(-0.35, 0.35), e.T.h, e.pos.z, String(a), color, cls);
   if (e.hp <= 0) killEnemy(e);
 }
 function hurtEnemy(e, dmg, o = {}) {
   if (e.dead || e.spawnT > 0) return;
+  if(e.inv>0 && guardBlock(e)) return;
   let m = 1, color = o.color || '#ffffff';
   if (e.st.stun > 0) { m *= 1.5; color = '#ffe14a'; }
   if (e.st.shock > 0) m *= 1.15;
@@ -430,7 +437,7 @@ function clearTechnique(e) {
 }
 function updateTechnique(e,dt,c) {
   const spec=techniques[enemyTechnique[e.type] || (e.T.ai==='brute' ? 'quake' : '')];
-  if (!spec) return false;
+  if (!spec || e.mesh.userData.archer) return false;
   let t=e.technique;
   if (!t) {
     e.techniqueDelay=(e.techniqueDelay ?? rand(1.2,3.2))-dt;
@@ -485,7 +492,16 @@ function updateTechnique(e,dt,c) {
 }
 function updEnemies(dt) {
   for (const e of enemies) {
-    if (e.dead) { e.dying -= dt; const k = Math.max(0, e.dying / (isBoss(e) ? 2.2 : 0.35)); e.mesh.scale.setScalar(e.baseScale * k); if (isBoss(e)) e.mesh.rotation.y += dt * 4; continue; }
+    if (e.dead) {
+      e.dying -= dt;
+      const k = Math.max(0, e.dying / (isBoss(e) ? 2.2 : 0.35));
+      if(e.mesh.userData.orderPose){
+        e.mesh.rotation.x=-1.48*THREE.MathUtils.smoothstep(1-k,0,.8);
+        e.pos.y=-.6*(1-k)**3;
+      } else e.mesh.scale.setScalar(e.baseScale * k);
+      if (isBoss(e)) e.mesh.rotation.y += dt * 4;
+      continue;
+    }
     if(e.freeRoom && !players.some(pl=>!pl.dead && roomAt(pl.pos.x,pl.pos.z)===e.freeRoom)) continue;
     if(e.encounter && MAP.B.key===DUNGEON.biome && roomAt(e.pos.x,e.pos.z)!==e.encounter){
       const p=spawnPoint(e.encounter,e.r); e.pos.x=p.x; e.pos.z=p.z;
@@ -515,6 +531,7 @@ function updEnemies(dt) {
     const ai = e.T.ai, ud = e.mesh.userData;
     e.pos.y = e.T.fly ? 0.5 + Math.sin(S.clock * 5 + e.wob) * 0.2 : ai === 'bomber' && !ud.spinG ? 0.15 + Math.abs(Math.sin(e.walk * 2.5)) * 0.25 : ud.spinG ? 0.25 + Math.sin(S.clock * 4 + e.wob) * 0.15 : ai === 'boss' ? (ud.legs ? 0 : 0.2 + Math.sin(S.clock * 2) * 0.12) : e.type === 'di' ? 0.4 + Math.sin(S.clock * 3 + e.walk) * 0.15 : ud.legs ? 0 : Math.abs(Math.sin(e.walk * 2.6)) * 0.07;
     if (!e.T.fly && walkModel(e.mesh,dt,e.st.stun<=0 && e.kb.lengthSq()<4)) e.pos.y=0;
+    ud.orderPose?.(e,dt);
     if (ud.wings) { const f = Math.sin(S.clock * 22 + e.wob) * 0.7; ud.wings[0].rotation.z = f; ud.wings[1].rotation.z = -f; }
     if (ud.legs?.length) {
       const distance=Math.hypot(e.pos.x-(e.lastLegX ?? e.pos.x),e.pos.z-(e.lastLegZ ?? e.pos.z));
@@ -542,7 +559,11 @@ function updEnemies(dt) {
       ud.veil.opacity=opacity;
     }
     for (const o of e.mats) {
-      if (e.flash > 0) { o.m.emissive.setHex(0xffffff); o.m.emissiveIntensity = 0.9; }
+      if(ud.orderPose) {
+        o.m.emissive.setHex(e.flash>0 ? 0xff875e : e.inv>0 ? 0xffad32 : e.st.chill>0 ? 0x388bff : 0xff4010);
+        o.m.emissiveIntensity=e.flash>0 ? .58 : e.inv>0 ? .18 : e.st.chill>0 ? .28 : warn && !ud.archer ? .12 : 0;
+      }
+      else if (e.flash > 0) { o.m.emissive.setHex(0xffffff); o.m.emissiveIntensity = 0.9; }
       else if (warn) { o.m.emissive.setHex(0xff2010); o.m.emissiveIntensity = 0.7; }
       else if (e.st.chill > 0) { o.m.emissive.setHex(0x2a7cff); o.m.emissiveIntensity = 0.5; }
       else if (e.inv > 0) { o.m.emissive.setHex(0x9a4aff); o.m.emissiveIntensity = 0.8; }

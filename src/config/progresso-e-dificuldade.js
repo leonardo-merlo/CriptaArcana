@@ -1,10 +1,12 @@
 /* ---------- salvamento ---------- */
 const SAVE_KEY = 'cripta-arcana-v2';
+const salaTeste = new URLSearchParams(location.search).has('sala');
 const META = (() => {
   const d = { crystals: 0, chap: 1, won: false, nightmareWon: false, prisonCleared: false, modeChapters: {}, up: {}, diff: 'normal' };
+  if (salaTeste) return d;
   try { return Object.assign(d, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return d; }
 })();
-function saveMeta() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(META)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
+function saveMeta() { if (salaTeste) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(META)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
 const upL = k => META.up[k] || 0;
 
 /* ---------- dificuldade e escala ---------- */

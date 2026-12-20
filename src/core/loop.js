@@ -70,9 +70,10 @@ function tick(dt) {
 window.__game = { S, players, enemies, get MAP() { return MAP; }, startGame, loadBiome, roomAt, chests, lobby, get CHO() { return CHO; }, choose, hurtEnemy, killEnemy, BIOMES, camTarget, joinLobby, DBG, tick, renderer, render: () => renderer.render(scene, camera) };
 Object.assign(window.__game, GAME_EXPORTS);
 assembleCampaign();
-buildBiome(0);
+if (!salaTeste) buildBiome(0);
 renderMenu();
 $('#load').classList.add('hide');
 $('#menu').classList.remove('hide');
+if (salaTeste) startGame();
 requestAnimationFrame(frame);
 }

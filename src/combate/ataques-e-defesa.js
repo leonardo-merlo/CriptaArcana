@@ -13,13 +13,15 @@ function chainFrom(e, n, dmg) {
 }
 function hitWithWeapon(pl, e, dmg, opts = {}) {
   if (e.dead || e.spawnT > 0) return;
-  if (e.inv>0) return;
+  if (e.inv>0) { guardBlock(e); return; }
   dmg *= 1+resonance(pl.extraRunes || 0);
   const chilled=e.st.chill>0, opening=e.hp>=e.maxHp, finisher=e.hp<e.maxHp*.35;
   const W = opts.from?.weaponCrit || weaponOf(pl), runeCrit = hasMod(pl,'critico');
   const critical = Math.random() < W.crit + (runeCrit ? 0.10 : 0) || (runeCrit && e.markT > 0 && hasSyn(pl,'pontoFraco'));
   if (critical) { dmg *= runeCrit ? Math.max(2, W.critMult) : W.critMult; opts = { ...opts, color: '#ffd04a', cls: 'big' }; }
+  const hpBefore=e.hp;
   S.inBasic = true; hurtEnemy(e, dmg, opts); S.inBasic = false;
+  if (pl.cut?.striking && e.hp < hpBefore) pl.cut.target ??= e;
   const defeatedByImpact=e.dead;
   invokeRuneEvent(pl,'third',e.pos);
   if(opening) invokeRuneEvent(pl,'opening',e.pos);
@@ -266,7 +268,7 @@ function tryCast(slot) {
   }
   const ok = slot === 'basic' ? equippedBasic(P) : castPower(P, slot);
   if (ok !== false) {
-    P.cd[slot] = slotCd(P, slot);
+    P.cd[slot] = slot === 'basic' && P.cut ? P.cut.duration : slotCd(P, slot);
     if(slot!=='basic') invokeRuneEvent(P,slot);
   }
 }

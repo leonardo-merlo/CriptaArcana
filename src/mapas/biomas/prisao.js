@@ -558,6 +558,7 @@
           e.wind -= dt * c.slow; e.face = Math.atan2(e.prAx, e.prAz);
           if (e.wind <= 0) {
             for (const angle of e.prVolley) enemyShot(e,Math.sin(angle),Math.cos(angle),16,e.T.dmg,0xffb060,.26,{life:1.3});
+            if(e.mesh.userData.archer) e.release=.32;
             e.atk = e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1);
           }
           return;
@@ -572,6 +573,7 @@
           const angle = Math.atan2(c.ux,c.uz);
           e.prFork = !e.prFork;
           e.prVolley = e.prFork ? [angle] : [angle-.20,angle+.20];
+          if(e.mesh.userData.archer) return; // A mira acompanha o arco e some ao interromper.
           for (const a of e.prVolley) {
             const dx = Math.sin(a), dz = Math.cos(a);
             teleLine(e.pos.x+dx*.7,e.pos.z+dz*.7,dx,dz,15,.35,.8/c.slow,0xffa040,()=>{});

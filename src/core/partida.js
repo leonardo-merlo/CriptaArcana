@@ -44,6 +44,7 @@ function startGame() {
   if (!lobby.length) lobby.push({ input:'kb', char:'kael' });
   for (const slot of lobby) if (!heroOpen(slot.char)) slot.char = 'kael';
   clearWorld(); removePlayers();
+  if (salaTeste) S.startBiome = BIOMES.findIndex(b => b.key === 'prison');
   S.runSeed = S.restoreSnap?.b === S.startBiome ? S.restoreSnap.seed : crypto.getRandomValues(new Uint32Array(1))[0];
   S.biome = S.startBiome; buildBiome(S.biome);
   lobby.forEach((L, i) => players.push(makePlayer(i, L.input, L.char)));
@@ -54,6 +55,10 @@ function startGame() {
   snapCam(); buildHUD();
   for (const id of ['#menu', '#end', '#pause', '#bossbox', '#choice']) $(id).classList.add('hide');
   $('#hud').classList.remove('hide'); $('#fade').classList.remove('on');
+  if (salaTeste) {
+    banner('Pedra Negra', 'WASD para andar · Clique para atacar · G guarda · H arqueiro');
+    return;
+  }
   banner(BIOMES[S.biome].name, BIOMES[S.biome].sub);
   heroLines(S.biome);
   if (players.some(p => typeof p.input === 'number')) hint('pad', 'Controle: analógico esquerdo anda, direito mira e ataca. X, Y e B são os poderes, A esquiva, LT escudo.');
@@ -77,6 +82,7 @@ function endGame(win) {
   for (const pl of players) pl.aimRing.visible = false;
 }
 function toMenu() {
+  if (salaTeste) { location.replace(location.pathname); return; }
   showMenuPage('home');
   clearWorld(); removePlayers();
   S.mode = 'menu'; S.boss = null;
