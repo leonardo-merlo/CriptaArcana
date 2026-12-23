@@ -88,3 +88,15 @@ Leo aceitou por enquanto os materiais e a iluminação do elenco atual. [Guia pa
 ## Menu e canto esquerdo v2 · Aprovado por Leo em 23/12/2026
 
 [Prévia animada](menu-v2.html) e imagens da [pausa com um jogador](menu-v2/1-pausa-um-jogador.jpg), [pausa com quatro](menu-v2/2-pausa-quatro-jogadores.jpg), [jogo com um](menu-v2/3-jogo-um-jogador.jpg) e [jogo com quatro](menu-v2/4-jogo-quatro-jogadores.jpg). A [tela de escolha](menu-v2/5-escolha.jpg) separa personagem e arma e usa os estudos dos novos personagens, ainda sem modelo no jogo. Montada com modelos do jogo sobre capturas reais. Os ícones são recortes das pranchas de poderes v2 deste diretório, gerados por `python tools/icones.py`. Os cinco lendários são modelos próprios em `src/itens/reliquias-pedra.js`. Só Cinzel nos títulos e Nunito nos textos. O relógio sai da tela de jogo e fica na pausa.
+
+## Dez personagens v1 · Imagens enviadas por Leo em 23/12/2026
+
+[Toran](toran-v1.png), [Lira](lira-v1.png), [Kael](kael-v1.png), [Vexa](vexa-v1.png), [Rato da Peste](rato-da-peste-v1.png), [Afogado](o-afogado-v1.png), [Escafandrista](o-escafandrista-v1.png), [Grum](grum-v1.png), [Nix](nix-v1.png) e [Brasa](brasa-v1.png).
+
+Ilustrações geradas por Leo no ChatGPT a partir do [pedido v1](pedido-imagens-v1.md), com o elenco v1 como referência de estilo. Uso no projeto. Imagem enviada por Leo vale como aprovada, conforme o [padrão de produção](../padrao-de-producao.md). As dez foram conferidas e servem para modelar. Os modelos ainda dependem do ok de Leo em movimento. As decisões sobre vistas que discordam estão no [guia de Blender](../guia-blender-personagens.md).
+
+## Armas novas e Esgotos v2 · Imagens enviadas por Leo em 23/12/2026
+
+Armas: [Martelo Rúnico](martelo-runico-v2.png), [Arco Lunar](arco-lunar-v2.png), [Lança da Alvorada](lanca-da-alvorada-v2.png) e [Foice de Corrente](foice-de-corrente-v2.png). Esgotos: [Cisterna com maré baixa](cisterna-mare-baixa-v2.png), [com maré alta](cisterna-mare-alta-v2.png), [outras salas](outras-salas-v2.png) e [planta](planta-dos-esgotos-v2.png).
+
+Ilustrações geradas por Leo no ChatGPT a partir do [pedido v2](pedido-imagens-v2.md). Uso no projeto. Mesmas condições das dez imagens de personagens. As oito foram conferidas e servem. O que seguir em cada uma está no [guia de Blender](../guia-blender-personagens.md).
