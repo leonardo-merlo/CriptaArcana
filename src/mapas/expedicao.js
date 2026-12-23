@@ -12,11 +12,22 @@ const pedraWaves=[
   [],[],['mago pr_guarda pr_besteiro',['preso preso + mago','pr_guarda pr_guarda + preso'],'osso carrasco osso'],
   ['pr_guarda mago preso',['pr_guarda pr_besteiro + pr_guarda pr_besteiro','preso osso + preso mago'],'carrasco osso pr_besteiro','carrasco mago mago'],['chaves']
 ];
-const pedraSorteiaOndas=()=>pedraWaves.map(sala=>sala.map(v=>Array.isArray(v)?v[Math.floor(Math.random()*v.length)]:v));
+// Tudo que muda de uma partida para outra sai da semente. Cada assunto tem o próprio sorteio, então a ordem em que as salas são visitadas não altera o resultado.
+function pedraDado(semente,assunto){
+  let h=semente>>>0;for(const c of assunto)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  return mkRng(h);
+}
+const pedraEscolhe=(dado,lista)=>lista[Math.floor(dado()*lista.length)];
+// ?semente=123 no endereço repete uma partida.
+function pedraSemente(){
+  const pedida=new URLSearchParams(location.search).get('semente');
+  return /^\d{1,10}$/.test(pedida||'')?+pedida>>>0:Math.floor(Math.random()*4294967296);
+}
+const pedraSorteiaOndas=semente=>pedraWaves.map((sala,i)=>{const dado=pedraDado(semente,'ondas'+i);return sala.map(v=>Array.isArray(v)?pedraEscolhe(dado,v):v);});
 let X;
 function startPedra(){
-  const p=players[0];P=p;p.pd=pedraEstado();
-  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
+  const p=players[0],semente=pedraSemente();P=p;p.pd=pedraEstado();
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,semente,ondas:pedraSorteiaOndas(semente),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');

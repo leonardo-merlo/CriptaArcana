@@ -27,14 +27,13 @@ function pedraLutaTick(dt){
   for(const p of players)if(p.dead)revive(p,.35);
   pedraCura(pedraNivel().cura);fim();
 }
-const pedraUmaDe=(...v)=>v[Math.floor(Math.random()*v.length)];
 
 function pedraEventoEntra(i){
   X.ev=null;X.luta=null;
   if(i===1&&X.cleared.has(1)&&X.cleared.size>=5&&!X.feitos.has('ronda')){
     X.feitos.add('ronda');
     pedraLuta('Ronda na ponte','A Ordem procura quem abriu as celas',
-      [pedraUmaDe('pr_guarda pr_besteiro + pr_guarda','preso osso + pr_besteiro osso')],()=>pedraOuro(15,0,-3));
+      [pedraEscolhe(pedraDado(X.semente,'ronda'),['pr_guarda pr_besteiro + pr_guarda','preso osso + pr_besteiro osso'])],()=>pedraOuro(15,0,-3));
   }
   if(i===6&&X.relics.has(2)&&!X.feitos.has('batida')){
     X.feitos.add('batida');
@@ -52,7 +51,7 @@ function pedraEventoOnda(i,n,novos){
   }
   if(i===3&&n===3){
     const g=pedraJoint(X.decor,0,0,0);
-    X.ev={tipo:'selos',vez:0,prox:4,selos:[[-10.9,-1.6],[10.9,-1.6],[Math.random()<.5?-10.4:10.4,4.6]].map(([x,z])=>{
+    X.ev={tipo:'selos',vez:0,prox:4,selos:[[-10.9,-1.6],[10.9,-1.6],[pedraDado(X.semente,'tumulo')()<.5?-10.4:10.4,4.6]].map(([x,z])=>{
       const luz=pedraGlow(g,0x5dffb0,3.4,x,1.9,z),anel=part(g,ringGeo(),fadeMat(0x8dffca,.8),x-Math.sign(x)*1.9,.06,z);
       anel.scale.setScalar(.01);
       return {x,z,luz,anel,k:0,fechado:false};

@@ -25715,14 +25715,13 @@ function pedraLutaTick(dt){
   for(const p of players)if(p.dead)revive(p,.35);
   pedraCura(pedraNivel().cura);fim();
 }
-const pedraUmaDe=(...v)=>v[Math.floor(Math.random()*v.length)];
 
 function pedraEventoEntra(i){
   X.ev=null;X.luta=null;
   if(i===1&&X.cleared.has(1)&&X.cleared.size>=5&&!X.feitos.has('ronda')){
     X.feitos.add('ronda');
     pedraLuta('Ronda na ponte','A Ordem procura quem abriu as celas',
-      [pedraUmaDe('pr_guarda pr_besteiro + pr_guarda','preso osso + pr_besteiro osso')],()=>pedraOuro(15,0,-3));
+      [pedraEscolhe(pedraDado(X.semente,'ronda'),['pr_guarda pr_besteiro + pr_guarda','preso osso + pr_besteiro osso'])],()=>pedraOuro(15,0,-3));
   }
   if(i===6&&X.relics.has(2)&&!X.feitos.has('batida')){
     X.feitos.add('batida');
@@ -25740,7 +25739,7 @@ function pedraEventoOnda(i,n,novos){
   }
   if(i===3&&n===3){
     const g=pedraJoint(X.decor,0,0,0);
-    X.ev={tipo:'selos',vez:0,prox:4,selos:[[-10.9,-1.6],[10.9,-1.6],[Math.random()<.5?-10.4:10.4,4.6]].map(([x,z])=>{
+    X.ev={tipo:'selos',vez:0,prox:4,selos:[[-10.9,-1.6],[10.9,-1.6],[pedraDado(X.semente,'tumulo')()<.5?-10.4:10.4,4.6]].map(([x,z])=>{
       const luz=pedraGlow(g,0x5dffb0,3.4,x,1.9,z),anel=part(g,ringGeo(),fadeMat(0x8dffca,.8),x-Math.sign(x)*1.9,.06,z);
       anel.scale.setScalar(.01);
       return {x,z,luz,anel,k:0,fechado:false};
@@ -25908,11 +25907,22 @@ const pedraWaves=[
   [],[],['mago pr_guarda pr_besteiro',['preso preso + mago','pr_guarda pr_guarda + preso'],'osso carrasco osso'],
   ['pr_guarda mago preso',['pr_guarda pr_besteiro + pr_guarda pr_besteiro','preso osso + preso mago'],'carrasco osso pr_besteiro','carrasco mago mago'],['chaves']
 ];
-const pedraSorteiaOndas=()=>pedraWaves.map(sala=>sala.map(v=>Array.isArray(v)?v[Math.floor(Math.random()*v.length)]:v));
+// Tudo que muda de uma partida para outra sai da semente. Cada assunto tem o próprio sorteio, então a ordem em que as salas são visitadas não altera o resultado.
+function pedraDado(semente,assunto){
+  let h=semente>>>0;for(const c of assunto)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  return mkRng(h);
+}
+const pedraEscolhe=(dado,lista)=>lista[Math.floor(dado()*lista.length)];
+// ?semente=123 no endereço repete uma partida.
+function pedraSemente(){
+  const pedida=new URLSearchParams(location.search).get('semente');
+  return /^\d{1,10}$/.test(pedida||'')?+pedida>>>0:Math.floor(Math.random()*4294967296);
+}
+const pedraSorteiaOndas=semente=>pedraWaves.map((sala,i)=>{const dado=pedraDado(semente,'ondas'+i);return sala.map(v=>Array.isArray(v)?pedraEscolhe(dado,v):v);});
 let X;
 function startPedra(){
-  const p=players[0];P=p;p.pd=pedraEstado();
-  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
+  const p=players[0],semente=pedraSemente();P=p;p.pd=pedraEstado();
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,semente,ondas:pedraSorteiaOndas(semente),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
