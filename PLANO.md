@@ -40,7 +40,7 @@
 | Arqueiro caído, Executor, couraça do Carcereiro e cachecol | Ajustados, avaliação pendente | `src/inimigos/quedas.js`, `gigantes-pedra.js`, `src/personagens/modelos.js` |
 | Menu e canto esquerdo | [Prévia](docs/referencias/menu-v2.html) aprovada em 23/12/2026 e implementada. [Capturas do jogo](docs/pedra-negra/v3/menu-pausa.jpg). Avaliação no jogo pendente | `src/interface/menu-pedra.js`, `hud-pedra.js`, `pedra.css` |
 
-**Elenco e armas** — Personagem e arma são escolhas independentes: qualquer personagem usa qualquer arma. Desde 23/12/2026 a expedição tem a aventureira, Toran, Lira e Kael, com espada, adagas, cajado, Martelo Rúnico e Arco Lunar. [Como funciona e como acrescentar](docs/desenvolvimento/ligar-armas-novas.md). Teste em `tests/armas-novas.py`. Os desenhos dos poderes 20 a 29 são cenas do jogo, com acabamento diferente das 15 pinturas anteriores. Orc, sombra, demônio, lança e foice aguardam avaliação do Leo.
+**Elenco e armas** — Personagem e arma são escolhas independentes: qualquer personagem usa qualquer arma. Desde 23/12/2026 a expedição tem a aventureira, Toran, Lira e Kael, com espada, adagas, cajado, Martelo Rúnico e Arco Lunar. [Como funciona e como acrescentar](docs/desenvolvimento/ligar-armas-novas.md). Teste em `tests/armas-novas.py`. Os desenhos dos poderes 20 a 29 são pintados por `tools/pinta-poderes.py` sobre o piso das pranchas aprovadas. [Comparação](docs/pedra-negra/v3/poderes-pintados.jpg), avaliação do Leo pendente. Orc, sombra, demônio, lança e foice aguardam avaliação do Leo.
 
 **Próxima ação** — Leo experimenta o menu, o som e as manetes de verdade. Depois, nesta ordem:
 

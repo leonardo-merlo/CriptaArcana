@@ -10,7 +10,7 @@ Toran, Lira, Kael, o Martelo Rúnico e o Arco Lunar estão ligados ao jogo desde
 | `src/combate/poderes-arco.js` | Combo e poderes 25 a 29 |
 | `src/itens/arsenal-novo.js` | Registro, nomes, recargas e controle dos golpes |
 | `src/core/audio-armas-novas.js` | Sons próprios |
-| `assets/icones/poder-20..29.webp` | Desenhos dos poderes no menu e no canto esquerdo |
+| `assets/icones/poder-20..29.webp` | Desenhos dos poderes no menu e no canto esquerdo, gerados por `tools/pinta-poderes.py` |
 | `tests/armas-novas.py` | Teste do conteúdo |
 
 ## Acrescentar um personagem
