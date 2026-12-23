@@ -1,0 +1,56 @@
+diff --git a/src/inimigos/ia.js b/src/inimigos/ia.js
+index 223d5f2..ef086e2 100644
+--- a/src/inimigos/ia.js
++++ b/src/inimigos/ia.js
+@@ -42,6 +42,7 @@ function hurtEnemy(e, dmg, o = {}) {
+     if(l<.05){const de=(P||players[0]).pos;x=e.pos.x-de.x;z=e.pos.z-de.z;l=Math.hypot(x,z)||1;}
+     e.impacto={x:x/l,z:z/l,k:o.knock||0,t:S.time};
+   }
++  if(expedicao&&!o.ally)dmg*=pedraElenco.golpe(P,e);
+   if(expedicao&&e.branded>S.time)dmg*=1.65;
+   if(e.inv>0 && guardBlock(e)) return;
+   let m = 1, color = o.color || '#ffffff';
+diff --git a/src/personagens/elenco-pedra.js b/src/personagens/elenco-pedra.js
+index 3baf0be..b44c138 100644
+--- a/src/personagens/elenco-pedra.js
++++ b/src/personagens/elenco-pedra.js
+@@ -189,9 +189,11 @@ const pedraElenco=(()=>{
+     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
+     armadura??=prisonFinish(.5);pano??=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+     const g=new THREE.Group();
+-    for(const [nome,[o,fn]] of Object.entries(CORPOS[id].pecas)){
++    const luzes=[];
++    for(const [nome,[o,fn,luz]] of Object.entries(CORPOS[id].pecas)){
+       const m=pedraEsculpida(g,'elenco-'+id+'-'+nome,nome==='scarf'?pano:armadura,fn,...o);
+       m.name=nome;m.castShadow=true;
++      if(luz){const mat=pedraBrilho(1);luzes.push(mat);pedraEsculpida(m,'elenco-'+id+'-'+nome+'-luz',mat,luz).castShadow=false;}
+     }
+     bindOrderLegs(g);
+     // Mesma hierarquia de buildTravelerPreview.
+@@ -200,12 +202,12 @@ const pedraElenco=(()=>{
+     peca('weaponArm').attach(peca('swordElbow'));peca('freeArm').attach(peca('freeElbow'));
+     peca('head').attach(peca('braid'));torso.attach(peca('braid'));
+     const u=g.userData;
+-    u.corpo=id;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
++    u.corpo=id;u.luzes=luzes;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
+     u.animateTraveler=travelerPose(g,torso,peca('weaponArm'),u.grip,peca('freeArm'),peca('freeElbow'),peca('head'),peca('scarf'),peca('braid'));
+     return g;
+   }
+   return {
+-    cria,TRACOS,
++    cria,TRACOS,CORPOS,pecas:{pernas,braco,capa,pelo,LATAO},
+     // Pode ser chamado de novo a cada troca de personagem: desfaz o traço anterior antes de aplicar o novo.
+     aplica(p){
+       const antes=p.traco,t=TRACOS[p.mesh.userData.corpo]||null;
+@@ -218,8 +220,11 @@ const pedraElenco=(()=>{
+     },
+     tick(p,dt){
+       if(p.traco?.firme)p.kb.multiplyScalar(Math.exp(-7*dt));
++      p.traco?.tick?.(p,dt);
+       if(p.traco?.mana&&!p.windup)p.mana=Math.min(100,p.mana+p.traco.mana*dt);
+     },
++    // golpe vale para tudo que o personagem acerta. dano cuida só dos golpes comuns.
++    golpe:(p,e)=>p?.traco?.golpe?.(p,e)??1,
+     dano:(p,e)=>p.traco?.longe&&d2(p.pos,e.pos)>30?p.traco.longe:1
+   };
+ })();
