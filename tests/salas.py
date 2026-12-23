@@ -78,4 +78,17 @@ with jogo(semente=5) as j:
     assert j('!!X.luta')
     j("vence(6);entra(1)")
     assert not j('!!X.luta')
+
+    # Segredos: só aparecem de perto, contam uma vez e abrem a porta redonda.
+    j("X.cleared=new Set([0,1,2,3,4,5,6,7,8]);S.gold=0;globalThis.procura=i=>{entra(i);const s=pedraSegredos[i];if(pedraActions().some(a=>a.key==='H'))throw Error('de longe');"
+      "for(let r=s.alcance-.05;r>.5;r-=.05)for(let a=0;a<TAU;a+=.2){const x=s.x+r*Math.cos(a),z=s.z+r*Math.sin(a);if(X.livre[pedraNo(Math.round(x*4),Math.round(z*4))]){players[0].pos.set(x,0,z);passa(.2);if(pedraActions().some(a=>a.key==='H')){faz('H');vence(4);return;}}}throw Error('inalcançável '+i);}")
+    for sala in (0, 2, 3, 4, 5):
+        j(f'procura({sala})')
+        assert j(f"X.selos.has({sala})&&!pedraActions().some(a=>a.key==='H')"), sala
+        if sala == 3:
+            j("entra(7);globalThis.o=S.gold;faz('H')")
+            assert j('S.gold===o&&!X.bencao'), 'A porta espera os cinco selos'
+    j("entra(7);globalThis.o=S.gold;globalThis.v=players[0].maxHp;globalThis.d=pedraGanho(players[0]);faz('H')")
+    assert j('S.gold-o') == 100 and j('players[0].maxHp-v') == 20 and abs(j('pedraGanho(players[0])/d')-1.1) < 1e-6
+    assert j("!pedraActions().some(a=>a.key==='H')")
 print('Salas OK')

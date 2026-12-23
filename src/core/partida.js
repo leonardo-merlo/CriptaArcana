@@ -79,7 +79,7 @@ function endGame(win) {
     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
   if(expedicao) $('#endP').textContent=win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
-  if(expedicao)st.splice(2,3,['Salas',S.rooms+'/10'],['Lendários',X.relics.size+'/5'],['Ouro',S.gold]);
+  if(expedicao)st.splice(2,3,['Salas',S.rooms+'/10'],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
   $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';

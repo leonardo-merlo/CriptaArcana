@@ -25,6 +25,7 @@ ROTEIRO = r"""
   window.__bot=(pl,I)=>{
     const d=e=>Math.hypot(e.pos.x-pl.pos.x,e.pos.z-pl.pos.z);
     const vivos=enemies.filter(e=>!e.dead&&e.spawnT<=0).sort((a,b)=>d(a)-d(b)), e=longe&&d(vivos[0]||pl)>3&&vivos.find(o=>o.type==='mago'&&d(o)<9.5)||vivos[0];
+    if(!e&&procura){const x=procura.x-pl.pos.x,z=procura.z-pl.pos.z,q=Math.hypot(x,z);I.mx=x/q+.3*dir*z/q;I.mz=z/q-.3*dir*x/q;if((trocaDir-=.05)<0){trocaDir=1.5;dir=-dir;}return I;}
     if(!e){
       const s=X.ev?.tipo==='selos'&&X.ev.selos.find(s=>!s.fechado);
       if(s){const x=s.x-Math.sign(s.x)*2.2-pl.pos.x,z=s.z-pl.pos.z,q=Math.hypot(x,z);if(q>.3){I.mx=x/q;I.mz=z/q;}}
@@ -73,7 +74,9 @@ ROTEIRO = r"""
     return I;
   };
   const completo='%s'==='completo';
-  const rotas=completo?[1,6,7,6,1,5,1,2,4,2,3,8,9]:[1,5,1,6,7,6,1,2,4,2,3,8,9];
+  const rotas=completo?[1,5,1,2,4,2,3,2,1,6,7,6,1,2,3,8,9]:[1,5,1,6,7,6,1,2,4,2,3,8,9];
+  // Sem achar caminho entre os móveis em uns 36 s, segue viagem.
+  let procura=null;const desistiu={};
   const escolhe=()=>{
     const a=pedraActions(),tem=k=>a.find(v=>v.key===k),sala=X.room,k=p.hp/p.maxHp;
     if(!a.length)return null;
@@ -84,6 +87,12 @@ ROTEIRO = r"""
       sala===6?quer(tem('T'),S.gold>=20)||quer(tem('G'),k<.6&&S.gold>=15+5*X.frascos):
       sala===7?completo&&quer(tem('G'),k>.65&&X.baus<2):null;
     if(opcao)return opcao;
+    // No caminho completo, vai até o esconderijo da sala e depois à porta redonda.
+    if(completo&&!(desistiu[sala]>120)&&(pedraSegredos[sala]&&!X.selos.has(sala)&&k>.4||sala===7&&X.selos.size===5&&!X.bencao)){
+      const h=tem('H');if(h)return h;
+      desistiu[sala]=(desistiu[sala]||0)+1;procura=pedraSegredos[sala];return null;
+    }
+    procura=null;
     if(sala===9)return tem('F');
     const vai=rotas.shift();
     return a.find(v=>v.label.includes(pedraRooms[vai])||vai===7&&v.label.includes('fresta'));
@@ -105,7 +114,7 @@ ROTEIRO = r"""
   if(p.dead||S.mode==='end')salas.push([pedraRooms[X.room],Math.round(S.time-entrada),Math.round(danoSala)]);
   const b=X.boss;
   return {venceu:!p.dead&&S.mode==='end',salas:S.rooms,tempo:Math.round(S.time),recebido:Math.round(recebido),vida:Math.ceil(p.hp),
-    abates:S.kills,onde:pedraRooms[X.room],chefe:b?Math.round(100*Math.max(0,b.hp)/b.maxHp):null,percurso:salas};
+    parou:S.mode==='play'&&!p.dead?[p.pos.x,p.pos.z,enemies.length,!!X.luta,!!procura].map(v=>typeof v==='number'?Math.round(v*10)/10:v):undefined,abates:S.kills,selos:X.selos.size,onde:pedraRooms[X.room],chefe:b?Math.round(100*Math.max(0,b.hp)/b.maxHp):null,percurso:salas};
 })()
 """
 

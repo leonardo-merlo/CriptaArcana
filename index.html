@@ -17002,7 +17002,7 @@ function endGame(win) {
     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
   if(expedicao) $('#endP').textContent=win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
-  if(expedicao)st.splice(2,3,['Salas',S.rooms+'/10'],['Lendários',X.relics.size+'/5'],['Ouro',S.gold]);
+  if(expedicao)st.splice(2,3,['Salas',S.rooms+'/10'],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
   $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';
@@ -23576,7 +23576,7 @@ function pedraHUD(){
   }else $('#bossbox').classList.add('hide');
   write('#pedraRoute','<b>'+(i+1)+' · '+pedraRooms[i]+'</b><span>'+(a.length?a.map((v,j)=>(j&&'TGH'.includes(a[j-1].key)&&!'TGH'.includes(v.key)?'<br>':'')+'<em class="'+(manete&&j===vez?'vez':'')+'">'+v.key+' · '+v.label+'</em>').join('　')+(manete?'<small>▼ escolhe · Y confirma</small>':''):
     pedraObjetivo()||(i===9&&b?'Carcereiro　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
-  write('#pedraMap','<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.key?' · Chave da arena':'')+'</span>'+
+  write('#pedraMap','<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
     '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>');
 }
 // Som da expedição, todo sintetizado. Não há gravações externas.
@@ -25443,7 +25443,21 @@ R=>{
   for(const s of [-1,1])R.torre(s*4.75,-10.2,6.8,1.7);
   const T=.42,cy=2.78,cz=-9.75,K=.86;pedraCaixa(R.P,0x15151c,0,0,-13,8,7,.3,0);
   pedraDisco(R.P,0,cy,cz-.5,T,E0=>pedraEm(E0,0,0,0,0,K,E=>{for(let i=0;i<20;i++){const a=(i+.5)*TAU/20;pedraEm(E,3.5*Math.sin(a),0,3.5*Math.cos(a),a,1,q=>pedraCaixa(q,[PC.pedraC,0x9aa3a8,0x7f8c99][i%3],0,0,0,1.12,1,.95,.07));}}));
-  pedraDisco(R.E,0,cy,cz-.5,T,E0=>pedraEm(E0,0,0,0,0,K,E=>{
+  // A roda é uma peça solta: com os cinco selos ela destrava, recua e rola para dentro da parede.
+  const eixo=pedraJoint(R.g,0,cy,cz-.5),roda=pedraJoint(eixo,0,0,0);
+  let abre=X.bencao?1:0;
+  const move=()=>{
+    const gira=Math.min(1,abre/.4),rola=clamp((abre-.45)/.55,0,1),s=rola*rola*(3-2*rola);
+    eixo.position.set(-6.4*s,cy,cz-.5-1.5*Math.min(1,s*4));roda.rotation.y=gira*1.6+s*2.2;roda.visible=abre<1;
+  };
+  eixo.rotation.x=Math.PI/2-T;move();
+  R.fala(dt=>{if(X.bencao&&abre<1){abre=Math.min(1,abre+dt/2.6);move();if(abre>.45&&Math.random()<dt*20)emit(eixo.position.x,.3,cz,0xa59a90,2,{speed:1.4,up:1.4,life:.6,size:.5,grav:3,spread:1.6});}});
+  // Tesouro guardado atrás da roda.
+  pedraCaixa(R.P,PC.pedraE,0,-.1,-11.8,7,.2,3.4,0);
+  pedraEm(R.E,0,0,-11.5,0,1.5,PM.bau);
+  for(const [x,z,k] of [[-1.7,-11.3,1.2],[1.7,-11.3,1.2],[0,-12.3,1.7]])R.E.loft(0xc98a30,[[x,0,z,1.1*k,.8*k],[x,.4*k,z,.7*k,.5*k],[x,.8*k,z,.2*k,.16*k]],11);
+  const tesouro=R.halo(0,2,-10.4,6.5,0xffb040,0);R.fala(()=>{tesouro.k=.75*abre;});
+  pedraEsculpida(roda,'porta-cofre',pedraBase.peca,E0=>pedraEm(E0,0,0,0,0,K,E=>{
     E.loft(PC.ferro,[[0,.1,0,3.1,3.1],[0,.62,0,3.08,3.08]],28);
     E.loft(0x9a6a2c,[[0,.62,0,3.0,3.0],[0,.74,0,2.92,2.92]],28);E.loft(0x5b4326,[[0,.7,0,2.55,2.55],[0,.8,0,2.5,2.5]],28);
     for(let i=0;i<16;i++){const a=(i+.5)*TAU/16;E.oval(PC.ouro,2.77*Math.sin(a),.76,2.77*Math.cos(a),.11,.08,.11,6);}
@@ -25852,7 +25866,53 @@ function pedraEventoAcoes(i,add){
   }
 }
 // Ganhos da partida sobre o golpe da arma.
-const pedraGanho=p=>1+.12*(p.pd?.tempera?.[p.weapon.type]||0);
+const pedraGanho=p=>(1+.12*(p.pd?.tempera?.[p.weapon.type]||0))*(X.bencao?1.1:1);
+/* ---------- segredos da prisão ---------- */
+// Cinco selos escondidos em móveis que já fazem parte das salas. Um brilho curto denuncia o lugar depois da luta.
+// Juntos, abrem a porta redonda do Cofre.
+const pedraSegredos={
+  0:{x:-10.6,z:-6.4,alcance:2.8,y:1.4,o:'a mesa do guarda',texto:'“Cinco selos, cinco carcereiros. Nenhum confia no outro.”'},
+  2:{x:-10.8,z:-1.2,alcance:2.4,y:.9,o:'o banco riscado',texto:'“Contei os dias até a porta redonda abrir.”'},
+  3:{x:8.7,z:-1.5,alcance:1.9,y:.8,o:'as velas',texto:'O selo estava sob a cera. Alguém não gostou.',luta:['osso osso osso + mago']},
+  4:{x:12.4,z:-4.6,alcance:2.3,y:1.5,o:'a tina de têmpera',texto:'O metal esfriou com o brasão da Ordem.'},
+  5:{x:8.6,z:2.2,alcance:2.4,y:.9,o:'o banco da capela',texto:'“Que a santa guarde o que os homens trancam.”'}
+};
+const pedraSelos=5;
+function pedraSegredoTick(dt){
+  const i=X.room,s=pedraSegredos[i];
+  if(!X.cleared.has(i)||X.luta)return;
+  if(s&&!X.selos.has(i)&&(X.brilho=(X.brilho??1.2)-dt)<=0){
+    X.brilho=2.6;emit(s.x,s.y,s.z,0xffe3a0,7,{speed:.5,up:.9,life:.8,size:.42,grav:-.4,spread:.35});
+  }
+  if(i===7&&X.bencao&&Math.random()<dt*9)emit(rand(-2.6,2.6),rand(1,4),-9.2,0xffd98a,1,{speed:.3,up:.6,life:1.1,size:.4,grav:-.3});
+}
+const pedraPertoDe=(s,r)=>players.some(p=>!p.dead&&d2(p.pos,s)<r*r);
+function pedraGuardaSelo(i,s){
+  X.selos.add(i);
+  const falta=pedraSelos-X.selos.size,g=pedraFx(s,2,(m,k)=>{
+    m.position.y=s.y+1.7*Math.sin(k*Math.PI/2);m.rotation.y=Math.sin(k*7)*.7;m.scale.setScalar(1.9*(k>.85?(1-k)/.15+.001:1));
+  });
+  // A moeda da sala deitada em pé vira o selo.
+  const disco=part(g,G('selo-pedra',()=>{const E=pedraEscultor();E.loft(0xe0a03c,[[0,-.07,0,.42,.42],[0,.07,0,.42,.42]],10);E.loft(0xffd98a,[[0,.07,0,.28,.28],[0,.11,0,.24,.24]],10);E.loft(PC.vinho,[[0,.11,0,.13,.13],[0,.15,0,.05,.05]],5);return E.finish();}),pedraBase.peca);
+  disco.rotation.x=Math.PI/2-.5;pedraGlow(g,0xffc45e,2.4);
+  pedraSom('lendario',{x:s.x,z:s.z,vol:.7});
+  pedraAviso('Selo '+X.selos.size+' de '+pedraSelos,falta?s.texto:'A porta redonda do Cofre espera por você');
+}
+function pedraSegredoAcoes(i,add){
+  const s=pedraSegredos[i];
+  if(s&&!X.selos.has(i)&&pedraPertoDe(s,s.alcance))add('H','Examinar '+s.o,()=>{
+    if(s.luta)pedraLuta('As velas se apagam','Os mortos cobram o que é deles',s.luta,()=>pedraGuardaSelo(i,s));
+    else pedraGuardaSelo(i,s);
+  });
+  if(i===7&&!X.bencao&&X.selos.size)add('H',X.selos.size<pedraSelos?'Porta redonda · '+X.selos.size+' de '+pedraSelos+' selos':'Abrir a porta redonda',()=>{
+    if(X.selos.size<pedraSelos){pedraAviso('A porta não cede','Faltam '+(pedraSelos-X.selos.size)+' selos espalhados pela prisão');return;}
+    X.bencao=true;shake(.5);pedraSom('grade',{x:0,z:-9});pedraSom('vitoria');
+    ringFx(0,-7,0xffd98a,6,.8);emit(0,2.6,-9,0xffd98a,60,{speed:5,up:4,life:1.3,size:.6,grav:2,spread:2.4});
+    pedraOuro(100,0,-6);
+    for(const p of players){p.maxHp+=20;p.hp=p.maxHp;}
+    X.vida+=20;pedraAviso('Tesouro de Pedra Negra','Vida cheia, +20 de vida máxima, +10% de dano e 100 de ouro');
+  });
+}
 const expedicao=salaTeste&&new URLSearchParams(location.search).has('expedicao');
 const pedraRooms=['Portaria','Galeria','Celas','Ossário','Forja','Capela','Mercado','Cofre','Tribunal','Arena'];
 const pedraPaths=[[1],[2,5,6,0],[3,4,1],[8,2],[8,2],[1],[1,7],[6],[9,3,4,2],[]];
@@ -25871,7 +25931,7 @@ const pedraSorteiaOndas=()=>pedraWaves.map(sala=>sala.map(v=>Array.isArray(v)?v[
 let X;
 function startPedra(){
   const p=players[0];P=p;p.pd=pedraEstado();
-  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),feitos:new Set(),luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
@@ -25972,7 +26032,7 @@ function pedraTick(dt){
     g.position.y=Math.min(3.5,g.position.y+dt*4);
   }
   for(const p of players)pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
-  pedraEventoTick(dt);
+  pedraEventoTick(dt);pedraSegredoTick(dt);
   if(X.resto&&((X.restoT-=dt)<=0||enemies.filter(e=>!e.dead).length<2)){pedraReforco(X.resto);X.resto=null;}
   if(X.luta){if(!X.resto)pedraLutaTick(dt);return;}
   if(X.cleared.has(i)||X.resto||enemies.length||pedraEventoPrende()||(X.wait-=dt)>0)return;
@@ -26016,7 +26076,7 @@ function pedraActions(){
   if(i===6&&!X.relics.has(3))add('T','Último Juramento · 20 ouro',()=>{
     if(S.gold>=20){S.gold-=20;pedraSom('moeda');pedraReward(3);}else banner('Ouro insuficiente','Volte após o próximo combate');
   });
-  pedraEventoAcoes(i,add);
+  pedraEventoAcoes(i,add);pedraSegredoAcoes(i,add);
   pedraPaths[i].forEach((dest,j)=>{
     if(dest===9&&!X.key)return;
     add('FVBC'[j],dest===7&&!X.seen.has(7)?'Investigar fresta':(dest+1)+' '+pedraRooms[dest],()=>{

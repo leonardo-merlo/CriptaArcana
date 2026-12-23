@@ -159,4 +159,4 @@ function pedraEventoAcoes(i,add){
   }
 }
 // Ganhos da partida sobre o golpe da arma.
-const pedraGanho=p=>1+.12*(p.pd?.tempera?.[p.weapon.type]||0);
+const pedraGanho=p=>(1+.12*(p.pd?.tempera?.[p.weapon.type]||0))*(X.bencao?1.1:1);

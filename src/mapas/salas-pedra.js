@@ -970,7 +970,21 @@ R=>{
   for(const s of [-1,1])R.torre(s*4.75,-10.2,6.8,1.7);
   const T=.42,cy=2.78,cz=-9.75,K=.86;pedraCaixa(R.P,0x15151c,0,0,-13,8,7,.3,0);
   pedraDisco(R.P,0,cy,cz-.5,T,E0=>pedraEm(E0,0,0,0,0,K,E=>{for(let i=0;i<20;i++){const a=(i+.5)*TAU/20;pedraEm(E,3.5*Math.sin(a),0,3.5*Math.cos(a),a,1,q=>pedraCaixa(q,[PC.pedraC,0x9aa3a8,0x7f8c99][i%3],0,0,0,1.12,1,.95,.07));}}));
-  pedraDisco(R.E,0,cy,cz-.5,T,E0=>pedraEm(E0,0,0,0,0,K,E=>{
+  // A roda é uma peça solta: com os cinco selos ela destrava, recua e rola para dentro da parede.
+  const eixo=pedraJoint(R.g,0,cy,cz-.5),roda=pedraJoint(eixo,0,0,0);
+  let abre=X.bencao?1:0;
+  const move=()=>{
+    const gira=Math.min(1,abre/.4),rola=clamp((abre-.45)/.55,0,1),s=rola*rola*(3-2*rola);
+    eixo.position.set(-6.4*s,cy,cz-.5-1.5*Math.min(1,s*4));roda.rotation.y=gira*1.6+s*2.2;roda.visible=abre<1;
+  };
+  eixo.rotation.x=Math.PI/2-T;move();
+  R.fala(dt=>{if(X.bencao&&abre<1){abre=Math.min(1,abre+dt/2.6);move();if(abre>.45&&Math.random()<dt*20)emit(eixo.position.x,.3,cz,0xa59a90,2,{speed:1.4,up:1.4,life:.6,size:.5,grav:3,spread:1.6});}});
+  // Tesouro guardado atrás da roda.
+  pedraCaixa(R.P,PC.pedraE,0,-.1,-11.8,7,.2,3.4,0);
+  pedraEm(R.E,0,0,-11.5,0,1.5,PM.bau);
+  for(const [x,z,k] of [[-1.7,-11.3,1.2],[1.7,-11.3,1.2],[0,-12.3,1.7]])R.E.loft(0xc98a30,[[x,0,z,1.1*k,.8*k],[x,.4*k,z,.7*k,.5*k],[x,.8*k,z,.2*k,.16*k]],11);
+  const tesouro=R.halo(0,2,-10.4,6.5,0xffb040,0);R.fala(()=>{tesouro.k=.75*abre;});
+  pedraEsculpida(roda,'porta-cofre',pedraBase.peca,E0=>pedraEm(E0,0,0,0,0,K,E=>{
     E.loft(PC.ferro,[[0,.1,0,3.1,3.1],[0,.62,0,3.08,3.08]],28);
     E.loft(0x9a6a2c,[[0,.62,0,3.0,3.0],[0,.74,0,2.92,2.92]],28);E.loft(0x5b4326,[[0,.7,0,2.55,2.55],[0,.8,0,2.5,2.5]],28);
     for(let i=0;i<16;i++){const a=(i+.5)*TAU/16;E.oval(PC.ouro,2.77*Math.sin(a),.76,2.77*Math.cos(a),.11,.08,.11,6);}

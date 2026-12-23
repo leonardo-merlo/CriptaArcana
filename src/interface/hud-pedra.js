@@ -39,6 +39,6 @@ function pedraHUD(){
   }else $('#bossbox').classList.add('hide');
   write('#pedraRoute','<b>'+(i+1)+' · '+pedraRooms[i]+'</b><span>'+(a.length?a.map((v,j)=>(j&&'TGH'.includes(a[j-1].key)&&!'TGH'.includes(v.key)?'<br>':'')+'<em class="'+(manete&&j===vez?'vez':'')+'">'+v.key+' · '+v.label+'</em>').join('　')+(manete?'<small>▼ escolhe · Y confirma</small>':''):
     pedraObjetivo()||(i===9&&b?'Carcereiro　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
-  write('#pedraMap','<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.key?' · Chave da arena':'')+'</span>'+
+  write('#pedraMap','<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
     '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>');
 }
