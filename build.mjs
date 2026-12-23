@@ -5,9 +5,11 @@ import {packCourtyard} from './pack-courtyard.mjs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const order = JSON.parse(read('src/ordem.json'));
-const css = read('src/interface/jogo.css');
+const css = read('src/interface/jogo.css') + read('src/interface/pedra.css');
+const icones = Array.from({length:15}, (_, i) => 'data:image/webp;base64,' + readFileSync(new URL('assets/icones/poder-'+i+'.webp', import.meta.url)).toString('base64'));
 const model = name => readFileSync(new URL('assets/modelos-low-poly/'+name+'.glb', import.meta.url)).toString('base64');
 const game = order.map(file => read('src/' + file)).join('')
+  .replace('__PEDRA_ICONES__', () => JSON.stringify(icones))
   .replace('__PRISON_KIT__', model('pedra-negra'))
   .replace('__ADVENTURER__', model('aventureiro'))
   .replace('__GUARD__', model('guarda'))

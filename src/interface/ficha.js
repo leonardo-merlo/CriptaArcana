@@ -1,7 +1,6 @@
 /* ---------- ficha do herói ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function sheetHTML(pl, compact) {
-  if(expedicao&&X)return pedraSheet(pl);
   const c = ADVENTURER, W = weaponOf(pl), T = WEAPON_TREE[weaponProfile(pl)], wi = equippedType(pl).tree && pl.tier > 1 ? T.br[pl.branch || 'a'].icon : equippedType(pl).icon;
   const pct = v => Math.round(v * 100) + '%';
   const runes = pl.mods.map(k=>`<div class="srune" title="${esc(MODS[k].d)}">${svgI(MODS[k].icon)}<span>${MODS[k].n} · ${runeRank(pl,k)}</span></div>`).join('') || '<small>Nenhuma runa equipada</small>';
@@ -60,7 +59,7 @@ function sheetHTML(pl, compact) {
   d.innerHTML = '<div class="mbox"><h1 style="font-size:clamp(30px,4.5vw,48px)">Ficha dos heróis</h1><p class="lead">O jogo está pausado. Esc ou Select fecham.</p><div class="sgrid" id="sheetG"></div></div>';
   document.body.appendChild(d);
 })();
-function openSheet() { if (S.mode !== 'play' || !players.length) return; S.mode = 'sheet'; S.sheetSeen = true; mouseL = mouseR = false; for (const k in keys) keys[k] = false; $('#sheetG').innerHTML = players.map(pl => sheetHTML(pl, false)).join(''); $('#sheetScr').classList.remove('hide'); }
+function openSheet() { if (S.mode !== 'play' || !players.length) return; if (expedicao) { setPause(true); return; } S.mode = 'sheet'; S.sheetSeen = true; mouseL = mouseR = false; for (const k in keys) keys[k] = false; $('#sheetG').innerHTML = players.map(pl => sheetHTML(pl, false)).join(''); $('#sheetScr').classList.remove('hide'); }
 function closeSheet() { if (S.mode !== 'sheet') return; S.mode = 'play'; $('#sheetScr').classList.add('hide'); }
 addEventListener('keydown', e => {
   if (e.code === 'Tab' && S.mode === 'play') { e.preventDefault(); openSheet(); return; }
@@ -80,7 +79,7 @@ let pauseSheetOn = false;
   requestAnimationFrame(sheetLoop);
   if (S.mode === 'play') { for (const k in padState) if (padState[k].pressed && padState[k].pressed.has(8)) { openSheet(); break; } }
   else if (S.mode === 'sheet') { for (const k in padState) if (padState[k].pressed && (padState[k].pressed.has(8) || padState[k].pressed.has(1) || padState[k].pressed.has(9))) { closeSheet(); break; } }
-  const wantP = S.mode === 'pause' && players.length > 0;
+  const wantP = S.mode === 'pause' && players.length > 0 && !expedicao;
   if (wantP && !pauseSheetOn) {
     let ps = $('#psheet'); if (!ps) { ps = document.createElement('div'); ps.id = 'psheet'; const box = $('#pause .mbox'), row = box && box.querySelector('.row'); if (box) box.insertBefore(ps, row); }
     ps.innerHTML = players.map(pl => sheetHTML(pl, true)).join(''); pauseSheetOn = true;

@@ -13,7 +13,7 @@ with sync_playwright() as a:
         page.route('**/three.module.js',lambda r:r.fulfill(path=os.environ['THREE_MODULE'],content_type='text/javascript',headers={'Access-Control-Allow-Origin':'*'}))
     html=(root/'index.html').read_text(encoding='utf8').replace('if (salaTeste) startGame();',
       """if (salaTeste) startGame();
-      DBG.steps=0;DBG.noRender=true;
+      DBG.steps=0;DBG.noRender=true;pedraMenuFecha();
       Object.assign(window,{X,step(n){for(let i=0;i<n;i++)tick(.05)},p:players[0],projs,enemies,spawnEnemy,hurtPlayer,shoot,renderV2(){renderer.render(scene,camera)}});""")
     page.route('**/index.html*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8'))
     page.goto((root/'index.html').as_uri()+'?sala&expedicao',wait_until='domcontentloaded',timeout=120000)

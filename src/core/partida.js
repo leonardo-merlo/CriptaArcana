@@ -96,6 +96,7 @@ function toMenu() {
   renderMenu();
 }
 function setPause(on) {
+  if (expedicao) { if (on) pedraMenuAbre(); else pedraMenuFecha(); return; }
   if (on && S.mode === 'play') { S.mode = 'pause'; $('#pause').classList.remove('hide'); mouseL = mouseR = false; for (const k in keys) keys[k] = false; }
   else if (!on && S.mode === 'pause') { S.mode = 'play'; $('#pause').classList.add('hide'); }
 }

@@ -113,7 +113,7 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720)):
         i = html.rindex(fim)
         ajuda = '''window.__J=s=>eval(s);if(typeof players!=='undefined'&&players[0])globalThis.p=players[0];
           globalThis.nasce=(t,x,z)=>{const e=spawnEnemy(t,x,z);e.spawnT=0;e.mesh.scale.setScalar(e.baseScale);globalThis.alvo=e;return e;};
-          DBG.steps=0;DBG.noRender=true;window.__pronto=true;'''
+          DBG.steps=0;DBG.noRender=true;if(typeof X!=='undefined'&&X)pedraMenuFecha();window.__pronto=true;'''
         html = html[:i] + ajuda + html[i:]
         page.route('http://prova.local/**', lambda r: r.fulfill(body=html, content_type='text/html;charset=utf-8') if 'index' in r.request.url else r.abort())
         busca = {'expedicao': '?sala&expedicao', 'sala': '?sala'}.get(modo, '')

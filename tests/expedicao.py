@@ -12,13 +12,18 @@ with sync_playwright() as api:
     if os.getenv('THREE_MODULE'):
         page.route('**/three.module.js',lambda r:r.fulfill(path=os.environ['THREE_MODULE'],content_type='text/javascript',headers={'Access-Control-Allow-Origin':'*'}))
     page.goto((root/'expedicao.html').as_uri(),wait_until='commit')
-    page.wait_for_selector('#pedraBar',timeout=60000)
+    def comeca():
+        page.wait_for_selector('#pm .cj',timeout=60000)
+        page.keyboard.press('Enter')
+        page.wait_for_selector('#pedraBar .pod')
+    comeca()
     ev=page.evaluate
     if os.getenv('MEDIR'):
         page.set_default_timeout(120000)
         for url in ['pedra-negra.html','expedicao.html']:
             page.goto((root/url).as_uri(),wait_until='commit')
             page.wait_for_function('!!window.__game && __game.players.length>0')
+            if url=='expedicao.html': comeca()
             ev('__game.players[0].invuln=999')
             if url=='pedra-negra.html':
                 for k in 'ggh': page.keyboard.press(k)
@@ -47,7 +52,7 @@ with sync_playwright() as api:
         page.screenshot(path=root/'docs/pedra-negra'/('exp-'+name+'.jpg'),quality=86)
     shot('portaria')
     page.keyboard.press('Tab')
-    assert ev('__game.S.mode')=='sheet'
+    assert ev('__game.S.mode')=='pause'
     page.keyboard.press('Tab')
     assert ev('__game.S.mode')=='play'
     page.mouse.move(640,150)
@@ -119,7 +124,7 @@ with sync_playwright() as api:
     assert ev("__game.S.mode")=='end'
     assert not errors
     page.locator('#again').click()
-    page.wait_for_selector('#pedraBar')
+    comeca()
     ev("""() => {const g=__game;g.DBG.noRender=true;g.DBG.steps=0;
     for(let j=0;j<2200&&g.S.mode==='play';j++)g.tick(.05)}""")
     assert ev("__game.S.mode")=='end'

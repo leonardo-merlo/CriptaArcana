@@ -23,7 +23,7 @@
 
 **Produção visual** — [Art Bible](docs/art-bible/README.md), [sete skills e roteiro de continuidade](docs/desenvolvimento/continuidade-claude.md), [laboratório](docs/desenvolvimento/como-comecar.md) e [ficha de revisão](docs/revisoes-visuais/README.md) disponíveis localmente. Para abrir, execute abrir-laboratorio.cmd. [Captura e diferenças da interface](docs/pedra-negra/README.md). O painel é exclusivo do build opcional. O elenco original é a régua de acabamento. A avaliação do laboratório por Leo está pendente.
 
-**Verificação da etapa** — `node tests/masmorra.cjs`, `python tests/laboratorio.py`, `python tests/combate-v2.py` e `python tests/expedicao.py`, com Chrome automatizado e Three.js local. As quatro passaram em 23/12/2026 na versão final. Áudio de ouvido, partida manual e dois jogadores seguem sem validação.
+**Verificação da etapa** — `node tests/masmorra.cjs`, `python tests/laboratorio.py`, `python tests/combate-v2.py`, `python tests/expedicao.py`, `python tests/grupo.py` e `python tests/menu.py`, com Chrome automatizado e Three.js local. As seis passaram em 23/12/2026 com o novo menu. Áudio de ouvido, partida manual e manetes físicas seguem sem validação.
 
 **Movimento do elenco** — Padrão documentado na Art Bible. Quedas implementadas para os seis tipos. O arqueiro caído ainda lê pior que o guarda na câmera de partida.
 
@@ -33,16 +33,16 @@
 
 | Item | Estado | Onde editar |
 |---|---|---|
-| Fácil, Normal e Difícil. Marca no chão só no Fácil | Implementado. A escolha entra com o novo menu. Hoje abre no Normal | `src/config/nivel-pedra.js` |
+| Fácil, Normal e Difícil. Marca no chão só no Fácil | Implementado, com escolha no menu e lembrança no navegador | `src/config/nivel-pedra.js` |
 | Chefes com golpe atrasado, finta, sequência e virada contra quem fica nas costas | Implementado e medido nos três níveis | `src/inimigos/sentinelas.js` |
 | Música por sala, opcional (M), goteiras no lugar onde caem, novo disparo do grimório | Implementado, sem validação de ouvido | `src/core/audio-musica.js`, `audio-pedra.js`, `audio-receitas.js` |
 | Dois a quatro jogadores com manetes no mesmo PC | Implementado, testado com manetes simuladas | `src/personagens/grupo-pedra.js` |
 | Arqueiro caído, Executor, couraça do Carcereiro e cachecol | Ajustados, avaliação pendente | `src/inimigos/quedas.js`, `gigantes-pedra.js`, `src/personagens/modelos.js` |
-| Menu e canto esquerdo | [Prévia](docs/referencias/menu-v2.html) enviada, aguarda resposta do Leo | `src/interface/expedicao.js` |
+| Menu e canto esquerdo | [Prévia](docs/referencias/menu-v2.html) aprovada em 23/12/2026 e implementada. [Capturas do jogo](docs/pedra-negra/v3/menu-pausa.jpg). Avaliação no jogo pendente | `src/interface/menu-pedra.js`, `hud-pedra.js`, `pedra.css` |
 
-**Elenco e armas** — Personagem e arma são escolhas independentes. Qualquer personagem usa qualquer arma, e o elenco passa de quatro (Toran, Lira, Kael, um orc e uma criatura sombria). O menu lista os dois a partir de registros, sem número fixo. A criação dos modelos corre em outra frente, em `estudos/novos-v1`.
+**Elenco e armas** — Personagem e arma são escolhas independentes. Qualquer personagem usa qualquer arma, e o elenco passa de quatro (Toran, Lira, Kael, um orc e uma criatura sombria). O menu lista os dois a partir de registros, sem número fixo. Um corpo novo aparece sozinho quando `src/personagens/elenco-pedra.js` entra em `src/ordem.json` antes de `grupo-pedra.js`. Uma arma nova entra por `pedraTypes`, com cinco poderes e cinco ícones. A criação dos modelos corre em outra frente, em `estudos/novos-v1`.
 
-**Próxima ação** — Implementar o menu depois da resposta do Leo. Depois, nesta ordem:
+**Próxima ação** — Leo experimenta o menu, o som e as manetes de verdade. Depois, nesta ordem:
 
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
 2. Criar um sinal visual da proteção curta após levar um golpe.
@@ -54,7 +54,7 @@
 | Itens | Versão local v1 | Pendente para fechar |
 |---|---|---|
 | 4 | Guarda, arqueiro, esqueleto, corrompido, necromante e Executor. Grupo G, G, H verificado no Chrome | Revisão visual e de movimento. Colisões com elementos decorativos |
-| 5 | Três armas, cinco poderes por família e cinco efeitos lendários. Tab abre a ficha | Modelos exclusivos dos lendários e teste de equilíbrio das três famílias |
+| 5 | Três armas, cinco poderes por família e cinco efeitos lendários. Tab abre a pausa com poderes e lendários | Modelos exclusivos dos lendários e teste de equilíbrio das três famílias |
 | 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo | Portas contínuas, variações por semente e retomada |
 | 7 | Correntes, investida, abertura de celas, perda da couraça, ondas de impacto, recompensa e saída | Aprovar o resultado em movimento e medir a luta em máquina modesta |
 | 8 | Interface, mapa, áudio sintetizado, ajuste de resolução, vitória, derrota e reinício | Duração e balanceamento manual, sons de superfície, cooperação e integração |

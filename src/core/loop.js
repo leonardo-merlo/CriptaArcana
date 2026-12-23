@@ -44,7 +44,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (S.mode === 'menu' && menuPage === 'closed') { pollPads(); menuPads(); return; }
   for (let i = 0; i < DBG.steps; i++) tick(DBG.steps > 1 ? 0.05 : dt);
-  if (!DBG.noRender) renderer.render(scene, camera);
+  if (!DBG.noRender && !palcoDesenha(dt)) renderer.render(scene, camera);
 }
 const DBG = { steps: 1, noRender: false };
 function tick(dt) {
@@ -54,6 +54,7 @@ function tick(dt) {
   else if (S.mode === 'play') { if (anyPadPressed(9)) setPause(true); }
   else if (S.mode === 'choice') choicePads();
   else if (S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'sanct' || S.mode === 'route') flowPads();
+  else if (S.mode === 'pause' && expedicao) pedraMenuManetes();
   else if (S.mode === 'pause') { if (anyPadPressed(9) || anyPadPressed(0)) setPause(false); else if (anyPadPressed(8)) toMenu(); }
   else if (S.mode === 'end') { if (anyPadPressed(0) || anyPadPressed(9)) startGame(); else if (anyPadPressed(1)) toMenu(); }
   if (S.mode !== 'pause') {

@@ -30,7 +30,7 @@
   function reset(){
     for(const e of enemies){clearTechnique(e);scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}
     enemies.length=0;
-    P=p;S.mode='play';S.loseT=S.endT=0;action='';paused=step=false;
+    pedraMenuFecha();P=p;S.mode='play';S.loseT=S.endT=0;action='';paused=step=false;
     X.boss=null;X.cellTimer=Infinity;X.saved=ui('rescued').checked;X.ready.fill(0);
     X.cleared=new Set(pedraRooms.map((_,i)=>i));
     const phase=ui('phase').selectedIndex,id=+ui('spell').value;

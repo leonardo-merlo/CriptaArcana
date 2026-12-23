@@ -17,13 +17,13 @@ function startPedra(){
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
-  pedraPrepara(p);pedraVeste(p);
+  pedraPrepara(p);pedraVeste(p);X.inicio=true;
   S.gold=0;
   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
   for(const i of [0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
   for(const i of [4,5]){pedraDecor(i);renderer.render(scene,camera);}
-  pedraEnter(0);
+  pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
 }
 function pedraEnter(i){
   quedasLimpar();
@@ -149,32 +149,6 @@ function pedraActions(){
     });
   });
   return actions;
-}
-function pedraHUD(){
-  const p=players[0],i=X.room;
-  const write=(id,s)=>{
-    const el=$(id);
-    if(el.lastMarkup!==s){el.lastMarkup=s;el.innerHTML=s;}
-  };
-  write('#pedraBar','<b>'+weaponOf(p).n+'</b>　'+Math.ceil(Math.max(0,p.hp))+' / '+p.maxHp+(p.barrier>0?'　+'+Math.ceil(p.barrier):'')+
-    '　◆ '+S.gold+'　'+fmtTime(S.time)+'<div><i style="width:'+Math.max(0,100*p.hp/p.maxHp)+'%"></i></div><div><i style="width:'+p.energy+'%"></i></div>'+
-    (p.weapon.type==='cajado'?'<div class="mana"><i style="width:'+p.mana+'%"></i></div>Mana '+Math.floor(p.mana)+'　':'')+
-    pedraSlots.map(k=>{
-      const id=pedraIndex(p,k),wait=Math.ceil(X.ready[id]-S.time);
-      return pedraIcon(id)+'<strong>'+k.toUpperCase()+'</strong> '+pedraNames[id]+
-        (wait>0?' '+wait+'s':id>=10?' · '+arcaneCost[id-10]:'');
-    }).join('　')+
-    '<small>Tab · ficha　 Z · arma　 X · poderes　 Espaço · esquiva　 M · música '+(pedraAjustes.musica?'on':'off')+'　 N · som '+(X.mute?'off':'on')+'　 L · '+(X.low?'leve':'alta')+'</small>');
-  const a=pedraActions(),b=X.boss;
-  if(b&&!b.dead){
-    $('#bossbox').classList.remove('hide');
-    $('#bossname').textContent='Carcereiro';
-    $('#bosshp').style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
-  }else $('#bossbox').classList.add('hide');
-  write('#pedraRoute','<b>'+(i+1)+' · '+pedraRooms[i]+'</b>　'+(a.length?a.map(v=>v.key+' · '+v.label).join('　'):
-    i===9&&b?'Carcereiro　'+['','I','II','III'][b.phase]+'　'+Math.max(0,Math.ceil(b.hp/b.maxHp*100))+'%':'Onda '+Math.min(pedraWaves[i].length,X.wave||1)+' / '+pedraWaves[i].length));
-  write('#pedraMap','Pedra Negra　'+S.rooms+'/10'+pedraMini()+(X.key?'Chave da arena':'')+
-    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>');
 }
 if(expedicao){
   AI.pedra=pedraFoe;

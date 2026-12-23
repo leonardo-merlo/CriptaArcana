@@ -7,9 +7,9 @@ Prévia para um a quatro jogadores no mesmo computador. Requer conexão para car
 ## Como jogar
 
 - WASD move, mouse mira, clique ataca, botão direito defende e Espaço esquiva.
-- Z alterna espada com escudo, adagas duplas e cajado. X gira a seleção de três dos cinco poderes da arma. As recargas ficam nas teclas Q, E e R. Tab abre e fecha a ficha com as descrições.
+- Z alterna espada com escudo, adagas duplas e cajado. X gira a seleção de três dos cinco poderes da arma. As recargas ficam nas teclas Q, E e R. A partida abre na tela de escolha de personagem, arma e dificuldade. Esc ou Tab abre a pausa, com poderes, lendários, vagas e ajustes de volume.
 - Depois de vencer, siga as opções F, V, B ou C no alto. T interage quando houver uma escolha. M liga ou desliga a música, N silencia tudo, L alterna a resolução de renderização e Esc pausa.
-- Com manete, o botão A ou Start entra na partida. Analógico esquerdo move, direito mira, RT ataca, LT defende, A esquiva, X, Y e B lançam poderes. No direcional, esquerda e direita trocam a arma, cima gira os poderes e baixo escolhe o caminho, confirmado com Y.
+- Com manete, o botão A ou Start entra na partida. Analógico esquerdo move, direito mira, RT ataca, LT defende, A esquiva, X, Y e B lançam poderes. No direcional, esquerda e direita trocam a arma, cima gira os poderes e baixo escolhe o caminho, confirmado com Y. Start abre a pausa. No menu, cada manete muda a própria carta.
 - Quem cai pode ser socorrido por outro jogador parado ao lado por 2,5 s e também levanta ao fim da sala. A derrota só vem quando todos caem.
 - No Fácil, o dano aparece no piso antes de atingir. No Normal e no Difícil, a pista é o gesto e o som. Contra o Carcereiro, saia da faixa de investida, passe para trás da corrente e atravesse os anéis com esquiva. A onda final atravessa parte da defesa.
 
@@ -66,7 +66,7 @@ Amostras pequenas. O jogador automático também foi corrigido durante a rodada 
 ## Testes e limites
 
 - Gerar com node build.mjs. Rodar node tests/masmorra.cjs e python tests/expedicao.py. Este último usa Chrome e Playwright disponíveis no ambiente. THREE_MODULE pode indicar uma cópia local de Three.js 0.169.0. Em terminal Windows, usar PYTHONUTF8=1 para imprimir os símbolos.
-- O teste visual usa invulnerabilidade, limpa ondas pelo mecanismo de testes, ajusta a vida do chefe e verifica troca de arma, ficha, ataques, progressão, saída, derrota, reinício e começo da campanha. Não mede dificuldade.
+- O teste visual usa invulnerabilidade, limpa ondas pelo mecanismo de testes, ajusta a vida do chefe e verifica troca de arma, pausa, ataques, progressão, saída, derrota, reinício e começo da campanha. Não mede dificuldade.
 - Com PARTIDA=1, o teste alternativo usa a entrada de jogador automatizado, sem modificar vida, dano ou recargas. Uma vitória com espada nas dez salas levou 212,6 segundos simulados, 67 abates e 51 de vida restante. Uma amostra não demonstra equilíbrio para as três armas. O tempo ficou abaixo da meta de 15 a 20 minutos. A IA mira automaticamente e escolhe rotas sem tempo de leitura.
 - A medição de quadros da v1 deu 34,9 em G, G, H e 39,4 na Portaria. A comparação com a v3 está acima.
 - Próxima revisão com Leo • fidelidade dos modelos, leitura do combate em movimento, áudio, duração manual e dificuldade por arma. A planta da prévia é fixa. Geração por semente, retomada e cooperação desta versão ficam pendentes para integração à campanha.

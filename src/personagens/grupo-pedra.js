@@ -2,7 +2,7 @@
 // Recarga, página de poderes e defesas são de cada jogador. Lendários, ouro e mapa são do grupo.
 const PEDRA_CORES=[0x5aa0ff,0xb585ff,0x6aff8a,0xffd04a],PEDRA_CSS=['#5aa0ff','#c39bff','#6aff8a','#ffd04a'];
 const PEDRA_PESSOAIS=['ready','page','lock','counter','copies','barrierUntil','wall'];
-const pedraEstado=()=>({ready:Array(15).fill(0),page:[0,0,0],lock:0,counter:0,copies:0,barrierUntil:0,wall:null});
+const pedraEstado=()=>({ready:Array(15).fill(0),page:pedraTypes.map(()=>0),lock:0,counter:0,copies:0,barrierUntil:0,wall:null});
 // X.ready, X.page e os demais apontam para o jogador em ação. Assim cada poder lê e grava no dono certo.
 function pedraPessoal(x){
   for(const k of PEDRA_PESSOAIS)Object.defineProperty(x,k,{enumerable:true,
@@ -20,15 +20,18 @@ function pedraVeste(p){
   p.color=PEDRA_CORES[p.slot];p.css=PEDRA_CSS[p.slot];
   for(const m of [p.ring,p.aimRing])m.material.color.setHex(p.color);
   p.light.color.setHex(p.color);p.light.visible=true;
-  if(!p.slot)return;
-  const pano=p.mesh.getObjectByName('scarf');if(!pano)return;
-  pano.traverse(m=>{
-    const cor=m.isMesh&&m.geometry.attributes.color;if(!cor)return;
-    m.geometry=m.geometry.clone();m.material=m.material.clone();m.material.color.setHex(0xffffff);
-    const c=new THREE.Color(p.color),a=m.geometry.attributes.color,n=new Float32Array(a.count*3);
-    for(let i=0;i<a.count;i++){const l=.25+1.1*Math.max(a.getX(i),a.getY(i),a.getZ(i));n.set([c.r*l,c.g*l,c.b*l],i*3);}
-    m.geometry.setAttribute('color',new THREE.BufferAttribute(n,3));
-  });
+  pedraTinge(p.mesh,p.slot);
+}
+// Vale também para a cópia de vitrine do menu. A geometria do pano já é só deste corpo.
+function pedraTinge(mesh,vaga){
+  const pano=mesh.getObjectByName('scarf');
+  if(!pano||mesh.userData.corpo||(pano.userData.vaga||0)===vaga)return;
+  const u=pano.userData,g=pano.geometry;u.vaga=vaga;u.cru??={cor:g.attributes.color,material:pano.material};
+  if(!vaga){g.setAttribute('color',u.cru.cor);pano.material=u.cru.material;return;}
+  pano.material=u.liso??=u.cru.material.clone();pano.material.color.setHex(0xffffff);
+  const c=new THREE.Color(PEDRA_CORES[vaga]),a=u.cru.cor,n=new Float32Array(a.count*3);
+  for(let i=0;i<a.count;i++){const l=.25+1.1*Math.max(a.getX(i),a.getY(i),a.getZ(i));n.set([c.r*l,c.g*l,c.b*l],i*3);}
+  g.setAttribute('color',new THREE.BufferAttribute(n,3));
 }
 // Quatro luzes juntas lavariam a cena: a soma fica perto da luz de um jogador só.
 function grupoLuzes(){for(const p of players)p.light.intensity=10/(.35+.65*players.length);}
@@ -63,7 +66,7 @@ function pedraTrocaControle(){
 }
 function pedraArma(p,passo){
   const j=pedraTypes.indexOf(p.weapon.type);
-  pedraVez(p,()=>equipWeapon(p,p.weapons[(j+passo+3)%3]));
+  pedraVez(p,()=>equipWeapon(p,p.weapons[(j+passo+pedraTypes.length)%pedraTypes.length]));
 }
 function pedraViraPagina(p){const j=pedraTypes.indexOf(p.weapon.type);p.pd.page[j]=(p.pd.page[j]+1)%5;}
 function pedraAge(acao){if(acao){pedraSom('interacao');acao.run();}}
@@ -72,7 +75,7 @@ function pedraManetes(){
   if(!X||S.mode!=='play')return;
   for(const k in padState){
     const st=padState[k],p=players.find(q=>q.input===+k),b=st.pressed;
-    if(!p){if((b.has(0)||b.has(9))&&pedraEntra(+k))b.clear();continue;}
+    if(!p){if(b.has(0)||b.has(9)){const n=pedraEntra(+k);if(n){pedraRelembra(n);b.clear();}}continue;}
     if(p.dead)continue;
     if(b.has(14))pedraArma(p,-1);
     if(b.has(15))pedraArma(p,1);
