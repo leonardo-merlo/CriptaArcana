@@ -36,4 +36,26 @@ with jogo(semente=3) as j:
     assert escolha > 1 and j('X.room') != 1, 'A manete escolhe o caminho'
     j('for(const p of players)derruba(p)'); j.passo(2.2)
     assert j('S.mode') == 'end', 'A derrota vem quando todos caem'
+
+# A ronda e a batida fecham as saídas na volta. Vencida a luta, a manete volta a escolher o caminho e a aceitar as opções.
+VENCE = "for(let k=0;k<60&&!pedraActions().some(a=>a.key==='F');k++){for(const e of enemies.slice())if(!e.dead)killEnemy(e);for(let i=0;i<20;i++)tick(.05);}"
+with jogo(semente=3) as j:
+    j.page.evaluate(MANETES)
+    def aperta(manete, botao):
+        for v in (1, 0):
+            j.page.evaluate(f'__aperta({manete},{botao},{v})'); j.passo(1/60)
+    j.limpar(1); aperta(0, 0)
+    for sala, evento in ((1, 'ronda'), (6, 'batida')):
+        j(f"X.feitos.delete('{evento}');X.ready.fill(0);X.lock=0;X.relics.add(2);players.forEach(p=>p.invuln=9999);pedraEnter({sala});for(let i=0;i<60;i++)tick(.05);")
+        presa = j("[X.feitos.has('%s'),enemies.length]" % evento)
+        aperta(0, 3)
+        assert presa[0] and presa[1] and j('X.room') == sala, f'{evento}: a saída fecha durante a luta {presa}'
+        j(VENCE)
+        opcoes = j('pedraActions().map(a=>a.key)')
+        assert 'F' in opcoes, f'{evento}: a saída abre depois da luta {opcoes}'
+        for _ in range(len(opcoes)):
+            if j("pedraActions()[Math.min(X.escolha||0,pedraActions().length-1)].key") == 'F': break
+            aperta(0, 13)
+        aperta(0, 3); j.passo(.2)
+        assert j('X.room') != sala, f'{evento}: a manete sai da sala'
 print('Grupo OK')
