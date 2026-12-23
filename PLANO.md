@@ -40,6 +40,8 @@
 | Arqueiro caído, Executor, couraça do Carcereiro e cachecol | Ajustados, avaliação pendente | `src/inimigos/quedas.js`, `gigantes-pedra.js`, `src/personagens/modelos.js` |
 | Menu e canto esquerdo | [Prévia](docs/referencias/menu-v2.html) enviada, aguarda resposta do Leo | `src/interface/expedicao.js` |
 
+**Elenco e armas** — Personagem e arma são escolhas independentes. Qualquer personagem usa qualquer arma, e o elenco passa de quatro (Toran, Lira, Kael, um orc e uma criatura sombria). O menu lista os dois a partir de registros, sem número fixo. A criação dos modelos corre em outra frente, em `estudos/novos-v1`.
+
 **Próxima ação** — Implementar o menu depois da resposta do Leo. Depois, nesta ordem:
 
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
