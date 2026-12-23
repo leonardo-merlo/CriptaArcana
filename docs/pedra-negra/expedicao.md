@@ -26,6 +26,26 @@ Prévia para um a quatro jogadores no mesmo computador. Requer conexão para car
 | Tribunal | Obtenha a chave, Lamento do Carcereiro e até 40 pontos de vida |
 | Arena | Três fases, 100 de ouro e saída em F após eliminar os reforços |
 
+## Eventos e segredos
+
+As ondas têm alternativas sorteadas a cada partida. Parte dos inimigos chega depois, por outro lado da sala. G aceita um risco ou compra algo e H examina o que estiver perto.
+
+| Local | O que acontece |
+|---|---|
+| Portaria | Na terceira onda, um vigia marcado dá o alarme em 14 s. Derrubá-lo antes evita dois reforços |
+| Galeria | Com cinco salas vencidas, uma ronda ocupa a ponte na volta |
+| Celas | A segunda cela guarda um baú e quatro Corrompidos |
+| Ossário | Três túmulos chamam esqueletos até alguém ficar ao lado e selar cada um |
+| Forja | A ferreira livre tempera a arma na mão, 12% de dano por vez, até duas vezes |
+| Capela | Provação de três ondas, com 20 de vida máxima de prêmio |
+| Mercado | Frasco de cura à venda. Quem volta com o Pacto da Viúva encontra uma batida da Ordem |
+| Cofre | Três baús extras, cada um com guarda maior. A porta redonda pede cinco selos |
+| Tribunal | O Executor não se fere enquanto um Necromante sustentar o elo |
+
+Os selos ficam na Portaria, Celas, Ossário, Forja e Capela. Um brilho dourado curto denuncia o lugar depois da luta. A porta do Cofre dá 100 de ouro, vida cheia, 20 de vida máxima e 10% de dano.
+
+O jogador automático que aceita tudo venceu em 401 a 565 s no Normal, contra 329 s na única vitória da versão anterior. Ele não lê, não hesita e anda direto, então o tempo de uma pessoa precisa ser medido. No Normal venceu 2 de 10 partidas completas, contra 1 de 10 no caminho antigo. Espada e martelo caíram cedo, na Forja, quando aceitaram as lutas opcionais antes dela.
+
 ## Comparação na câmera de jogo
 
 Capturas locais do Chrome em 1280 × 720, zoom padrão. O teste acelera o relógio e retira o título temporário para mostrar a cena. Miniaturas das pranchas à esquerda e da execução à direita.

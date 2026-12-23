@@ -27,7 +27,7 @@ class Jogo:
     def limpar(self, sala=0):
         """Sala vazia e concluída, herói no centro, sem ondas nem título."""
         self(f'''for(const e of enemies){{clearTechnique(e);scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}}
-          enemies.length=0;X.cleared=new Set([0,1,2,3,4,5,6,7,8,9]);X.ready.fill(0);X.lock=0;pedraEnter({sala});
+          enemies.length=0;X.cleared=new Set([0,1,2,3,4,5,6,7,8,9]);X.ready.fill(0);X.lock=0;X.feitos.add('ronda').add('batida');pedraEnter({sala});
           players[0].invuln=9999;players[0].mana=100;''')
         self.passo(.5)
         self.page.evaluate("document.querySelector('#banner')?.classList.remove('go')")

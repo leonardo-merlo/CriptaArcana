@@ -30,17 +30,19 @@ Object.assign(pedraReceitas,{
     k.pulsa(19,.55).rui(.8,1.1,{de:180,ate:720,q:.8,filtro:'lowpass',at:.14});k.rui(.62,.42,{de:900,ate:3600,q:1.1,at:.3});
     k.graos(16,.7,em=>k.modos(1700+2100*k.sorte(),'vidro',.08,.09,{em}),1);k.ton(70,.62,.45,{ate:48,at:.08});
   }],
-  // Arco: corda tensionada, assobio e nota de sino
+  // Arco: madeira que range de leve, corda que bate e flecha que corta o ar. O sopro sobe rápido, passa e cai junto com a distância.
   'arco-tensao':[.4,.46,{v:3,pri:1},k=>{
-    k.graos(9,.24,(em,f)=>k.rui(.014,.36+.3*f,{de:900+900*f,q:5,em}),1);k.ton(165,.26,.2,{ate:262,at:.16,tipo:'triangle'});
+    k.rui(.3,1,{de:420,ate:900,q:3,at:.2});k.graos(4,.24,(em,f)=>k.rui(.02,.6+.4*f,{de:620+380*f,q:7,em}),1);
   }],
-  'arco-solta':[.72,.58,{v:3,pri:2,min:.05,eco:.36},k=>{
-    k.rui(.014,.8,{de:2600,q:.8});k.ton(196,.2,.6,{ate:174,tipo:'triangle',vib:.03,vibHz:38});k.ton(392,.13,.28,{ate:349,tipo:'triangle'});
-    k.rui(.3,.42,{de:4200,ate:1500,q:5,at:.02,em:.012});k.ton(1760,.24,.07,{ate:1175,em:.012,at:.02});
-    k.modos([1175,1319,1568][Math.floor(k.sorte()*3)],'sino',.55,.13,{em:.02,at:.004});
+  'arco-solta':[.6,.58,{v:4,pri:2,min:.05,eco:.2},k=>{
+    const v=.9+.2*k.sorte();
+    k.rui(.012,.5,{de:1500,q:.7});k.ton(150,.1,.5,{ate:96,tipo:'triangle',at:.002});k.ton(296,.07,.16,{ate:210,at:.002});
+    k.rui(.2,.95,{de:1500*v,ate:5200*v,q:1.1,at:.05,em:.006});
+    k.rui(.42,.7,{de:5000*v,ate:1300*v,q:1.5,at:.07,em:.06});
+    k.rui(.34,.22,{de:8200,ate:3600,q:.9,at:.05,em:.03});
   }],
   'arco-impacto':[.55,.46,{v:3,pri:2,min:.05,eco:.3},k=>{
-    k.rui(.016,.8,{de:3000,q:.8});k.baque(230,.09,.55,{ate:90});k.modos(1568,'sino',.42,.24);k.graos(4,.14,em=>k.modos(3100+1500*k.sorte(),'vidro',.07,.08,{em:.02+em}));
+    k.rui(.014,.9,{de:2200,q:.7});k.baque(190,.1,.45,{ate:78});k.rui(.07,.5,{de:900,ate:300,filtro:'lowpass'});k.modos(620,'osso',.09,.22,{em:.004});
   }],
   'arco-estrela':[.6,.3,{v:3,pri:2,min:.06,eco:.42},k=>{
     k.rui(.11,.4,{de:6400,ate:1900,q:3,at:.05});k.modos([1175,1397,1760][Math.floor(k.sorte()*3)],'sino',.44,.26,{em:.09});k.baque(170,.07,.3,{ate:80,em:.09});

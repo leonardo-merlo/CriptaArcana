@@ -304,8 +304,8 @@ const pedraReceitas={
     k.ton(236,.6,.07,{ate:410,at:.4,tipo:'triangle'});
   }],
   'arco-solta':[.36,0.518,{v:2,pri:3,min:.05},k=>{
-    k.rui(.012,.75,{de:2300,q:.8});k.ton(262,.19,.65,{ate:188,tipo:'triangle',vib:.05,vibHz:43});k.ton(524,.11,.22,{ate:390});
-    k.rui(.14,.45,{de:1900,ate:5400,q:2,at:.03,em:.012});
+    k.rui(.012,.55,{de:1700,q:.7});k.ton(168,.1,.5,{ate:108,tipo:'triangle'});
+    k.rui(.13,.75,{de:1400,ate:4700,q:1.2,at:.04,em:.006});k.rui(.28,.55,{de:4400,ate:1300,q:1.6,at:.05,em:.05});
   }],
   'osso-ataque':[.42,0.769,{v:2,pri:2,min:.07},k=>{
     k.graos(6,.16,em=>k.modos(620+800*k.sorte(),'osso',.04,.38,{em}),1);k.rui(.2,.6,{de:700,ate:2500,q:1.5,at:.07,em:.08});

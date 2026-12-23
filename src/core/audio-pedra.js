@@ -10,7 +10,7 @@ const pedraVozes=20;
 function pedraVolumes(){
   const r=pedraRig;if(!r)return;
   const t=r.ctx.currentTime,v=(g,x)=>g.gain.setTargetAtTime(x,t,.08);
-  v(r.efeitos,1.15*pedraAjustes.efeitos/.9);v(r.musica,.4*pedraAjustes.musica/.7);
+  v(r.efeitos,1.15*pedraAjustes.efeitos/.9);v(r.musica,.34*pedraAjustes.musica/.7);
   v(r.ambiente,pedraAjustes.ambiente/.8*(pedraAjustes.musica?1:1.35));
 }
 // Desliga e religa a música sem perder o volume escolhido.
@@ -37,7 +37,7 @@ function pedraMontaRig(ctx){
   const geral=no(1,abafa);abafa.connect(chao).connect(comp);
   const sala=ctx.createConvolver();sala.buffer=pedraEcoSala(ctx.sampleRate);sala.connect(no(.75,geral));
   const eco=no(1,sala),cede=no(1,geral),cedeAmb=no(1,geral);
-  const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15*pedraAjustes.efeitos/.9,geral),musica:no(.4*pedraAjustes.musica/.7,cede),ambiente:no(pedraAjustes.ambiente/.8,cedeAmb),
+  const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15*pedraAjustes.efeitos/.9,geral),musica:no(.34*pedraAjustes.musica/.7,cede),ambiente:no(pedraAjustes.ambiente/.8,cedeAmb),
     vozes:[],ultimo:{},cache:{},sorte:pedraSorte(97),trilha:null,calado:false,baixo:false};
   r.musica.connect(no(.3,eco));
   return r;

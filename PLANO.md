@@ -35,6 +35,8 @@
 |---|---|---|
 | Fácil, Normal e Difícil. Marca no chão só no Fácil | Implementado, com escolha no menu e lembrança no navegador | `src/config/nivel-pedra.js` |
 | Chefes com golpe atrasado, finta, sequência e virada contra quem fica nas costas | Implementado e medido nos três níveis | `src/inimigos/sentinelas.js` |
+| Eventos, lutas opcionais, reforços e cinco selos secretos nas dez salas | Implementado e testado, sem avaliação do Leo | `src/mapas/eventos-pedra.js`, `segredos-pedra.js`, `expedicao.js` · [detalhes](docs/pedra-negra/expedicao.md) |
+| Música refeita a pedido do Leo em 23/12: um manto, um grave, um pulso e uma melodia com pausas. Flecha com corda seca e ar cortado | Implementado e medido, sem validação de ouvido | `src/core/audio-musica.js`, `audio-armas-novas.js` |
 | Música por sala, opcional (M), goteiras no lugar onde caem, novo disparo do grimório | Implementado, sem validação de ouvido | `src/core/audio-musica.js`, `audio-pedra.js`, `audio-receitas.js` |
 | Dois a quatro jogadores com manetes no mesmo PC | Implementado, testado com manetes simuladas | `src/personagens/grupo-pedra.js` |
 | Arqueiro caído, Executor, couraça do Carcereiro e cachecol | Ajustados, avaliação pendente | `src/inimigos/quedas.js`, `gigantes-pedra.js`, `src/personagens/modelos.js` |
@@ -46,7 +48,7 @@
 
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
 2. Criar um sinal visual da proteção curta após levar um golpe.
-3. Dar mais conteúdo às salas para aproximar a duração da meta de 15 a 20 minutos.
+3. Ouvir com Leo a música mais calma e o novo som da flecha, e jogar as salas com eventos e segredos.
 4. Decidir com Leo a integração à campanha, que exige semente e retomada.
 
 ## Entrega 1 em sessões curtas

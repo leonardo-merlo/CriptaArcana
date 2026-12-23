@@ -98,8 +98,11 @@ with sync_playwright() as api:
     key('t')
     key('v')
     clear('Cofre')
+    # Na volta, a batida no Mercado e a ronda na Galeria fecham as passagens até a vitória.
     key('f')
+    clear('Mercado')
     key('f')
+    clear('Galeria')
     key('f')
     clear('Celas')
     key('t')
