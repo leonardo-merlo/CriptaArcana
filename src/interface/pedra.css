@@ -5,6 +5,7 @@
 .expedicao #banner{top:15%;font-size:clamp(20px,3vw,44px);pointer-events:none}
 .expedicao #banner small{font-size:16px}
 .expedicao #banner.go{animation-duration:1.5s}
+.expedicao #banner.evento{top:auto;bottom:calc(150px*var(--pk));font-size:clamp(17px,2.1vw,30px)}.expedicao #banner.evento.go{animation-duration:3.2s}
 .expedicao #bossbox{top:calc(76px*var(--pk));width:min(380px,48vw)}
 .expedicao #bossbox .bn{display:none}
 #pedraBar,#pedraRoute,#pedraMap,#pm{font:700 14px/1.4 Nunito,sans-serif;color:#f3e9dc}
@@ -29,7 +30,7 @@
 .hj.fraco .vida{box-shadow:0 0 12px #ff5a48}.hj.caido{filter:saturate(.25) brightness(.8)}
 .hj.peq{gap:10px}.peq .face{width:76px;height:76px}.peq .meio{width:auto;flex:1}.peq .pods{gap:9px}.peq .pod{width:52px;height:52px}.peq .b.vida{height:16px}.peq .b span{line-height:12px}
 #pedraRoute{position:absolute;top:calc(16px*var(--pk));left:50%;transform:translateX(-50%) scale(var(--pk));transform-origin:50% 0;width:max-content;max-width:900px;text-align:center;font-size:16px;padding:2px 60px 10px;text-shadow:0 2px 6px #000,0 0 3px #000;background:radial-gradient(closest-side,rgba(6,10,22,.82),rgba(6,10,22,.55) 60%,transparent)}
-#pedraRoute b{display:block;font:800 21px/1.3 Cinzel,serif;color:#ffe2a0}#pedraRoute em{font-style:normal}#pedraRoute em.vez{color:#ffe2a0;border-bottom:2px solid #ffd77a}#pedraRoute small{display:block;font-weight:400;font-size:13px}
+#pedraRoute b{display:block;font:800 21px/1.3 Cinzel,serif;color:#ffe2a0}#pedraRoute em{font-style:normal;white-space:nowrap}#pedraRoute em.vez{color:#ffe2a0;border-bottom:2px solid #ffd77a}#pedraRoute small{display:block;font-weight:400;font-size:13px}
 #pedraMap{position:absolute;right:calc(16px*var(--pk));top:calc(16px*var(--pk));transform:scale(var(--pk));transform-origin:100% 0;padding:12px 14px;border-radius:12px;background:rgba(10,17,34,.82);border:1px solid rgba(201,162,74,.5)}
 #pedraMap b{font:800 15px Cinzel,serif;color:#ffe2a0}#pedraMap svg{margin:6px 0}#pedraMap small{display:block;font-weight:400;font-size:13px;color:#e8cf98}
 

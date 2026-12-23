@@ -16,7 +16,7 @@ const pedraSorteiaOndas=()=>pedraWaves.map(sala=>sala.map(v=>Array.isArray(v)?v[
 let X;
 function startPedra(){
   const p=players[0];P=p;p.pd=pedraEstado();
-  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),decor:new THREE.Group()});
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),feitos:new Set(),luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
@@ -43,6 +43,7 @@ function pedraEnter(i){
   banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
+  pedraEventoEntra(i);
 }
 // Piso que se alcança andando desde a entrada. Vãos entre um móvel e a parede ficam de fora.
 const PEDRA_PASSO=.25;
@@ -78,6 +79,20 @@ function pedraReforco(nomes){
   pedraSom('chaves',{x:vagas[0][0][0],z:vagas[0][0][1],vol:.7});
   return nomes.map((type,j)=>{const [x,z]=vagas[j%vagas.length][0];return spawnEnemy(type,x,z);});
 }
+// Põe uma onda em campo e devolve quem entrou.
+function pedraOnda(onda){
+  const i=X.room,[frente,resto]=onda.split(' + '),nomes=frente.split(' ');
+  X.resto=resto?.split(' ')||null;X.restoT=9;X.wait=1.2;
+  // No Difícil cada onda ganha um inimigo, menos na luta com o Carcereiro.
+  if(pedraNivel().extra&&i!==9)nomes.push(nomes.includes('mago')?'preso':X.wave%2?'osso':'pr_besteiro');
+  return nomes.map((type,j)=>{
+    const e=spawnEnemy(type,[0,-1,1,0][j]*(i===1?2.6:6),[-6,-4,-4,-2][j]);
+    if(type==='chaves')X.boss=e;
+    if(type==='carrasco')e.elite=true;
+    if(i===8||i===9)e.atk+=.35*j;
+    return e;
+  });
+}
 function pedraReward(n){
   if(X.relics.has(n))return;
   X.relics.add(n);banner(pedraRelics[n],'Lendário · efeito equipado');pedraSom('lendario');
@@ -97,34 +112,24 @@ function pedraTick(dt){
   }
   for(const p of players)if(p.barrier>0&&S.time>p.pd.barrierUntil)p.barrier=0;
   if(i===1)for(const a of [...players,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
-  for(const g of X.gates)if(i===9?X.boss?.phase>=2:X.saved){
+  for(const g of X.gates)if(i===9?X.boss?.phase>=2:g.position.x>0?X.feitos.has('cela'):X.saved){
     if(!g.position.y)pedraSom('grade',{x:g.position.x,z:g.position.z});
     g.position.y=Math.min(3.5,g.position.y+dt*4);
   }
   for(const p of players)pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
-  if(X.cleared.has(i))return;
+  pedraEventoTick(dt);
   if(X.resto&&((X.restoT-=dt)<=0||enemies.filter(e=>!e.dead).length<2)){pedraReforco(X.resto);X.resto=null;}
-  if(enemies.length||(X.wait-=dt)>0)return;
+  if(X.luta){if(!X.resto)pedraLutaTick(dt);return;}
+  if(X.cleared.has(i)||X.resto||enemies.length||pedraEventoPrende()||(X.wait-=dt)>0)return;
   const wave=X.ondas[i][X.wave++];
-  if(wave){
-    const [frente,resto]=wave.split(' + '),nomes=frente.split(' ');
-    X.resto=resto?.split(' ')||null;X.restoT=9;
-    // No Difícil cada onda ganha um inimigo, menos na luta com o Carcereiro.
-    if(pedraNivel().extra&&i!==9)nomes.push(nomes.includes('mago')?'preso':X.wave%2?'osso':'pr_besteiro');
-    nomes.forEach((type,j)=>{
-      const e=spawnEnemy(type,[0,-1,1,0][j]*(i===1?2.6:6),[-6,-4,-4,-2][j]);
-      if(type==='chaves')X.boss=e;
-      if(type==='carrasco')e.elite=true;
-      if(i===8||i===9)e.atk+=.35*j;
-    });
-    X.wait=1.2;
-  }else{
+  if(wave)pedraEventoOnda(i,X.wave,pedraOnda(wave));
+  else{
     X.cleared.add(i);S.rooms=X.cleared.size;
     // Fôlego depois do combate. Recompensa quem segue sem apagar os erros da sala anterior.
     for(const p of players)if(p.dead)revive(p,.35);
-    if(i!==9)for(const p of players)if(p.hp<p.maxHp){const cura=Math.min(pedraNivel().cura,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');emit(p.pos.x,.4,p.pos.z,0x7dffc0,14,{speed:1,up:2.6,life:.7,grav:-1,size:.4,spread:1});}
+    if(i!==9)pedraCura(pedraNivel().cura);
     if(i===8){for(const p of players)p.hp=Math.min(p.maxHp,p.hp+40);X.key=true;pedraReward(0);}
-    if(i===7)pedraReward(2);
+    if(i===7){pedraReward(2);pedraCura(25);}
     if(i===3)pedraReward(1);
     if(i===4)pedraReward(4);
     if(i===9){
@@ -145,17 +150,18 @@ function pedraTraps(dt){
 }
 function pedraActions(){
   const i=X.room,actions=[];
-  if(!X.cleared.has(i))return actions;
+  if(!X.cleared.has(i)||X.luta||X.resto)return actions;
   const add=(key,label,run)=>actions.push({key,label,run});
   if(i===9){add('F','Sair da prisão',()=>endGame(true));return actions;}
   if(i===2&&!X.saved&&!X.refused)add('T','Libertar ferreira · alarme',()=>{
-    X.saved=true;X.smith.visible=false;X.cleared.delete(2);spawnEnemy('pr_guarda',-5,-5);spawnEnemy('pr_besteiro',5,-5);
-    banner('Alarme','A fileira sul da Forja será desativada');
+    X.saved=true;X.smith.visible=false;
+    pedraLuta('Alarme','A fileira sul da Forja será desativada',['pr_guarda pr_besteiro'],()=>pedraAviso('Ferreira livre','Procure por ela na Forja'));
   });
   if(i===5&&!X.rest)add('T','Descansar',()=>{X.rest=true;for(const p of players)p.hp=p.maxHp;pedraSom('fonte',{x:0,z:0});ringFx(0,0,0x70fadc,5);});
   if(i===6&&!X.relics.has(3))add('T','Último Juramento · 20 ouro',()=>{
     if(S.gold>=20){S.gold-=20;pedraSom('moeda');pedraReward(3);}else banner('Ouro insuficiente','Volte após o próximo combate');
   });
+  pedraEventoAcoes(i,add);
   pedraPaths[i].forEach((dest,j)=>{
     if(dest===9&&!X.key)return;
     add('FVBC'[j],dest===7&&!X.seen.has(7)?'Investigar fresta':(dest+1)+' '+pedraRooms[dest],()=>{

@@ -31,7 +31,7 @@ function updSay(dt) {
 function banner(title, small = '') {
   const b = $('#banner'); b.textContent = title;
   if (small) { const s = document.createElement('small'); s.textContent = small; b.appendChild(s); }
-  b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+  b.classList.remove('go', 'evento'); void b.offsetWidth; b.classList.add('go');
 }
 function hint(key, text) { if (S.hints[key]) return; S.hints[key] = true; say(text, 4.2); }
 const shake = a => { S.shake = Math.max(S.shake, a); };

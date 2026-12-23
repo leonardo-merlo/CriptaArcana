@@ -626,7 +626,8 @@ R=>{
   R.contorno([[0,-10],[14,-10],[14,6],[11,10],[0,10]],{norte:5,vaos:[-8,8].map(s=>({s,r:2.5,h:2})),arestas:{0:{vaos:[{s:-.5,r:1.5,h:1.5},{s:4.4,r:1.3,h:1.1}]}}});
   for(const s of [-1,1]){
     const x=s*8;
-    R.arco(x,-10.4,2.5,2,{esp:1.5,larg:.8});if(X.saved)pedraGrade(R,x,-10.45,2.45,2).position.y=3.5;else pedraGrade(R,x,-10.45,2.45,2);
+    R.arco(x,-10.4,2.5,2,{esp:1.5,larg:.8});{const g=pedraGrade(R,x,-10.45,2.45,2);if(s<0?X.saved:X.feitos.has('cela'))g.position.y=3.5;}
+    if(s>0){pedraEm(R.E,x-.2,0,-12.2,0,1.15,PM.bau);R.halo(x-.2,1.1,-11.9,2.4,0xffa030,.3);}
     pedraCaixa(R.P,0x56616f,x,-.2,-12.4,5.6,.2,4,0);R.muro([x-2.8,-13.9],[x+2.8,-13.9],{h:3.6,fora:[0,-1],capa:false,tom:.8});
     for(const k of [-1,1])R.muro([x+k*2.7,-11.2],[x+k*2.7,-14],{h:3.4,fora:[k,0],capa:false,sobra:0,tom:.8});
     R.E.loft(PC.palha,[[x+s*1.2,0,-12.3,1.1,.8],[x+s*1.2,.16,-12.3,.95,.65],[x+s*1.2,.24,-12.3,.4,.3]],9);
@@ -659,7 +660,7 @@ R=>{
   // Alavanca fora do corredor.
   R.bloco(10.9,.16,-1.4,2.2,.32,1.9);R.bloco(10.9,.5,-1.4,1.5,.42,1.25,0,1.12);pedraCaixa(R.E,PC.ferro,10.9,.7,-1.4,.95,.12,.5);pedraCaixa(R.E,PC.latao,10.9,.8,-1.4,.7,.06,.22,0);
   const al=pedraSolta(R,'alavanca',E=>{E.loft(PC.aco,[[0,0,0,.09,.09],[0,1.15,0,.07,.07]],6);E.oval(PC.rubro,0,1.25,0,.19,.19,.19,7);E.band(PC.latao,1.02,.1,.1,.08,0,0,6);},10.9,.78,-1.4);
-  let gira=X.saved?-.65:.65;R.fala(dt=>{gira+=((X.saved?-.65:.65)-gira)*Math.min(1,dt*7);al.rotation.z=gira;});
+  const solta=()=>X.saved||X.feitos.has('cela')?-.65:.65;let gira=solta();R.fala(dt=>{gira+=(solta()-gira)*Math.min(1,dt*7);al.rotation.z=gira;});
   R.obs(10.9,-1.4,1.05);R.obs(0,-9.4,.8);R.obs(4.3,-8.9,.75);R.obs(-4.3,-8.9,.75);
   pedraMadeirame(R,-12.4,-7.6,.3,1.1,PM.barril);pedraMadeirame(R,-10.8,-1.2,Math.PI/2-.2,1,E=>PM.banco(E,2.4));pedraMadeirame(R,12.4,-7.9,.2,1.15,PM.caixote);
   pedraMadeirame(R,-11.6,6,0,1,PM.barril);pedraMadeirame(R,-10.4,6.9,.4,.8,PM.barril);

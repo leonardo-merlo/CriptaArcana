@@ -15,7 +15,7 @@ function hitWithWeapon(pl, e, dmg, opts = {}) {
   if (e.dead || e.spawnT > 0) return;
   if (e.inv>0) { guardBlock(e); return; }
   dmg *= 1+resonance(pl.extraRunes || 0);
-  if (expedicao) dmg *= pedraElenco.dano(pl, e);
+  if (expedicao) dmg *= pedraElenco.dano(pl, e) * pedraGanho(pl);
   const chilled=e.st.chill>0, opening=e.hp>=e.maxHp, finisher=e.hp<e.maxHp*.35;
   const W = opts.from?.weaponCrit || weaponOf(pl), runeCrit = hasMod(pl,'critico');
   const critical = Math.random() < W.crit + (runeCrit ? 0.10 : 0) || (runeCrit && e.markT > 0 && hasSyn(pl,'pontoFraco'));
