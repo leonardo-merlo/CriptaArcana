@@ -76,4 +76,18 @@ with jogo() as j:
     pagina.click('#pm [data-c="1"][data-d="1"]'); assert 'Confirmar' not in botoes()[0], 'Mexer em outra coisa desiste'
     pagina.click('#pm [data-a=nova]'); pagina.click('#pm [data-a=nova]')
     assert j('[S.mode,X.room,X.retoma]') == ['play', 0, None]
+
+# Menu inicial: leva à prisão, mostra onde ela parou e recebe quem volta. A campanha segue logo abaixo.
+with jogo('') as j:
+    pagina = j.page
+    espera = lambda: pagina.wait_for_function('window.__pronto===true', timeout=90000)
+    textos = lambda: pagina.locator('#menu .title-menu button').all_inner_texts()
+    assert 'Expedição' in textos()[0] and textos()[1] == 'Jogar campanha', textos()
+    assert pagina.evaluate("localStorage.getItem('%s')" % CHAVE) is None, 'O menu não cria partida'
+    pagina.click('#prisao'); pagina.wait_for_url('**/index.html?sala&expedicao', wait_until='commit'); espera()
+    j("players[0].invuln=9999;X.cleared.add(0);pedraEnter(1);pedraMenuAbre()")
+    pagina.click('#pm [data-a=sai]'); pagina.wait_for_url(lambda u: 'sala' not in u, wait_until='commit'); espera()
+    assert 'Continuar em Galeria · 1 sala vencida' in textos()[0], textos()
+    pagina.click('#prisao'); pagina.wait_for_url('**/index.html?sala&expedicao', wait_until='commit'); espera()
+    assert j('X.room') == 1, 'Volta para a sala guardada'
 print('Retomada OK')

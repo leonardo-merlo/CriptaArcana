@@ -283,6 +283,18 @@ kbd{font:800 12px Nunito,sans-serif;background:#2a1f30;border:1px solid #5d4a2e;
 #pm .it{width:78px;text-align:center;font-size:12px;line-height:1.2}#pm .it span{display:block;width:62px;height:62px;margin:0 auto 5px;border-radius:12px;overflow:hidden;border:2px solid var(--pc,#41557f);background:#1a2a50}#pm .it img{display:block;width:100%;height:100%}
 #pm .pm-nivel{position:absolute;right:44px;top:484px;width:330px}
 @media(prefers-reduced-motion:reduce){.pod{animation:none}}
+
+/* ---------- menu inicial, no mesmo desenho do menu da expedição ---------- */
+#menu:has(.title-menu:not([hidden])){background:radial-gradient(ellipse at 50% 52%,rgba(24,46,92,.5),rgba(6,10,22,.93))}
+.title-menu h1{color:#ffe2a0;text-shadow:0 4px 24px rgba(255,140,40,.35),0 3px 0 #000}
+.title-menu nav{width:min(380px,100%)}
+.title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
+.title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
+.title-menu nav .btn:hover{filter:brightness(1.18)}
+.title-menu #prisao{padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+.title-menu #prisao b{display:block;font:800 21px/1.25 Cinzel,serif}
+.title-menu #prisao small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+#menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -312,7 +324,7 @@ kbd{font:800 12px Nunito,sans-serif;background:#2a1f30;border:1px solid #5d4a2e;
 </div>
 <div id="fade"></div>
 <div id="menu" class="scr hide"><div class="mbox">
-<section data-screen="home" class="title-menu"><h1>Cripta Arcana</h1><nav aria-label="Menu principal"><button class="btn" data-page="setup">Jogar campanha</button><button class="btn alt" id="sanctB">Santuário</button><button class="btn alt" data-page="controls">Controles</button><button class="btn alt" data-page="exit">Sair do jogo</button></nav></section>
+<section data-screen="home" class="title-menu"><h1>Cripta Arcana</h1><nav aria-label="Menu principal"><button class="btn" id="prisao"><b>Prisão de Pedra Negra</b><small>Expedição de um a quatro jogadores</small></button><button class="btn alt" data-page="setup">Jogar campanha</button><button class="btn alt" id="sanctB">Santuário</button><button class="btn alt" data-page="controls">Controles</button><button class="btn alt" data-page="exit">Sair do jogo</button></nav></section>
 <section data-screen="setup" hidden><h1>Preparar partida</h1>
 <div class="rsel"><span>Dificuldade</span><div class="row" id="diffs"></div></div><p class="diffd" id="diffD"></p>
 <div class="rsel"><span>Capítulo</span><div class="row" id="rooms"></div></div>
@@ -25906,7 +25918,7 @@ function pedraSegredoAcoes(i,add){
 const PEDRA_SALVO='cripta-arcana-expedicao',PEDRA_SALVO_VERSAO=1;
 const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest'];
 // O laboratório monta salas de estudo e nunca grava.
-const pedraSalvaLigado=()=>expedicao&&!document.body.classList.contains('lab-mode');
+const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab();
 let pedraSalvoAntes='';
 function pedraSalva(calma){
   if(!pedraSalvaLigado()||!X||X.inicio||S.mode==='end')return;
@@ -25928,9 +25940,9 @@ function pedraSalvaTick(dt){
   X.salvaT=1;
   if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead))pedraSalva(true);
 }
-// Devolve a partida guardada ou null. O que não dá para ler vai para uma cópia, sem ser jogado fora.
+// Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
 function pedraLeSalvo(){
-  if(!pedraSalvaLigado())return null;
+  if(pedraNoLab())return null;
   let texto=null;
   try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
   if(!texto)return null;
@@ -26170,6 +26182,15 @@ if(expedicao){
   });
 }
 
+/* ---------- a Prisão de Pedra Negra no menu inicial ---------- */
+// Primeiro passo da união: o menu leva à expedição e ela volta para cá. Para desfazer, tire este arquivo de ordem.json e o botão #prisao da página.
+{
+  const salva=pedraLeSalvo(),n=salva?.cleared.length;
+  if(n)$('#prisao small').textContent='Continuar em '+pedraRooms[salva.sala]+' · '+n+(n>1?' salas vencidas':' sala vencida');
+  $('#prisao').onclick=()=>location.assign(location.pathname+'?sala&expedicao');
+}
+// Quem volta pela seta do navegador encontra a página congelada, com o texto antigo.
+if(!salaTeste)addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 // Registro do Martelo Rúnico e do Arco Lunar. Os poderes usam os números 20 a 29:
 // 15 a 19 continuam sendo os lendários.
 if(expedicao){

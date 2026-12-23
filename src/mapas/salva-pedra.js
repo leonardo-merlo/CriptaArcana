@@ -5,7 +5,7 @@
 const PEDRA_SALVO='cripta-arcana-expedicao',PEDRA_SALVO_VERSAO=1;
 const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest'];
 // O laboratório monta salas de estudo e nunca grava.
-const pedraSalvaLigado=()=>expedicao&&!document.body.classList.contains('lab-mode');
+const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab();
 let pedraSalvoAntes='';
 function pedraSalva(calma){
   if(!pedraSalvaLigado()||!X||X.inicio||S.mode==='end')return;
@@ -27,9 +27,9 @@ function pedraSalvaTick(dt){
   X.salvaT=1;
   if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead))pedraSalva(true);
 }
-// Devolve a partida guardada ou null. O que não dá para ler vai para uma cópia, sem ser jogado fora.
+// Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
 function pedraLeSalvo(){
-  if(!pedraSalvaLigado())return null;
+  if(pedraNoLab())return null;
   let texto=null;
   try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
   if(!texto)return null;

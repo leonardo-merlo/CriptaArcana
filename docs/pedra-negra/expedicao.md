@@ -2,7 +2,7 @@
 
 [Abrir a expedição](../../expedicao.html) · [Guia aprovado](../referencias/guia-v1.html) · [Sala de testes independente](../../pedra-negra.html)
 
-Prévia para um a quatro jogadores no mesmo computador. Requer conexão para carregar Three.js e fontes. A campanha fica em index.html sem parâmetros. A expedição se salva sozinha neste navegador, em chave própria, e pode ser continuada. Cair ou escapar apaga a partida. O progresso da campanha não é lido nem alterado.
+Prévia para um a quatro jogadores no mesmo computador. Requer conexão para carregar Three.js e fontes. Abra pelo botão Prisão de Pedra Negra do `index.html` ou direto por `expedicao.html`. A campanha fica no mesmo menu. A expedição se salva sozinha neste navegador, em chave própria, e pode ser continuada. Cair ou escapar apaga a partida. O progresso da campanha não é lido nem alterado.
 
 ## Como jogar
 

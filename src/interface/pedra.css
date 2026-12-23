@@ -79,3 +79,15 @@
 #pm .it{width:78px;text-align:center;font-size:12px;line-height:1.2}#pm .it span{display:block;width:62px;height:62px;margin:0 auto 5px;border-radius:12px;overflow:hidden;border:2px solid var(--pc,#41557f);background:#1a2a50}#pm .it img{display:block;width:100%;height:100%}
 #pm .pm-nivel{position:absolute;right:44px;top:484px;width:330px}
 @media(prefers-reduced-motion:reduce){.pod{animation:none}}
+
+/* ---------- menu inicial, no mesmo desenho do menu da expedição ---------- */
+#menu:has(.title-menu:not([hidden])){background:radial-gradient(ellipse at 50% 52%,rgba(24,46,92,.5),rgba(6,10,22,.93))}
+.title-menu h1{color:#ffe2a0;text-shadow:0 4px 24px rgba(255,140,40,.35),0 3px 0 #000}
+.title-menu nav{width:min(380px,100%)}
+.title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
+.title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
+.title-menu nav .btn:hover{filter:brightness(1.18)}
+.title-menu #prisao{padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+.title-menu #prisao b{display:block;font:800 21px/1.25 Cinzel,serif}
+.title-menu #prisao small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+#menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}

@@ -90,6 +90,7 @@
   "mapas/segredos-pedra.js",
   "mapas/salva-pedra.js",
   "mapas/expedicao.js",
+  "interface/menu-inicial.js",
   "itens/arsenal-novo.js",
   "core/loop.js"
 ]

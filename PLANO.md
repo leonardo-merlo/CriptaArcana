@@ -70,9 +70,30 @@
 |---|---|---|
 | 1 | Semente própria da partida | Pronta em 23/12/2026 |
 | 2 | Salvar e continuar a expedição, em chave separada da campanha | Pronta em 23/12/2026 |
-| 3 | O que aparece ao abrir o `index.html` | Espera a escolha do Leo entre as opções apresentadas |
+| 3 | Menu do `index.html` com a Prisão de Pedra Negra em destaque e a campanha logo abaixo | Pronta em 23/12/2026 como primeiro passo. Escolha da coordenação, sem ok do Leo. Para desfazer, ver `src/interface/menu-inicial.js` |
 | 4 | Salas e caminhos que mudam a cada partida, com as peças já aprovadas | Depois da etapa 3 |
-| 5 | Vitória na expedição valer na campanha, com cópia do salvamento `cripta-arcana-v2` antes de qualquer mudança nele | Depois da etapa 3 |
+| 5 | Prisão nova dentro da campanha, com cópia do salvamento `cripta-arcana-v2` antes de qualquer mudança nele | Não começada. Levantamento abaixo |
+
+**O que falta para a prisão nova entrar na campanha**
+
+Antes dos mapas, quatro diferenças valem para todos:
+
+- **Armas e poderes** — a campanha usa Q, E e R de grimórios, com runas e níveis. A expedição usa cinco poderes por arma, em páginas. Decidir com Leo qual dos dois vale no jogo inteiro.
+- **Dificuldade** — a campanha tem cinco níveis e a expedição três, com escalas diferentes.
+- **Construção** — a campanha monta salas em grade com corredores. A expedição mostra uma sala por vez.
+- **Progresso** — ouro, vida, armas, aliados e Cristais de Alma da campanha não existem na expedição, e os lendários e selos da expedição não existem na campanha.
+
+| Capítulo | Mapa | O que falta |
+|---|---|---|
+| Prólogo | Templo do Véu | Ligar a saída à Portaria. Decidir se o visual atual fica |
+| 1 | Prisão | Trocar pela expedição. Levar para ela as falas, a história e os aliados que hoje passam pela prisão antiga, e ligar a vitória ao Carcereiro da campanha, que libera heróis |
+| 1 | Esgotos | Imagens enviadas por Leo. Refazer criaturas e salas pelo padrão, que está com outra frente |
+| 1 | Cripta | Imagem de referência. Transição de armas e poderes vindos dos dois mapas anteriores |
+| 2 | Minas, Cavernas de Lava, Lago | Imagem de referência de cada um. Até lá, funcionar com as armas novas no visual atual |
+| 3 | Aurora, Floresta, Ruínas Élficas, Pântano | O mesmo do capítulo 2 |
+| 4 | Vila, Deserto, Geleira, Desfiladeiro, Cume | O mesmo do capítulo 2, testando as duas rotas e o final |
+
+O levantamento parte da leitura do código. Inimigos e chefes de cada mapa ainda precisam ser testados com as armas novas.
 
 ## Retomar em outra sessão
 
