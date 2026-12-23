@@ -12,7 +12,8 @@ function arcFlecha(p,dx,dz,dmg,{vel=25,alcance=weaponOf(p).reach,fura=0,forte=fa
   grimMalha(corpo,lamFita(),luz,5);pedraGlow(corpo,0xcfd8ff,forte?1.1:.55,0,0,.5);
   s.onEnd=o=>{
     luz.dispose();lamEstouro(o.x,1.2,o.z,arcLuz,forte?1.7:.95,.26,forte?0:2);emit(o.x,1,o.z,0xdfe6ff,forte?12:6,{speed:3.6,up:2.2,life:.3,size:.28,grav:5});
-    pedraSom('arco-impacto',{x:o.x,z:o.z,vol:forte?1:.75,tom:forte?.75:1});
+    // Toque curto no alvo, mais fraco na parede. No fim do alcance a flecha some em silêncio.
+    if(o.life>0)pedraSom('arco-impacto',{x:o.x,z:o.z,vol:o.pierce<0?1:.5,tom:o.pierce<0?1:1.25});
   };
   return s;
 }

@@ -30,20 +30,15 @@ Object.assign(pedraReceitas,{
     k.pulsa(19,.55).rui(.8,1.1,{de:180,ate:720,q:.8,filtro:'lowpass',at:.14});k.rui(.62,.42,{de:900,ate:3600,q:1.1,at:.3});
     k.graos(16,.7,em=>k.modos(1700+2100*k.sorte(),'vidro',.08,.09,{em}),1);k.ton(70,.62,.45,{ate:48,at:.08});
   }],
-  // Arco: madeira que range de leve, corda que bate e flecha que corta o ar. O sopro sobe rápido, passa e cai junto com a distância.
-  'arco-tensao':[.4,.46,{v:3,pri:1},k=>{
-    k.rui(.3,1,{de:420,ate:900,q:3,at:.2});k.graos(4,.24,(em,f)=>k.rui(.02,.6+.4*f,{de:620+380*f,q:7,em}),1);
-  }],
-  'arco-solta':[.6,.58,{v:4,pri:2,min:.05,eco:.2},k=>{
+  // Arco: a corda quase não aparece e a flecha é um sopro só, que nasce rápido e some. Nada bate no fim do tiro.
+  'arco-tensao':[.36,.3,{v:3,pri:1},k=>{k.rui(.3,1,{de:420,ate:820,q:2.4,at:.2});}],
+  'arco-solta':[.6,.33,{v:4,pri:2,min:.05,eco:.12},k=>{
     const v=.9+.2*k.sorte();
-    k.rui(.012,.5,{de:1500,q:.7});k.ton(150,.1,.5,{ate:96,tipo:'triangle',at:.002});k.ton(296,.07,.16,{ate:210,at:.002});
-    k.rui(.2,.95,{de:1500*v,ate:5200*v,q:1.1,at:.05,em:.006});
-    k.rui(.42,.7,{de:5000*v,ate:1300*v,q:1.5,at:.07,em:.06});
-    k.rui(.34,.22,{de:8200,ate:3600,q:.9,at:.05,em:.03});
+    k.ton(196,.08,.16,{ate:150,tipo:'triangle',at:.006});
+    k.rui(.54,.95,{de:4300*v,ate:1500*v,q:1.2,at:.05});k.rui(.32,.2,{de:7400,ate:3800,q:.9,at:.04});
   }],
-  'arco-impacto':[.55,.46,{v:3,pri:2,min:.05,eco:.3},k=>{
-    k.rui(.014,.9,{de:2200,q:.7});k.baque(190,.1,.45,{ate:78});k.rui(.07,.5,{de:900,ate:300,filtro:'lowpass'});k.modos(620,'osso',.09,.22,{em:.004});
-  }],
+  // Só quando acerta alguém ou uma parede: um toque curto e abafado.
+  'arco-impacto':[.12,.2,{v:3,pri:1,min:.05,eco:.1},k=>{k.rui(.06,.7,{de:1000,ate:520,q:.9,at:.006});k.ton(205,.05,.22,{ate:150,at:.006});}],
   'arco-estrela':[.6,.3,{v:3,pri:2,min:.06,eco:.42},k=>{
     k.rui(.11,.4,{de:6400,ate:1900,q:3,at:.05});k.modos([1175,1397,1760][Math.floor(k.sorte()*3)],'sino',.44,.26,{em:.09});k.baque(170,.07,.3,{ate:80,em:.09});
   }],
