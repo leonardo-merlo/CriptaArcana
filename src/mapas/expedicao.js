@@ -1,19 +1,22 @@
 const expedicao=salaTeste&&new URLSearchParams(location.search).has('expedicao');
 const pedraRooms=['Portaria','Galeria','Celas','Ossário','Forja','Capela','Mercado','Cofre','Tribunal','Arena'];
 const pedraPaths=[[1],[2,5,6,0],[3,4,1],[8,2],[8,2],[1],[1,7],[6],[9,3,4,2],[]];
+// Cada item é uma onda. Uma lista dentro da lista são alternativas: a partida sorteia uma.
+// O que vem depois de '+' chega por outro lado quando sobra um inimigo ou depois de alguns segundos.
 const pedraWaves=[
-  ['osso osso','pr_guarda pr_besteiro'],
-  ['preso osso','pr_guarda pr_guarda pr_besteiro'],
-  ['pr_besteiro preso osso','pr_guarda preso pr_besteiro'],
-  ['mago osso osso','mago preso pr_guarda','carrasco mago osso'],
-  ['preso preso','pr_besteiro carrasco','pr_guarda mago pr_besteiro'],
-  [],[],['mago pr_guarda pr_besteiro','osso carrasco osso'],
-  ['pr_guarda mago preso','carrasco osso pr_besteiro','carrasco pr_guarda mago'],['chaves']
+  ['osso osso',['pr_guarda pr_besteiro','osso osso + pr_guarda'],'pr_besteiro osso + pr_guarda'],
+  ['preso osso',['pr_guarda + pr_besteiro osso','osso osso + preso'],['pr_guarda pr_guarda pr_besteiro','mago osso osso']],
+  ['pr_besteiro preso osso',['preso preso + osso osso','pr_guarda preso + pr_besteiro'],'pr_guarda preso pr_besteiro'],
+  ['mago osso osso','mago preso pr_guarda','osso osso','carrasco mago osso'],
+  ['preso preso',['pr_guarda pr_guarda + pr_besteiro pr_besteiro','mago osso osso + preso'],'pr_besteiro carrasco','pr_guarda mago pr_besteiro'],
+  [],[],['mago pr_guarda pr_besteiro',['preso preso + mago','pr_guarda pr_guarda + preso'],'osso carrasco osso'],
+  ['pr_guarda mago preso',['pr_guarda pr_besteiro + pr_guarda pr_besteiro','preso osso + preso mago'],'carrasco osso pr_besteiro','carrasco mago mago'],['chaves']
 ];
+const pedraSorteiaOndas=()=>pedraWaves.map(sala=>sala.map(v=>Array.isArray(v)?v[Math.floor(Math.random()*v.length)]:v));
 let X;
 function startPedra(){
   const p=players[0];P=p;p.pd=pedraEstado();
-  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,decor:new THREE.Group()});
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,ondas:pedraSorteiaOndas(),decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
@@ -33,7 +36,7 @@ function pedraEnter(i){
   X.effects.forEach(pedraFxEnd);X.effects.length=0;
   for(const p of players){Object.assign(p.pd,{wall:null,counter:0,copies:0,lock:0});p.windup=p.slice=null;p.barrier=0;if(p.dead)revive(p,.35);}
   X.escolha=0;
-  X.room=i;X.wave=0;X.wait=1;X.trap=2;X.seen.add(i);
+  X.room=i;X.wave=0;X.wait=1;X.resto=null;X.trap=2;X.seen.add(i);
   const p=players[0];
   players.forEach((q,j)=>{q.pos.set((j-(players.length-1)/2)*1.5,0,5);q.kb.set(0,0,0);q.dash=null;q.invuln=Math.max(q.invuln,1);q.bom=null;});
   snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
@@ -65,6 +68,16 @@ function pedraSegura(a){
   if(dentro){(a.bom||={}).x=a.pos.x;a.bom.z=a.pos.z;}
   else if(a.bom){a.pos.x=a.bom.x;a.pos.z=a.bom.z;a.kb.set(0,0,0);a.mesh.position.x=a.pos.x;a.mesh.position.z=a.pos.z;}
 }
+// Reforços entram longe dos jogadores, por um lado que não é o da onda.
+const pedraEntradas=[[-9,-4],[9,-4],[-9,3],[9,3],[-5,7],[5,7],[0,-7]],pedraEntradasPonte=[[-2.6,-7.5],[2.6,-7.5],[-2.6,7.5],[2.6,7.5]];
+function pedraReforco(nomes){
+  const longe=([x,z])=>Math.min(...players.filter(p=>!p.dead).map(p=>Math.hypot(p.pos.x-x,p.pos.z-z)),99);
+  const vagas=(X.room===1?pedraEntradasPonte:pedraEntradas)
+    .filter(([x,z])=>X.livre[pedraNo(Math.round(x/PEDRA_PASSO),Math.round(z/PEDRA_PASSO))])
+    .map(v=>[v,longe(v)>4.5?Math.random():-1]).sort((a,b)=>b[1]-a[1]);
+  pedraSom('chaves',{x:vagas[0][0][0],z:vagas[0][0][1],vol:.7});
+  return nomes.map((type,j)=>{const [x,z]=vagas[j%vagas.length][0];return spawnEnemy(type,x,z);});
+}
 function pedraReward(n){
   if(X.relics.has(n))return;
   X.relics.add(n);banner(pedraRelics[n],'Lendário · efeito equipado');pedraSom('lendario');
@@ -89,11 +102,13 @@ function pedraTick(dt){
     g.position.y=Math.min(3.5,g.position.y+dt*4);
   }
   for(const p of players)pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
-  if(X.cleared.has(i)||enemies.length)return;
-  if((X.wait-=dt)>0)return;
-  const wave=pedraWaves[i][X.wave++];
+  if(X.cleared.has(i))return;
+  if(X.resto&&((X.restoT-=dt)<=0||enemies.filter(e=>!e.dead).length<2)){pedraReforco(X.resto);X.resto=null;}
+  if(enemies.length||(X.wait-=dt)>0)return;
+  const wave=X.ondas[i][X.wave++];
   if(wave){
-    const nomes=wave.split(' ');
+    const [frente,resto]=wave.split(' + '),nomes=frente.split(' ');
+    X.resto=resto?.split(' ')||null;X.restoT=9;
     // No Difícil cada onda ganha um inimigo, menos na luta com o Carcereiro.
     if(pedraNivel().extra&&i!==9)nomes.push(nomes.includes('mago')?'preso':X.wave%2?'osso':'pr_besteiro');
     nomes.forEach((type,j)=>{

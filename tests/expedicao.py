@@ -67,8 +67,12 @@ with sync_playwright() as api:
         ev(f'advance({n})')
         assert not errors
     def clear(name):
-        ev("""() => {const g=__game;g.players[0].invuln=999;for(let j=0;j<8;j++){
-        advance(33);for(const e of g.enemies.slice())if(!e.dead)g.killEnemy(e)}}""")
+        # Passa por todos os túmulos do Ossário, que só fecham com alguém ao lado.
+        ev("""nome => {const g=__game,p=g.players[0],t=[[-8.8,-1.6],[8.8,-1.6],[-8.3,4.6],[8.3,4.6]];p.invuln=999;
+        for(let j=0;j<40&&(j<2||!document.querySelector('#pedraRoute').innerText.includes('F ·'));j++){
+        if(nome==='Ossário')p.pos.set(t[j%4][0],0,t[j%4][1]);
+        advance(36);for(const e of g.enemies.slice())if(!e.dead)g.killEnemy(e)}
+        if(nome==='Ossário')p.pos.set(0,0,5)}""",name)
         label=ev("document.querySelector('#pedraRoute').innerText")
         print(label)
         assert name in label and 'F ·' in label
