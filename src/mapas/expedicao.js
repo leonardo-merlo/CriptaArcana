@@ -37,9 +37,12 @@ function startPedra(){
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
   for(const i of [0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
   for(const i of [4,5]){pedraDecor(i);renderer.render(scene,camera);}
+  // Sem nenhuma sala vencida não há o que continuar.
+  const salva=pedraLeSalvo();X.retoma=salva?.cleared.length?salva:null;
   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
 }
-function pedraEnter(i){
+// calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
+function pedraEnter(i,calma=false){
   quedasLimpar();
   for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
   teles.length=0;
@@ -54,7 +57,8 @@ function pedraEnter(i){
   banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
-  pedraEventoEntra(i);
+  pedraSalva(calma);
+  if(calma)X.ev=X.luta=null;else pedraEventoEntra(i);
 }
 // Piso que se alcança andando desde a entrada. Vãos entre um móvel e a parede ficam de fora.
 const PEDRA_PASSO=.25;
@@ -110,8 +114,8 @@ function pedraReward(n){
 }
 function pedraTick(dt){
   const i=X.room;
-  if(players.every(p=>p.dead)){if((S.loseT-=dt)<=0)endGame(false);return;}
-  pedraPowerTick(dt);
+  if(players.every(p=>p.dead)){pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
+  pedraPowerTick(dt);pedraSalvaTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
     if(enemies.length<4)spawnEnemy('osso',X.beat%2?8:-8,-7);

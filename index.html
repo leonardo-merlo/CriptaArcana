@@ -16993,7 +16993,7 @@ function startGame() {
 }
 function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
 function endGame(win) {
-  S.mode = 'end'; mouseL = mouseR = false;
+  S.mode = 'end'; mouseL = mouseR = false; if(expedicao)pedraApaga();
   const names = players.map(p => CHARS[p.char].name), pl2 = names.length > 1;
   const who = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
   const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players), r = roomAt(c.x, c.z);
@@ -23247,15 +23247,17 @@ function pedraTrocaCorpo(p,id){
   pedraElenco.aplica(p);
   p.hp=vida*p.maxHp;
 }
-// Lembra a última escolha de cada vaga neste navegador.
+// Lembra a última escolha de cada vaga neste navegador. Numa partida retomada vale o que a vaga tinha nela.
 function pedraLembra(){
   const e=[];for(const p of players)e[p.slot]={corpo:p.corpo||'',arma:p.weapon.type};
   pedraGuarda('escolhas',[0,1,2,3].map(i=>e[i]||pedraAjustes.escolhas?.[i]||null));
 }
 function pedraRelembra(p){
-  const e=pedraAjustes.escolhas?.[p.slot];if(!e)return;
+  const e=X.grupo?.[p.slot]||X.retoma?.grupo[p.slot]||pedraAjustes.escolhas?.[p.slot];
+  if(!e)return;
   pedraTrocaCorpo(p,e.corpo||'');
   const w=p.weapons.find(a=>a.type===e.arma);if(w&&w!==p.weapon)pedraVez(p,()=>equipWeapon(p,w));
+  pedraDevolve(p);
 }
 
 /* ---------- palco 3D ---------- */
@@ -23425,7 +23427,8 @@ function pmEscolha(){
     '</div><div class="fila" style="top:482px"><h3>Elenco</h3><div class="itens">'+pedraPersonagens().map(c=>mini(palcoFoto('rosto',c.id,'sword'),c.nome,players.find(p=>(p.corpo||'')===c.id))).join('')+
     '</div></div><div class="fila" style="top:592px"><h3>Armas</h3><div class="itens">'+pedraTypes.map(t=>mini(palcoFoto('arma','',t),ARSENAL[t].base.n,players.find(p=>p.weapon.type===t))).join('')+
     '</div></div><div class="pm-nivel"><h3>Dificuldade</h3>'+pmNiveis()+'<p class="d">'+pedraNivel().d+'</p></div><nav class="fim">'+
-    pmFio('continua',X.inicio?'Começar':'Voltar','class="ouro"')+'</nav>';
+    (X.inicio&&X.retoma?pmFio('nova',(players[0].input==='kb'?'':'Y · ')+(X.descarta?'Confirmar e perder a anterior':'Nova expedição'))+pmFio('continua','Continuar · '+pedraRooms[X.retoma.sala]+', '+X.retoma.cleared.length+' de 10','class="ouro"'):
+      pmFio('continua',X.inicio?'Começar':'Voltar','class="ouro"'))+'</nav>';
 }
 function pmPinta(){
   if(!pmEstado.tela)return;
@@ -23450,7 +23453,7 @@ function pedraMenuFecha(){
   if(pmEstado.tela==='escolha'){
     pedraLembra();
     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
-    X.inicio=false;S.mode='play';pedraEnter(0);
+    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else pedraEnter(0);
   }
   S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
   $('#pm').classList.add('hide');$('#hud').classList.remove('hide');
@@ -23465,6 +23468,8 @@ function pmFaz(b){
   const {a,v,s,c,d}=b.dataset,p=players.find(q=>q.slot===+s);
   if(a==='continua')return pedraMenuFecha();
   if(a==='sai')return toMenu();
+  // Começar outra apaga a guardada, por isso pede dois toques.
+  if(a==='nova'){if(X.descarta){X.retoma=null;return pedraMenuFecha();}X.descarta=true;}else X.descarta=false;
   if(a==='aba')pmEstado.aba=pmEstado.aba==='ajustes'?'lendarios':'ajustes';
   if(a==='nivel')pedraGuarda('nivel',v);
   if(a==='escolha')pmEstado.tela='escolha';
@@ -23508,6 +23513,7 @@ function pedraMenuManetes(){
       if(dy){pmEstado.campo[p.slot]^=1;pmPinta();return;}
       if(b.has(1)){b.clear();if(p.slot)pedraSai(p);else pmVolta();pmPinta();return;}
       if(b.has(0)&&!p.slot){b.clear();pedraMenuFecha();return;}
+      if(b.has(3)&&!p.slot&&X.inicio&&X.retoma){b.clear();pmFaz(document.querySelector('#pm [data-a=nova]'));return;}
       continue;
     }
     if(p.slot!==pmEstado.foco&&(dx||dy)){pmEstado.foco=p.slot;pmPinta();}
@@ -25893,6 +25899,67 @@ function pedraSegredoAcoes(i,add){
     X.vida+=20;pedraAviso('Tesouro de Pedra Negra','Vida cheia, +20 de vida máxima, +10% de dano e 100 de ouro');
   });
 }
+/* ---------- salvar e retomar a expedição ---------- */
+// Uma partida por navegador, em chave própria. O progresso da campanha fica em outra chave e não é lido nem gravado aqui.
+// Grava ao entrar em cada sala e, com a sala calma, quando algo muda. Quem sai no meio da luta volta à entrada da sala.
+// Cair ou escapar apaga a partida.
+const PEDRA_SALVO='cripta-arcana-expedicao',PEDRA_SALVO_VERSAO=1;
+const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest'];
+// O laboratório monta salas de estudo e nunca grava.
+const pedraSalvaLigado=()=>expedicao&&!document.body.classList.contains('lab-mode');
+let pedraSalvoAntes='';
+function pedraSalva(calma){
+  if(!pedraSalvaLigado()||!X||X.inicio||S.mode==='end')return;
+  const grupo=[0,1,2,3].map(i=>{
+    const p=players.find(q=>q.slot===i);
+    return p?{corpo:p.corpo||'',arma:p.weapon.type,vida:p.dead?.35:p.hp/p.maxHp,mana:Math.round(p.mana),pagina:p.pd.page,tempera:p.pd.tempera||{}}:X.grupo?.[i]||null;
+  });
+  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
+  for(const k of PEDRA_CONJUNTOS)s[k]=[...X[k]];
+  for(const k of PEDRA_CONTAS)s[k]=X[k];
+  for(const k of PEDRA_MARCAS)s[k]=!!X[k];
+  const texto=JSON.stringify(s);if(texto===pedraSalvoAntes)return;
+  s.tempo=Math.round(S.time);
+  try{localStorage.setItem(PEDRA_SALVO,JSON.stringify(s));pedraSalvoAntes=texto;}catch{/* sem armazenamento: a partida segue sem salvar */}
+}
+function pedraApaga(){pedraSalvoAntes='';if(pedraSalvaLigado())try{localStorage.removeItem(PEDRA_SALVO);}catch{/* sem armazenamento */}}
+function pedraSalvaTick(dt){
+  if((X.salvaT=(X.salvaT??1)-dt)>0)return;
+  X.salvaT=1;
+  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead))pedraSalva(true);
+}
+// Devolve a partida guardada ou null. O que não dá para ler vai para uma cópia, sem ser jogado fora.
+function pedraLeSalvo(){
+  if(!pedraSalvaLigado())return null;
+  let texto=null;
+  try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
+  if(!texto)return null;
+  try{
+    const s=JSON.parse(texto),num=v=>Number.isFinite(v)&&v>=0;
+    if(s.v===PEDRA_SALVO_VERSAO&&pedraRooms[s.sala]&&num(s.semente)&&num(s.ouro)&&num(s.abates)&&num(s.tempo)&&Array.isArray(s.grupo)&&s.grupo[0]
+      &&PEDRA_CONJUNTOS.every(k=>Array.isArray(s[k]))&&PEDRA_CONTAS.every(k=>num(s[k])))return s;
+  }catch{/* texto quebrado: segue para a cópia */}
+  try{localStorage.setItem(PEDRA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
+  return null;
+}
+function pedraRetoma(){
+  const s=X.retoma;X.retoma=null;
+  X.semente=s.semente;X.ondas=pedraSorteiaOndas(s.semente);
+  for(const k of PEDRA_CONJUNTOS)X[k]=new Set(s[k]);
+  for(const k of [...PEDRA_CONTAS,...PEDRA_MARCAS])X[k]=s[k];
+  S.gold=s.ouro;S.kills=s.abates;S.time=s.tempo;S.rooms=X.cleared.size;
+  X.grupo=s.grupo.slice();
+  for(const p of players){p.maxHp+=X.vida;p.hp=p.maxHp;pedraDevolve(p);}
+  pedraEnter(s.sala,s.calma);
+}
+// Quem volta ao grupo recupera a vida, a mana e a têmpera que tinha, mesmo entrando depois.
+function pedraDevolve(p){
+  const g=X.grupo?.[p.slot];if(!g)return;
+  X.grupo[p.slot]=null;
+  p.hp=clamp(Math.round(p.maxHp*(+g.vida||.35)),1,p.maxHp);p.mana=clamp(+g.mana||0,0,100);
+  if(Array.isArray(g.pagina)&&g.pagina.length===p.pd.page.length)p.pd.page=g.pagina.map(n=>(n|0)%5);
+  p.pd.tempera={...g.tempera};
+}
 const expedicao=salaTeste&&new URLSearchParams(location.search).has('expedicao');
 const pedraRooms=['Portaria','Galeria','Celas','Ossário','Forja','Capela','Mercado','Cofre','Tribunal','Arena'];
 const pedraPaths=[[1],[2,5,6,0],[3,4,1],[8,2],[8,2],[1],[1,7],[6],[9,3,4,2],[]];
@@ -25932,9 +25999,12 @@ function startPedra(){
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
   for(const i of [0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
   for(const i of [4,5]){pedraDecor(i);renderer.render(scene,camera);}
+  // Sem nenhuma sala vencida não há o que continuar.
+  const salva=pedraLeSalvo();X.retoma=salva?.cleared.length?salva:null;
   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
 }
-function pedraEnter(i){
+// calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
+function pedraEnter(i,calma=false){
   quedasLimpar();
   for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
   teles.length=0;
@@ -25949,7 +26019,8 @@ function pedraEnter(i){
   banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
-  pedraEventoEntra(i);
+  pedraSalva(calma);
+  if(calma)X.ev=X.luta=null;else pedraEventoEntra(i);
 }
 // Piso que se alcança andando desde a entrada. Vãos entre um móvel e a parede ficam de fora.
 const PEDRA_PASSO=.25;
@@ -26005,8 +26076,8 @@ function pedraReward(n){
 }
 function pedraTick(dt){
   const i=X.room;
-  if(players.every(p=>p.dead)){if((S.loseT-=dt)<=0)endGame(false);return;}
-  pedraPowerTick(dt);
+  if(players.every(p=>p.dead)){pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
+  pedraPowerTick(dt);pedraSalvaTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
     if(enemies.length<4)spawnEnemy('osso',X.beat%2?8:-8,-7);

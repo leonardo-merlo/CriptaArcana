@@ -36,6 +36,7 @@
 | Fácil, Normal e Difícil. Marca no chão só no Fácil | Implementado, com escolha no menu e lembrança no navegador | `src/config/nivel-pedra.js` |
 | Chefes com golpe atrasado, finta, sequência e virada contra quem fica nas costas | Implementado e medido nos três níveis | `src/inimigos/sentinelas.js` |
 | Eventos, lutas opcionais, reforços e cinco selos secretos nas dez salas | Implementado e testado, sem avaliação do Leo | `src/mapas/eventos-pedra.js`, `segredos-pedra.js`, `expedicao.js` · [detalhes](docs/pedra-negra/expedicao.md) |
+| Semente da partida, salvamento automático e botão Continuar na expedição | Implementado e testado, sem avaliação do Leo | `src/mapas/salva-pedra.js`, `expedicao.js` · [detalhes](docs/pedra-negra/expedicao.md) |
 | Música refeita a pedido do Leo em 23/12: um manto, um grave, um pulso e uma melodia com pausas. Flecha com corda seca e ar cortado | Implementado e medido, sem validação de ouvido | `src/core/audio-musica.js`, `audio-armas-novas.js` |
 | Música por sala, opcional (M), goteiras no lugar onde caem, novo disparo do grimório | Implementado, sem validação de ouvido | `src/core/audio-musica.js`, `audio-pedra.js`, `audio-receitas.js` |
 | Dois a quatro jogadores com manetes no mesmo PC | Implementado, testado com manetes simuladas | `src/personagens/grupo-pedra.js` |
@@ -49,7 +50,7 @@
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
 2. Criar um sinal visual da proteção curta após levar um golpe.
 3. Ouvir com Leo a música mais calma e o novo som da flecha, e jogar as salas com eventos e segredos.
-4. Decidir com Leo a integração à campanha, que exige semente e retomada.
+4. Unir a expedição à campanha, nas etapas abaixo.
 
 ## Entrega 1 em sessões curtas
 
@@ -57,11 +58,21 @@
 |---|---|---|
 | 4 | Guarda, arqueiro, esqueleto, corrompido, necromante e Executor. Grupo G, G, H verificado no Chrome | Revisão visual e de movimento. Colisões com elementos decorativos |
 | 5 | Cinco armas, cinco poderes por família e cinco efeitos lendários. Tab abre a pausa com poderes e lendários | Modelos exclusivos dos lendários e teste de equilíbrio das cinco armas |
-| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo | Portas contínuas, variações por semente e retomada |
+| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo. Ondas e eventos por semente, com retomada | Portas contínuas e plantas que variam |
 | 7 | Correntes, investida, abertura de celas, perda da couraça, ondas de impacto, recompensa e saída | Aprovar o resultado em movimento e medir a luta em máquina modesta |
 | 8 | Interface, mapa, áudio sintetizado, ajuste de resolução, vitória, derrota e reinício | Duração e balanceamento manual, sons de superfície, cooperação e integração |
 
 **Testes locais** — Build, suíte da masmorra e roteiro no Chrome com Playwright. O teste com controles automatizados venceu em 3min33s simulados com 67 abates, 51 de vida e dez salas. A meta de 15 a 20 minutos segue aberta. Ver [evidências](docs/pedra-negra/expedicao.md) para metodologia e limites.
+
+## Unir a expedição à campanha
+
+| Etapa | Entrega | Estado |
+|---|---|---|
+| 1 | Semente própria da partida | Pronta em 23/12/2026 |
+| 2 | Salvar e continuar a expedição, em chave separada da campanha | Pronta em 23/12/2026 |
+| 3 | O que aparece ao abrir o `index.html` | Espera a escolha do Leo entre as opções apresentadas |
+| 4 | Salas e caminhos que mudam a cada partida, com as peças já aprovadas | Depois da etapa 3 |
+| 5 | Vitória na expedição valer na campanha, com cópia do salvamento `cripta-arcana-v2` antes de qualquer mudança nele | Depois da etapa 3 |
 
 ## Retomar em outra sessão
 

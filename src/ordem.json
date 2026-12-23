@@ -88,6 +88,7 @@
   "personagens/grupo-pedra.js",
   "mapas/eventos-pedra.js",
   "mapas/segredos-pedra.js",
+  "mapas/salva-pedra.js",
   "mapas/expedicao.js",
   "itens/arsenal-novo.js",
   "core/loop.js"

@@ -70,7 +70,7 @@ function startGame() {
 }
 function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
 function endGame(win) {
-  S.mode = 'end'; mouseL = mouseR = false;
+  S.mode = 'end'; mouseL = mouseR = false; if(expedicao)pedraApaga();
   const names = players.map(p => CHARS[p.char].name), pl2 = names.length > 1;
   const who = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
   const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players), r = roomAt(c.x, c.z);

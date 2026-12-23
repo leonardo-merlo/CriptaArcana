@@ -24,15 +24,17 @@ function pedraTrocaCorpo(p,id){
   pedraElenco.aplica(p);
   p.hp=vida*p.maxHp;
 }
-// Lembra a última escolha de cada vaga neste navegador.
+// Lembra a última escolha de cada vaga neste navegador. Numa partida retomada vale o que a vaga tinha nela.
 function pedraLembra(){
   const e=[];for(const p of players)e[p.slot]={corpo:p.corpo||'',arma:p.weapon.type};
   pedraGuarda('escolhas',[0,1,2,3].map(i=>e[i]||pedraAjustes.escolhas?.[i]||null));
 }
 function pedraRelembra(p){
-  const e=pedraAjustes.escolhas?.[p.slot];if(!e)return;
+  const e=X.grupo?.[p.slot]||X.retoma?.grupo[p.slot]||pedraAjustes.escolhas?.[p.slot];
+  if(!e)return;
   pedraTrocaCorpo(p,e.corpo||'');
   const w=p.weapons.find(a=>a.type===e.arma);if(w&&w!==p.weapon)pedraVez(p,()=>equipWeapon(p,w));
+  pedraDevolve(p);
 }
 
 /* ---------- palco 3D ---------- */
@@ -202,7 +204,8 @@ function pmEscolha(){
     '</div><div class="fila" style="top:482px"><h3>Elenco</h3><div class="itens">'+pedraPersonagens().map(c=>mini(palcoFoto('rosto',c.id,'sword'),c.nome,players.find(p=>(p.corpo||'')===c.id))).join('')+
     '</div></div><div class="fila" style="top:592px"><h3>Armas</h3><div class="itens">'+pedraTypes.map(t=>mini(palcoFoto('arma','',t),ARSENAL[t].base.n,players.find(p=>p.weapon.type===t))).join('')+
     '</div></div><div class="pm-nivel"><h3>Dificuldade</h3>'+pmNiveis()+'<p class="d">'+pedraNivel().d+'</p></div><nav class="fim">'+
-    pmFio('continua',X.inicio?'Começar':'Voltar','class="ouro"')+'</nav>';
+    (X.inicio&&X.retoma?pmFio('nova',(players[0].input==='kb'?'':'Y · ')+(X.descarta?'Confirmar e perder a anterior':'Nova expedição'))+pmFio('continua','Continuar · '+pedraRooms[X.retoma.sala]+', '+X.retoma.cleared.length+' de 10','class="ouro"'):
+      pmFio('continua',X.inicio?'Começar':'Voltar','class="ouro"'))+'</nav>';
 }
 function pmPinta(){
   if(!pmEstado.tela)return;
@@ -227,7 +230,7 @@ function pedraMenuFecha(){
   if(pmEstado.tela==='escolha'){
     pedraLembra();
     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
-    X.inicio=false;S.mode='play';pedraEnter(0);
+    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else pedraEnter(0);
   }
   S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
   $('#pm').classList.add('hide');$('#hud').classList.remove('hide');
@@ -242,6 +245,8 @@ function pmFaz(b){
   const {a,v,s,c,d}=b.dataset,p=players.find(q=>q.slot===+s);
   if(a==='continua')return pedraMenuFecha();
   if(a==='sai')return toMenu();
+  // Começar outra apaga a guardada, por isso pede dois toques.
+  if(a==='nova'){if(X.descarta){X.retoma=null;return pedraMenuFecha();}X.descarta=true;}else X.descarta=false;
   if(a==='aba')pmEstado.aba=pmEstado.aba==='ajustes'?'lendarios':'ajustes';
   if(a==='nivel')pedraGuarda('nivel',v);
   if(a==='escolha')pmEstado.tela='escolha';
@@ -285,6 +290,7 @@ function pedraMenuManetes(){
       if(dy){pmEstado.campo[p.slot]^=1;pmPinta();return;}
       if(b.has(1)){b.clear();if(p.slot)pedraSai(p);else pmVolta();pmPinta();return;}
       if(b.has(0)&&!p.slot){b.clear();pedraMenuFecha();return;}
+      if(b.has(3)&&!p.slot&&X.inicio&&X.retoma){b.clear();pmFaz(document.querySelector('#pm [data-a=nova]'));return;}
       continue;
     }
     if(p.slot!==pmEstado.foco&&(dx||dy)){pmEstado.foco=p.slot;pmPinta();}

@@ -2,7 +2,7 @@
 
 [Abrir a expedição](../../expedicao.html) · [Guia aprovado](../referencias/guia-v1.html) · [Sala de testes independente](../../pedra-negra.html)
 
-Prévia para um a quatro jogadores no mesmo computador. Requer conexão para carregar Three.js e fontes. A campanha fica em index.html sem parâmetros. Nenhuma gravação de progresso na prévia. Recarregar começa do zero.
+Prévia para um a quatro jogadores no mesmo computador. Requer conexão para carregar Three.js e fontes. A campanha fica em index.html sem parâmetros. A expedição se salva sozinha neste navegador, em chave própria, e pode ser continuada. Cair ou escapar apaga a partida. O progresso da campanha não é lido nem alterado.
 
 ## Como jogar
 
@@ -25,6 +25,14 @@ Prévia para um a quatro jogadores no mesmo computador. Requer conexão para car
 | Ossário | Necromantes e patrulhas. Concede Coração do Inverno |
 | Tribunal | Obtenha a chave, Lamento do Carcereiro e até 40 pontos de vida |
 | Arena | Três fases, 100 de ouro e saída em F após eliminar os reforços |
+
+## Salvar, retomar e repetir
+
+- A partida é gravada ao entrar em cada sala e, com a sala calma, até um segundo depois de algo mudar. Quem fecha no meio da luta volta à entrada daquela sala, com a vida que tinha ao entrar.
+- Com pelo menos uma sala vencida, a tela de escolha mostra Continuar. Nova expedição pede dois toques, porque apaga a anterior. Com manete, A continua e Y começa outra.
+- Os outros jogadores entram de novo com A ou Start e recuperam personagem, arma, vida, mana e têmpera.
+- As ondas, a ronda da Galeria e o terceiro túmulo do Ossário saem da semente da partida. `index.html?sala&expedicao&semente=123` repete um sorteio. A planta das salas continua fixa.
+- Chave `cripta-arcana-expedicao`, versão 1, em `src/mapas/salva-pedra.js`. Uma gravação ilegível ou de outra versão vai para `cripta-arcana-expedicao-copia`. Testes em `tests/semente.py` e `tests/retomada.py`.
 
 ## Eventos e segredos
 
