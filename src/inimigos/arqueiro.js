@@ -115,7 +115,7 @@ function buildOrderArcher(){
     poseSegment(otherSleeve,e2,s2,1);
     poseSegment(otherBracer,h2,e2,1);
 
-    aim.visible=aiming;
+    aim.visible=aiming&&pedraMarca();
     if(aiming){
       warning.opacity=.25+.42*pull;
       aim.children[1].visible=e.prVolley.length===2;

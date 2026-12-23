@@ -29,6 +29,7 @@
   "itens/armas-avancadas.js",
   "mapas/campanha.js",
   "config/progresso-e-dificuldade.js",
+  "config/nivel-pedra.js",
   "itens/economia.js",
   "interface/dialogos.js",
   "personagens/companheiros.js",
@@ -76,6 +77,7 @@
   "core/audio-receitas.js",
   "core/audio-musica.js",
   "mapas/salas-pedra.js",
+  "personagens/grupo-pedra.js",
   "mapas/expedicao.js",
   "core/loop.js"
 ]

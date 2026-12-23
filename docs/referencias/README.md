@@ -84,3 +84,7 @@ Leo aceitou por enquanto os materiais e a iluminação do elenco atual. [Guia pa
 ## Laboratório visual
 
 [Estudo de interface v1](laboratorio-v1.html) criado localmente para a ferramenta, usando uma captura existente da prisão ao fundo e painel lateral. [Captura da implementação](../pedra-negra/laboratorio.jpg) para comparação. O estudo é uma proposta de interface da ferramenta. A imagem real não é referência conceitual para criar personagens. [Art Bible](../art-bible/README.md).
+
+## Menu e canto esquerdo v2 · Em avaliação
+
+[Prévia animada](menu-v2.html) e imagens da [pausa com um jogador](menu-v2/1-pausa-um-jogador.jpg), [pausa com quatro](menu-v2/2-pausa-quatro-jogadores.jpg), [jogo com um](menu-v2/3-jogo-um-jogador.jpg) e [jogo com quatro](menu-v2/4-jogo-quatro-jogadores.jpg). Montada com modelos do jogo sobre capturas reais. Os ícones são recortes das pranchas de poderes v2 deste diretório, gerados por `python tools/icones.py`. Os cinco lendários são modelos próprios em `src/itens/reliquias-pedra.js`. Só Cinzel nos títulos e Nunito nos textos. O relógio sai da tela de jogo e fica na pausa.

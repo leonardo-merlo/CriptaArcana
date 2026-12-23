@@ -13,6 +13,12 @@ const game = order.map(file => read('src/' + file)).join('')
   .replace('__GUARD__', model('guarda'))
   .replace('__ARCHER__', model('arqueiro'))
   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
+// As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.
+const nomes = new Map();
+for (const file of order) for (const [, nome] of read('src/' + file).matchAll(/^(?:const|let|function|async function|class) +([\w$]+)/gm)) {
+  if (nomes.has(nome)) throw new Error(`Nome repetido: ${nome} em ${nomes.get(nome)} e ${file}`);
+  nomes.set(nome, file);
+}
 const template = read('src/index.template.html');
 for (const marker of ['<!-- GAME_STYLE -->', '<!-- GAME_MODULE -->']) {
   if (template.split(marker).length !== 2) throw new Error('Marcador inválido: ' + marker);

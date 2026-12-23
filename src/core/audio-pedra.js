@@ -6,6 +6,19 @@
 let pedraAudio;
 let pedraRig;
 const pedraVozes=20;
+// Volumes escolhidos pelo jogador. Música em zero deixa só o som do lugar.
+function pedraVolumes(){
+  const r=pedraRig;if(!r)return;
+  const t=r.ctx.currentTime,v=(g,x)=>g.gain.setTargetAtTime(x,t,.08);
+  v(r.efeitos,1.15*pedraAjustes.efeitos/.9);v(r.musica,.4*pedraAjustes.musica/.7);
+  v(r.ambiente,pedraAjustes.ambiente/.8*(pedraAjustes.musica?1:1.35));
+}
+// Desliga e religa a música sem perder o volume escolhido.
+function pedraMusicaAlterna(){
+  const liga=!pedraAjustes.musica;
+  if(!liga)pedraGuarda('musicaAntes',pedraAjustes.musica);
+  pedraGuarda('musica',liga?pedraAjustes.musicaAntes||.7:0);pedraVolumes();
+}
 const pedraAudivel=ctx=>ctx.state==='running'||!!ctx.startRendering;
 
 function pedraMontaRig(ctx){
@@ -24,7 +37,7 @@ function pedraMontaRig(ctx){
   const geral=no(1,abafa);abafa.connect(chao).connect(comp);
   const sala=ctx.createConvolver();sala.buffer=pedraEcoSala(ctx.sampleRate);sala.connect(no(.75,geral));
   const eco=no(1,sala),cede=no(1,geral),cedeAmb=no(1,geral);
-  const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15,geral),musica:no(.4,cede),ambiente:no(.8,cedeAmb),
+  const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15*pedraAjustes.efeitos/.9,geral),musica:no(.4*pedraAjustes.musica/.7,cede),ambiente:no(pedraAjustes.ambiente/.8,cedeAmb),
     vozes:[],ultimo:{},cache:{},sorte:pedraSorte(97),trilha:null,calado:false,baixo:false};
   r.musica.connect(no(.3,eco));
   return r;
@@ -117,14 +130,14 @@ function pedraNote(freq,dur,volume=.045){
 
 // Camadas contínuas de cada sala e, em `ev`, os detalhes ocasionais [receita, espera mínima, espera máxima, volume].
 const pedraAmbientes=[
-  {vento:.1,tocha:.5,fundo:.3,ev:[['amb-corrente',9,18,.3],['amb-gota',7,15,.2]]},
+  {vento:.1,tocha:.5,fundo:.3,ev:[['amb-corrente',9,18,.4],['amb-gota',5,11,.45,7.6,3]]},
   {vento:.8,tocha:.14,fundo:.45,ev:[['amb-corrente',5,11,.5],['amb-range',9,19,.35]]},
-  {vento:.09,tocha:.2,fundo:.4,ev:[['amb-gota',.9,3.4,.5],['amb-gota',2,6,.3],['amb-corrente',8,16,.4],['amb-range',16,30,.25]]},
-  {vento:.26,tocha:.16,fundo:.65,ev:[['amb-osso',7,15,.35],['amb-gota',6,13,.25]]},
+  {vento:.09,tocha:.2,fundo:.4,ev:[['amb-gota',.9,3.4,.8,-6.2,1.4],['amb-gota',2,6,.6,5.6,-2.2],['amb-corrente',8,16,.4],['amb-range',16,30,.25]]},
+  {vento:.26,tocha:.16,fundo:.65,ev:[['amb-osso',7,15,.45],['amb-gota',4,9,.5,6.8,2.2]]},
   {vento:.05,forno:1,tocha:.85,fundo:.35,ev:[['amb-bigorna',6,13,.3],['amb-corrente',11,20,.3]]},
   {vento:.05,agua:1,tocha:.16,ev:[['amb-gota',2.5,7,.3]]},
   {vento:.09,tocha:1,fundo:.1,ev:[['amb-range',11,22,.22],['moeda',14,28,.1]]},
-  {vento:.05,tocha:.22,fundo:.5,ev:[['moeda',10,22,.12],['amb-gota',6,14,.25]]},
+  {vento:.05,tocha:.22,fundo:.5,ev:[['moeda',10,22,.15],['amb-gota',4,10,.5,-5.6,2.6]]},
   {vento:.24,tocha:.42,fundo:.5,ev:[['amb-corrente',8,17,.35],['amb-range',15,28,.25]]},
   {vento:.3,forno:.35,tocha:.3,fundo:.75,ev:[['amb-corrente',5,11,.45],['amb-bigorna',17,32,.16]]}
 ];
@@ -149,14 +162,28 @@ function pedraAmbienteTick(rig,agora){
   if(ar.sala!==sala){
     ar.sala=sala;
     for(const k of ['vento','forno','tocha','agua','fundo'])ar[k].g.gain.setTargetAtTime(receita?.[k]||0,agora,.7);
-    ar.ev=(receita?.ev||[]).map(([nome,a,b,vol])=>({nome,a,b,vol,em:agora+.6+rig.sorte()*b*.6}));
+    ar.ev=(receita?.ev||[]).map(([nome,a,b,vol,x,z])=>({nome,a,b,vol,x,z,em:agora+.6+rig.sorte()*b*.6}));
   }
   for(const e of ar.ev)if(agora>=e.em){
     e.em=agora+e.a+(e.b-e.a)*rig.sorte();
     const pan=rig.ctx.createStereoPanner(),envio=rig.ctx.createGain();
-    pan.pan.value=1.5*rig.sorte()-.75;envio.gain.value=.6;pan.connect(rig.ambiente);pan.connect(envio).connect(rig.eco);
-    pedraToca(rig,e.nome,pan,agora+.01,e.vol*(.6+.5*rig.sorte()),.88+.24*rig.sorte());
+    // Goteira com lugar certo: a gota cai de verdade e o som vem de onde ela bate.
+    const cai=e.x!==undefined&&S.mode==='play'?.42:.01;
+    if(cai>.1){pedraGota(e.x,e.z);const p=players[0].pos,l=Math.hypot(e.x-p.x,e.z-p.z);pan.pan.value=clamp((e.x-p.x)/10,-.8,.8);pan.channelCount=1;e.perto=1/(1+(l/8)**1.6);}
+    else{pan.pan.value=1.5*rig.sorte()-.75;e.perto=1;}
+    envio.gain.value=.6;pan.connect(rig.ambiente);pan.connect(envio).connect(rig.eco);
+    pedraToca(rig,e.nome,pan,agora+cai,e.vol*(e.perto*.75+.25)*(.6+.5*rig.sorte()),.88+.24*rig.sorte());
   }
+}
+function pedraGota(x,z){
+  const m=fadeMat(0x9fd4ee,.85),anel=fadeMat(0x9fd4ee,0);let bateu=false;
+  const g=pedraFx({x,z},.95,(o,k)=>{
+    const t=k*.95,cai=Math.min(1,t/.42);gota.position.y=4.2*(1-cai*cai)+.05;gota.visible=cai<1;
+    if(cai>=1&&!bateu){bateu=true;emit(x,.08,z,0xa8dcf4,4,{speed:.8,up:1.5,life:.25,size:.16,grav:-7,spread:.1});}
+    const q=Math.max(0,(t-.42)/.53);onda.scale.setScalar(.08+.5*q);anel.opacity=.5*(q?1-q:0);
+  });
+  const gota=part(g,G('gota-cai',()=>new THREE.SphereGeometry(.035,6,5)),m),onda=part(g,ringGeo(),anel,0,.05,0);
+  gota.scale.y=2.6;gota.castShadow=onda.castShadow=false;
 }
 // Decide trilha e ambiente. Deve ser chamada em todo quadro, inclusive em pausa.
 function pedraAudioTick(dt){

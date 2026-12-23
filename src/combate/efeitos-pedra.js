@@ -12,7 +12,7 @@ function pedraGlow(parent,color,size,x=0,y=0,z=0){
 }
 function pedraFx(origin,duration,animate){
   const g=pedraJoint(scene,origin.x,0,origin.z);
-  X.effects.push({g,duration,animate,age:0});
+  X.effects.push({g,duration,animate,age:0,dono:P});
   return g;
 }
 function pedraFxEnd(f){
@@ -23,11 +23,14 @@ function pedraFxEnd(f){
 }
 function pedraFxTick(dt){
   lamAquece();
+  // O efeito age em nome de quem o lançou, mesmo depois da vez dele.
+  const antes=P;
   for(let i=X.effects.length-1;i>=0;i--){
-    const f=X.effects[i];f.age+=dt;
+    const f=X.effects[i];f.age+=dt;P=players.includes(f.dono)?f.dono:players[0];
     const end=f.animate(f.g,Math.min(1,f.age/f.duration),dt);
     if(end===true||f.age>=f.duration){pedraFxEnd(f);X.effects.splice(i,1);}
   }
+  P=antes;
 }
 function arcRibbon(parent,r,width,span,c,opacity=.85){
   const geo=G('prArc'+[r,width,span].join('/'),()=>{

@@ -12,13 +12,12 @@ const pedraWaves=[
 ];
 let X;
 function startPedra(){
-  const p=players[0];
-  p.mana=100;p.regen=0;
-  X={effects:[],ready:Array(15).fill(0),room:0,cleared:new Set(),seen:new Set(),relics:new Set(),page:[0,0,0],beat:0,next:0,decor:new THREE.Group()};
+  const p=players[0];P=p;p.pd=pedraEstado();
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
-  p.weapons=pedraTypes.map(t=>createWeapon(t));equipWeapon(p,p.weapons[0]);
+  pedraPrepara(p);pedraVeste(p);
   S.gold=0;
   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
@@ -32,11 +31,12 @@ function pedraEnter(i){
   teles.length=0;
   for(const a of [projs,drops]){for(const o of a)scene.remove(o.m);a.length=0;}
   X.effects.forEach(pedraFxEnd);X.effects.length=0;
-  X.wall=null;X.counter=X.copies=X.lock=0;players[0].windup=players[0].slice=null;
-  players[0].barrier=0;
+  for(const p of players){Object.assign(p.pd,{wall:null,counter:0,copies:0,lock:0});p.windup=p.slice=null;p.barrier=0;if(p.dead)revive(p,.35);}
+  X.escolha=0;
   X.room=i;X.wave=0;X.wait=1;X.trap=2;X.seen.add(i);
-  const p=players[0];p.pos.set(0,0,5);p.kb.set(0,0,0);p.dash=null;p.invuln=Math.max(p.invuln,1);
-  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);p.bom=null;
+  const p=players[0];
+  players.forEach((q,j)=>{q.pos.set((j-(players.length-1)/2)*1.5,0,5);q.kb.set(0,0,0);q.dash=null;q.invuln=Math.max(q.invuln,1);q.bom=null;});
+  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
   banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
@@ -70,8 +70,8 @@ function pedraReward(n){
   X.relics.add(n);banner(pedraRelics[n],'Lendário · efeito equipado');pedraSom('lendario');
 }
 function pedraTick(dt){
-  const i=X.room,p=players[0];
-  if(p.dead){if((S.loseT-=dt)<=0)endGame(false);return;}
+  const i=X.room;
+  if(players.every(p=>p.dead)){if((S.loseT-=dt)<=0)endGame(false);return;}
   pedraPowerTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
@@ -82,19 +82,22 @@ function pedraTick(dt){
     X.next=S.time+(i===9?.44:.83);
     X.beat++;
   }
-  if(p.barrier>0&&S.time>X.barrierUntil)p.barrier=0;
-  if(i===1)for(const a of [p,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
+  for(const p of players)if(p.barrier>0&&S.time>p.pd.barrierUntil)p.barrier=0;
+  if(i===1)for(const a of [...players,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
   for(const g of X.gates)if(i===9?X.boss?.phase>=2:X.saved){
     if(!g.position.y)pedraSom('grade',{x:g.position.x,z:g.position.z});
     g.position.y=Math.min(3.5,g.position.y+dt*4);
   }
-  pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
+  for(const p of players)pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
   if(X.cleared.has(i)||enemies.length)return;
   if((X.wait-=dt)>0)return;
   const wave=pedraWaves[i][X.wave++];
   if(wave){
-    wave.split(' ').forEach((type,j)=>{
-      const e=spawnEnemy(type,[0,-1,1][j]*(i===1?2.6:6),j?-4:-6);
+    const nomes=wave.split(' ');
+    // No Difícil cada onda ganha um inimigo, menos na luta com o Carcereiro.
+    if(pedraNivel().extra&&i!==9)nomes.push(nomes.includes('mago')?'preso':X.wave%2?'osso':'pr_besteiro');
+    nomes.forEach((type,j)=>{
+      const e=spawnEnemy(type,[0,-1,1,0][j]*(i===1?2.6:6),[-6,-4,-4,-2][j]);
       if(type==='chaves')X.boss=e;
       if(type==='carrasco')e.elite=true;
       if(i===8||i===9)e.atk+=.35*j;
@@ -103,8 +106,9 @@ function pedraTick(dt){
   }else{
     X.cleared.add(i);S.rooms=X.cleared.size;
     // Fôlego depois do combate. Recompensa quem segue sem apagar os erros da sala anterior.
-    if(i!==9&&p.hp<p.maxHp){const cura=Math.min(18,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');emit(p.pos.x,.4,p.pos.z,0x7dffc0,14,{speed:1,up:2.6,life:.7,grav:-1,size:.4,spread:1});}
-    if(i===8){p.hp=Math.min(p.maxHp,p.hp+40);X.key=true;pedraReward(0);}
+    for(const p of players)if(p.dead)revive(p,.35);
+    if(i!==9)for(const p of players)if(p.hp<p.maxHp){const cura=Math.min(pedraNivel().cura,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');emit(p.pos.x,.4,p.pos.z,0x7dffc0,14,{speed:1,up:2.6,life:.7,grav:-1,size:.4,spread:1});}
+    if(i===8){for(const p of players)p.hp=Math.min(p.maxHp,p.hp+40);X.key=true;pedraReward(0);}
     if(i===7)pedraReward(2);
     if(i===3)pedraReward(1);
     if(i===4)pedraReward(4);
@@ -120,12 +124,12 @@ function pedraTraps(dt){
   X.trap=2.6;
   const z=X.saved||X.north? -3:3;X.north=!X.north;
   for(const x of [-5,0,5])telegraph(x,z,1.65,.8,0xff7420,()=>{
-    if(d2(players[0].pos,{x,z})<2.73)eachPlayer(()=>hurtPlayer(13,null));
+    eachPlayer(p=>{if(d2(p.pos,{x,z})<2.73)hurtPlayer(13,null);});
     ringFx(x,z,0xff7420,1.65);X.brasa={z,k:1,t:S.time};
   },k=>{X.brasa={z,k:Math.min(.99,k)};});
 }
 function pedraActions(){
-  const i=X.room,p=players[0], actions=[];
+  const i=X.room,actions=[];
   if(!X.cleared.has(i))return actions;
   const add=(key,label,run)=>actions.push({key,label,run});
   if(i===9){add('F','Sair da prisão',()=>endGame(true));return actions;}
@@ -133,7 +137,7 @@ function pedraActions(){
     X.saved=true;X.smith.visible=false;X.cleared.delete(2);spawnEnemy('pr_guarda',-5,-5);spawnEnemy('pr_besteiro',5,-5);
     banner('Alarme','A fileira sul da Forja será desativada');
   });
-  if(i===5&&!X.rest)add('T','Descansar',()=>{X.rest=true;p.hp=p.maxHp;pedraSom('fonte',{x:0,z:0});ringFx(0,0,0x70fadc,5);});
+  if(i===5&&!X.rest)add('T','Descansar',()=>{X.rest=true;for(const p of players)p.hp=p.maxHp;pedraSom('fonte',{x:0,z:0});ringFx(0,0,0x70fadc,5);});
   if(i===6&&!X.relics.has(3))add('T','Último Juramento · 20 ouro',()=>{
     if(S.gold>=20){S.gold-=20;pedraSom('moeda');pedraReward(3);}else banner('Ouro insuficiente','Volte após o próximo combate');
   });
@@ -160,7 +164,7 @@ function pedraHUD(){
       return pedraIcon(id)+'<strong>'+k.toUpperCase()+'</strong> '+pedraNames[id]+
         (wait>0?' '+wait+'s':id>=10?' · '+arcaneCost[id-10]:'');
     }).join('　')+
-    '<small>Tab · ficha　 Z · arma　 X · poderes　 Espaço · esquiva　 M · som '+(X.mute?'off':'on')+'　 L · '+(X.low?'leve':'alta')+'</small>');
+    '<small>Tab · ficha　 Z · arma　 X · poderes　 Espaço · esquiva　 M · música '+(pedraAjustes.musica?'on':'off')+'　 N · som '+(X.mute?'off':'on')+'　 L · '+(X.low?'leve':'alta')+'</small>');
   const a=pedraActions(),b=X.boss;
   if(b&&!b.dead){
     $('#bossbox').classList.remove('hide');
@@ -174,7 +178,7 @@ function pedraHUD(){
 }
 if(expedicao){
   AI.pedra=pedraFoe;
-  for(const [id,hp,speed,r,dmg] of [['osso',45,4.5,.45,9],['preso',86,3,.68,15],['mago',70,2.4,.53,11],['carrasco',290,2.8,.89,22],['chaves',1360,4,1.25,23]])
+  for(const [id,hp,speed,r,dmg] of [['osso',45,4.5,.45,9],['preso',86,3,.68,15],['mago',70,2.4,.53,11],['carrasco',290,2.8,1,22],['chaves',1360,4,1.25,23]])
     ETYPES[id]={ai:'pedra',hp,speed,r,dmg,h:({osso:2.1,preso:2.1,mago:3})[id]||r*3+1,color:0xff932c,build:()=>pedraActor(id)};
   ARSENAL.cajado={model:'',icon:'sword',kind:'ranged',profile:'nyra',abilities:SHARED_POWERS,
     base:{n:'Cajado e grimório',d:'Disparo interrompível',dmg:18,cd:.72,reach:10.5,crit:.07,critMult:1.7},basic:pl=>pedraCast(pl,'basic')};
@@ -182,15 +186,15 @@ if(expedicao){
   const unlock=()=>{if(window.AudioContext){pedraAudio??=new AudioContext();pedraAudio.resume();}};
   addEventListener('pointerdown',unlock,{once:true});
   addEventListener('keydown',e=>{
-    if(!X||e.repeat||S.mode!=='play'||players[0].dead)return;
+    if(!X||e.repeat||S.mode!=='play')return;
     if(!pedraAudio)unlock();
-    const p=players[0],j=pedraTypes.indexOf(p.weapon.type);
-    if(e.code==='KeyZ')equipWeapon(p,p.weapons[(j+1)%3]);
-    if(e.code==='KeyX')X.page[j]=(X.page[j]+1)%5;
-    if(e.code==='KeyM')X.mute=!X.mute;
+    const p=players.find(q=>q.input==='kb'&&!q.dead);
+    if(p&&e.code==='KeyZ')pedraArma(p,1);
+    if(p&&e.code==='KeyX')pedraViraPagina(p);
+    if(e.code==='KeyM')pedraMusicaAlterna();
+    if(e.code==='KeyN')X.mute=!X.mute;
     if(e.code==='KeyL'){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
-    const acao=pedraActions().find(a=>e.code==='Key'+a.key);
-    if(acao){pedraSom('interacao');acao.run();}
+    if(p)pedraAge(pedraActions().find(a=>e.code==='Key'+a.key));
   });
 }
 

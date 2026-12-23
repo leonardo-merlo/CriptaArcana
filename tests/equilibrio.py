@@ -1,6 +1,6 @@
 """Mede o equilíbrio das três armas com um jogador automático que só usa comandos de jogador.
 
-    PYTHONUTF8=1 python tests/equilibrio.py [amostras] [arma]
+    PYTHONUTF8=1 python tests/equilibrio.py [amostras] [arma] [facil|normal|dificil]
 
 Cada amostra percorre a expedição inteira com uma semente fixa. O jogador reage com atraso, erra parte das
 defesas e nunca altera vida, dano ou recarga. Serve para comparar as armas entre si, não para prever uma pessoa.
@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 
 ARMAS = ['espada', 'adagas', 'cajado']
+NIVEL = sys.argv[3] if len(sys.argv) > 3 else 'normal'
 ROTEIRO = r"""
 (()=>{
   const arma=%d, p=players[0], rota=document.querySelector('#pedraRoute');
@@ -81,17 +82,18 @@ ROTEIRO = r"""
 def amostra(par):
     arma, semente = par
     with jogo(semente=semente) as j:
+        j(f"pedraAjustes.nivel='{NIVEL}'")
         return arma, semente, j(ROTEIRO % arma)
 
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-    armas = [ARMAS.index(sys.argv[2])] if len(sys.argv) > 2 else [0, 1, 2]
+    armas = [ARMAS.index(sys.argv[2])] if len(sys.argv) > 2 and sys.argv[2] in ARMAS else [0, 1, 2]
     pares = [(a, 100+s) for s in range(n) for a in armas]
     with ThreadPoolExecutor(2) as fila:
         linhas = list(fila.map(amostra, pares))
     for a in armas:
         do = [r for x, _, r in linhas if x == a]
         media = lambda k: round(sum(r[k] for r in do)/len(do), 1)
-        print(f"\n{ARMAS[a]}: {sum(r['venceu'] for r in do)}/{len(do)} vitórias · salas {media('salas')} · {media('tempo')} s · dano recebido {media('recebido')}")
+        print(f"\n{NIVEL} · {ARMAS[a]}: {sum(r['venceu'] for r in do)}/{len(do)} vitórias · salas {media('salas')} · {media('tempo')} s · dano recebido {media('recebido')}")
         for r in do:
             print('  ', json.dumps(r, ensure_ascii=False))

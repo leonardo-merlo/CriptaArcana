@@ -55,8 +55,8 @@ function lamMuralha(p,dx,dz){
     e.material.uniforms.uGolpe.value.set(clamp(lado-e.position.x,-.7,.7)*.7,.05,0);
   };
 }
-function pedraWallHit(shot){
-  const w=X.wall;
+function pedraWallHit(shot){return players.some(p=>pedraMuroSegura(p.pd.wall,shot));}
+function pedraMuroSegura(w,shot){
   if(!w||S.time>w.until||shot.owner==='p')return false;
   const x=shot.x-w.x,z=shot.z-w.z;
   if(Math.abs(x*w.dx+z*w.dz-1.5)>.74||Math.abs(x*w.dz-z*w.dx)>2.68)return false;

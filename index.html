@@ -2211,7 +2211,8 @@ function prisonFinish(roughness){
   return mat;
 }
 function prepareTraveler(model) {
-  const cloth=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  // Menos azul no pano: a luz fria da prisão puxava o vermelho para o magenta.
+  const cloth=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xffc060});
   const armor=prisonFinish(.5);
   model.traverse(m=>{
     if(!m.isMesh) return;
@@ -2935,12 +2936,13 @@ function telegraph(x, z, r, dur, color, onDone, onTick) {
   const g = new THREE.Group();
   const ring = new THREE.Mesh(discGeo(), fadeMat(color, .49)); ring.material.map=warningMap('radial'); ring.scale.setScalar(r);
   const fill = new THREE.Mesh(ringGeo(), fadeMat(color, .12)); fill.scale.setScalar(0.01);
+  g.visible = pedraMarca();
   g.add(ring, fill); g.position.set(x, 0.04, z); scene.add(g);
   teles.push({ g, ring, fill, x, z, r, t: 0, dur, onDone, onTick });
 }
 function teleLine(x, z, dx, dz, len, w, dur, color, onDone) {
   dur = Math.max(0.42, dur / (tempoNow()));
-  const m = new THREE.Mesh(flatPlane(), trailMaterial(color, .38)); m.position.set(x + dx * len / 2, 0.045, z + dz * len / 2); m.rotation.y = Math.atan2(dx, dz); m.scale.set(w, 1, len); scene.add(m);
+  const m = new THREE.Mesh(flatPlane(), trailMaterial(color, .38)); m.position.set(x + dx * len / 2, 0.045, z + dz * len / 2); m.rotation.y = Math.atan2(dx, dz); m.scale.set(w, 1, len); m.visible = pedraMarca(); scene.add(m);
   teles.push({ g: m, line: true, t: 0, dur, onDone, x, z });
 }
 function updTeles(dt) {
@@ -3414,7 +3416,7 @@ function buildOrderArcher(){
     poseSegment(otherSleeve,e2,s2,1);
     poseSegment(otherBracer,h2,e2,1);
 
-    aim.visible=aiming;
+    aim.visible=aiming&&pedraMarca();
     if(aiming){
       warning.opacity=.25+.42*pull;
       aim.children[1].visible=e.prVolley.length===2;
@@ -3535,7 +3537,7 @@ function dealDamage(e, a, color = '#ffffff', cls = '') {
     if(cls!=='s'){
       e.recoil=heavy ? .32 : .19;
       if(!(S.time<e.pausaLivre)){e.pausa=heavy ? .075 : .045;e.pausaLivre=S.time+.26;}
-      const i=e.impacto, from=players[0].pos, l=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)||1;
+      const i=e.impacto, from=(P||players[0]).pos, l=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)||1;
       e.golpe=i && S.time-i.t<.05 ? {x:i.x,z:i.z} : {x:(e.pos.x-from.x)/l,z:(e.pos.z-from.z)/l};
     }
     if (e.mesh.userData.archer && (heavy || e.hp<=0)) interruptArcher(e);
@@ -3548,7 +3550,7 @@ function hurtEnemy(e, dmg, o = {}) {
   if(e.mesh.userData.orderPose){
     const f=o.from || P?.pos || players[0].pos;
     let x=f.vx ?? e.pos.x-f.x, z=f.vz ?? e.pos.z-f.z, l=Math.hypot(x,z);
-    if(l<.05){x=e.pos.x-players[0].pos.x;z=e.pos.z-players[0].pos.z;l=Math.hypot(x,z)||1;}
+    if(l<.05){const de=(P||players[0]).pos;x=e.pos.x-de.x;z=e.pos.z-de.z;l=Math.hypot(x,z)||1;}
     e.impacto={x:x/l,z:z/l,k:o.knock||0,t:S.time};
   }
   if(expedicao&&e.branded>S.time)dmg*=1.65;
@@ -3941,7 +3943,7 @@ function techniqueMarker(area,mat) {
 function showTechniqueStage(t) {
   const stage=t.stages[t.index];
   t.group.clear();
-  for(const area of stage.areas) t.group.add(techniqueMarker(area,t.mat));
+  if(pedraMarca())for(const area of stage.areas) t.group.add(techniqueMarker(area,t.mat));
   t.elapsed=0; t.struck=false;
   const a=stage.areas[0];
   t.mat.map=a.lane ? warningMap('trail') : warningMap('radial',a.inner/a.outer,a.width);
@@ -6579,7 +6581,7 @@ const DIFF = () => DIFFS[S.diff] || DIFFS.normal;
 function diffMul(k) { return DIFF()[k]; }
 /* nos primeiros mapas a dificuldade entra pela metade e sobe até o pleno no 4º mapa, para o começo não ser uma parede */
 const tempoNow = () => diffRamp('tempo');
-function diffRamp(k) { const v = DIFF()[k], f = Math.min(1, 0.30 + 0.14 * lvlOf()); return 1 + (v - 1) * f; }
+function diffRamp(k) { if (expedicao) return pedraNivel()[k] ?? 1; const v = DIFF()[k], f = Math.min(1, 0.30 + 0.14 * lvlOf()); return 1 + (v - 1) * f; }
 /* vida dos monstros: curva suave pela posição do mapa na campanha (14 mapas), dificuldade e jogadores */
 function enemyHpMul(T) {
   const n = NP() - 1;
@@ -6609,6 +6611,25 @@ function makeElite(e) {
   for (const o of e.mats) { o.e = 0xff8a10; o.i = 0.32; }
 }
 
+/* ---------- ajustes da expedição ---------- */
+// Guardados à parte: a campanha tem salvamento e dificuldade próprios.
+const PEDRA_AJUSTES='cripta-arcana-pedra';
+const pedraAjustes=Object.assign({nivel:'normal',musica:.7,ambiente:.8,efeitos:.9},
+  (()=>{try{return JSON.parse(localStorage.getItem(PEDRA_AJUSTES)||'{}');}catch{return {};}})());
+function pedraGuarda(k,v){pedraAjustes[k]=v;try{localStorage.setItem(PEDRA_AJUSTES,JSON.stringify(pedraAjustes));}catch{/* sem armazenamento: vale só nesta partida */}}
+// marca = área do golpe no chão · mira = quanto do preparo o chefe ainda corrige a direção
+// segura = golpe retido no alto, em segundos · finta e cadeia = chance por golpe · costas = tempo tolerado atrás do chefe
+const PEDRA_NIVEIS={
+  facil:{n:'Fácil',d:'O chão mostra onde cada golpe cai. Inimigos mais lentos e cura maior entre as salas.',
+    hp:1.1,dmg:1.2,tempo:1,cura:18,extra:0,marca:true,mira:0,segura:0,finta:0,cadeia:.15,costas:9},
+  normal:{n:'Normal',d:'Sem marca no chão: leia o gesto e o som. Chefes atrasam golpes, fingem e respondem a quem fica nas costas.',
+    hp:1.3,dmg:1.7,tempo:1.14,cura:12,extra:0,marca:false,mira:.5,segura:.45,finta:.16,cadeia:.4,costas:.9},
+  dificil:{n:'Difícil',d:'Mais inimigos por onda, golpes mais fortes e chefes que quase não param.',
+    hp:1.55,dmg:2.2,tempo:1.28,cura:6,extra:1,marca:false,mira:.62,segura:.6,finta:.26,cadeia:.62,costas:.45}
+};
+const pedraNivel=()=>PEDRA_NIVEIS[pedraAjustes.nivel]||PEDRA_NIVEIS.normal;
+// A marca some da tela, mas a área do dano continua a mesma.
+const pedraMarca=()=>!expedicao||pedraNivel().marca;
 /* ---------- ouro ---------- */
 const coins = [];
 const coinM = std(0xffc83a, { metalness: 0.85, roughness: 0.25, emissive: 0x7a4a00, emissiveIntensity: 0.6 }); keepMats.add(coinM);
@@ -17196,11 +17217,13 @@ function pedraPart(parent, kind, color, x,y,z, w,h,d, tilt=0, glow=false){
 function pedraJoint(parent,x,y,z){
   const g=new THREE.Group(); parent.add(g);g.position.set(x,y,z);return g;
 }
+// Fora do Fácil o ritmo varia, para ninguém decorar o tempo do golpe.
+const pedraVaria=(a=.7,b=1.35)=>pedraNivel().marca?1:rand(a,b);
 function pedraFoe(e,dt,c){
   if(e.type==='chaves'||e.type==='carrasco')return giganteFoe(e,dt,c);
   if(e.prep)return;
   e.face=Math.atan2(c.ux,c.uz);
-  const p=players[0],mage=e.type==='mago',jump=e.type==='preso';
+  const p=P,mage=e.type==='mago',jump=e.type==='preso';
   const {x,z}=e.pos, orange=0xff8824;
   e.atk-=dt*c.slow;
   const range=mage?14:jump?6:2.2;
@@ -17208,13 +17231,13 @@ function pedraFoe(e,dt,c){
   if(e.atk>0)return;
   e.prep=true;
   const finish=()=>{
-    e.prep=false;e.atk=mage?3:1.48;
+    e.prep=false;e.atk=(mage?3:1.48)*pedraVaria();
     return !e.dead&&e.st.stun<=0&&!p.dead;
   };
   // Mesma geometria para o aviso e a área que causa dano.
   if(!jump&&!mage){
     e.prep=false;
-    const stages=[{warn:e.type==='osso'?.58:.88,power:1,areas:[attackSector(0,range,e.face,1.86)]}];
+    const stages=[{warn:(e.type==='osso'?.58:.88)*pedraVaria(.86,1.3),power:1,areas:[attackSector(0,range,e.face,1.86)]}];
     const t={spec:techniques.blade,face:e.face,stages,index:0,group:new THREE.Group(),mat:fadeMat(orange,.26)};
     t.group.position.set(x,.075,z);
     if(e.type==='osso')t.corte=()=>lacaioCorte(e.pos.x,e.pos.z,e.face);
@@ -17224,7 +17247,7 @@ function pedraFoe(e,dt,c){
   const r=mage?2:jump?2.6:range, target=jump||mage?p.pos:e.pos;
   const targetX=target.x,targetZ=target.z;
   if(mage)lacaioInvocaAviso(e,targetX,targetZ,r);
-  telegraph(targetX,targetZ,r,1,orange,t=>{
+  telegraph(targetX,targetZ,r,pedraVaria(.9,1.25),orange,t=>{
     if(jump)e.mesh.children[0].position.y=.88;
     if(!finish())return;
     if(jump){e.pos.x=t.x;e.pos.z=t.z;collide(e.pos,e.r);}
@@ -17232,7 +17255,7 @@ function pedraFoe(e,dt,c){
     if(mage&&(e.servos||0)<4&&enemies.filter(o=>!o.dead).length<5){e.servos=(e.servos||0)+1;spawnEnemy('osso',t.x,t.z);}
     if(jump)lacaioImpacto(t.x,t.z,r);
     else lacaioInvoca(t.x,t.z,r);
-    if(d2(p.pos,t)<r*r)eachPlayer(()=>hurtPlayer(e.T.dmg,e));
+    eachPlayer(q=>{if(d2(q.pos,t)<r*r)hurtPlayer(e.T.dmg,e);});
     if(jump)shake(.21);
     e.mesh.children[0].position.y=.88;
   },k=>{
@@ -17250,6 +17273,7 @@ function pedraFoe(e,dt,c){
 const GIG_COR=0xff8824;
 function giganteAcao(e,nome,etapas,{recupera=1,folga=.5,face=e.face,firme=false,...extra}={}){
   const a={nome,etapas,i:0,etapa:etapas[0],t:0,pos:0,desde:0,bateu:false,face,firme,recupera,folga,vida:e.hp,feitos:0,...extra};
+  giganteEngana(e,a);
   e.acao=a;e.prep=false;e.face=face;
   pedraFx({x:0,z:0},999,(g,k,dt)=>giganteTick(e,a,g,dt));
   return a;
@@ -17258,7 +17282,7 @@ function giganteFim(e,espera){e.acao=null;e.prep=false;e.rush=null;e.alto=0;e.at
 function giganteMostra(e,a,g){
   const et=a.etapa;a.marca=new THREE.Group();g.add(a.marca);
   a.marca.position.set(et.x??e.pos.x,.075,et.z??e.pos.z);
-  if(!et.areas?.length)return;
+  if(!et.areas?.length||!pedraMarca())return;
   const base=et.areas[0];
   a.mat=fadeMat(GIG_COR,.4);a.mat.map=base.lane?warningMap('trail'):warningMap('radial',base.inner/base.outer,base.width);
   a.cheio=fadeMat(0xff5a14,.16);a.enche=[];
@@ -17281,6 +17305,14 @@ function giganteTick(e,a,g,dt){
   dt*=(e.st.chill>0?.5:1)*(a.bateu?tempoNow():Math.min(tempoNow(),et.aviso/.55));
   if(!a.marca)giganteMostra(e,a,g);
   if(!a.bateu){
+    // A corrida do Carcereiro e os saltos já em voo não mudam de ideia.
+    const virada=giganteMira(e,a);
+    if(virada)return true;
+    // Golpe retido: a pose fica armada e solta depois, com a mesma sobra de reação.
+    if(a.segura>0&&a.t>=et.aviso-.4){
+      if(a.finta){giganteApaga(a);giganteFinta(e,a);return true;}
+      a.segura-=dt;return false;
+    }
     a.t+=dt;const k=Math.min(1,a.t/et.aviso);
     if(a.desde>0)a.desde+=dt;
     e.prep=!!et.areas?.length&&et.aviso-a.t<.3;
@@ -17312,8 +17344,9 @@ function giganteTick(e,a,g,dt){
     if(a.pos<(et.pausa??0))return false;
     giganteApaga(a);a.etapa=a.etapas[++a.i];a.t=0;a.bateu=false;return false;
   }
-  if(a.pos<a.recupera)return false;
-  giganteApaga(a);giganteFim(e,a.folga);return true;
+  // Quem se acomoda nas costas encurta a pausa. A sequência emenda sem folga e cobra descanso no fim.
+  if(a.pos<a.recupera*(a.emenda?.42:e.nasCostas>pedraNivel().costas?.55:1))return false;
+  giganteApaga(a);giganteFim(e,a.emenda?.04:a.folga);return true;
 }
 // Atordoar interrompe o preparo, mas o chefe se firma depois e não fica preso.
 function giganteFirme(e){
@@ -17382,7 +17415,7 @@ function giganteBola(e){
   const pol=(phi,R,y,k=1)=>({x:Math.sin(a.face+phi)*R,y,z:Math.cos(a.face+phi)*R,k});
   if(a.nome==='martelo'){
     const R=et.fim-.75;
-    if(tc<-.36)return pol(Math.PI-.35+11*(-.36-tc),1.5+.4*Math.sin(tc*9),4.5,Math.min(.5,.08+a.t*.8));
+    if(tc<-.36)return pol(Math.PI-.35+11*(-.36-tc+Math.max(0,a.segura||0)),1.5+.4*Math.sin(tc*9),4.5,Math.min(.5,.08+a.t*.8));
     if(tc<0){const k=(tc+.36)/.36,f=k*k;return pol(k<.12?Math.PI-.35:0,Math.abs(-1.5+(R+1.5)*f),4.5+2.6*Math.sin(k*Math.PI*.9)*(1-k)-4.02*k**3,.8);}
     if(tc<.5)return pol(0,R,.45);
     if(tc<1.15){const k=(tc-.5)/.65;return pol(0,R+(2.3-R)*k*k*(3-2*k),.5);}
@@ -17392,32 +17425,91 @@ function giganteBola(e){
   const ar=et.areas[0],lado=a.nome==='vaivem'&&a.i%2?-a.lado:a.lado,ini=ar.angle-a.face-lado*(ar.width/2-.12),fim=ar.angle-a.face+lado*(ar.width/2-.12),R=ar.outer-.45;
   if(a.nome==='vaivem'&&a.i){
     if(tc<-.12)return pol(ini,R*.82,1.3+1.5*Math.sin(clamp(a.t/(et.aviso-.12),0,1)*Math.PI),.3);
-  }else if(tc<-.34)return pol(ini-lado*13*(-.34-tc),1.3+.9*a.t,4.6-.5*a.t,Math.min(.5,.08+a.t*.9));
+  }else if(tc<-.34)return pol(ini-lado*13*(-.34-tc+Math.max(0,a.segura||0)),1.3+.9*a.t,4.6-.5*a.t,Math.min(.5,.08+a.t*.9));
   else if(tc<-.12){const k=(tc+.34)/.22;return pol(ini,2.1+(R-2.1)*k,4.1-3.35*k*k,.7);}
   if(tc<.13){const k=(tc+.12)/.25;return pol(ini+(fim-ini)*k,R,.75);}
   return null;
 }
+// Imprevisibilidade dos chefes. Nada aqui muda a área nem o dano: muda quando e para onde o golpe sai.
+const GIG_MIRA=new Set(['esmagar','ceifa','racha','varredura','vaivem','martelo','reves','leque','soco']);
+const GIG_FIRMES=new Set(['cansaco','celas','ruptura','chamada']);
+function giganteEngana(e,a){
+  const n=pedraNivel();
+  if(GIG_FIRMES.has(a.nome)||e.refaz)return;
+  if(Math.random()<.45&&GIG_MIRA.has(a.nome))a.segura=n.segura*rand(.45,1.15);
+  // Nunca duas fintas seguidas: a segunda ameaça é sempre real.
+  if(a.segura>0&&!e.fingiu&&!e.emendas&&Math.random()<n.finta/.45){a.finta=true;a.segura=Math.max(a.segura,.01);}
+  e.fingiu=!!a.finta;
+  const max=e.type==='carrasco'?2:e.phase===1?2:3;
+  a.emenda=!a.finta&&(e.emendas||0)<max-1&&Math.random()<n.cadeia;
+  e.emendas=a.emenda?(e.emendas||0)+1:0;
+  if(!a.emenda&&!a.finta)a.recupera*=1.12;
+}
+// Refaz o golpe na direção nova enquanto ainda está armando. Depois do ponto de compromisso a direção não muda mais.
+function giganteMira(e,a){
+  const n=pedraNivel(),et=a.etapa,p=P;
+  if(!n.mira||a.i||!GIG_MIRA.has(a.nome)||(a.miras||0)>1||p.dead)return false;
+  if(a.t<et.aviso*(a.miras?n.mira:n.mira*.5))return false;
+  a.miras=(a.miras||0)+1;
+  const dx=p.pos.x-e.pos.x,dz=p.pos.z-e.pos.z,falta=Math.atan2(Math.sin(Math.atan2(dx,dz)-a.face),Math.cos(Math.atan2(dx,dz)-a.face));
+  if(Math.abs(falta)<.12)return false;
+  const {t,segura,finta,emenda,recupera,lado,miras,vida,ritmo}=a,h=Math.hypot(dx,dz)||1;
+  giganteApaga(a);e.face=a.face+clamp(falta,-.95,.95);e.refaz=true;
+  // Os golpes laterais alternam de lado a cada chamada. Repor o lado mantém a mesma pose.
+  if(lado)e.lado=-lado;
+  const rachou=e.rachou;
+  GIGANTE_GOLPES[a.nome](e,{dist:h,ux:dx/h,uz:dz/h});
+  e.refaz=false;e.rachou=rachou;
+  if(ritmo)giganteApressa(e.acao,ritmo);
+  Object.assign(e.acao,{t,segura,finta,emenda,recupera,miras,vida});
+  return true;
+}
+function giganteApressa(a,ritmo){a.ritmo=ritmo;for(const et of a.etapas)et.aviso=Math.max(.5,et.aviso*ritmo);}
+// A finta larga o golpe no alto e parte para outro, mais curto.
+function giganteFinta(e,a){
+  giganteFim(e,0);e.finta=a.nome;e.atk=.12;
+  pedraSom('aviso-leve',{x:e.pos.x,z:e.pos.z,tom:.8});
+}
+function giganteCostas(e,dt,c){
+  const giro=Math.atan2(c.ux,c.uz)-(e.acao?e.acao.face:e.mesh.rotation.y),atras=Math.abs(Math.atan2(Math.sin(giro),Math.cos(giro)))>1.75&&c.dist<4.2;
+  e.virada=Math.max(0,(e.virada||0)-dt);
+  e.nasCostas=atras?(e.nasCostas||0)+dt:Math.max(0,(e.nasCostas||0)-dt*.8);
+}
+// Golpe de virada: o corpo gira já batendo, sem esperar alinhar.
+function giganteResponde(e,c){
+  if(!(e.nasCostas>pedraNivel().costas)||e.virada>0||c.dist>4||e.st.stun>0||e.avanco>0)return false;
+  if(e.type==='chaves'&&e.phase===3&&e.golpes>=5)return false;
+  // Intervalo entre viradas: a resposta castiga quem se acomoda, sem virar o único golpe do chefe.
+  e.nasCostas=0;e.virada=rand(4,7);
+  const nome=e.type==='carrasco'?'ceifa':['varredura','reves','soco'][e.phase-1];
+  e.emendas=9;GIGANTE_GOLPES[nome](e,c);e.emendas=0;
+  const a=e.acao;a.segura=0;a.finta=a.emenda=false;a.miras=9;giganteApressa(a,.68);
+  (e.hist||(e.hist=[])).unshift(nome);e.golpes=(e.golpes||0)+1;
+  return true;
+}
+// Ao corrigir a mira o golpe é refeito em silêncio: o som de aviso já tocou.
+const giganteSom=(e,nome,op)=>{if(!e.refaz)pedraSom(nome,op);};
 const GIGANTE_GOLPES={
   /* Executor */
   esmagar(e,c){
     const face=e.face,area=attackSector(0,3.4,face,1.86);
     giganteAcao(e,'esmagar',[{aviso:.92,areas:[area],bate(){
-      const [x,z]=giganteFrente(e,face,2.15);giganteImpacto(x,z,1.35,{pedras:11,face,forca:.34});pedraSom('machado-impacto',{x,z});
+      const [x,z]=giganteFrente(e,face,2.5);giganteImpacto(x,z,1.35,{pedras:11,face,forca:.34});pedraSom('machado-impacto',{x,z});
     }}],{recupera:1.15,folga:.35});
-    pedraSom('aviso-pesado',{x:e.pos.x,z:e.pos.z});
+    giganteSom(e,'aviso-pesado',{x:e.pos.x,z:e.pos.z});
   },
   ceifa(e,c){
     const face=e.face,area=attackSector(0,3.05,face,4.1);
     giganteAcao(e,'ceifa',[{aviso:.98,forca:.8,areas:[area],bate(){
       giganteRastro(e,area,1);pedraSom('corte-pesado',{x:e.pos.x,z:e.pos.z,tom:.7});shake(.16);
     }}],{recupera:.95,folga:.4});
-    pedraSom('aviso-leve',{x:e.pos.x,z:e.pos.z,tom:.7});
+    giganteSom(e,'aviso-leve',{x:e.pos.x,z:e.pos.z,tom:.7});
   },
   racha(e,c){
     const face=e.face,[ux,uz]=[Math.sin(face),Math.cos(face)],fim=giganteLivre(e.pos.x,e.pos.z,ux,uz,7.6,.05),f=giganteFaixa(face,.6,fim,1.5);
     const [x,z]=giganteFrente(e,face,f.meio);
     giganteAcao(e,'racha',[{aviso:1.08,forca:.9,x,z,areas:[f],bate(){
-      const [ix,iz]=giganteFrente(e,face,2.15);giganteImpacto(ix,iz,.75,{pedras:5,face,forca:.34});pedraSom('machado-impacto',{x:ix,z:iz});
+      const [ix,iz]=giganteFrente(e,face,2.5);giganteImpacto(ix,iz,.75,{pedras:5,face,forca:.34});pedraSom('machado-impacto',{x:ix,z:iz});
       const de={pos:{x:e.pos.x,z:e.pos.z}};let d=2.6;pedraFx(e.pos,.34,(g,k)=>{while(d<Math.min(fim,2.6+(fim-2.6)*k*1.1)){
         const [px,pz]=giganteFrente(de,face,d);giganteEspinho(px,pz,face,.55+.35*Math.sin(d*3)**2);d+=.62;}});
     }}],{recupera:1.35,folga:.4});
@@ -17429,14 +17521,14 @@ const GIGANTE_GOLPES={
     giganteAcao(e,'varredura',[{aviso:1.05,areas:[area],bate(){
       giganteRastro(e,area,lado);pedraSom('corrente-impacto',{x:e.pos.x,z:e.pos.z});shake(.24);
     }}],{lado,recupera:1.05,folga:.45});
-    pedraSom('corrente-gira',{x:e.pos.x,z:e.pos.z});
+    giganteSom(e,'corrente-gira',{x:e.pos.x,z:e.pos.z});
   },
   vaivem(e){
     // A ida cobre a frente e um lado, a volta cobre o outro: quem passa para o lado já varrido fica seguro.
     const face=e.face,lado=e.lado=-(e.lado||-1),A=attackSector(0,5.6,face-lado*.55,1.9),B=attackSector(0,5.6,face+lado*.95,1.1);
     const bate=(s,ar)=>()=>{giganteRastro(e,ar,s);pedraSom('corrente-impacto',{x:e.pos.x,z:e.pos.z,tom:s*lado>0?1:1.15});shake(.2);};
     giganteAcao(e,'vaivem',[{aviso:1.0,forca:.8,areas:[A],bate:bate(lado,A)},{aviso:.72,forca:.8,areas:[B],bate:bate(-lado,B)}],{lado,recupera:1.2,folga:.5});
-    pedraSom('corrente-gira',{x:e.pos.x,z:e.pos.z,tom:1.15});
+    giganteSom(e,'corrente-gira',{x:e.pos.x,z:e.pos.z,tom:1.15});
   },
   martelo(e,c){
     const face=e.face,fim=giganteLivre(e.pos.x,e.pos.z,Math.sin(face),Math.cos(face),9,.3)+.3,f=giganteFaixa(face,.8,fim,2);
@@ -17445,7 +17537,7 @@ const GIGANTE_GOLPES={
       const [ix,iz]=giganteFrente(e,face,fim-.75);giganteImpacto(ix,iz,1.0,{pedras:12,face,forca:.4});pedraSom('corrente-impacto',{x:ix,z:iz,tom:.7});
       for(let d=2;d<fim-1.2;d+=1.1){const [px,pz]=giganteFrente(e,face,d);emit(px,.15,pz,0xffa04a,3,{speed:1.4,up:2,life:.32,size:.45});}
     }}],{recupera:1.7,folga:.4});
-    pedraSom('corrente-gira',{x:e.pos.x,z:e.pos.z,tom:.8});
+    giganteSom(e,'corrente-gira',{x:e.pos.x,z:e.pos.z,tom:.8});
   },
   /* Carcereiro II */
   reves(e){
@@ -17453,7 +17545,7 @@ const GIGANTE_GOLPES={
     giganteAcao(e,'reves',[{aviso:.92,forca:.95,areas:[area],bate(){
       giganteRastro(e,area,lado);pedraSom('chaves',{x:e.pos.x,z:e.pos.z});shake(.2);
     }}],{lado,recupera:.95,folga:.45});
-    pedraSom('chaves',{x:e.pos.x,z:e.pos.z,vol:.6});
+    giganteSom(e,'chaves',{x:e.pos.x,z:e.pos.z,vol:.6});
   },
   leque(e){
     // Três chaves, dois corredores seguros entre elas.
@@ -17463,7 +17555,7 @@ const GIGANTE_GOLPES={
       const [ix,iz]=giganteFrente(e,face,2.4);giganteImpacto(ix,iz,.8,{pedras:5,face,forca:.3});pedraSom('chaves',{x:ix,z:iz,tom:.7});
       for(const f of areas)giganteChave(x,z,f.angle,1.4,8);
     }}],{recupera:1.25,folga:.45});
-    pedraSom('chaves',{x,z});
+    giganteSom(e,'chaves',{x,z});
   },
   chamada(e){
     e.chamou=S.time;const inicio=e.hp;
@@ -17501,7 +17593,7 @@ const GIGANTE_GOLPES={
     // O punho esquerdo do chefe fica em +x, que gira para o ângulo positivo.
     const bate=s=>()=>{const [x,z]=giganteFrente(e,face+s*.28,2.5);giganteImpacto(x,z,1.2,{pedras:8,face,forca:.32});pedraSom('acerto-metal',{x,z,tom:.5});};
     giganteAcao(e,'soco',[{aviso:.86,forca:.8,areas:[lado(1)],pausa:.05,bate:bate(1)},{aviso:.64,forca:.8,areas:[lado(-1)],bate:bate(-1)}],{recupera:1.0,folga:.35});
-    pedraSom('aviso-pesado',{x:e.pos.x,z:e.pos.z});
+    giganteSom(e,'aviso-pesado',{x:e.pos.x,z:e.pos.z});
   },
   salto(e,c){
     // Cai um passo antes do alvo: quem não esquiva é atingido, mas não fica escondido sob o corpo.
@@ -17605,7 +17697,7 @@ function giganteFase(e){
 function giganteOpcoes(e,c){
   const h=e.hist||(e.hist=[]),d=c.dist,vivos=enemies.filter(o=>!o.dead).length,L=[];
   const op=(n,peso,min,max,ok=true)=>{
-    if(!ok||d<min||d>max||h[0]===n&&h[1]===n)return;
+    if(!ok||d<min||d>max||h[0]===n&&h[1]===n||e.finta===n)return;
     L.push([n,peso*(h[0]===n?.3:h[1]===n?.65:1)]);
   };
   // Marcha acelerada: encurta a distância sem dano e nunca deixa o chefe sem resposta a quem só recua.
@@ -17618,7 +17710,7 @@ function giganteOpcoes(e,c){
     op('reves',3,0,4.3);op('leque',2.8,0,7.4);op('investida',3,4.2,13,techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist));
     op('chamada',3.2,3,99,vivos<4&&S.time-(e.chamou??0)>8&&X.cellTimer!==Infinity);
   }else{
-    if(e.golpes>=3)return [['cansaco',1]];
+    if(e.golpes>=(e.folego??=pedraNivel().marca?3:3+Math.floor(Math.random()*3))){e.folego=null;return [['cansaco',1]];}
     op('ondas',2.6,0,5.2);op('soco',3,0,3.9);op('salto',3,3.4,11);
   }
   return L;
@@ -17626,8 +17718,10 @@ function giganteOpcoes(e,c){
 function giganteFoe(e,dt,c){
   const boss=e.type==='chaves',a=e.acao;
   if(boss&&e.phase<3&&e.hp/e.maxHp<(e.phase===1?.68:.32)&&a?.nome!=='celas'){giganteFase(e);return;}
+  giganteCostas(e,dt,c);
   if(a){e.face=a.face;return;}
   e.face=Math.atan2(c.ux,c.uz);
+  if(giganteResponde(e,c))return;
   if(e.avanco>0){
     e.avanco-=dt*c.slow;
     if(c.dist>(boss?3.2:2.4)){moveE(e,c.ux,c.uz,e.T.speed*2.3*c.slow,dt);return;}
@@ -17641,6 +17735,7 @@ function giganteFoe(e,dt,c){
   let n=Math.random()*L.reduce((s,o)=>s+o[1],0),i=0;while(i<L.length-1&&(n-=L[i][1])>0)i++;
   const nome=L[i][0];e.hist.unshift(nome);e.hist.length=Math.min(e.hist.length,6);
   if(nome==='avanco'){e.avanco=1.5;pedraSom(boss?'rugido':'aviso-pesado',{x:e.pos.x,z:e.pos.z,vol:.4});return;}
+  e.finta=null;
   if(nome!=='cansaco')e.golpes=(e.golpes||0)+1;
   GIGANTE_GOLPES[nome](e,nome==='cansaco'?undefined:c);
 }
@@ -17795,8 +17890,7 @@ function pedraActor(id){
         hand.rotation.y=e.technique.struck?-1.28+2.56*Math.min(1,(e.technique.elapsed-e.technique.stages[Math.min(e.technique.index,e.technique.stages.length-1)].warn)/.24):-1.28*k;
         hand.rotation.x=-arms[0].rotation.x-.15;
       }else hand.rotation.x=-.04;
-      const p=players[0].pos;
-      const obscure=e.pos.z>p.z&&e.pos.z-p.z<4.5&&Math.abs(e.pos.x-p.x)<1.65;
+      const obscure=players.some(({pos:p})=>e.pos.z>p.z&&e.pos.z-p.z<4.5&&Math.abs(e.pos.x-p.x)<1.65);
       if(obscure!==e.obscure){
         e.obscure=obscure;
         for(const {m} of e.mats){m.transparent=obscure;m.opacity=obscure?.36:1;m.depthWrite=!obscure;m.needsUpdate=true;}
@@ -18780,9 +18874,9 @@ PEDRA_ATORES.mago=()=>{
 };
 // Executor e Carcereiro. Escultura, esqueleto, poses e quedas. Decisões e dano ficam em sentinelas.js.
 // Medidas em unidades locais do modelo. O lado direito do personagem é -x e a frente é +z.
-const GIG={ferro:0x5F5966,escuro:0x393440,claro:0x8992A6,latao:0xD9974A,carvao:0x171321,couro:0x5E4032,vinho:0x902534,
+const GIG={ferro:0x74614F,escuro:0x433730,claro:0xA79C8C,latao:0xD9974A,carvao:0x171321,couro:0x5E4032,vinho:0x902534,
   pele:0xA67F70,pedra:0x9A7F72,pedraLuz:0xB3978A,pedraSombra:0x685350,brasa:0xFF7A18,brasaLuz:0xFFC04A};
-const GIG_METAIS=[0x5F5966,0x6A6675,0xD9974A];
+const GIG_METAIS=[0x74614F,0x836E5A,0xD9974A];
 
 // Altura da face frontal de um loft de oito lados, para apoiar trincas, correntes e correias.
 function gigFrente(rows,x,y){
@@ -18924,7 +19018,7 @@ function gigBase(escala,rugoso){
   return {root,mat,brasa,peca,fogo};
 }
 function gigEncobre(e,brasa,frente,meia){
-  const p=players[0].pos,cobre=e.pos.z>p.z-.5&&e.pos.z-p.z<frente&&Math.abs(e.pos.x-p.x)<meia;
+  const cobre=players.some(({pos:p})=>e.pos.z>p.z-.5&&e.pos.z-p.z<frente&&Math.abs(e.pos.x-p.x)<meia);
   if(cobre===e.obscure)return;
   e.obscure=cobre;
   for(const m of [brasa,...e.mats.map(o=>o.m)]){m.transparent=cobre;m.opacity=cobre?.36:1;m.depthWrite=!cobre;m.needsUpdate=true;}
@@ -18952,14 +19046,14 @@ const GIG_CARRASCO_GOLPES={
   ceifa:P=>({aviso:[[0,P.repouso],[.55,P.recolhe],[.86,P.recolhe],[1,P.ceifaMeio,'golpe']],depois:[[0,P.ceifaMeio],[.13,P.ceifaFim,'solta'],[.55,P.ceifaFim],[1.05,P.repouso]]})
 };
 PEDRA_ATORES.carrasco=()=>{
-  const {root,brasa,peca,fogo}=gigBase(1.45,.62),C=GIG,capuz=0x231F2B,capuzLuz=0x34303D,saia=0x51453F,trapo=0x7E3A2A,placa=0x5A443C,luva=0x4A332B;
+  const {root,brasa,peca,fogo}=gigBase(1.75,.62),C=GIG,capuz=0x3B3036,capuzLuz=0x594A4C,saia=0x7A6350,trapo=0xA84830,placa=0x8A6647,luva=0x6A4938;
   const r=gigRig(root,{ombro:[.47,.47],braco:[.4,.42],perna:[.2,.37,.35],peito:[.1,0],cabeca:[.58,.06]});
   peca(r.quadril,'exe-quadril',E=>{
     E.loft(C.escuro,[[0,-.2,0,.27,.23],[0,0,0,.35,.28],[0,.16,0,.33,.26]]);
     // Saia em placas de couro, mais curta na frente.
     for(let i=0;i<9;i++){
       const a=TAU*i/9+.35,m=E.mark(),frente=Math.cos(a)>.3,l=frente?-.36:-.47,k=i%2?1:.92;
-      E.pleat(i%2?saia:0x443936,0,0,0,[[-.11,.02],[.11,.02],[.155*k,l*.8],[.05,l],[-.03,l*.88],[-.145*k,l*.95]],.025);
+      E.pleat(i%2?saia:0x655140,0,0,0,[[-.11,.02],[.11,.02],[.155*k,l*.8],[.05,l],[-.03,l*.88],[-.145*k,l*.95]],.025);
       if(frente)E.panel(C.latao,0,0,.052,[[-.15*k,l*.95+.05],[-.145*k,l*.95],[-.03,l*.88],[.05,l],[.155*k,l*.8],[.155*k,l*.8+.045],[.05,l+.055],[-.03,l*.88+.055]],.012);
       E.transform(m,(x,y,z)=>{const d=z+.27-y*.3,s=Math.sin(a),c=Math.cos(a);return [x*c+d*s*1.18,y,d*c-x*s];});
     }
@@ -19010,7 +19104,7 @@ PEDRA_ATORES.carrasco=()=>{
     // Placa larga por cima e aba curta: o braço nu continua à vista.
     E.loft(placa,[[.02,.0,0,.215,.24],[-.01,.1,0,.195,.225],[-.07,.17,0,.12,.15]]);
     E.band(C.latao,-.02,.228,.253,.045,.022,0);
-    E.loft(0x4A3833,[[.075,-.09,0,.175,.2],[.05,.0,0,.2,.225]]);
+    E.loft(0x6E503A,[[.075,-.09,0,.175,.2],[.05,.0,0,.2,.225]]);
     E.band(C.latao,-.112,.187,.212,.036,.077,0);
     E.tube(C.latao,[[.0,.05,.23,.018],[-.02,.13,.15,.022],[-.03,.165,0,.024],[-.02,.13,-.15,.022],[.0,.05,-.23,.018]],5);
     gigRebites(E,C.latao,.045,.21,.235,8,.015,0,.026);
@@ -19038,8 +19132,8 @@ PEDRA_ATORES.carrasco=()=>{
   });
   r.pernas.forEach(m=>{
     peca(m.raiz,'exe-coxa',E=>{
-      E.loft(0x2F2B35,[[0,-.38,0,.125,.13],[0,-.18,.01,.185,.19],[0,.05,0,.17,.18]]);
-      E.loft(0x3D3843,[[0,-.3,.05,.12,.13],[0,-.17,.06,.15,.155],[0,-.05,.04,.13,.14]],6);
+      E.loft(0x4A3E3C,[[0,-.38,0,.125,.13],[0,-.18,.01,.185,.19],[0,.05,0,.17,.18]]);
+      E.loft(0x5C4C46,[[0,-.3,.05,.12,.13],[0,-.17,.06,.15,.155],[0,-.05,.04,.13,.14]],6);
     });
     peca(m.meio,'exe-canela',E=>{
       E.loft(placa,[[0,-.1,.09,.1,.06],[0,0,.13,.125,.075],[0,.1,.08,.08,.05]],6);
@@ -19056,7 +19150,7 @@ PEDRA_ATORES.carrasco=()=>{
   });
   const machado=pedraJoint(root,0,1.3,.3);
   peca(machado,'exe-machado',E=>{
-    const aco=0x8992A6,x0=.05,meio=.31;
+    const aco=0xA79C8C,x0=.05,meio=.31;
     E.tube(0x6B4631,[[0,-.2,0,.036],[0,.5,0,.036],[0,1.44,0,.04]],7);
     for(const y of [-.12,-.04,.04,.3,.38,.46,.54])E.oval(C.couro,0,y,0,.052,.035,.052,6);
     E.oval(C.latao,0,-.21,0,.062,.055,.062,6);
@@ -19234,7 +19328,7 @@ function gigOmbreira(E){
   const C=GIG;
   E.loft(C.ferro,[[-.01,.0,0,.285,.29],[-.02,.13,0,.25,.26],[-.05,.22,0,.13,.15]]);
   E.band(C.latao,-.025,.297,.302,.04,-.01);
-  E.loft(0x4C495A,[[.055,-.13,0,.275,.275],[.03,.01,0,.27,.28]]);E.band(C.latao,-.15,.287,.287,.036,.057);
+  E.loft(0x5A4A3E,[[.055,-.13,0,.275,.275],[.03,.01,0,.27,.28]]);E.band(C.latao,-.15,.287,.287,.036,.057);
   E.loft(C.escuro,[[.105,-.27,0,.245,.25],[.075,-.12,0,.262,.265]]);E.band(C.latao,-.29,.257,.262,.036,.108);
   for(let i=0;i<7;i++){const a=TAU*(i+.5)/7;E.oval(0xB9B3BC,-.01+.265*Math.cos(a),.055,.27*Math.sin(a),.032,.032,.032,6);}
 }
@@ -19248,12 +19342,12 @@ PEDRA_ATORES.chaves=()=>{
   nas(casco,peca(r.quadril,'car-quadril',E=>{
     E.loft(C.escuro,[[0,-.22,0,.30,.25],[0,0,0,.40,.32],[0,.16,0,.38,.30]]);
     for(const s of [-1,1])for(const f of [1,-1]){
-      E.loft(0x4C495A,[[s*.31,-.36,f*.07,.155,.19],[s*.28,-.18,f*.05,.15,.19]],6);E.band(C.latao,-.375,.163,.198,.028,s*.312,f*.07,6);
+      E.loft(0x5A4A3E,[[s*.31,-.36,f*.07,.155,.19],[s*.28,-.18,f*.05,.15,.19]],6);E.band(C.latao,-.375,.163,.198,.028,s*.312,f*.07,6);
       E.loft(C.ferro,[[s*.28,-.21,f*.06,.155,.2],[s*.24,.0,f*.04,.16,.2]],6);E.band(C.latao,-.222,.163,.208,.026,s*.28,f*.06,6);
     }
     E.band(C.couro,-.02,.425,.345,.14);E.band(0x7A5240,.0,.434,.353,.022);E.band(0x7A5240,.085,.434,.353,.022);
     E.clasp(0,.05,.33,.13,.1,C.latao,C.carvao);E.panel(C.latao,0,.05,.36,[[-.022,-.07],[.022,-.07],[.022,.07],[-.022,.07]],.016);
-    gigCorrente(E,0x8992A6,[[.14,.03,.36],[.24,-.1,.38],[.36,-.09,.32],[.43,.03,.18]],.14,p=>[p.x,0,p.z]);
+    gigCorrente(E,0xA79C8C,[[.14,.03,.36],[.24,-.1,.38],[.36,-.09,.32],[.43,.03,.18]],.14,p=>[p.x,0,p.z]);
     E.pleat(0x6E2130,0,-.1,-.33,[[-.2,.05],[.2,.05],[.24,-.42],[.12,-.36],[.03,-.5],[-.1,-.38],[-.23,-.46]],.02);
   }));
   const tabardo=pedraJoint(r.quadril,0,-.04,.36);
@@ -19265,10 +19359,10 @@ PEDRA_ATORES.chaves=()=>{
   });
   const couraca=(E,rota)=>{
     const R=GIG_COURACA;
-    E.loft(rota?0x413D4B:0x4C495A,R.slice(0,3));E.loft(rota?0x57535F:0x6A6675,R.slice(3));
+    E.loft(rota?0x413D4B:0x5A4A3E,R.slice(0,3));E.loft(rota?0x57535F:0x836E5A,R.slice(3));
     E.band(C.latao,.222,.585,.455,.034,0,.015);
     E.pleat(rota?0x625D6B:0x7C788A,0,.42,gigFrente(R,0,.42)-.012,[[-.07,.15],[.07,.15],[.105,0],[0,-.17],[-.105,0]],.012);
-    for(const [y,w,d] of [[-.07,.375,.305],[.05,.44,.35]]){E.loft(rota?C.escuro:0x4C495A,[[0,y,0,w,d],[0,y+.09,0,w+.035,d+.03]]);E.band(C.latao,y-.012,w+.012,d+.012,.026);}
+    for(const [y,w,d] of [[-.07,.375,.305],[.05,.44,.35]]){E.loft(rota?C.escuro:0x5A4A3E,[[0,y,0,w,d],[0,y+.09,0,w+.035,d+.03]]);E.band(C.latao,y-.012,w+.012,d+.012,.026);}
     // Gorjeira aberta para o elmo e placa central com quilha.
     E.loft(C.escuro,[[0,.58,.02,.42,.35],[0,.72,.02,.34,.31]]);E.band(C.latao,.7,.355,.325,.036,0,.02);
     for(const s of [-1,1]){
@@ -19282,8 +19376,8 @@ PEDRA_ATORES.chaves=()=>{
     couraca(E,false);
     // Corrente cruzada, apoiada no ombro esquerdo e presa ao cinto.
     const pts=[[.47,.60],[.36,.52],[.18,.38],[0,.25],[-.18,.13],[-.34,.02]].map(([x,y])=>[x,y,gigFrente(GIG_COURACA,x,y)+.05]);
-    gigCorrente(E,0x8992A6,pts,.215,()=>[0,.25,1]);
-    gigCorrente(E,0x8992A6,pts.map(([x,y,z])=>[x,y,-z]),.215,()=>[0,.25,-1]);
+    gigCorrente(E,0xA79C8C,pts,.215,()=>[0,.25,1]);
+    gigCorrente(E,0xA79C8C,pts.map(([x,y,z])=>[x,y,-z]),.215,()=>[0,.25,-1]);
   }));
   nas(trinca,peca(r.tronco,'car-couraca-rota',E=>{
     couraca(E,true);
@@ -19293,8 +19387,8 @@ PEDRA_ATORES.chaves=()=>{
       const z=gigFrente(R,x,y)+.012;
       E.panel(0x6E6A7C,x,y,z,[[-.09*k,-.05*k],[.03*k,-.08*k],[.1*k,.02*k],[.02*k,.08*k],[-.07*k,.05*k]],.022);
     }
-    gigCorrente(E,0x8992A6,[[.47,.60,.24],[.5,.42,.32],[.46,.24,.36]],.2,()=>[.3,0,1]);
-    gigCorrente(E,0x8992A6,[[-.40,-.02,.26],[-.28,-.1,.37],[-.1,-.1,.41]],.2,()=>[0,.3,1]);
+    gigCorrente(E,0xA79C8C,[[.47,.60,.24],[.5,.42,.32],[.46,.24,.36]],.2,()=>[.3,0,1]);
+    gigCorrente(E,0xA79C8C,[[-.40,-.02,.26],[-.28,-.1,.37],[-.1,-.1,.41]],.2,()=>[0,.3,1]);
   }));
   nas(trinca,fogo(r.tronco,'car-trincas',E=>{
     for(const t of GIG_TRINCAS)gigFissura(E,t.map(([x,y])=>[x,y,gigFrente(GIG_COURACA,x,y)+.012]),.017);
@@ -19332,11 +19426,11 @@ PEDRA_ATORES.chaves=()=>{
   r.pernas.forEach(m=>{
     nas(casco,peca(m.raiz,'car-coxa',E=>{
       E.loft(C.escuro,[[0,-.41,0,.13,.14],[0,-.18,0,.18,.19],[0,.05,0,.18,.19]]);
-      E.loft(0x4C495A,[[0,-.36,.03,.165,.18],[0,-.18,.03,.2,.21]]);E.band(C.latao,-.375,.175,.19,.03,0,.03);
+      E.loft(0x5A4A3E,[[0,-.36,.03,.165,.18],[0,-.18,.03,.2,.21]]);E.band(C.latao,-.375,.175,.19,.03,0,.03);
       E.loft(C.ferro,[[0,-.22,.035,.205,.215],[0,-.02,.02,.215,.225]]);E.band(C.latao,-.235,.215,.225,.03,0,.035);
     }));
     nas(casco,peca(m.meio,'car-canela',E=>{
-      E.loft(0x8992A6,[[0,-.12,.12,.10,.06],[0,0,.19,.15,.085],[0,.13,.11,.08,.05]],6);
+      E.loft(0xA79C8C,[[0,-.12,.12,.10,.06],[0,0,.19,.15,.085],[0,.13,.11,.08,.05]],6);
       E.loft(C.ferro,[[0,-.35,0,.155,.165],[0,-.14,.01,.195,.205],[0,.05,0,.15,.155]]);
       E.loft(0x6F6C80,[[0,-.33,.06,.1,.12],[0,-.12,.075,.13,.15]],6);
       E.band(C.latao,-.355,.17,.18,.045);E.band(C.latao,-.12,.207,.217,.035);
@@ -19455,7 +19549,7 @@ PEDRA_ATORES.chaves=()=>{
       E.tube(C.latao,[p(.88,.085),p(1.04,.078)],6);E.tube(0xD8D4CC,[p(1.03,.066),p(1.62,.004)],5);
     }
   }));
-  const ELOS=56,elos=new THREE.InstancedMesh(G('car-elo',()=>{const E=pedraEscultor(GIG_METAIS);gigElo(E,0x8992A6);return E.finish();}),r.quadril.children.find(o=>o.isMesh).material,ELOS);
+  const ELOS=56,elos=new THREE.InstancedMesh(G('car-elo',()=>{const E=pedraEscultor(GIG_METAIS);gigElo(E,0xA79C8C);return E.finish();}),r.quadril.children.find(o=>o.isMesh).material,ELOS);
   elos.castShadow=true;elos.frustumCulled=false;elos.count=0;root.add(elos);corrente.push(elos);
   const argola=pedraJoint(root,0,1.8,.3);
   nas(molho,peca(argola,'car-argola',E=>{
@@ -19683,7 +19777,7 @@ function quedaInicia(e){
   for(const o of e.mats){o.m.emissive.setHex(o.e);o.m.emissiveIntensity=o.i;}
   const inicio=new Map(),inclina=[root.rotation.x,root.rotation.z];
   root.traverse(o=>{if(o!==root)inicio.set(o,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()});});
-  const imp=e.impacto,recente=imp&&S.time-imp.t<.12,from=players[0].pos;
+  const imp=e.impacto,recente=imp&&S.time-imp.t<.12,from=(P||players[0]).pos;
   let ux=recente?imp.x:e.pos.x-from.x,uz=recente?imp.z:e.pos.z-from.z;
   const l=Math.hypot(ux,uz);
   if(l>.01){ux/=l;uz/=l;}else{ux=-Math.sin(root.rotation.y);uz=-Math.cos(root.rotation.y);}
@@ -19794,7 +19888,8 @@ function quedasTick(dt){
     }
     // O corpo em repouso escurece um pouco para os inimigos de pé continuarem em destaque.
     if(!c.sai&&c.t>c.dur*.6&&c.t<c.dur+.8){
-      const tom=1-.3*quedaPasso(c.t,c.dur*.6,c.dur+.7);
+      // O couro do arqueiro já é escuro: ele clareia de leve para não sumir no piso.
+      const tom=1+(root.userData.archer?.35:-.3)*quedaPasso(c.t,c.dur*.6,c.dur+.7);
       for(const [m,cor] of c.cores)m.color.copy(cor).multiplyScalar(tom);
     }
     if(!c.fica&&c.t>c.dur+PEDRA_REPOUSO)quedaSai(c);
@@ -20046,7 +20141,7 @@ let pedraSombraMapa;
 function pedraEmerge(e,dt){
   const root=e.mesh,ud=root.userData,k=clamp(1-Math.max(0,e.spawnT)/.6,0,1);
   if(!e.emerge){
-    const p=players[0].pos,s=(e.r+.35)*2.5;
+    const p=(nearestPlayer(e.pos.x,e.pos.z)||players[0]).pos,s=(e.r+.35)*2.5;
     e.face=root.rotation.y=Math.atan2(p.x-e.pos.x,p.z-e.pos.z);
     e.emerge=e.mats.map(({m})=>m.color.clone());
     pedraSombraMapa??=canvasTex(128,128,c=>{
@@ -20474,7 +20569,7 @@ function pedraGlow(parent,color,size,x=0,y=0,z=0){
 }
 function pedraFx(origin,duration,animate){
   const g=pedraJoint(scene,origin.x,0,origin.z);
-  X.effects.push({g,duration,animate,age:0});
+  X.effects.push({g,duration,animate,age:0,dono:P});
   return g;
 }
 function pedraFxEnd(f){
@@ -20485,11 +20580,14 @@ function pedraFxEnd(f){
 }
 function pedraFxTick(dt){
   lamAquece();
+  // O efeito age em nome de quem o lançou, mesmo depois da vez dele.
+  const antes=P;
   for(let i=X.effects.length-1;i>=0;i--){
-    const f=X.effects[i];f.age+=dt;
+    const f=X.effects[i];f.age+=dt;P=players.includes(f.dono)?f.dono:players[0];
     const end=f.animate(f.g,Math.min(1,f.age/f.duration),dt);
     if(end===true||f.age>=f.duration){pedraFxEnd(f);X.effects.splice(i,1);}
   }
+  P=antes;
 }
 function arcRibbon(parent,r,width,span,c,opacity=.85){
   const geo=G('prArc'+[r,width,span].join('/'),()=>{
@@ -21137,8 +21235,8 @@ function lamMuralha(p,dx,dz){
     e.material.uniforms.uGolpe.value.set(clamp(lado-e.position.x,-.7,.7)*.7,.05,0);
   };
 }
-function pedraWallHit(shot){
-  const w=X.wall;
+function pedraWallHit(shot){return players.some(p=>pedraMuroSegura(p.pd.wall,shot));}
+function pedraMuroSegura(w,shot){
   if(!w||S.time>w.until||shot.owner==='p')return false;
   const x=shot.x-w.x,z=shot.z-w.z;
   if(Math.abs(x*w.dx+z*w.dz-1.5)>.74||Math.abs(x*w.dz-z*w.dx)>2.68)return false;
@@ -22048,7 +22146,7 @@ const pedraCooldown=[4,8,6,6,12,5,5,12,7,10,8,9,10,10,13];
 const arcaneCost=[26,23,32,28,38];
 function pedraIndex(p,k){
   const i=pedraTypes.indexOf(p.weapon.type);
-  return i*5+(X.page[i]+pedraSlots.indexOf(k))%5;
+  return i*5+(p.pd.page[i]+pedraSlots.indexOf(k))%5;
 }
 function pedraHit(p,e,projectile){
   if(!projectile&&X.relics.has(0)&&p.weapon.type==='sword'&&p.cut?.heavy)e.st.stun=.85;
@@ -22151,7 +22249,10 @@ function pedraSafira(p,shot,dx,dz){
   };
 }
 function pedraPowerTick(dt){
-  const p=players[0];
+  for(const p of players)if(!p.dead)pedraVez(p,()=>pedraGolpes(p,dt));
+  pedraFxTick(dt);
+}
+function pedraGolpes(p,dt){
   if(S.time>p.regen&&!p.windup)p.mana=Math.min(100,p.mana+dt*14);
   if(p.shielding||p.dash){p.windup=p.slice=p.solta=null;if(p.dash)p.gesture=null;}
   if(p.windup&&(p.windup.left-=dt)<=0){finishMagic(p,p.windup);p.windup=null;}
@@ -22173,7 +22274,6 @@ function pedraPowerTick(dt){
     }
     if(s.age>=s.duration)p.slice=null;
   }
-  pedraFxTick(dt);
 }
 // Silhuetas dos poderes de combate v2.
 const pedraPathsSvg=[
@@ -22221,6 +22321,19 @@ function pedraMini(){
 let pedraAudio;
 let pedraRig;
 const pedraVozes=20;
+// Volumes escolhidos pelo jogador. Música em zero deixa só o som do lugar.
+function pedraVolumes(){
+  const r=pedraRig;if(!r)return;
+  const t=r.ctx.currentTime,v=(g,x)=>g.gain.setTargetAtTime(x,t,.08);
+  v(r.efeitos,1.15*pedraAjustes.efeitos/.9);v(r.musica,.4*pedraAjustes.musica/.7);
+  v(r.ambiente,pedraAjustes.ambiente/.8*(pedraAjustes.musica?1:1.35));
+}
+// Desliga e religa a música sem perder o volume escolhido.
+function pedraMusicaAlterna(){
+  const liga=!pedraAjustes.musica;
+  if(!liga)pedraGuarda('musicaAntes',pedraAjustes.musica);
+  pedraGuarda('musica',liga?pedraAjustes.musicaAntes||.7:0);pedraVolumes();
+}
 const pedraAudivel=ctx=>ctx.state==='running'||!!ctx.startRendering;
 
 function pedraMontaRig(ctx){
@@ -22239,7 +22352,7 @@ function pedraMontaRig(ctx){
   const geral=no(1,abafa);abafa.connect(chao).connect(comp);
   const sala=ctx.createConvolver();sala.buffer=pedraEcoSala(ctx.sampleRate);sala.connect(no(.75,geral));
   const eco=no(1,sala),cede=no(1,geral),cedeAmb=no(1,geral);
-  const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15,geral),musica:no(.4,cede),ambiente:no(.8,cedeAmb),
+  const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15*pedraAjustes.efeitos/.9,geral),musica:no(.4*pedraAjustes.musica/.7,cede),ambiente:no(pedraAjustes.ambiente/.8,cedeAmb),
     vozes:[],ultimo:{},cache:{},sorte:pedraSorte(97),trilha:null,calado:false,baixo:false};
   r.musica.connect(no(.3,eco));
   return r;
@@ -22332,14 +22445,14 @@ function pedraNote(freq,dur,volume=.045){
 
 // Camadas contínuas de cada sala e, em `ev`, os detalhes ocasionais [receita, espera mínima, espera máxima, volume].
 const pedraAmbientes=[
-  {vento:.1,tocha:.5,fundo:.3,ev:[['amb-corrente',9,18,.3],['amb-gota',7,15,.2]]},
+  {vento:.1,tocha:.5,fundo:.3,ev:[['amb-corrente',9,18,.4],['amb-gota',5,11,.45,7.6,3]]},
   {vento:.8,tocha:.14,fundo:.45,ev:[['amb-corrente',5,11,.5],['amb-range',9,19,.35]]},
-  {vento:.09,tocha:.2,fundo:.4,ev:[['amb-gota',.9,3.4,.5],['amb-gota',2,6,.3],['amb-corrente',8,16,.4],['amb-range',16,30,.25]]},
-  {vento:.26,tocha:.16,fundo:.65,ev:[['amb-osso',7,15,.35],['amb-gota',6,13,.25]]},
+  {vento:.09,tocha:.2,fundo:.4,ev:[['amb-gota',.9,3.4,.8,-6.2,1.4],['amb-gota',2,6,.6,5.6,-2.2],['amb-corrente',8,16,.4],['amb-range',16,30,.25]]},
+  {vento:.26,tocha:.16,fundo:.65,ev:[['amb-osso',7,15,.45],['amb-gota',4,9,.5,6.8,2.2]]},
   {vento:.05,forno:1,tocha:.85,fundo:.35,ev:[['amb-bigorna',6,13,.3],['amb-corrente',11,20,.3]]},
   {vento:.05,agua:1,tocha:.16,ev:[['amb-gota',2.5,7,.3]]},
   {vento:.09,tocha:1,fundo:.1,ev:[['amb-range',11,22,.22],['moeda',14,28,.1]]},
-  {vento:.05,tocha:.22,fundo:.5,ev:[['moeda',10,22,.12],['amb-gota',6,14,.25]]},
+  {vento:.05,tocha:.22,fundo:.5,ev:[['moeda',10,22,.15],['amb-gota',4,10,.5,-5.6,2.6]]},
   {vento:.24,tocha:.42,fundo:.5,ev:[['amb-corrente',8,17,.35],['amb-range',15,28,.25]]},
   {vento:.3,forno:.35,tocha:.3,fundo:.75,ev:[['amb-corrente',5,11,.45],['amb-bigorna',17,32,.16]]}
 ];
@@ -22364,14 +22477,28 @@ function pedraAmbienteTick(rig,agora){
   if(ar.sala!==sala){
     ar.sala=sala;
     for(const k of ['vento','forno','tocha','agua','fundo'])ar[k].g.gain.setTargetAtTime(receita?.[k]||0,agora,.7);
-    ar.ev=(receita?.ev||[]).map(([nome,a,b,vol])=>({nome,a,b,vol,em:agora+.6+rig.sorte()*b*.6}));
+    ar.ev=(receita?.ev||[]).map(([nome,a,b,vol,x,z])=>({nome,a,b,vol,x,z,em:agora+.6+rig.sorte()*b*.6}));
   }
   for(const e of ar.ev)if(agora>=e.em){
     e.em=agora+e.a+(e.b-e.a)*rig.sorte();
     const pan=rig.ctx.createStereoPanner(),envio=rig.ctx.createGain();
-    pan.pan.value=1.5*rig.sorte()-.75;envio.gain.value=.6;pan.connect(rig.ambiente);pan.connect(envio).connect(rig.eco);
-    pedraToca(rig,e.nome,pan,agora+.01,e.vol*(.6+.5*rig.sorte()),.88+.24*rig.sorte());
+    // Goteira com lugar certo: a gota cai de verdade e o som vem de onde ela bate.
+    const cai=e.x!==undefined&&S.mode==='play'?.42:.01;
+    if(cai>.1){pedraGota(e.x,e.z);const p=players[0].pos,l=Math.hypot(e.x-p.x,e.z-p.z);pan.pan.value=clamp((e.x-p.x)/10,-.8,.8);pan.channelCount=1;e.perto=1/(1+(l/8)**1.6);}
+    else{pan.pan.value=1.5*rig.sorte()-.75;e.perto=1;}
+    envio.gain.value=.6;pan.connect(rig.ambiente);pan.connect(envio).connect(rig.eco);
+    pedraToca(rig,e.nome,pan,agora+cai,e.vol*(e.perto*.75+.25)*(.6+.5*rig.sorte()),.88+.24*rig.sorte());
   }
+}
+function pedraGota(x,z){
+  const m=fadeMat(0x9fd4ee,.85),anel=fadeMat(0x9fd4ee,0);let bateu=false;
+  const g=pedraFx({x,z},.95,(o,k)=>{
+    const t=k*.95,cai=Math.min(1,t/.42);gota.position.y=4.2*(1-cai*cai)+.05;gota.visible=cai<1;
+    if(cai>=1&&!bateu){bateu=true;emit(x,.08,z,0xa8dcf4,4,{speed:.8,up:1.5,life:.25,size:.16,grav:-7,spread:.1});}
+    const q=Math.max(0,(t-.42)/.53);onda.scale.setScalar(.08+.5*q);anel.opacity=.5*(q?1-q:0);
+  });
+  const gota=part(g,G('gota-cai',()=>new THREE.SphereGeometry(.035,6,5)),m),onda=part(g,ringGeo(),anel,0,.05,0);
+  gota.scale.y=2.6;gota.castShadow=onda.castShadow=false;
 }
 // Decide trilha e ambiente. Deve ser chamada em todo quadro, inclusive em pausa.
 function pedraAudioTick(dt){
@@ -22566,9 +22693,13 @@ const pedraReceitas={
     k.ton(220,.62,.38,{ate:445,at:.42});k.ton(332,.6,.22,{ate:668,at:.44});k.pulsa(17,.7).ton(880,.6,.1,{ate:1780,at:.46});
     k.rui(.56,.16,{de:1400,ate:6000,q:2,at:.42});
   }],
-  'cajado-disparo':[.42,0.334,{v:2,pri:2},k=>{
-    k.ton(1320,.2,.5,{ate:290,tipo:'triangle'});k.rui(.15,.42,{de:4600,ate:900,q:1.2});k.baque(170,.15,.7,{ate:58});
-    k.modos(1760,'vidro',.26,.1,{em:.012});
+  // Sopro que se abre, acorde de cristal subindo e poeira brilhante atrás. Sem queda de altura, que soava a laser.
+  'cajado-disparo':[.85,0.334,{v:4,pri:2,eco:.42},k=>{
+    const n=[0,3,7,10][Math.floor(k.sorte()*4)],f=587*2**(n/12);
+    k.rui(.34,.5,{de:480,ate:2600,q:1.1,at:.05});k.ton(98,.26,.62,{ate:147,at:.018});
+    k.ton(f*.5,.42,.3,{ate:f*.75,at:.03,tipo:'triangle'});
+    k.modos(f,'sino',.6,.2,{at:.012,em:.02});k.modos(f*1.5,'vidro',.46,.11,{at:.01,em:.07});
+    k.graos(9,.5,em=>k.ton(f*[2,3,4,5][Math.floor(k.sorte()*4)],.16,.05,{em:.1+em,at:.006}),1);
   }],
   'safira-impacto':[.6,0.457,{v:2,pri:2,min:.05},k=>{
     k.rui(.016,.6,{de:6100});k.modos(1480,'vidro',.4,.36);k.ton(330,.13,.7,{ate:86});
@@ -22823,26 +22954,79 @@ const pedraReceitas={
 // Cada estado escreve notas em semicolcheias: toca(passo, t, i). `i` são os instrumentos ligados à camada do estado.
 const pedraAdianta=.35;
 const pedraFraseMotivo=[[0,0],[6,3],[8,2],[16,8],[22,7]];
+// Motivos: o da cripta e respostas a ele. Cada sala usa um par próprio.
+const pedraMotivos={
+  cripta:pedraFraseMotivo,
+  resposta:[[0,7],[4,8],[8,3],[14,2],[16,0]],
+  sobe:[[0,0],[4,2],[8,3],[12,7],[20,8],[24,7]],
+  desce:[[2,12],[8,8],[12,7],[18,3],[26,2]],
+  ossos:[[0,0],[3,1],[10,6],[16,5],[23,1]],
+  marcha:[[0,0],[2,0],[6,3],[8,7],[16,5],[22,3],[24,2]],
+  feira:[[0,0],[3,4],[6,7],[8,9],[12,7],[16,5],[20,4],[24,2],[28,0]]
+};
+// Exploração por sala. `r` são as raízes dos oito compassos, `voz` conduz a melodia e `cala` são compassos só com o ambiente.
+const pedraPasseios=[
+  {bpm:58,r:[0,0,-4,-5,0,-7,-4,-5],voz:'citara',eco:'sino',m:['cripta','resposta'],cala:[7]},
+  {bpm:50,r:[3,3,-2,-2,-4,-4,-5,-5],voz:'sino',eco:'sino',m:['desce','sobe'],cala:[1,3,6,7],manto:.8},
+  {bpm:54,r:[-5,-5,-5,-4,-7,-7,-5,-5],voz:'citara',eco:'citara',m:['resposta','cripta'],cala:[2,3,6],manto:.5},
+  {bpm:46,r:[-3,-3,-2,-2,-3,-3,-9,-9],voz:'sino',eco:'elo',m:['ossos','desce'],cala:[1,4,5],coro:true},
+  {bpm:66,r:[-7,-7,-4,-4,-7,-7,-2,-5],voz:'citara',eco:'ferro',m:['marcha','sobe'],cala:[3,7],pulso:'ferro'},
+  {bpm:54,r:[0,0,0,0,0,0,0,0],voz:'sino',eco:'sino',m:['cripta','cripta'],cala:[7]},
+  {bpm:92,r:[-4,-4,1,1,-4,-4,3,1],voz:'citara',eco:'citara',m:['feira','feira'],cala:[7],manto:.4,danca:true},
+  {bpm:60,r:[-2,-2,1,1,-2,-2,-4,-5],voz:'sino',eco:'citara',m:['sobe','resposta'],cala:[2,5,6],manto:.7},
+  {bpm:52,r:[-7,-7,-7,-6,-7,-7,-2,-2],voz:'citara',eco:'sino',m:['marcha','cripta'],cala:[3,6],pulso:'tambor',coro:true},
+  {bpm:52,r:[-12,-12,-11,-11,-12,-12,-9,-7],voz:'sino',eco:'sino',m:['ossos','cripta'],cala:[1,3,5],pulso:'tambor',coro:true}
+];
+function pedraPasseio(d){
+  return {bpm:d.bpm,entra:1.6,sai:1.1,compassos:8,toca(p,t,i,volta){
+    const c=p>>4,s=p&15,raiz=d.r[c],m=pedraMotivos[d.m[volta%2]];
+    // Uma volta em cada três é quase só ambiente: a sala respira e a melodia volta como novidade.
+    const cala=d.cala.includes(c)||volta%3===2&&c>1,comp=60/d.bpm*4;
+    if(!s&&(!cala||c%2===0))(d.coro?i.coro:i.manto)([raiz-12,raiz-5,...(volta%2?[raiz+3]:[raiz])],t,comp,(d.coro?.035:.045)*(d.manto??1)*(cala?.6:1));
+    if(cala)return;
+    if(d.pulso&&(s===0||s===10&&c%2))i.bate(d.pulso,t,d.pulso==='ferro'?.11:.26,d.pulso==='ferro'?.62:.78);
+    if(d.danca){
+      if(s%4===0)i.bate('elo',t,.12,1.3);
+      if([0,6,8,14].includes(s))i.bate('citara',t,.22,2**((raiz+[0,0,7,4][[0,6,8,14].indexOf(s)]-12)/12));
+    }
+    const segunda=c%4>1;
+    pedraFrase(p,raiz+(segunda?0:-12)+(volta%4===3?12:0),n=>i.bate(segunda?d.eco:d.voz,t,(segunda?.4:.7)*(d.danca?.6:1),n),m);
+  }};
+}
+// Combate por sala: quatro levadas, cada uma com três voltas diferentes antes de repetir.
+const pedraLevadas={
+  correntes:{bpm:108,r:[0,0,-4,-5,0,1,-4,-5],baixo:[0,3,6,8,11,14],tambor:[0,6,8],caixa:[4,12],elo:2,m:['cripta','resposta','sobe']},
+  ponte:{bpm:98,r:[3,3,-2,-2,-4,-4,-5,-1],baixo:[0,6,12],tambor:[0,3,6,9,12],caixa:[6],elo:3,m:['desce','sobe','cripta'],citara:[0,3,6,7,3,12]},
+  ossos:{bpm:92,r:[-3,-3,-2,-2,-3,-3,3,-9],baixo:[0,10],tambor:[0,7,10],caixa:[],elo:3,m:['ossos','desce','ossos'],sino:true,coro:true},
+  forja:{bpm:122,r:[-7,-7,-4,-4,-7,-5,-2,-5],baixo:[0,2,4,6,8,10,12,14],tambor:[0,4,8,12],caixa:[4,12,15],elo:4,ferro:[2,7,10],m:['marcha','cripta','marcha']},
+  juizo:{bpm:86,r:[-7,-7,-6,-6,-7,-4,-2,-6],baixo:[0,3,8,11],tambor:[0,3,8],caixa:[12],elo:4,ferro:[8],m:['marcha','ossos','resposta'],coro:true}
+};
+function pedraLevada(d){
+  return {bpm:d.bpm,entra:.03,sai:.35,compassos:8,toca(p,t,i,volta){
+    const c=p>>4,s=p&15,v=volta%3,passo=60/d.bpm/4,raiz=d.r[c]+(v===2&&c>3?12*(c%2):0);
+    // Segunda volta tira a caixa e abre espaço. Terceira dobra o tambor e sobe a melodia.
+    const respira=v===1&&c<2,vira=c===7;
+    if(d.baixo.includes(s)&&!respira)i.baixo(raiz-24+(s>12&&c%2?1:0),t,passo*(d.baixo.length>6?1.3:2.1),s%8?.33:.46);
+    if(d.tambor.includes(s)||vira&&s>11||v===2&&s===14)i.bate('tambor',t,(s?.42:.68)*(respira?.6:1));
+    if(d.caixa.includes(s)&&v!==1||vira&&s>13)i.bate('caixa',t,s===15?.22:.4);
+    if(s%d.elo===0&&!(v===1&&c%2))i.bate('elo',t,s%4?.22:.13,v===2?1.2:1);
+    if(d.ferro?.includes(s)&&!respira)i.bate('ferro',t,.2,s===7?1.1:.8);
+    if(d.citara&&s%2===0&&v!==1)i.bate('citara',t,.2,2**((raiz+d.citara[(s>>1)%6]-12)/12));
+    if(d.sino&&s===6&&c%2)i.bate('sino',t,.2,2**((raiz+6)/12));
+    if(!d.citara&&(c<2||c===4)&&(s===0||s===3||s===6))for(const n of [0,3,7])i.corda(raiz-12+n,t,passo*1.7,.08,.008);
+    if(!s)(d.coro?i.coro:i.manto)([raiz-12,raiz-5],t,60/d.bpm*4.3,d.coro?.045:.055);
+    const canta=v===0?c%4>1:v===1?c>3:c>1;
+    if(canta)pedraFrase(p,(d.coro?-12:0)+(v===2?d.r[c]:0),(n,k)=>v===1?i.bate('sino',t,.3,n):i.corda(k,t,passo*4.6,.16,.03),pedraMotivos[d.m[v]]);
+  }};
+}
+const pedraTrilhaSala=['correntes','ponte','correntes','ossos','forja','correntes','ponte','ponte','juizo','juizo'];
+const pedraTemas={};
+function pedraTema(nome){
+  if(pedraEstados[nome])return pedraEstados[nome];
+  const [tipo,sala]=nome.split(':');
+  return pedraTemas[nome]??=tipo==='passeio'?pedraPasseio(pedraPasseios[sala]):pedraLevada(pedraLevadas[sala]);
+}
 const pedraEstados={
-  exploracao:{bpm:58,entra:1.6,sai:1.1,compassos:8,toca(p,t,i){
-    const c=p>>4,s=p&15,raiz=[0,0,-4,-5,0,-7,-4,-5][c];
-    if(!s){i.manto([raiz-12,raiz-5,raiz],t,4.14,.045);i.manto([raiz-24],t,4.14,.05);if(c%2)i.bate('tambor',t,.24,.78);}
-    if(c<2)pedraFrase(p,-12,n=>i.bate('citara',t,.8,n));
-    if(c===3&&(s===4||s===10))i.bate('citara',t,.3,2**((s===4?-5:-1)/12));
-    if(c>3&&c<6)pedraFrase(p,0,n=>i.bate('sino',t,.44,n));
-    if(c===7)[[0,-5],[4,-1],[8,2]].forEach(([k,n])=>k===s&&i.bate('citara',t,.32,2**(n/12)));
-  }},
-  combate:{bpm:108,entra:.03,sai:.35,compassos:8,toca(p,t,i){
-    const c=p>>4,s=p&15,raiz=[0,0,-4,-5,0,1,-4,-5][c],d=60/108/4;
-    if([0,3,6,8,11,14].includes(s))i.baixo(raiz-24+(s===14&&c%2?1:0),t,d*2.1,s%8?.34:.46);
-    if([0,6,8].includes(s)||c%4===3&&s>11)i.bate('tambor',t,s?.42:.68);
-    if(s===4||s===12||c%2&&s===15)i.bate('caixa',t,s===15?.22:.42);
-    if(s%2===0)i.bate('elo',t,s%4?.24:.13,1);
-    if(c%4===2&&s===12)i.bate('ferro',t,.2,.8);
-    if(c<2||c===4)if(s===0||s===3||s===6)for(const n of [0,3,7])i.corda(raiz-12+n,t,d*1.7,.085,.008);
-    if(c%4>1)pedraFrase(p,0,(n,k)=>i.corda(k,t,d*(5+(s===6?-3:0)),.17,.03));
-    if(!s)i.manto([raiz-12,raiz-5],t,60/108*4.3,.055);
-  }},
   chefe1:{bpm:88,vol:.8,entra:.03,sai:.35,compassos:8,toca(p,t,i){
     const c=p>>4,s=p&15,d=60/88/4,raiz=[0,0,-4,-4,0,0,1,-5][c];
     if([0,3,8].includes(s))i.bate('tambor',t,s===3?.4:.82,.88);
@@ -22898,9 +23082,9 @@ const pedraEstados={
   }},
   silencio:{bpm:60,entra:.1,sai:.5,compassos:1,toca(){}}
 };
-function pedraFrase(passo,desloca,faz){
+function pedraFrase(passo,desloca,faz,motivo=pedraFraseMotivo){
   const k=passo&31;
-  for(const [em,n] of pedraFraseMotivo)if(em===k)faz(2**((n+desloca)/12),n+desloca);
+  for(const [em,n] of motivo)if(em===k)faz(2**((n+desloca)/12),n+desloca);
 }
 function pedraInstrumentos(rig,g){
   const {ctx}=rig;
@@ -22923,12 +23107,12 @@ function pedraInstrumentos(rig,g){
 }
 function pedraEstadoMusical(){
   const limpo=X.cleared.has(X.room);
-  if(players[0]?.dead)return 'derrota';
+  if(players.length&&players.every(p=>p.dead))return 'derrota';
   if(X.room===9&&X.boss?.dead&&limpo)return 'vitoria';
   if(S.mode==='end')return 'silencio';
   if(X.room===9&&(X.boss?!X.boss.dead:!limpo))return 'chefe'+(X.boss?.phase||1);
   if(X.room===5&&!enemies.length)return 'capela';
-  return enemies.some(e=>!e.dead)||!limpo&&pedraWaves[X.room].length?'combate':'exploracao';
+  return enemies.some(e=>!e.dead)||!limpo&&pedraWaves[X.room].length?'levada:'+pedraTrilhaSala[X.room]:'passeio:'+X.room;
 }
 // Agenda as notas dos próximos instantes. Trocas de estado esperam a próxima batida da camada em curso.
 function pedraTrilha(rig,estado,agora){
@@ -22936,26 +23120,26 @@ function pedraTrilha(rig,estado,agora){
   if(m.atual?.nome!==estado){
     const velha=m.atual;let t=agora+.06;
     if(velha){
-      const batida=60/pedraEstados[velha.nome].bpm;
+      const batida=60/pedraTema(velha.nome).bpm;
       t=velha.t0+Math.ceil(Math.max(0,t-velha.t0)/batida)*batida;
-      const p=velha.g.gain,sai=pedraEstados[velha.nome].sai;
+      const p=velha.g.gain,sai=pedraTema(velha.nome).sai;
       // Se a camada ainda estava entrando, a saída parte do volume em que ela estiver.
       if(t>velha.t0+velha.entra){p.setValueAtTime(velha.vol,t);}else p.cancelAndHoldAtTime?.(t);
       p.setTargetAtTime(0,t,sai);
       velha.fim=t+sai*7;m.saindo.push(velha);
     }
-    const e=pedraEstados[estado],vol=e.vol||1,g=rig.ctx.createGain();
+    const e=pedraTema(estado),vol=e.vol||1,g=rig.ctx.createGain();
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+e.entra);g.connect(rig.musica);
     m.atual={nome:estado,g,t0:t,passo:0,vol,entra:e.entra,i:pedraInstrumentos(rig,g)};
   }
   for(let i=m.saindo.length-1;i>=0;i--)if(agora>m.saindo[i].fim){m.saindo[i].g.disconnect();m.saindo.splice(i,1);}
-  const a=m.atual,e=pedraEstados[a.nome],d=60/e.bpm/4,total=e.compassos*16;
+  const a=m.atual,e=pedraTema(a.nome),d=60/e.bpm/4,total=e.compassos*16;
   // Quadro muito atrasado: pula para o presente, sem despejar as notas perdidas.
   const atraso=Math.floor((agora-a.t0)/d)-a.passo;
   if(atraso>2)a.passo+=atraso;
   while(a.t0+a.passo*d<agora+pedraAdianta){
     const t=a.t0+a.passo*d;
-    if(!e.uma||a.passo<total)e.toca(a.passo%total,Math.max(t,agora),a.i);
+    if(!e.uma||a.passo<total)e.toca(a.passo%total,Math.max(t,agora),a.i,Math.floor(a.passo/total));
     a.passo++;
   }
 }
@@ -24090,6 +24274,91 @@ function pedraDecor(i){
   (pedraSalas[i]||pedraSalas[0])(R);
   R.fecha();pedraSala=R;
 }
+/* ---------- de um a quatro jogadores na expedição ---------- */
+// Recarga, página de poderes e defesas são de cada jogador. Lendários, ouro e mapa são do grupo.
+const PEDRA_CORES=[0x5aa0ff,0xb585ff,0x6aff8a,0xffd04a],PEDRA_CSS=['#5aa0ff','#c39bff','#6aff8a','#ffd04a'];
+const PEDRA_PESSOAIS=['ready','page','lock','counter','copies','barrierUntil','wall'];
+const pedraEstado=()=>({ready:Array(15).fill(0),page:[0,0,0],lock:0,counter:0,copies:0,barrierUntil:0,wall:null});
+// X.ready, X.page e os demais apontam para o jogador em ação. Assim cada poder lê e grava no dono certo.
+function pedraPessoal(x){
+  for(const k of PEDRA_PESSOAIS)Object.defineProperty(x,k,{enumerable:true,
+    get:()=>(players.includes(P)?P:players[0]).pd[k],set:v=>{(players.includes(P)?P:players[0]).pd[k]=v;}});
+  return x;
+}
+function pedraVez(p,faz){const antes=P;P=p;try{return faz(p);}finally{P=antes;}}
+const pedraVivos=()=>players.filter(p=>!p.dead);
+function pedraPrepara(p){
+  p.pd=pedraEstado();p.mana=100;p.regen=0;p.barrier=0;
+  p.weapons=pedraTypes.map(t=>createWeapon(t));equipWeapon(p,p.weapons[0]);
+}
+// O cachecol leva a cor do jogador. O primeiro conserva o vermelho da personagem.
+function pedraVeste(p){
+  p.color=PEDRA_CORES[p.slot];p.css=PEDRA_CSS[p.slot];
+  for(const m of [p.ring,p.aimRing])m.material.color.setHex(p.color);
+  p.light.color.setHex(p.color);p.light.visible=true;
+  if(!p.slot)return;
+  const pano=p.mesh.getObjectByName('scarf');if(!pano)return;
+  pano.traverse(m=>{
+    const cor=m.isMesh&&m.geometry.attributes.color;if(!cor)return;
+    m.geometry=m.geometry.clone();m.material=m.material.clone();m.material.color.setHex(0xffffff);
+    const c=new THREE.Color(p.color),a=m.geometry.attributes.color,n=new Float32Array(a.count*3);
+    for(let i=0;i<a.count;i++){const l=.25+1.1*Math.max(a.getX(i),a.getY(i),a.getZ(i));n.set([c.r*l,c.g*l,c.b*l],i*3);}
+    m.geometry.setAttribute('color',new THREE.BufferAttribute(n,3));
+  });
+}
+// Quatro luzes juntas lavariam a cena: a soma fica perto da luz de um jogador só.
+function grupoLuzes(){for(const p of players)p.light.intensity=10/(.35+.65*players.length);}
+function pedraEntra(input){
+  if(!X||players.length>=4||players.some(p=>p.input===input))return null;
+  const slot=[0,1,2,3].find(i=>!players.some(p=>p.slot===i)),guia=pedraVivos()[0]||players[0];
+  const p=makePlayer(slot,input,'kael');
+  players.push(p);players.sort((a,b)=>a.slot-b.slot);
+  pedraVez(p,()=>pedraPrepara(p));pedraVeste(p);grupoLuzes();
+  p.pos.copy(guia.pos);p.pos.x+=guia.pos.x>0?-1.4:1.4;collide(p.pos,p.r);p.invuln=2;p.hp=p.maxHp;
+  p.mesh.position.copy(p.pos);
+  ringFx(p.pos.x,p.pos.z,p.color,2.4);emit(p.pos.x,.4,p.pos.z,p.color,26,{speed:2,up:3.5,life:.8,size:.4,grav:-1,spread:.8});
+  floatText(p.pos.x,2.8,p.pos.z,'Jogador '+(slot+1),p.css,'big');pedraSom('interacao');
+  return p;
+}
+function pedraSai(p){
+  if(players.length<2||p===players[0])return;
+  players.splice(players.indexOf(p),1);if(P===p)P=players[0];
+  p.mesh.userData.limpa?.();scene.remove(p.mesh,p.ring,p.aimRing,p.revRing);
+  for(const r of [p.ring,p.aimRing,p.revRing])r.material.dispose();
+  p.light.intensity=0;p.light.visible=false;grupoLuzes();
+}
+const pedraManete=p=>typeof p.input==='number'?padState[p.input]:null;
+const pedraTemManete=()=>players.some(pedraManete);
+// Passa o jogador 1 do teclado para a primeira manete livre e de volta.
+function pedraTrocaControle(){
+  const p=players[0];
+  if(p.input!=='kb'){p.input='kb';return true;}
+  const livre=Object.keys(padState).map(Number).find(i=>!players.some(q=>q.input===i));
+  if(livre===undefined)return false;
+  p.input=livre;return true;
+}
+function pedraArma(p,passo){
+  const j=pedraTypes.indexOf(p.weapon.type);
+  pedraVez(p,()=>equipWeapon(p,p.weapons[(j+passo+3)%3]));
+}
+function pedraViraPagina(p){const j=pedraTypes.indexOf(p.weapon.type);p.pd.page[j]=(p.pd.page[j]+1)%5;}
+function pedraAge(acao){if(acao){pedraSom('interacao');acao.run();}}
+// Lido antes dos comandos de combate. Os botões usados aqui não chegam ao golpe do mesmo quadro.
+function pedraManetes(){
+  if(!X||S.mode!=='play')return;
+  for(const k in padState){
+    const st=padState[k],p=players.find(q=>q.input===+k),b=st.pressed;
+    if(!p){if((b.has(0)||b.has(9))&&pedraEntra(+k))b.clear();continue;}
+    if(p.dead)continue;
+    if(b.has(14))pedraArma(p,-1);
+    if(b.has(15))pedraArma(p,1);
+    if(b.has(12))pedraViraPagina(p);
+    const acoes=pedraActions();
+    if(!acoes.length)continue;
+    if(b.has(13))X.escolha=((X.escolha||0)+1)%acoes.length;
+    if(b.has(3)){b.delete(3);pedraAge(acoes[Math.min(X.escolha||0,acoes.length-1)]);return;}
+  }
+}
 const expedicao=salaTeste&&new URLSearchParams(location.search).has('expedicao');
 const pedraRooms=['Portaria','Galeria','Celas','Ossário','Forja','Capela','Mercado','Cofre','Tribunal','Arena'];
 const pedraPaths=[[1],[2,5,6,0],[3,4,1],[8,2],[8,2],[1],[1,7],[6],[9,3,4,2],[]];
@@ -24104,13 +24373,12 @@ const pedraWaves=[
 ];
 let X;
 function startPedra(){
-  const p=players[0];
-  p.mana=100;p.regen=0;
-  X={effects:[],ready:Array(15).fill(0),room:0,cleared:new Set(),seen:new Set(),relics:new Set(),page:[0,0,0],beat:0,next:0,decor:new THREE.Group()};
+  const p=players[0];P=p;p.pd=pedraEstado();
+  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
-  p.weapons=pedraTypes.map(t=>createWeapon(t));equipWeapon(p,p.weapons[0]);
+  pedraPrepara(p);pedraVeste(p);
   S.gold=0;
   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
@@ -24124,11 +24392,12 @@ function pedraEnter(i){
   teles.length=0;
   for(const a of [projs,drops]){for(const o of a)scene.remove(o.m);a.length=0;}
   X.effects.forEach(pedraFxEnd);X.effects.length=0;
-  X.wall=null;X.counter=X.copies=X.lock=0;players[0].windup=players[0].slice=null;
-  players[0].barrier=0;
+  for(const p of players){Object.assign(p.pd,{wall:null,counter:0,copies:0,lock:0});p.windup=p.slice=null;p.barrier=0;if(p.dead)revive(p,.35);}
+  X.escolha=0;
   X.room=i;X.wave=0;X.wait=1;X.trap=2;X.seen.add(i);
-  const p=players[0];p.pos.set(0,0,5);p.kb.set(0,0,0);p.dash=null;p.invuln=Math.max(p.invuln,1);
-  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);p.bom=null;
+  const p=players[0];
+  players.forEach((q,j)=>{q.pos.set((j-(players.length-1)/2)*1.5,0,5);q.kb.set(0,0,0);q.dash=null;q.invuln=Math.max(q.invuln,1);q.bom=null;});
+  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
   banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
@@ -24162,8 +24431,8 @@ function pedraReward(n){
   X.relics.add(n);banner(pedraRelics[n],'Lendário · efeito equipado');pedraSom('lendario');
 }
 function pedraTick(dt){
-  const i=X.room,p=players[0];
-  if(p.dead){if((S.loseT-=dt)<=0)endGame(false);return;}
+  const i=X.room;
+  if(players.every(p=>p.dead)){if((S.loseT-=dt)<=0)endGame(false);return;}
   pedraPowerTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
@@ -24174,19 +24443,22 @@ function pedraTick(dt){
     X.next=S.time+(i===9?.44:.83);
     X.beat++;
   }
-  if(p.barrier>0&&S.time>X.barrierUntil)p.barrier=0;
-  if(i===1)for(const a of [p,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
+  for(const p of players)if(p.barrier>0&&S.time>p.pd.barrierUntil)p.barrier=0;
+  if(i===1)for(const a of [...players,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
   for(const g of X.gates)if(i===9?X.boss?.phase>=2:X.saved){
     if(!g.position.y)pedraSom('grade',{x:g.position.x,z:g.position.z});
     g.position.y=Math.min(3.5,g.position.y+dt*4);
   }
-  pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
+  for(const p of players)pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
   if(X.cleared.has(i)||enemies.length)return;
   if((X.wait-=dt)>0)return;
   const wave=pedraWaves[i][X.wave++];
   if(wave){
-    wave.split(' ').forEach((type,j)=>{
-      const e=spawnEnemy(type,[0,-1,1][j]*(i===1?2.6:6),j?-4:-6);
+    const nomes=wave.split(' ');
+    // No Difícil cada onda ganha um inimigo, menos na luta com o Carcereiro.
+    if(pedraNivel().extra&&i!==9)nomes.push(nomes.includes('mago')?'preso':X.wave%2?'osso':'pr_besteiro');
+    nomes.forEach((type,j)=>{
+      const e=spawnEnemy(type,[0,-1,1,0][j]*(i===1?2.6:6),[-6,-4,-4,-2][j]);
       if(type==='chaves')X.boss=e;
       if(type==='carrasco')e.elite=true;
       if(i===8||i===9)e.atk+=.35*j;
@@ -24195,8 +24467,9 @@ function pedraTick(dt){
   }else{
     X.cleared.add(i);S.rooms=X.cleared.size;
     // Fôlego depois do combate. Recompensa quem segue sem apagar os erros da sala anterior.
-    if(i!==9&&p.hp<p.maxHp){const cura=Math.min(18,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');emit(p.pos.x,.4,p.pos.z,0x7dffc0,14,{speed:1,up:2.6,life:.7,grav:-1,size:.4,spread:1});}
-    if(i===8){p.hp=Math.min(p.maxHp,p.hp+40);X.key=true;pedraReward(0);}
+    for(const p of players)if(p.dead)revive(p,.35);
+    if(i!==9)for(const p of players)if(p.hp<p.maxHp){const cura=Math.min(pedraNivel().cura,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');emit(p.pos.x,.4,p.pos.z,0x7dffc0,14,{speed:1,up:2.6,life:.7,grav:-1,size:.4,spread:1});}
+    if(i===8){for(const p of players)p.hp=Math.min(p.maxHp,p.hp+40);X.key=true;pedraReward(0);}
     if(i===7)pedraReward(2);
     if(i===3)pedraReward(1);
     if(i===4)pedraReward(4);
@@ -24212,12 +24485,12 @@ function pedraTraps(dt){
   X.trap=2.6;
   const z=X.saved||X.north? -3:3;X.north=!X.north;
   for(const x of [-5,0,5])telegraph(x,z,1.65,.8,0xff7420,()=>{
-    if(d2(players[0].pos,{x,z})<2.73)eachPlayer(()=>hurtPlayer(13,null));
+    eachPlayer(p=>{if(d2(p.pos,{x,z})<2.73)hurtPlayer(13,null);});
     ringFx(x,z,0xff7420,1.65);X.brasa={z,k:1,t:S.time};
   },k=>{X.brasa={z,k:Math.min(.99,k)};});
 }
 function pedraActions(){
-  const i=X.room,p=players[0], actions=[];
+  const i=X.room,actions=[];
   if(!X.cleared.has(i))return actions;
   const add=(key,label,run)=>actions.push({key,label,run});
   if(i===9){add('F','Sair da prisão',()=>endGame(true));return actions;}
@@ -24225,7 +24498,7 @@ function pedraActions(){
     X.saved=true;X.smith.visible=false;X.cleared.delete(2);spawnEnemy('pr_guarda',-5,-5);spawnEnemy('pr_besteiro',5,-5);
     banner('Alarme','A fileira sul da Forja será desativada');
   });
-  if(i===5&&!X.rest)add('T','Descansar',()=>{X.rest=true;p.hp=p.maxHp;pedraSom('fonte',{x:0,z:0});ringFx(0,0,0x70fadc,5);});
+  if(i===5&&!X.rest)add('T','Descansar',()=>{X.rest=true;for(const p of players)p.hp=p.maxHp;pedraSom('fonte',{x:0,z:0});ringFx(0,0,0x70fadc,5);});
   if(i===6&&!X.relics.has(3))add('T','Último Juramento · 20 ouro',()=>{
     if(S.gold>=20){S.gold-=20;pedraSom('moeda');pedraReward(3);}else banner('Ouro insuficiente','Volte após o próximo combate');
   });
@@ -24252,7 +24525,7 @@ function pedraHUD(){
       return pedraIcon(id)+'<strong>'+k.toUpperCase()+'</strong> '+pedraNames[id]+
         (wait>0?' '+wait+'s':id>=10?' · '+arcaneCost[id-10]:'');
     }).join('　')+
-    '<small>Tab · ficha　 Z · arma　 X · poderes　 Espaço · esquiva　 M · som '+(X.mute?'off':'on')+'　 L · '+(X.low?'leve':'alta')+'</small>');
+    '<small>Tab · ficha　 Z · arma　 X · poderes　 Espaço · esquiva　 M · música '+(pedraAjustes.musica?'on':'off')+'　 N · som '+(X.mute?'off':'on')+'　 L · '+(X.low?'leve':'alta')+'</small>');
   const a=pedraActions(),b=X.boss;
   if(b&&!b.dead){
     $('#bossbox').classList.remove('hide');
@@ -24266,7 +24539,7 @@ function pedraHUD(){
 }
 if(expedicao){
   AI.pedra=pedraFoe;
-  for(const [id,hp,speed,r,dmg] of [['osso',45,4.5,.45,9],['preso',86,3,.68,15],['mago',70,2.4,.53,11],['carrasco',290,2.8,.89,22],['chaves',1360,4,1.25,23]])
+  for(const [id,hp,speed,r,dmg] of [['osso',45,4.5,.45,9],['preso',86,3,.68,15],['mago',70,2.4,.53,11],['carrasco',290,2.8,1,22],['chaves',1360,4,1.25,23]])
     ETYPES[id]={ai:'pedra',hp,speed,r,dmg,h:({osso:2.1,preso:2.1,mago:3})[id]||r*3+1,color:0xff932c,build:()=>pedraActor(id)};
   ARSENAL.cajado={model:'',icon:'sword',kind:'ranged',profile:'nyra',abilities:SHARED_POWERS,
     base:{n:'Cajado e grimório',d:'Disparo interrompível',dmg:18,cd:.72,reach:10.5,crit:.07,critMult:1.7},basic:pl=>pedraCast(pl,'basic')};
@@ -24274,15 +24547,15 @@ if(expedicao){
   const unlock=()=>{if(window.AudioContext){pedraAudio??=new AudioContext();pedraAudio.resume();}};
   addEventListener('pointerdown',unlock,{once:true});
   addEventListener('keydown',e=>{
-    if(!X||e.repeat||S.mode!=='play'||players[0].dead)return;
+    if(!X||e.repeat||S.mode!=='play')return;
     if(!pedraAudio)unlock();
-    const p=players[0],j=pedraTypes.indexOf(p.weapon.type);
-    if(e.code==='KeyZ')equipWeapon(p,p.weapons[(j+1)%3]);
-    if(e.code==='KeyX')X.page[j]=(X.page[j]+1)%5;
-    if(e.code==='KeyM')X.mute=!X.mute;
+    const p=players.find(q=>q.input==='kb'&&!q.dead);
+    if(p&&e.code==='KeyZ')pedraArma(p,1);
+    if(p&&e.code==='KeyX')pedraViraPagina(p);
+    if(e.code==='KeyM')pedraMusicaAlterna();
+    if(e.code==='KeyN')X.mute=!X.mute;
     if(e.code==='KeyL'){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
-    const acao=pedraActions().find(a=>e.code==='Key'+a.key);
-    if(acao){pedraSom('interacao');acao.run();}
+    if(p)pedraAge(pedraActions().find(a=>e.code==='Key'+a.key));
   });
 }
 
@@ -24337,6 +24610,7 @@ function frame(now) {
 const DBG = { steps: 1, noRender: false };
 function tick(dt) {
   pollPads();
+  if (expedicao) pedraManetes();
   if (S.mode === 'menu') { menuPads(); infoT -= dt; if (infoT <= 0) { infoT = 0.5; updPadInfo(); } }
   else if (S.mode === 'play') { if (anyPadPressed(9)) setPause(true); }
   else if (S.mode === 'choice') choicePads();

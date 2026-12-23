@@ -26,7 +26,7 @@ function dealDamage(e, a, color = '#ffffff', cls = '') {
     if(cls!=='s'){
       e.recoil=heavy ? .32 : .19;
       if(!(S.time<e.pausaLivre)){e.pausa=heavy ? .075 : .045;e.pausaLivre=S.time+.26;}
-      const i=e.impacto, from=players[0].pos, l=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)||1;
+      const i=e.impacto, from=(P||players[0]).pos, l=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)||1;
       e.golpe=i && S.time-i.t<.05 ? {x:i.x,z:i.z} : {x:(e.pos.x-from.x)/l,z:(e.pos.z-from.z)/l};
     }
     if (e.mesh.userData.archer && (heavy || e.hp<=0)) interruptArcher(e);
@@ -39,7 +39,7 @@ function hurtEnemy(e, dmg, o = {}) {
   if(e.mesh.userData.orderPose){
     const f=o.from || P?.pos || players[0].pos;
     let x=f.vx ?? e.pos.x-f.x, z=f.vz ?? e.pos.z-f.z, l=Math.hypot(x,z);
-    if(l<.05){x=e.pos.x-players[0].pos.x;z=e.pos.z-players[0].pos.z;l=Math.hypot(x,z)||1;}
+    if(l<.05){const de=(P||players[0]).pos;x=e.pos.x-de.x;z=e.pos.z-de.z;l=Math.hypot(x,z)||1;}
     e.impacto={x:x/l,z:z/l,k:o.knock||0,t:S.time};
   }
   if(expedicao&&e.branded>S.time)dmg*=1.65;
@@ -432,7 +432,7 @@ function techniqueMarker(area,mat) {
 function showTechniqueStage(t) {
   const stage=t.stages[t.index];
   t.group.clear();
-  for(const area of stage.areas) t.group.add(techniqueMarker(area,t.mat));
+  if(pedraMarca())for(const area of stage.areas) t.group.add(techniqueMarker(area,t.mat));
   t.elapsed=0; t.struck=false;
   const a=stage.areas[0];
   t.mat.map=a.lane ? warningMap('trail') : warningMap('radial',a.inner/a.outer,a.width);

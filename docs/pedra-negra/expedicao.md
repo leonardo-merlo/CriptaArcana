@@ -2,14 +2,16 @@
 
 [Abrir a expedição](../../expedicao.html) · [Guia aprovado](../referencias/guia-v1.html) · [Sala de testes independente](../../pedra-negra.html)
 
-Prévia solo para teclado e mouse. Requer conexão para carregar Three.js e fontes. A campanha fica em index.html sem parâmetros. Nenhuma gravação de progresso na prévia. Recarregar começa do zero.
+Prévia para um a quatro jogadores no mesmo computador. Requer conexão para carregar Three.js e fontes. A campanha fica em index.html sem parâmetros. Nenhuma gravação de progresso na prévia. Recarregar começa do zero.
 
 ## Como jogar
 
 - WASD move, mouse mira, clique ataca, botão direito defende e Espaço esquiva.
 - Z alterna espada com escudo, adagas duplas e cajado. X gira a seleção de três dos cinco poderes da arma. As recargas ficam nas teclas Q, E e R. Tab abre e fecha a ficha com as descrições.
-- Depois de vencer, siga as opções F, V, B ou C no alto. T interage quando houver uma escolha. M liga ou desliga o áudio, L alterna a resolução de renderização e Esc pausa.
-- O dano aparece no piso antes de atingir. Contra o Carcereiro, saia da faixa de investida, passe para trás da corrente e atravesse os anéis com esquiva. A onda final atravessa parte da defesa.
+- Depois de vencer, siga as opções F, V, B ou C no alto. T interage quando houver uma escolha. M liga ou desliga a música, N silencia tudo, L alterna a resolução de renderização e Esc pausa.
+- Com manete, o botão A ou Start entra na partida. Analógico esquerdo move, direito mira, RT ataca, LT defende, A esquiva, X, Y e B lançam poderes. No direcional, esquerda e direita trocam a arma, cima gira os poderes e baixo escolhe o caminho, confirmado com Y.
+- Quem cai pode ser socorrido por outro jogador parado ao lado por 2,5 s e também levanta ao fim da sala. A derrota só vem quando todos caem.
+- No Fácil, o dano aparece no piso antes de atingir. No Normal e no Difícil, a pista é o gesto e o som. Contra o Carcereiro, saia da faixa de investida, passe para trás da corrente e atravesse os anéis com esquiva. A onda final atravessa parte da defesa.
 
 ## Rotas e recompensas
 

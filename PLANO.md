@@ -6,7 +6,7 @@
 
 **Combate v2** — Leo aprovou as [referências](docs/referencias/combate-v2.html). Três famílias e 15 poderes implementados na expedição local. [Comparativo com o jogo](docs/pedra-negra/combate-v2.html) e [testes](docs/pedra-negra/README.md). O roteiro de combate no Chrome passou, assim como o percurso assistido, derrota, reinício e abertura da campanha. A medição de 3min33 é da v1.
 
-**Sessão de 22 e 23/12/2026** — Leo pediu a execução completa do plano com subagentes e autonomia técnica e artística. O estado recebido do Codex está guardado localmente em `refs/backup/antes-da-noite` (`git show refs/backup/antes-da-noite --stat`). Nada foi commitado, enviado ou publicado. A bancada `tools/prova.py` abre o jogo, controla o relógio e monta folhas de quadros. `tests/equilibrio.py` joga a expedição inteira com um jogador automático.
+**Sessão de 22 e 23/12/2026** — Leo pediu a execução completa do plano com subagentes e autonomia técnica e artística. O estado recebido do Codex está guardado localmente em `refs/backup/antes-da-noite` (`git show refs/backup/antes-da-noite --stat`). A versão 3 está no commit local `7d2bf46`. Nada foi enviado ou publicado. A bancada `tools/prova.py` abre o jogo, controla o relógio e monta folhas de quadros. `tests/equilibrio.py` joga a expedição inteira com um jogador automático.
 
 **Implementado e testado nesta sessão, com avaliação artística do Leo pendente** — [Antes e depois](docs/pedra-negra/v3/antes-e-depois.jpg) e [ficha da rodada](docs/revisoes-visuais/2026-12-23-expedicao-v3.md).
 
@@ -27,13 +27,25 @@
 
 **Movimento do elenco** — Padrão documentado na Art Bible. Quedas implementadas para os seis tipos. O arqueiro caído ainda lê pior que o guarda na câmera de partida.
 
-**Próxima ação** — Leo joga a [expedição](expedicao.html) e avalia aparência, som e dificuldade. Depois, nesta ordem:
+**Avaliação do Leo em 23/12/2026** — Jogou a v3 e gostou muito do visual, das animações, dos inimigos, das quedas e do Carcereiro se libertando. Achou o jogo fácil demais, a música repetitiva, o som do disparo do grimório sem cara de magia, os ícones de poder feios e o menu e o canto esquerdo pouco modernos.
+
+**Rodada em andamento, combinada com o Leo**
+
+| Item | Estado | Onde editar |
+|---|---|---|
+| Fácil, Normal e Difícil. Marca no chão só no Fácil | Implementado. A escolha entra com o novo menu. Hoje abre no Normal | `src/config/nivel-pedra.js` |
+| Chefes com golpe atrasado, finta, sequência e virada contra quem fica nas costas | Implementado e medido nos três níveis | `src/inimigos/sentinelas.js` |
+| Música por sala, opcional (M), goteiras no lugar onde caem, novo disparo do grimório | Implementado, sem validação de ouvido | `src/core/audio-musica.js`, `audio-pedra.js`, `audio-receitas.js` |
+| Dois a quatro jogadores com manetes no mesmo PC | Implementado, testado com manetes simuladas | `src/personagens/grupo-pedra.js` |
+| Arqueiro caído, Executor, couraça do Carcereiro e cachecol | Ajustados, avaliação pendente | `src/inimigos/quedas.js`, `gigantes-pedra.js`, `src/personagens/modelos.js` |
+| Menu e canto esquerdo | [Prévia](docs/referencias/menu-v2.html) enviada, aguarda resposta do Leo | `src/interface/expedicao.js` |
+
+**Próxima ação** — Implementar o menu depois da resposta do Leo. Depois, nesta ordem:
 
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
-2. Refinar a queda do arqueiro, a cor do cachecol e um sinal visual da proteção curta após levar um golpe.
-3. Deixar a couraça do Carcereiro menos azulada e o Executor mais legível na câmera de jogo.
-4. Dar mais conteúdo às salas para aproximar a duração da meta de 15 a 20 minutos.
-5. Decidir com Leo a integração à campanha, que exige semente, retomada e cooperação.
+2. Criar um sinal visual da proteção curta após levar um golpe.
+3. Dar mais conteúdo às salas para aproximar a duração da meta de 15 a 20 minutos.
+4. Decidir com Leo a integração à campanha, que exige semente e retomada.
 
 ## Entrega 1 em sessões curtas
 

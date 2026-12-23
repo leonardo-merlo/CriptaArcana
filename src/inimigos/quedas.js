@@ -62,7 +62,7 @@ function quedaInicia(e){
   for(const o of e.mats){o.m.emissive.setHex(o.e);o.m.emissiveIntensity=o.i;}
   const inicio=new Map(),inclina=[root.rotation.x,root.rotation.z];
   root.traverse(o=>{if(o!==root)inicio.set(o,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()});});
-  const imp=e.impacto,recente=imp&&S.time-imp.t<.12,from=players[0].pos;
+  const imp=e.impacto,recente=imp&&S.time-imp.t<.12,from=(P||players[0]).pos;
   let ux=recente?imp.x:e.pos.x-from.x,uz=recente?imp.z:e.pos.z-from.z;
   const l=Math.hypot(ux,uz);
   if(l>.01){ux/=l;uz/=l;}else{ux=-Math.sin(root.rotation.y);uz=-Math.cos(root.rotation.y);}
@@ -173,7 +173,8 @@ function quedasTick(dt){
     }
     // O corpo em repouso escurece um pouco para os inimigos de pé continuarem em destaque.
     if(!c.sai&&c.t>c.dur*.6&&c.t<c.dur+.8){
-      const tom=1-.3*quedaPasso(c.t,c.dur*.6,c.dur+.7);
+      // O couro do arqueiro já é escuro: ele clareia de leve para não sumir no piso.
+      const tom=1+(root.userData.archer?.35:-.3)*quedaPasso(c.t,c.dur*.6,c.dur+.7);
       for(const [m,cor] of c.cores)m.color.copy(cor).multiplyScalar(tom);
     }
     if(!c.fica&&c.t>c.dur+PEDRA_REPOUSO)quedaSai(c);
@@ -425,7 +426,7 @@ let pedraSombraMapa;
 function pedraEmerge(e,dt){
   const root=e.mesh,ud=root.userData,k=clamp(1-Math.max(0,e.spawnT)/.6,0,1);
   if(!e.emerge){
-    const p=players[0].pos,s=(e.r+.35)*2.5;
+    const p=(nearestPlayer(e.pos.x,e.pos.z)||players[0]).pos,s=(e.r+.35)*2.5;
     e.face=root.rotation.y=Math.atan2(p.x-e.pos.x,p.z-e.pos.z);
     e.emerge=e.mats.map(({m})=>m.color.clone());
     pedraSombraMapa??=canvasTex(128,128,c=>{

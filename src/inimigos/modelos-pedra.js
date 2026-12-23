@@ -149,8 +149,7 @@ function pedraActor(id){
         hand.rotation.y=e.technique.struck?-1.28+2.56*Math.min(1,(e.technique.elapsed-e.technique.stages[Math.min(e.technique.index,e.technique.stages.length-1)].warn)/.24):-1.28*k;
         hand.rotation.x=-arms[0].rotation.x-.15;
       }else hand.rotation.x=-.04;
-      const p=players[0].pos;
-      const obscure=e.pos.z>p.z&&e.pos.z-p.z<4.5&&Math.abs(e.pos.x-p.x)<1.65;
+      const obscure=players.some(({pos:p})=>e.pos.z>p.z&&e.pos.z-p.z<4.5&&Math.abs(e.pos.x-p.x)<1.65);
       if(obscure!==e.obscure){
         e.obscure=obscure;
         for(const {m} of e.mats){m.transparent=obscure;m.opacity=obscure?.36:1;m.depthWrite=!obscure;m.needsUpdate=true;}

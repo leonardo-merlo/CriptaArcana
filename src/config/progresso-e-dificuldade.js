@@ -51,7 +51,7 @@ const DIFF = () => DIFFS[S.diff] || DIFFS.normal;
 function diffMul(k) { return DIFF()[k]; }
 /* nos primeiros mapas a dificuldade entra pela metade e sobe até o pleno no 4º mapa, para o começo não ser uma parede */
 const tempoNow = () => diffRamp('tempo');
-function diffRamp(k) { const v = DIFF()[k], f = Math.min(1, 0.30 + 0.14 * lvlOf()); return 1 + (v - 1) * f; }
+function diffRamp(k) { if (expedicao) return pedraNivel()[k] ?? 1; const v = DIFF()[k], f = Math.min(1, 0.30 + 0.14 * lvlOf()); return 1 + (v - 1) * f; }
 /* vida dos monstros: curva suave pela posição do mapa na campanha (14 mapas), dificuldade e jogadores */
 function enemyHpMul(T) {
   const n = NP() - 1;

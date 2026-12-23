@@ -49,6 +49,7 @@ function frame(now) {
 const DBG = { steps: 1, noRender: false };
 function tick(dt) {
   pollPads();
+  if (expedicao) pedraManetes();
   if (S.mode === 'menu') { menuPads(); infoT -= dt; if (infoT <= 0) { infoT = 0.5; updPadInfo(); } }
   else if (S.mode === 'play') { if (anyPadPressed(9)) setPause(true); }
   else if (S.mode === 'choice') choicePads();

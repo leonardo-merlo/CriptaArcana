@@ -1,8 +1,8 @@
 // Executor e Carcereiro. Escultura, esqueleto, poses e quedas. Decisões e dano ficam em sentinelas.js.
 // Medidas em unidades locais do modelo. O lado direito do personagem é -x e a frente é +z.
-const GIG={ferro:0x5F5966,escuro:0x393440,claro:0x8992A6,latao:0xD9974A,carvao:0x171321,couro:0x5E4032,vinho:0x902534,
+const GIG={ferro:0x74614F,escuro:0x433730,claro:0xA79C8C,latao:0xD9974A,carvao:0x171321,couro:0x5E4032,vinho:0x902534,
   pele:0xA67F70,pedra:0x9A7F72,pedraLuz:0xB3978A,pedraSombra:0x685350,brasa:0xFF7A18,brasaLuz:0xFFC04A};
-const GIG_METAIS=[0x5F5966,0x6A6675,0xD9974A];
+const GIG_METAIS=[0x74614F,0x836E5A,0xD9974A];
 
 // Altura da face frontal de um loft de oito lados, para apoiar trincas, correntes e correias.
 function gigFrente(rows,x,y){
@@ -144,7 +144,7 @@ function gigBase(escala,rugoso){
   return {root,mat,brasa,peca,fogo};
 }
 function gigEncobre(e,brasa,frente,meia){
-  const p=players[0].pos,cobre=e.pos.z>p.z-.5&&e.pos.z-p.z<frente&&Math.abs(e.pos.x-p.x)<meia;
+  const cobre=players.some(({pos:p})=>e.pos.z>p.z-.5&&e.pos.z-p.z<frente&&Math.abs(e.pos.x-p.x)<meia);
   if(cobre===e.obscure)return;
   e.obscure=cobre;
   for(const m of [brasa,...e.mats.map(o=>o.m)]){m.transparent=cobre;m.opacity=cobre?.36:1;m.depthWrite=!cobre;m.needsUpdate=true;}
@@ -172,14 +172,14 @@ const GIG_CARRASCO_GOLPES={
   ceifa:P=>({aviso:[[0,P.repouso],[.55,P.recolhe],[.86,P.recolhe],[1,P.ceifaMeio,'golpe']],depois:[[0,P.ceifaMeio],[.13,P.ceifaFim,'solta'],[.55,P.ceifaFim],[1.05,P.repouso]]})
 };
 PEDRA_ATORES.carrasco=()=>{
-  const {root,brasa,peca,fogo}=gigBase(1.45,.62),C=GIG,capuz=0x231F2B,capuzLuz=0x34303D,saia=0x51453F,trapo=0x7E3A2A,placa=0x5A443C,luva=0x4A332B;
+  const {root,brasa,peca,fogo}=gigBase(1.75,.62),C=GIG,capuz=0x3B3036,capuzLuz=0x594A4C,saia=0x7A6350,trapo=0xA84830,placa=0x8A6647,luva=0x6A4938;
   const r=gigRig(root,{ombro:[.47,.47],braco:[.4,.42],perna:[.2,.37,.35],peito:[.1,0],cabeca:[.58,.06]});
   peca(r.quadril,'exe-quadril',E=>{
     E.loft(C.escuro,[[0,-.2,0,.27,.23],[0,0,0,.35,.28],[0,.16,0,.33,.26]]);
     // Saia em placas de couro, mais curta na frente.
     for(let i=0;i<9;i++){
       const a=TAU*i/9+.35,m=E.mark(),frente=Math.cos(a)>.3,l=frente?-.36:-.47,k=i%2?1:.92;
-      E.pleat(i%2?saia:0x443936,0,0,0,[[-.11,.02],[.11,.02],[.155*k,l*.8],[.05,l],[-.03,l*.88],[-.145*k,l*.95]],.025);
+      E.pleat(i%2?saia:0x655140,0,0,0,[[-.11,.02],[.11,.02],[.155*k,l*.8],[.05,l],[-.03,l*.88],[-.145*k,l*.95]],.025);
       if(frente)E.panel(C.latao,0,0,.052,[[-.15*k,l*.95+.05],[-.145*k,l*.95],[-.03,l*.88],[.05,l],[.155*k,l*.8],[.155*k,l*.8+.045],[.05,l+.055],[-.03,l*.88+.055]],.012);
       E.transform(m,(x,y,z)=>{const d=z+.27-y*.3,s=Math.sin(a),c=Math.cos(a);return [x*c+d*s*1.18,y,d*c-x*s];});
     }
@@ -230,7 +230,7 @@ PEDRA_ATORES.carrasco=()=>{
     // Placa larga por cima e aba curta: o braço nu continua à vista.
     E.loft(placa,[[.02,.0,0,.215,.24],[-.01,.1,0,.195,.225],[-.07,.17,0,.12,.15]]);
     E.band(C.latao,-.02,.228,.253,.045,.022,0);
-    E.loft(0x4A3833,[[.075,-.09,0,.175,.2],[.05,.0,0,.2,.225]]);
+    E.loft(0x6E503A,[[.075,-.09,0,.175,.2],[.05,.0,0,.2,.225]]);
     E.band(C.latao,-.112,.187,.212,.036,.077,0);
     E.tube(C.latao,[[.0,.05,.23,.018],[-.02,.13,.15,.022],[-.03,.165,0,.024],[-.02,.13,-.15,.022],[.0,.05,-.23,.018]],5);
     gigRebites(E,C.latao,.045,.21,.235,8,.015,0,.026);
@@ -258,8 +258,8 @@ PEDRA_ATORES.carrasco=()=>{
   });
   r.pernas.forEach(m=>{
     peca(m.raiz,'exe-coxa',E=>{
-      E.loft(0x2F2B35,[[0,-.38,0,.125,.13],[0,-.18,.01,.185,.19],[0,.05,0,.17,.18]]);
-      E.loft(0x3D3843,[[0,-.3,.05,.12,.13],[0,-.17,.06,.15,.155],[0,-.05,.04,.13,.14]],6);
+      E.loft(0x4A3E3C,[[0,-.38,0,.125,.13],[0,-.18,.01,.185,.19],[0,.05,0,.17,.18]]);
+      E.loft(0x5C4C46,[[0,-.3,.05,.12,.13],[0,-.17,.06,.15,.155],[0,-.05,.04,.13,.14]],6);
     });
     peca(m.meio,'exe-canela',E=>{
       E.loft(placa,[[0,-.1,.09,.1,.06],[0,0,.13,.125,.075],[0,.1,.08,.08,.05]],6);
@@ -276,7 +276,7 @@ PEDRA_ATORES.carrasco=()=>{
   });
   const machado=pedraJoint(root,0,1.3,.3);
   peca(machado,'exe-machado',E=>{
-    const aco=0x8992A6,x0=.05,meio=.31;
+    const aco=0xA79C8C,x0=.05,meio=.31;
     E.tube(0x6B4631,[[0,-.2,0,.036],[0,.5,0,.036],[0,1.44,0,.04]],7);
     for(const y of [-.12,-.04,.04,.3,.38,.46,.54])E.oval(C.couro,0,y,0,.052,.035,.052,6);
     E.oval(C.latao,0,-.21,0,.062,.055,.062,6);
@@ -454,7 +454,7 @@ function gigOmbreira(E){
   const C=GIG;
   E.loft(C.ferro,[[-.01,.0,0,.285,.29],[-.02,.13,0,.25,.26],[-.05,.22,0,.13,.15]]);
   E.band(C.latao,-.025,.297,.302,.04,-.01);
-  E.loft(0x4C495A,[[.055,-.13,0,.275,.275],[.03,.01,0,.27,.28]]);E.band(C.latao,-.15,.287,.287,.036,.057);
+  E.loft(0x5A4A3E,[[.055,-.13,0,.275,.275],[.03,.01,0,.27,.28]]);E.band(C.latao,-.15,.287,.287,.036,.057);
   E.loft(C.escuro,[[.105,-.27,0,.245,.25],[.075,-.12,0,.262,.265]]);E.band(C.latao,-.29,.257,.262,.036,.108);
   for(let i=0;i<7;i++){const a=TAU*(i+.5)/7;E.oval(0xB9B3BC,-.01+.265*Math.cos(a),.055,.27*Math.sin(a),.032,.032,.032,6);}
 }
@@ -468,12 +468,12 @@ PEDRA_ATORES.chaves=()=>{
   nas(casco,peca(r.quadril,'car-quadril',E=>{
     E.loft(C.escuro,[[0,-.22,0,.30,.25],[0,0,0,.40,.32],[0,.16,0,.38,.30]]);
     for(const s of [-1,1])for(const f of [1,-1]){
-      E.loft(0x4C495A,[[s*.31,-.36,f*.07,.155,.19],[s*.28,-.18,f*.05,.15,.19]],6);E.band(C.latao,-.375,.163,.198,.028,s*.312,f*.07,6);
+      E.loft(0x5A4A3E,[[s*.31,-.36,f*.07,.155,.19],[s*.28,-.18,f*.05,.15,.19]],6);E.band(C.latao,-.375,.163,.198,.028,s*.312,f*.07,6);
       E.loft(C.ferro,[[s*.28,-.21,f*.06,.155,.2],[s*.24,.0,f*.04,.16,.2]],6);E.band(C.latao,-.222,.163,.208,.026,s*.28,f*.06,6);
     }
     E.band(C.couro,-.02,.425,.345,.14);E.band(0x7A5240,.0,.434,.353,.022);E.band(0x7A5240,.085,.434,.353,.022);
     E.clasp(0,.05,.33,.13,.1,C.latao,C.carvao);E.panel(C.latao,0,.05,.36,[[-.022,-.07],[.022,-.07],[.022,.07],[-.022,.07]],.016);
-    gigCorrente(E,0x8992A6,[[.14,.03,.36],[.24,-.1,.38],[.36,-.09,.32],[.43,.03,.18]],.14,p=>[p.x,0,p.z]);
+    gigCorrente(E,0xA79C8C,[[.14,.03,.36],[.24,-.1,.38],[.36,-.09,.32],[.43,.03,.18]],.14,p=>[p.x,0,p.z]);
     E.pleat(0x6E2130,0,-.1,-.33,[[-.2,.05],[.2,.05],[.24,-.42],[.12,-.36],[.03,-.5],[-.1,-.38],[-.23,-.46]],.02);
   }));
   const tabardo=pedraJoint(r.quadril,0,-.04,.36);
@@ -485,10 +485,10 @@ PEDRA_ATORES.chaves=()=>{
   });
   const couraca=(E,rota)=>{
     const R=GIG_COURACA;
-    E.loft(rota?0x413D4B:0x4C495A,R.slice(0,3));E.loft(rota?0x57535F:0x6A6675,R.slice(3));
+    E.loft(rota?0x413D4B:0x5A4A3E,R.slice(0,3));E.loft(rota?0x57535F:0x836E5A,R.slice(3));
     E.band(C.latao,.222,.585,.455,.034,0,.015);
     E.pleat(rota?0x625D6B:0x7C788A,0,.42,gigFrente(R,0,.42)-.012,[[-.07,.15],[.07,.15],[.105,0],[0,-.17],[-.105,0]],.012);
-    for(const [y,w,d] of [[-.07,.375,.305],[.05,.44,.35]]){E.loft(rota?C.escuro:0x4C495A,[[0,y,0,w,d],[0,y+.09,0,w+.035,d+.03]]);E.band(C.latao,y-.012,w+.012,d+.012,.026);}
+    for(const [y,w,d] of [[-.07,.375,.305],[.05,.44,.35]]){E.loft(rota?C.escuro:0x5A4A3E,[[0,y,0,w,d],[0,y+.09,0,w+.035,d+.03]]);E.band(C.latao,y-.012,w+.012,d+.012,.026);}
     // Gorjeira aberta para o elmo e placa central com quilha.
     E.loft(C.escuro,[[0,.58,.02,.42,.35],[0,.72,.02,.34,.31]]);E.band(C.latao,.7,.355,.325,.036,0,.02);
     for(const s of [-1,1]){
@@ -502,8 +502,8 @@ PEDRA_ATORES.chaves=()=>{
     couraca(E,false);
     // Corrente cruzada, apoiada no ombro esquerdo e presa ao cinto.
     const pts=[[.47,.60],[.36,.52],[.18,.38],[0,.25],[-.18,.13],[-.34,.02]].map(([x,y])=>[x,y,gigFrente(GIG_COURACA,x,y)+.05]);
-    gigCorrente(E,0x8992A6,pts,.215,()=>[0,.25,1]);
-    gigCorrente(E,0x8992A6,pts.map(([x,y,z])=>[x,y,-z]),.215,()=>[0,.25,-1]);
+    gigCorrente(E,0xA79C8C,pts,.215,()=>[0,.25,1]);
+    gigCorrente(E,0xA79C8C,pts.map(([x,y,z])=>[x,y,-z]),.215,()=>[0,.25,-1]);
   }));
   nas(trinca,peca(r.tronco,'car-couraca-rota',E=>{
     couraca(E,true);
@@ -513,8 +513,8 @@ PEDRA_ATORES.chaves=()=>{
       const z=gigFrente(R,x,y)+.012;
       E.panel(0x6E6A7C,x,y,z,[[-.09*k,-.05*k],[.03*k,-.08*k],[.1*k,.02*k],[.02*k,.08*k],[-.07*k,.05*k]],.022);
     }
-    gigCorrente(E,0x8992A6,[[.47,.60,.24],[.5,.42,.32],[.46,.24,.36]],.2,()=>[.3,0,1]);
-    gigCorrente(E,0x8992A6,[[-.40,-.02,.26],[-.28,-.1,.37],[-.1,-.1,.41]],.2,()=>[0,.3,1]);
+    gigCorrente(E,0xA79C8C,[[.47,.60,.24],[.5,.42,.32],[.46,.24,.36]],.2,()=>[.3,0,1]);
+    gigCorrente(E,0xA79C8C,[[-.40,-.02,.26],[-.28,-.1,.37],[-.1,-.1,.41]],.2,()=>[0,.3,1]);
   }));
   nas(trinca,fogo(r.tronco,'car-trincas',E=>{
     for(const t of GIG_TRINCAS)gigFissura(E,t.map(([x,y])=>[x,y,gigFrente(GIG_COURACA,x,y)+.012]),.017);
@@ -552,11 +552,11 @@ PEDRA_ATORES.chaves=()=>{
   r.pernas.forEach(m=>{
     nas(casco,peca(m.raiz,'car-coxa',E=>{
       E.loft(C.escuro,[[0,-.41,0,.13,.14],[0,-.18,0,.18,.19],[0,.05,0,.18,.19]]);
-      E.loft(0x4C495A,[[0,-.36,.03,.165,.18],[0,-.18,.03,.2,.21]]);E.band(C.latao,-.375,.175,.19,.03,0,.03);
+      E.loft(0x5A4A3E,[[0,-.36,.03,.165,.18],[0,-.18,.03,.2,.21]]);E.band(C.latao,-.375,.175,.19,.03,0,.03);
       E.loft(C.ferro,[[0,-.22,.035,.205,.215],[0,-.02,.02,.215,.225]]);E.band(C.latao,-.235,.215,.225,.03,0,.035);
     }));
     nas(casco,peca(m.meio,'car-canela',E=>{
-      E.loft(0x8992A6,[[0,-.12,.12,.10,.06],[0,0,.19,.15,.085],[0,.13,.11,.08,.05]],6);
+      E.loft(0xA79C8C,[[0,-.12,.12,.10,.06],[0,0,.19,.15,.085],[0,.13,.11,.08,.05]],6);
       E.loft(C.ferro,[[0,-.35,0,.155,.165],[0,-.14,.01,.195,.205],[0,.05,0,.15,.155]]);
       E.loft(0x6F6C80,[[0,-.33,.06,.1,.12],[0,-.12,.075,.13,.15]],6);
       E.band(C.latao,-.355,.17,.18,.045);E.band(C.latao,-.12,.207,.217,.035);
@@ -675,7 +675,7 @@ PEDRA_ATORES.chaves=()=>{
       E.tube(C.latao,[p(.88,.085),p(1.04,.078)],6);E.tube(0xD8D4CC,[p(1.03,.066),p(1.62,.004)],5);
     }
   }));
-  const ELOS=56,elos=new THREE.InstancedMesh(G('car-elo',()=>{const E=pedraEscultor(GIG_METAIS);gigElo(E,0x8992A6);return E.finish();}),r.quadril.children.find(o=>o.isMesh).material,ELOS);
+  const ELOS=56,elos=new THREE.InstancedMesh(G('car-elo',()=>{const E=pedraEscultor(GIG_METAIS);gigElo(E,0xA79C8C);return E.finish();}),r.quadril.children.find(o=>o.isMesh).material,ELOS);
   elos.castShadow=true;elos.frustumCulled=false;elos.count=0;root.add(elos);corrente.push(elos);
   const argola=pedraJoint(root,0,1.8,.3);
   nas(molho,peca(argola,'car-argola',E=>{

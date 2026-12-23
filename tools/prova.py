@@ -118,7 +118,13 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720)):
         page.route('http://prova.local/**', lambda r: r.fulfill(body=html, content_type='text/html;charset=utf-8') if 'index' in r.request.url else r.abort())
         busca = {'expedicao': '?sala&expedicao', 'sala': '?sala'}.get(modo, '')
         page.goto('http://prova.local/index.html' + busca, wait_until='commit', timeout=150000)
-        page.wait_for_function('window.__pronto===true', timeout=40000)
+        # Erro na abertura encerra logo, em vez de esperar o tempo inteiro.
+        for _ in range(800):
+            if erros or page.evaluate('window.__pronto===true'):
+                break
+            page.wait_for_timeout(50)
+        assert not erros, 'O jogo não abriu'
+        page.wait_for_function('window.__pronto===true', timeout=1000)
         j = Jogo(page, erros)
         try:
             yield j

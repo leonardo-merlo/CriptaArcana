@@ -8,7 +8,7 @@ const pedraCooldown=[4,8,6,6,12,5,5,12,7,10,8,9,10,10,13];
 const arcaneCost=[26,23,32,28,38];
 function pedraIndex(p,k){
   const i=pedraTypes.indexOf(p.weapon.type);
-  return i*5+(X.page[i]+pedraSlots.indexOf(k))%5;
+  return i*5+(p.pd.page[i]+pedraSlots.indexOf(k))%5;
 }
 function pedraHit(p,e,projectile){
   if(!projectile&&X.relics.has(0)&&p.weapon.type==='sword'&&p.cut?.heavy)e.st.stun=.85;
@@ -111,7 +111,10 @@ function pedraSafira(p,shot,dx,dz){
   };
 }
 function pedraPowerTick(dt){
-  const p=players[0];
+  for(const p of players)if(!p.dead)pedraVez(p,()=>pedraGolpes(p,dt));
+  pedraFxTick(dt);
+}
+function pedraGolpes(p,dt){
   if(S.time>p.regen&&!p.windup)p.mana=Math.min(100,p.mana+dt*14);
   if(p.shielding||p.dash){p.windup=p.slice=p.solta=null;if(p.dash)p.gesture=null;}
   if(p.windup&&(p.windup.left-=dt)<=0){finishMagic(p,p.windup);p.windup=null;}
@@ -133,5 +136,4 @@ function pedraPowerTick(dt){
     }
     if(s.age>=s.duration)p.slice=null;
   }
-  pedraFxTick(dt);
 }

@@ -170,9 +170,13 @@ const pedraReceitas={
     k.ton(220,.62,.38,{ate:445,at:.42});k.ton(332,.6,.22,{ate:668,at:.44});k.pulsa(17,.7).ton(880,.6,.1,{ate:1780,at:.46});
     k.rui(.56,.16,{de:1400,ate:6000,q:2,at:.42});
   }],
-  'cajado-disparo':[.42,0.334,{v:2,pri:2},k=>{
-    k.ton(1320,.2,.5,{ate:290,tipo:'triangle'});k.rui(.15,.42,{de:4600,ate:900,q:1.2});k.baque(170,.15,.7,{ate:58});
-    k.modos(1760,'vidro',.26,.1,{em:.012});
+  // Sopro que se abre, acorde de cristal subindo e poeira brilhante atrás. Sem queda de altura, que soava a laser.
+  'cajado-disparo':[.85,0.334,{v:4,pri:2,eco:.42},k=>{
+    const n=[0,3,7,10][Math.floor(k.sorte()*4)],f=587*2**(n/12);
+    k.rui(.34,.5,{de:480,ate:2600,q:1.1,at:.05});k.ton(98,.26,.62,{ate:147,at:.018});
+    k.ton(f*.5,.42,.3,{ate:f*.75,at:.03,tipo:'triangle'});
+    k.modos(f,'sino',.6,.2,{at:.012,em:.02});k.modos(f*1.5,'vidro',.46,.11,{at:.01,em:.07});
+    k.graos(9,.5,em=>k.ton(f*[2,3,4,5][Math.floor(k.sorte()*4)],.16,.05,{em:.1+em,at:.006}),1);
   }],
   'safira-impacto':[.6,0.457,{v:2,pri:2,min:.05},k=>{
     k.rui(.016,.6,{de:6100});k.modos(1480,'vidro',.4,.36);k.ton(330,.13,.7,{ate:86});

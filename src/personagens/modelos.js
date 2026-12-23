@@ -122,7 +122,8 @@ function prisonFinish(roughness){
   return mat;
 }
 function prepareTraveler(model) {
-  const cloth=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  // Menos azul no pano: a luz fria da prisão puxava o vermelho para o magenta.
+  const cloth=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xffc060});
   const armor=prisonFinish(.5);
   model.traverse(m=>{
     if(!m.isMesh) return;

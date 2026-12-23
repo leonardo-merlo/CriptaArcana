@@ -18,4 +18,4 @@
 - Lacunas — áudio de ouvido, partida manual, luta final em quadros por segundo e dois jogadores
 - Total /100 — pendente. Nenhuma nota foi atribuída sem a avaliação do Leo
 - Pergunta para Leo — o que ainda destoa do aventureiro, do guarda e do arqueiro originais?
-- Decisão humana, autor e data — pendente
+- Decisão humana, autor e data — Leo, 23/12/2026, depois de jogar: "achei que tá tudo muito bom mesmo". Elogiou a linha visual, as animações, os inimigos, as quedas e o chefe. Pediu mudança nos ícones dos poderes, no menu, no canto esquerdo, na música, no som do disparo do grimório e na dificuldade
