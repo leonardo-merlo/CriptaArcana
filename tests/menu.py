@@ -26,6 +26,7 @@ with jogo(semente=5) as j:
     assert j('S.time') == t, 'O relógio para com o menu aberto'
     tecla('Escape'); assert j('pmEstado.tela') == 'escolha'
     tecla('ArrowDown'); tecla('ArrowRight'); assert j('players[0].weapon.type') == 'dagger'
+    tecla('ArrowUp'); tecla('ArrowRight'); assert j('[players[0].corpo,players[0].maxHp,players[0].hp]') == ['toran', 145, 145], 'Toran entra com a vida dele'
     j.page.evaluate(MANETES); aperta(0, A); aperta(1, A)
     assert j('players.map(p=>p.input)') == ['kb', 0, 1], 'As manetes entram pelo menu'
     aperta(0, BAIXO, DIR, DIR); aperta(1, BAIXO, DIR)
@@ -33,6 +34,7 @@ with jogo(semente=5) as j:
     aperta(1, B); assert j('players.length') == 2, 'B tira o próprio jogador'
     tecla('Enter'); assert j('S.mode') == 'play' and not j('X.inicio')
     assert j('pedraAjustes.escolhas.map(e=>e&&e.arma)')[:2] == ['dagger', 'cajado'], 'A escolha fica guardada'
+    assert j('pedraAjustes.escolhas[0].corpo') == 'toran'
 
     # Pausa pela manete, navegação, dificuldade e volume.
     aperta(0, START); assert j('pmEstado.tela') == 'pausa' and foco() == 'Continuar'

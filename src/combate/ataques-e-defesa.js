@@ -15,6 +15,7 @@ function hitWithWeapon(pl, e, dmg, opts = {}) {
   if (e.dead || e.spawnT > 0) return;
   if (e.inv>0) { guardBlock(e); return; }
   dmg *= 1+resonance(pl.extraRunes || 0);
+  if (expedicao) dmg *= pedraElenco.dano(pl, e);
   const chilled=e.st.chill>0, opening=e.hp>=e.maxHp, finisher=e.hp<e.maxHp*.35;
   const W = opts.from?.weaponCrit || weaponOf(pl), runeCrit = hasMod(pl,'critico');
   const critical = Math.random() < W.crit + (runeCrit ? 0.10 : 0) || (runeCrit && e.markT > 0 && hasSyn(pl,'pontoFraco'));
@@ -110,7 +111,7 @@ function hurtPlayer(dmg, src) {
     else dmg = Math.max(1, Math.round(dmg * (hasMod(P,'fortaleza') ? 0.25 : 0.60)));
   }
   // O escudo no braço amortece um quinto do dano, mesmo sem erguer a guarda.
-  if (expedicao && P.weapon?.type === 'sword') dmg = Math.ceil(dmg * .8);
+  if (expedicao && (P.weapon?.type === 'sword' || P.weapon?.type === 'martelo')) dmg = Math.ceil(dmg * .8);
   if (P.storm > 0 || P.avatarT > 0) dmg = Math.round(dmg * 0.5);
   if (P.barrier > 0) { const a = Math.min(P.barrier, dmg); P.barrier -= a; dmg -= a; emit(P.pos.x, 1, P.pos.z, 0x5ff2e0, 10, { speed: 3, up: 2, life: 0.35, size: 0.5, spread: 1.3 }); if (dmg <= 0) { P.invuln = 0.2; return 'absorbed'; } }
   if(expedicao&&P.windup&&dmg>0){

@@ -181,6 +181,7 @@ function pedraLoadout(p){
   shield.visible=i===0;left.visible=i===1;book.visible=i===2;line.visible=false;
   if(i) {u.wpn.clear();u.wpn.add(i===1?right:staff);u.wpn.scale.setScalar(1);}
   p.windup=p.slice=p.gesture=p.solta=null;
+  armasNovas.equipa(p);
   if(!novo)pedraSom('arma-troca',{x:p.pos.x,z:p.pos.z});
 }
 
@@ -294,11 +295,12 @@ const pedraGestos={
     [.86,travPose(adagaGuarda,{p:[0,-.22,0],t:[.12,0,0],m:[.76,.56,.06],g:[.98,-.08,.1],f:[0,1,0],o:[-.76,.56,.06],e:[-.98,-.08,-.1],ef:[0,1,0],a:[.02,.12],b:[-.02,-.12],l:[0,.02]})],[1,adagaGuarda]]}};
 const adagaEstilo={guarda:adagaGuarda,corrida:adagaCorrida,defesa:adagaDefesa,arranque:adagaArranque};
 const magoEstilo={guarda:magoGuarda,corrida:magoCorrida,defesa:magoDefesa,arranque:magoArranque};
-const pedraEstilo=p=>p.weapon.type==='dagger'?adagaEstilo:p.weapon.type==='cajado'?magoEstilo:null;
+const pedraEstilo=p=>p.weapon.type==='dagger'?adagaEstilo:p.weapon.type==='cajado'?magoEstilo:armasNovas.estilo(p);
 const pedraQueda=p=>p.weapon.type==='dagger'?adagaQueda:travQueda;
 
 // Ação de arma ou poder do quadro. null devolve o corpo à guarda, à marcha ou à defesa.
 function pedraPose(p){
+  if(p.obra)return armasNovas.pose(p);
   const w=p.windup,s=p.slice;
   if(w)return {chave:w,mistura:Math.min(.12,w.duration*.35),q:magoGestos[w.id<0?'basico':w.id],fase:1-w.left/w.duration};
   if(p.solta){
@@ -323,7 +325,7 @@ const pedraPonta=new THREE.Vector3(),pedraMeio=new THREE.Vector3(),pedraLado=new
 // Vida própria das peças: cristal, livro, fio de energia e queda do grimório.
 function pedraGear(p,est,v,dt){
   const g=p.mesh.userData.gear;
-  if(p.weapon.type!=='cajado')return;
+  if(p.weapon.type!=='cajado')return armasNovas.vida(p,dt);
   const k=p.windup?1-p.windup.left/p.windup.duration:0,big=p.windup?.id===12||p.windup?.id===14;
   const spent=!p.windup&&p.cd.basic>.12,time=S.clock,dead=p.dead,ease=1-Math.exp(-(p.windup?22:7)*dt);
   g.crystal.rotation.y+=dt*(dead?0:1.4+9*k);

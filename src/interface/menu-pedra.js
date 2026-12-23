@@ -9,13 +9,11 @@ const pmEscala=()=>document.documentElement.style.setProperty('--pk',Math.min(in
 addEventListener('resize',pmEscala);pmEscala();
 
 /* ---------- elenco ---------- */
-// O elenco extra entra sozinho na lista quando personagens/elenco-pedra.js está na montagem.
-const pedraExtras=()=>typeof pedraElenco==='undefined'?null:pedraElenco;
 function pedraPersonagens(){
-  return [{id:'',nome:'Aventureira'},...Object.entries(pedraExtras()?.TRACOS||{}).map(([id,t])=>({id,nome:t.nome}))];
+  return [{id:'',nome:'Aventureira'},...Object.entries(pedraElenco.TRACOS).map(([id,t])=>({id,nome:t.nome}))];
 }
 const pedraNomeCorpo=p=>(pedraPersonagens().find(c=>c.id===(p.corpo||''))||pedraPersonagens()[0]).nome;
-const pedraMonta=id=>id&&pedraExtras()?pedraExtras().cria(id):buildAdventurer();
+const pedraMonta=id=>pedraElenco.cria(id);
 function pedraTrocaCorpo(p,id){
   if((p.corpo||'')===id||!pedraPersonagens().some(c=>c.id===id))return;
   const velho=p.mesh,novo=pedraMonta(id),vida=p.hp/p.maxHp;
@@ -23,7 +21,7 @@ function pedraTrocaCorpo(p,id){
   scene.add(novo);velho.userData.limpa?.();scene.remove(velho);
   p.windup=p.slice=p.cut=p.gesture=p.solta=null;
   setWeapon(p);pedraVeste(p);
-  p.maxHp=ADVENTURER.hp;p.speed=ADVENTURER.speed;p.traco=null;pedraExtras()?.aplica(p);
+  pedraElenco.aplica(p);
   p.hp=vida*p.maxHp;
 }
 // Lembra a última escolha de cada vaga neste navegador.
@@ -61,13 +59,13 @@ function palcoBoneco(vaga,corpo,arma,dono=players[0]){
   if(b){b.mesh.userData.limpa?.();b.mesh.removeFromParent();}
   b=palco.bonecos[vaga]=Object.create(dono);
   Object.assign(b,{corpo,mesh:pedraMonta(corpo),weapon:dono.weapons.find(w=>w.type===arma),pos:new THREE.Vector3(),kb:new THREE.Vector3(),
-    cd:{basic:0,q:0,e:0,r:0,dash:0},dead:false,dash:null,leap:null,charge:null,cut:null,shielding:false,hurtV:0,face:0,novo:true});
+    cd:{basic:0,q:0,e:0,r:0,dash:0},dead:false,dash:null,leap:null,charge:null,cut:null,obra:null,shielding:false,hurtV:0,face:0,novo:true});
   palco.cena.add(b.mesh);setWeapon(b);
   pedraTinge(b.mesh,vaga<4?vaga:0);
   return b;
 }
-// De lado, o cachecol aparece. O cajado vira para o outro lado para o livro não cobrir o rosto.
-const palcoFace=b=>b.weapon.type==='cajado'?-.32:.42;
+// De lado, o cachecol aparece. Cajado e arco viram para o outro lado para o livro e a corda não cobrirem o rosto.
+const palcoFace=b=>['cajado','arco'].includes(b.weapon.type)?-.32:.42;
 function palcoPosa(b,dt,face){
   const relogio=S.clock;S.clock=pmEstado.t+b.slot*1.7;b.face=face;b.mesh.rotation.y=face;
   try{
@@ -152,9 +150,9 @@ const pmControle=p=>p.input==='kb'?'Teclado e mouse':'Manete '+(p.input+1);
 const pmFio=(a,rotulo,extra='')=>'<button data-a="'+a+'" '+extra+'>'+rotulo+'</button>';
 const pmTeclas=p=>p.input==='kb'?['Q','E','R']:['X','Y','B'];
 function pmPoderes(p){
-  const base=pedraTypes.indexOf(p.weapon.type),pag=p.pd.page[base],tecla=pmTeclas(p),gira=p.input==='kb'?'X':'▲',arma=ARSENAL[p.weapon.type].base;
+  const i=pedraTypes.indexOf(p.weapon.type),base=pedraPrimeiro(i),pag=p.pd.page[i],tecla=pmTeclas(p),gira=p.input==='kb'?'X':'▲',arma=ARSENAL[p.weapon.type].base;
   return '<h2>'+arma.n+'</h2><p class="d">'+(arma.d||'')+'</p><ul>'+[0,1,2,3,4].map(j=>{
-    const id=base*5+j,vez=(j-pag+5)%5;
+    const id=base+j,vez=(j-pag+5)%5;
     return '<li class="'+(vez<3?'':'fora')+'"><div class="mol"><img alt="" src="'+pedraIcones[id]+'"></div><div><b>'+pedraNames[id]+'</b><small>'+pedraInfo[id]+
       (id>=10&&id<15?' · '+arcaneCost[id-10]+' de mana':'')+'</small></div><kbd>'+(tecla[vez]||gira)+'</kbd></li>';
   }).join('')+'</ul><p class="d troca-dica">'+(p.input==='kb'?'<kbd>Z</kbd> troca a arma · <kbd>X</kbd> gira os poderes':'<kbd>◄ ►</kbd> troca a arma · <kbd>▲</kbd> gira os poderes')+'</p>';

@@ -20,7 +20,7 @@ with jogo(semente=3) as j:
     assert j('players.map(p=>p.input)') == ['kb', 0, 1, 2], 'Cada manete entra uma vez'
     aperta(1, 15); aperta(1, 15); aperta(0, 15); aperta(0, 12)
     assert j('players.map(p=>p.weapon.type)') == ['sword', 'dagger', 'cajado', 'sword'], 'A troca de arma é de quem apertou'
-    assert j('players.map(p=>p.pd.page.join(""))') == ['000', '010', '000', '000'], 'A página de poderes é de quem apertou'
+    assert j('players.map(p=>p.pd.page.join(""))') == ['00000', '01000', '00000', '00000'], 'A página de poderes é de quem apertou'
     j("nasce('osso',-3,-2);nasce('pr_guarda',3,-3);players.forEach(p=>p.invuln=99)")
     aperta(1, 2); aperta(2, 2); j.passo(.6)
     recarga = j('players.map(p=>p.pd.ready.filter(v=>v>S.time).length)')

@@ -1,4 +1,4 @@
-"""Mede o equilíbrio das três armas com um jogador automático que só usa comandos de jogador.
+"""Mede o equilíbrio das cinco armas com um jogador automático que só usa comandos de jogador.
 
     PYTHONUTF8=1 python tests/equilibrio.py [amostras] [arma] [facil|normal|dificil]
 
@@ -11,14 +11,14 @@ import json, sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 
-ARMAS = ['espada', 'adagas', 'cajado']
+ARMAS = ['espada', 'adagas', 'cajado', 'martelo', 'arco']
 NIVEL = sys.argv[3] if len(sys.argv) > 3 else 'normal'
 ROTEIRO = r"""
 (()=>{
   const arma=%d, p=players[0], rota=document.querySelector('#pedraRoute');
   const tecla=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+c}));
   for(let i=0;i<arma;i++)tecla('Z');
-  const longe=arma===2, visto=new Map();
+  const longe=arma===2||arma===4, visto=new Map();
   let recebido=0, antes=p.hp, salas=[], dir=1, trocaDir=0;
   window.__bot=(pl,I)=>{
     const d=e=>Math.hypot(e.pos.x-pl.pos.x,e.pos.z-pl.pos.z);
@@ -87,7 +87,7 @@ def amostra(par):
 
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-    armas = [ARMAS.index(sys.argv[2])] if len(sys.argv) > 2 and sys.argv[2] in ARMAS else [0, 1, 2]
+    armas = [ARMAS.index(sys.argv[2])] if len(sys.argv) > 2 and sys.argv[2] in ARMAS else [0, 1, 2, 3, 4]
     pares = [(a, 100+s) for s in range(n) for a in armas]
     with ThreadPoolExecutor(2) as fila:
         linhas = list(fila.map(amostra, pares))

@@ -6,9 +6,11 @@ const pedraRelics=['Lamento do Carcereiro','Coração do Inverno','Pacto da Viú
 const pedraSlots=['q','e','r'];
 const pedraCooldown=[4,8,6,6,12,5,5,12,7,10,8,9,10,10,13];
 const arcaneCost=[26,23,32,28,38];
+// Primeiro poder de cada arma. Os números 15 a 19 são dos lendários.
+const pedraPrimeiro=i=>(i>2?i+1:i)*5;
 function pedraIndex(p,k){
   const i=pedraTypes.indexOf(p.weapon.type);
-  return i*5+(p.pd.page[i]+pedraSlots.indexOf(k))%5;
+  return pedraPrimeiro(i)+(p.pd.page[i]+pedraSlots.indexOf(k))%5;
 }
 function pedraHit(p,e,projectile){
   if(!projectile&&X.relics.has(0)&&p.weapon.type==='sword'&&p.cut?.heavy)e.st.stun=.85;
@@ -29,6 +31,7 @@ function pedraHit(p,e,projectile){
 }
 function pedraCast(p,slot){
   if(p.windup||X.lock>S.time)return;
+  if(armasNovas.TIPOS.includes(p.weapon.type))return armaNovaUsa(p,slot);
   if(slot==='basic'&&(p.slice||p.cut))return;
   const [dx,dz]=aimDir(),group=pedraTypes.indexOf(p.weapon.type);
   const id=slot==='basic'?-1:pedraIndex(p,slot);
@@ -115,6 +118,7 @@ function pedraPowerTick(dt){
   pedraFxTick(dt);
 }
 function pedraGolpes(p,dt){
+  pedraElenco.tick(p,dt);armaNovaTick(p,dt);
   if(S.time>p.regen&&!p.windup)p.mana=Math.min(100,p.mana+dt*14);
   if(p.shielding||p.dash){p.windup=p.slice=p.solta=null;if(p.dash)p.gesture=null;}
   if(p.windup&&(p.windup.left-=dt)<=0){finishMagic(p,p.windup);p.windup=null;}

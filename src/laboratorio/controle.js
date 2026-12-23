@@ -8,7 +8,7 @@
   }
   ui('compare').add(new Option('Sem comparação',''),0);
   ui('compare').selectedIndex=0;
-  for(const [id,list] of Object.entries({family:['Espada','Adagas','Grimório'],spell:pedraNames,place:pedraRooms}))
+  for(const [id,list] of Object.entries({family:['Espada','Adagas','Grimório','Martelo','Arco'],spell:pedraNames,place:pedraRooms}))
     list.forEach((s,i)=>ui(id).add(new Option(s,i)));
   let tab='actor', main, other, grid, paused=false, step=false, capture=false, action='', until=0, last=performance.now(), count=0, sample=last;
   const report=s=>ui('report').textContent=s;
@@ -34,7 +34,7 @@
     X.boss=null;X.cellTimer=Infinity;X.saved=ui('rescued').checked;X.ready.fill(0);
     X.cleared=new Set(pedraRooms.map((_,i)=>i));
     const phase=ui('phase').selectedIndex,id=+ui('spell').value;
-    const family=tab==='power'?Math.floor(id/5):tab==='weapon'?+ui('family').value:0;
+    const family=tab==='power'?pedraTypes.findIndex((_,i)=>pedraPrimeiro(i)===id-id%5):tab==='weapon'?+ui('family').value:0;
     resetHeroState(p,true);pedraEnter(tab==='room'?+ui('place').value:tab==='boss'?9:0);
     p.mesh.rotation.z=0;p.cut=p.solta=p.hurtFrom=null;p.combo=0;p.invuln=99999;p.mana=100;p.mesh.visible=true;
     equipWeapon(p,p.weapons[family]);X.page[family]=id%5;
