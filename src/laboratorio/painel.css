@@ -1,0 +1,24 @@
+body.lab-mode :is(#hud,#hurt,#fade,#pause,#choice,#end,#sheetScr){display:none!important}
+#lab{position:fixed;z-index:2000;inset:0 0 0 auto;width:min(322px,95vw);padding:20px;background:linear-gradient(165deg,#141f30fa,#09111dfc 65%);border-left:1px solid #9e7b49;color:#f4e4c7;box-shadow:-8px 0 36px #03081088;overflow:auto;font:14px/1.35 system-ui;scrollbar-width:thin;scrollbar-color:#655a45 #101823;user-select:none;cursor:auto;text-align:left}
+#lab [hidden],#lab[hidden]{display:none!important}
+#lab header,#lab nav{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#lab h1{font:600 29px Georgia;margin:3px 0 12px;letter-spacing:0}
+#lab small,#lab h2{color:#cfac71;font:600 11px system-ui;text-transform:uppercase;letter-spacing:1.5px}
+#lab h2{margin:0 0 8px}#lab small{color:#7ed9c9}
+#lab button,#lab select{font:600 13px system-ui;color:#f1e6d5;background:#1b2a3b;border:1px solid #435368;border-radius:5px;min-width:0;max-width:100%;min-height:34px;padding:6px 8px;cursor:pointer;letter-spacing:0;text-transform:none}
+#lab select,#lab .main,#lab section>button{width:100%}
+#lab button:hover,#lab button:focus-visible,#lab select:focus-visible{border-color:#e4bd7d;outline:1px solid #e4bd7d}
+#lab button:disabled{opacity:.4;cursor:default}
+#lab nav button{padding:3px 0;font-size:12px;background:none;border:0;border-radius:0;border-bottom:2px solid transparent}
+#lab nav button[aria-pressed=true]{color:#83efda;border-color:currentColor}
+#lab header button{width:34px}
+#lab section,#lab footer{border-top:1px solid #374353;padding:12px 0}
+#lab label{display:block;color:#c8d2de;font-size:13px;margin-bottom:9px}
+#lab label select,#lab input[type=range]{display:block;margin-top:5px;width:100%}
+#lab input{accent-color:#72deca}#lab output{float:right;color:#9be3d7}
+#lab .duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+#lab .check{display:flex;gap:8px;align-items:center;margin:8px 0}
+#lab p,#lab a{color:#b5c3d4;font:12px/1.5 system-ui;margin:7px 0}
+#lab .main{background:#83e2ce;color:#10202e;border-color:#a9efdc;margin:5px 0}
+#stats{font:12px/1.55 monospace;color:#86e2d0}
+#report{color:#efbc75;font-size:12px;margin:4px 0}

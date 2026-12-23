@@ -427,7 +427,7 @@ function setWeapon(pl) {
   const model=equippedType(pl).model;
   const g=new THREE.Group();
   if(ud.travelBlade && pl.weapon.type==='sword') g.add(ud.travelBlade);
-  else for(const {geometry,material} of courtyardModels()[model] || []){
+  else if(!expedicao)for(const {geometry,material} of courtyardModels()[model] || []){
     const mesh=new THREE.Mesh(geometry,material); mesh.castShadow=true; g.add(mesh);
   }
   g.position.set(0.48,1.05,0.26);
@@ -438,4 +438,5 @@ function setWeapon(pl) {
     if(pl.weapon.type==='sword') g.scale.setScalar(1.06);
   }
   (ud.grip || pl.mesh).add(g); ud.wpn=g; ud.sword=g;
+  if(expedicao)pedraLoadout(pl);
 }

@@ -559,6 +559,7 @@
           if (e.wind <= 0) {
             for (const angle of e.prVolley) enemyShot(e,Math.sin(angle),Math.cos(angle),16,e.T.dmg,0xffb060,.26,{life:1.3});
             if(e.mesh.userData.archer) e.release=.32;
+            if(expedicao)pedraSom('arco-solta',{x:e.pos.x,z:e.pos.z});
             e.atk = e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1);
           }
           return;
@@ -570,6 +571,7 @@
         moveE(e, mx, mz, e.T.speed * c.slow, dt);
         if (e.atk <= 0 && c.dist < 15) {
           e.wind = 0.8; e.prAx = c.ux; e.prAz = c.uz;
+          if(expedicao)pedraSom('arco-tensiona',{x:e.pos.x,z:e.pos.z});
           const angle = Math.atan2(c.ux,c.uz);
           e.prFork = !e.prFork;
           e.prVolley = e.prFork ? [angle] : [angle-.20,angle+.20];

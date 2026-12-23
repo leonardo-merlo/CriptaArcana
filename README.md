@@ -1,5 +1,7 @@
 # Cripta Arcana
 
+[Produção de arte e laboratório](docs/desenvolvimento/como-comecar.md) · [Art Bible](docs/art-bible/README.md) · [Continuidade com Claude Code](docs/desenvolvimento/continuidade-claude.md)
+
 RPG de ação e aventura em expedições. A primeira entrega em desenvolvimento é a Prisão de Pedra Negra.
 
 **[Comece pelo PLANO.md](PLANO.md)** para escolher uma tarefa e ver o que já funciona. Trabalhamos a partir da branch (linha de desenvolvimento) `codex/sala-pedra-negra` no [repositório de Leo](https://github.com/leonardo-merlo/CriptaArcana/tree/codex/sala-pedra-negra).

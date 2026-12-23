@@ -4,6 +4,22 @@
 
 Abra [a prévia](../../pedra-negra.html) no navegador. WASD move, clique ataca, espaço esquiva e G chama um guarda (até cinco). Recarregue para limpar a arena. A prévia ignora o progresso salvo e não grava a partida.
 
+## Combate v2 · Prévia solo
+
+[Comparar as referências e as 21 capturas](combate-v2.html) · [Jogar](../../expedicao.html)
+
+Tab mostra os cinco poderes da família. X gira a seleção e Z muda a arma. A recarga acompanha o poder. Para Retaliação, ative o poder e bloqueie em até 1,15 s. Para testar o grimório, observe a reserva roxa de mana e o cristal durante o disparo. O Sino da Alvorada agora reforça a Tempestade Arcana.
+
+Os dois punhos recebem modelos curvos independentes com a mesma geometria. O terceiro ataque cruza os rastros. O cajado usa o braço da espada e o livro paira do lado oposto. As formas do leão e do dragão, os traços das páginas, as sombras e as partículas são mais simples na câmera de jogo. Os efeitos e as geometrias foram feitos em código para o projeto, sem recursos externos novos.
+
+Valores da v2, revistos em 23/12/2026 na [expedição v3](expedicao.md). O ataque básico do cajado passou de 15 a 13 de dano, de 0,55 a 0,72 s por ciclo nominal e de cerca de 17 a 10,5 unidades de alcance configurado. A preparação de 0,23 s reduz a velocidade a 37% e pode ser interrompida. Cada disparo gasta 12 de 100 de mana. Recupera 14 por segundo após 0,75 s de descanso. Magias gastam 23 a 38. O alcance efetivo depende do intervalo entre quadros e do raio do alvo.
+
+Teste local com Python e Playwright em tests/combate-v2.py. Usa cópia instrumentada em memória, câmera normal e passos de 50 ms. Verifica as três armas, ativação e efeitos dos 15 poderes, recargas, dissipação, interceptação, gasto e interrupção. Na amostra de 3 segundos de fogo contínuo sobraram 52 pontos. O último quadro visível do projétil foi a 9,75 unidades. A amostra curta de 30 quadros com Tempestade Arcana marcou 43,6 quadros/s. Não é uma comparação direta com a v1. O roteiro tests/expedicao.py força a conclusão de encontros para conferir a progressão. Falta uma partida manual por arma, inclusive contra o Carcereiro.
+
+## Expedição v1
+
+[Abrir expedição](../../expedicao.html) · [Consultar controles, testes e capturas](expedicao.md). Leo aprovou o guia e aceitou o acabamento do elenco inicial por enquanto.
+
 ## Acabamento do elenco · 20/12/2026
 
 [Antes](elenco-novo.jpg) · [Depois](elenco-materiais.jpg) · [Em combate](elenco-luz.jpg)
@@ -106,3 +122,14 @@ Preservar a câmera de jogo, com campo de visão de 45° e deslocamento (0, 26, 
 Chrome automatizado, 1280 × 720, personagem parado, 24 quadros por amostra. Celas do Despertar registrou 56 chamadas de desenho, 102.006 triângulos e 38 quadros/s. A sala registrou 43 chamadas, 29.982 triângulos e 25 quadros/s. A amostra da sala coincidiu com os testes da masmorra. As cenas e a carga são diferentes. Repetir com o navegador em primeiro plano antes de concluir sobre desempenho.
 
 Após editar, rodar node build.mjs e node tests/masmorra.cjs. Conferir a campanha sem parâmetros e a prévia com ?sala. Testar circulação junto aos pilares e leitura do guarda contra o piso. Antes de expandir para salas procedurais, validar a paleta e o desempenho, depois trabalhar o aventureiro e o golpe de espada.
+
+
+## Laboratório de arte local
+
+[Guia de uso](../desenvolvimento/como-comecar.md) · [Estudo inicial](../referencias/laboratorio-v1.html) · [Captura no Chrome](laboratorio.jpg)
+
+![Inspeção do aventureiro e guarda](laboratorio.jpg)
+
+Chrome automatizado a 1280 × 720, câmera de inspeção, luz original. A proposta de painel escuro à direita foi mantida. A implementação usa cinco abas, controles específicos, rolagem e ações de exportação abaixo da dobra. A primeira captura cortava a espada do guarda. O enquadramento de inspeção foi deslocado para a área livre. A captura acima comprova o encaixe dos dois personagens nessa condição. Falta avaliação de uso por Leo. A medição instantânea exibida não é um teste de desempenho da campanha.
+
+O roteiro tests/laboratorio.py verificou inicialização, comparação, pausa e passo de 1/60 s, ações de elenco, três armas, recarga dos quinze lançamentos, seleção das dez salas, acesso ao Executor, três fases e duas transições do Carcereiro, download de PNG e começo da campanha sem painel. O teste verifica funcionamento. Aparência, som e equilíbrio ainda requerem revisão em partida.

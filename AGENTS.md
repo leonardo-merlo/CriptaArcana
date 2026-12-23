@@ -57,3 +57,9 @@ Em `src/mapas/salas-e-portais.js`, a primeira visita ativa as patrulhas. A explo
 A geração verifica por busca em largura se o piso conecta a entrada, as salas e a saída. Se uma futura alteração produzir uma planta inválida, o jogo tenta novamente de forma determinística e tem a prisão narrativa como reserva.
 
 Após o build, rode `node tests/masmorra.cjs`. O teste usa Chrome headless e valida repetibilidade e sobreposição em 1.024 seeds. Em outras 32 execuções, verifica a grade com o raio do jogador, a coleta da chave, as passagens secretas, a reabertura das arenas com uma patrulha ainda viva e a saída após a morte do chefe. Use CHROME_BIN para informar outro executável Chromium e THREE_MODULE para fornecer uma cópia local do módulo Three.js 0.169.0.
+
+## Produção de arte compartilhada
+
+Para arte, leia a [Art Bible](docs/art-bible/README.md) e siga o [roteiro por especialidade](docs/desenvolvimento/continuidade-claude.md). Use as skills locais cripta-character, cripta-boss, cripta-weapon, cripta-vfx, cripta-environment e cripta-animation conforme a peça e cripta-visual-review na revisão. As versões do Codex ficam em .agents/skills e as fontes em .claude/skills. Valide com `node tools/skills.mjs`.
+
+Gere o [laboratório local](docs/desenvolvimento/como-comecar.md) com `node build.mjs --lab`. Preserve o build normal. O trio aventureiro, guarda e arqueiro define o acabamento. Mantenha [fichas de avaliação](docs/revisoes-visuais/README.md) e evidência da câmera real. O estado e a próxima ação ficam no PLANO.md.

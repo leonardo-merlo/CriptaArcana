@@ -22,7 +22,13 @@ function dealDamage(e, a, color = '#ffffff', cls = '') {
   e.hp -= a; e.flash = 0.09;
   if (e.mesh.userData.orderPose) {
     const heavy=S.inBasic && P?.cut?.heavy;
-    e.recoil=heavy ? .32 : .19;
+    // Dano contínuo não empurra. Golpes seguidos não prendem a pose.
+    if(cls!=='s'){
+      e.recoil=heavy ? .32 : .19;
+      if(!(S.time<e.pausaLivre)){e.pausa=heavy ? .075 : .045;e.pausaLivre=S.time+.26;}
+      const i=e.impacto, from=players[0].pos, l=Math.hypot(e.pos.x-from.x,e.pos.z-from.z)||1;
+      e.golpe=i && S.time-i.t<.05 ? {x:i.x,z:i.z} : {x:(e.pos.x-from.x)/l,z:(e.pos.z-from.z)/l};
+    }
     if (e.mesh.userData.archer && (heavy || e.hp<=0)) interruptArcher(e);
   }
   floatText(e.pos.x + rand(-0.35, 0.35), e.T.h, e.pos.z, String(a), color, cls);
@@ -30,6 +36,13 @@ function dealDamage(e, a, color = '#ffffff', cls = '') {
 }
 function hurtEnemy(e, dmg, o = {}) {
   if (e.dead || e.spawnT > 0) return;
+  if(e.mesh.userData.orderPose){
+    const f=o.from || P?.pos || players[0].pos;
+    let x=f.vx ?? e.pos.x-f.x, z=f.vz ?? e.pos.z-f.z, l=Math.hypot(x,z);
+    if(l<.05){x=e.pos.x-players[0].pos.x;z=e.pos.z-players[0].pos.z;l=Math.hypot(x,z)||1;}
+    e.impacto={x:x/l,z:z/l,k:o.knock||0,t:S.time};
+  }
+  if(expedicao&&e.branded>S.time)dmg*=1.65;
   if(e.inv>0 && guardBlock(e)) return;
   let m = 1, color = o.color || '#ffffff';
   if (e.st.stun > 0) { m *= 1.5; color = '#ffe14a'; }
@@ -50,6 +63,20 @@ const REACT = {
   sobrecarga: { n: 'Sobrecarga!', c: '#ffc23d', col: 0xffb030 },
   ruptura: { n: 'Ruptura Arcana!', c: '#d29bff', col: 0xb060ff }
 };
+// O corpo cede para longe do golpe, apoiado na base. Modelos com reação própria marcam userData.reage.
+function reactTilt(e) {
+  const k=THREE.MathUtils.smoothstep(e.recoil||0,0,.19), g=e.golpe;
+  const a=g ? k*(e.type==='chaves' ? .035 : e.type==='carrasco' || e.T.ai==='brute' ? .07 : .15) : 0;
+  if(!a && !e.mesh.rotation.x && !e.mesh.rotation.z) return;
+  const cos=Math.cos(e.mesh.rotation.y), sin=Math.sin(e.mesh.rotation.y);
+  e.mesh.rotation.x=a*(g ? g.z : 0);
+  e.mesh.rotation.z=-a*(g ? g.x*cos-g.z*sin : 0);
+}
+// Direção do último golpe no espaço do modelo.
+function hitLocal(e) {
+  const g=e.golpe, a=e.mesh.rotation.y;
+  return g ? [g.x*Math.cos(a)-g.z*Math.sin(a), g.x*Math.sin(a)+g.z*Math.cos(a)] : [0,-1];
+}
 function applyStatus(e, k, dur) {
   if (e.dead) return;
   const st = e.st; let react = null;
@@ -81,8 +108,15 @@ function killEnemy(e) {
   if (e.dead) return;
   clearTechnique(e);
   e.dead = true; e.dying = 0.35; S.kills++;
+  if(salaTeste && e.mesh.userData.orderPose){
+    // O aviso de um golpe interrompido termina sem chamar o impacto.
+    for(const t of teles) if(t.dono===e) Object.assign(t,{dur:t.t+1e-4,onDone(){},onTick:null});
+    if(e.mesh.userData.archer) interruptArcher(e);
+    e.corpse=quedaInicia(e);
+  }
   e.bar.remove(); if (e.line) { scene.remove(e.line); e.line = null; }
   emit(e.pos.x, 1, e.pos.z, e.T.color, 26, { speed: 4, up: 4, life: 0.7, size: 0.5, grav: -6 });
+  if(expedicao){S.gold+=e.elite?15:5;pedraSom('moeda',{x:e.pos.x,z:e.pos.z});return;}
   if (e.T.ai === 'bomber' && !e.exploded) {
     e.exploded = true; boom(e.pos.x, e.pos.z, e.T.color, 26);
     for (const o of enemies) if (!o.dead && o.spawnT <= 0 && d2(o.pos, e.pos) < 2.6 ** 2) dealDamage(o, 15, '#ffb04a');
@@ -408,6 +442,7 @@ function showTechniqueStage(t) {
 // Raised effects distinguish the release from the flat warning.
 function releaseTechnique(t, stage) {
   t.effects=[];
+  if(t.corte){t.corte();return;}
   for (const a of stage.areas) {
     const pivot=new THREE.Group();
     t.group.add(pivot);
@@ -436,7 +471,7 @@ function clearTechnique(e) {
   scene.remove(t.group); t.mat.dispose(); e.technique=null;
 }
 function updateTechnique(e,dt,c) {
-  const spec=techniques[enemyTechnique[e.type] || (e.T.ai==='brute' ? 'quake' : '')];
+  const spec=e.technique?.spec || techniques[enemyTechnique[e.type] || (e.T.ai==='brute' ? 'quake' : '')];
   if (!spec || e.mesh.userData.archer) return false;
   let t=e.technique;
   if (!t) {
@@ -494,6 +529,7 @@ function updEnemies(dt) {
   for (const e of enemies) {
     if (e.dead) {
       e.dying -= dt;
+      if(e.corpse) continue;
       const k = Math.max(0, e.dying / (isBoss(e) ? 2.2 : 0.35));
       if(e.mesh.userData.orderPose){
         e.mesh.rotation.x=-1.48*THREE.MathUtils.smoothstep(1-k,0,.8);
@@ -506,6 +542,7 @@ function updEnemies(dt) {
     if(e.encounter && MAP.B.key===DUNGEON.biome && roomAt(e.pos.x,e.pos.z)!==e.encounter){
       const p=spawnPoint(e.encounter,e.r); e.pos.x=p.x; e.pos.z=p.z;
     }
+    if (e.spawnT > 0 && expedicao && e.mesh.userData.orderPose) { e.spawnT -= dt; pedraEmerge(e,dt); continue; }
     if (e.spawnT > 0) { e.spawnT -= dt; e.mesh.scale.setScalar(e.baseScale * (1 - Math.max(0, e.spawnT) / 0.6)); continue; }
     for (const k in e.st) if (e.st[k] > 0) e.st[k] -= dt;
     e.reactCd -= dt; if (e.inv > 0) e.inv -= dt;
@@ -522,16 +559,21 @@ function updEnemies(dt) {
     if (P) {
       const dx = P.pos.x - e.pos.x, dz = P.pos.z - e.pos.z, dist = Math.hypot(dx, dz) || 0.001;
       const c = { dist, ux: dx / dist, uz: dz / dist, slow: (e.st.chill > 0 ? 0.5 : 1) * (e.thornT > 0 ? 0.4 : 1) };
-      const actionDt=dt*tempoNow();
+      const actionDt=dt*tempoNow(), avisos=teles.length;
       if (!updateTechnique(e,actionDt,c) && e.st.stun <= 0) AI[e.T.ai](e,actionDt,c); // o ritmo da dificuldade vale para tudo: andar, esperar e golpear
+      if (salaTeste) for (let i=avisos;i<teles.length;i++) teles[i].dono=e;
     }
     collide(e.pos, e.r);
     e.updateImportedMob?.(dt);
     e.mesh.rotation.y += (((e.face - e.mesh.rotation.y + Math.PI * 3) % TAU) - Math.PI) * Math.min(1, dt * 10);
     const ai = e.T.ai, ud = e.mesh.userData;
     e.pos.y = e.T.fly ? 0.5 + Math.sin(S.clock * 5 + e.wob) * 0.2 : ai === 'bomber' && !ud.spinG ? 0.15 + Math.abs(Math.sin(e.walk * 2.5)) * 0.25 : ud.spinG ? 0.25 + Math.sin(S.clock * 4 + e.wob) * 0.15 : ai === 'boss' ? (ud.legs ? 0 : 0.2 + Math.sin(S.clock * 2) * 0.12) : e.type === 'di' ? 0.4 + Math.sin(S.clock * 3 + e.walk) * 0.15 : ud.legs ? 0 : Math.abs(Math.sin(e.walk * 2.6)) * 0.07;
-    if (!e.T.fly && walkModel(e.mesh,dt,e.st.stun<=0 && e.kb.lengthSq()<4)) e.pos.y=0;
-    ud.orderPose?.(e,dt);
+    if(e.pausa>0) { e.pausa-=dt; if(ud.gait) e.pos.y=0; }
+    else {
+      if (!e.T.fly && walkModel(e.mesh,dt,e.st.stun<=0 && e.kb.lengthSq()<4)) e.pos.y=0;
+      ud.orderPose?.(e,dt);
+    }
+    if(ud.orderPose && !ud.reage) reactTilt(e);
     if (ud.wings) { const f = Math.sin(S.clock * 22 + e.wob) * 0.7; ud.wings[0].rotation.z = f; ud.wings[1].rotation.z = -f; }
     if (ud.legs?.length) {
       const distance=Math.hypot(e.pos.x-(e.lastLegX ?? e.pos.x),e.pos.z-(e.lastLegZ ?? e.pos.z));
@@ -584,6 +626,6 @@ function updEnemies(dt) {
       if (d < m && d > 1e-3) { const p = m - d; const wp = isBoss(a) ? 1 : 0.3; pl.pos.x += dx / d * p * wp; pl.pos.z += dz / d * p * wp; a.pos.x -= dx / d * p * (1 - wp); a.pos.z -= dz / d * p * (1 - wp); }
     }
   }
-  for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.dead && e.dying <= 0) { scene.remove(e.mesh); enemies.splice(i, 1); } }
+  for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.dead && e.dying <= 0) { if(!e.corpse) scene.remove(e.mesh); enemies.splice(i, 1); } }
 }
 

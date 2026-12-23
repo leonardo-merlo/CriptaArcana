@@ -1,0 +1,49 @@
+<aside id="lab" aria-label="Laboratório visual">
+<header><div><small>CRIPTA ARCANA　 /　 ARTE</small><h1>Laboratório</h1></div><button data-do="hide" title="Ocultar painel (H)">H</button></header>
+<nav aria-label="Ferramentas">
+<button data-tab="actor">Elenco</button><button data-tab="weapon">Armas</button><button data-tab="power">Poderes</button><button data-tab="room">Salas</button><button data-tab="boss">Chefes</button>
+</nav>
+<section data-show="actor">
+<label>Personagem<select id="subject"></select></label>
+<label>Comparar ao lado<select id="compare"></select></label>
+<div class="duo"><button data-do="move">Caminhar</button><button data-do="strike">Atacar</button><button data-do="hurt">Receber golpe</button><button data-do="die">Queda</button></div>
+</section>
+<section data-show="weapon">
+<label>Equipamento<select id="family"></select></label>
+<label>Distância do alvo <output id="meters"></output><input type="range" id="distance" min="1.5" max="14" value="2" step=".5"></label>
+<div class="duo"><button data-do="basic">Golpe</button><button data-do="combo">Combo</button><button data-do="guard">Defender</button><button data-do="dodge">Esquivar</button></div>
+</section>
+<section data-show="power">
+<label>Poder<select id="spell"></select></label>
+<p id="description"></p>
+<button class="main" data-do="cast">Conjurar no alvo</button>
+<label class="check"><input type="checkbox" id="unlimited" checked> Ignorar custo e recarga ao lançar</label>
+</section>
+<section data-show="room">
+<label>Ambiente<select id="place"></select></label>
+<label class="check"><input type="checkbox" id="rescued"> Ferreira livre</label>
+<label class="check"><input type="checkbox" id="grid"> Mostrar bloqueios da grade</label>
+<p>Use WASD na câmera de partida. A grade marca o bloqueio do motor para o raio do aventureiro. A ponte também limita o movimento lateral.</p>
+</section>
+<section data-show="boss">
+<label>Encontro<select id="phase"><option>Executor</option><option>Carcereiro · I · Correntes</option><option>Carcereiro · II · Celas</option><option>Carcereiro · III · Ruptura</option></select></label>
+<div class="duo"><button data-do="close" id="closeAction">Machado</button><button data-do="far" id="farAction">Investida</button></div>
+<button data-do="transition" id="transition">Disparar transição</button>
+</section>
+<section data-show="weapon power boss">
+<label class="check"><input type="checkbox" id="live"> Inimigos com IA ativa</label>
+<div class="duo"><button data-do="add">+ Esqueleto</button><button data-do="archer">+ Arqueiro</button></div>
+</section>
+<section><h2>Câmera e luz</h2>
+<div class="duo"><select id="camera" aria-label="Câmera"><option>Partida</option><option>Inspeção</option></select><select id="light" aria-label="Luz"><option>Original</option><option>Neutra</option><option>Fria</option><option>Âmbar</option></select></div>
+<div id="orbit"><label>Giro <output id="degrees"></output><input type="range" id="angle" min="0" max="360" value="0"></label><label>Distância<input type="range" id="zoom" min="3" max="27" step=".25" value="8"></label></div>
+</section>
+<section><h2>Tempo de simulação</h2>
+<div class="duo"><button data-do="pause" id="pauseLab">Pausar</button><button data-do="step">+ 1 quadro</button></div>
+<div class="duo"><select aria-label="Velocidade" id="speed"><option value="1">Normal · 1×</option><option value=".5">Metade · ½×</option><option value=".25">Lento · ¼×</option></select><button data-do="reset">Repor cena</button></div>
+</section>
+<footer><div id="stats"></div><div id="report" role="status"></div>
+<button class="main" data-do="capture">Salvar captura PNG</button>
+<p>H oculta ou mostra o painel. A captura salva só a cena 3D. F5 reinicia.</p>
+<a href="docs/art-bible/README.md" target="_blank">Direção de arte</a>　<a id="concept" href="docs/referencias/elenco-v1.png" target="_blank">Referência ↗</a>
+</footer></aside>

@@ -5,7 +5,7 @@ const salaPedraNegra = {
   cors: []
 };
 if (salaTeste) addEventListener('keydown', e => {
-  if (!['KeyG','KeyH'].includes(e.code) || e.repeat || S.mode !== 'play' || enemies.length >= 5) return;
+  if (expedicao || !['KeyG','KeyH'].includes(e.code) || e.repeat || S.mode !== 'play' || enemies.length >= 5) return;
   const p = players[0].pos;
   if(e.code==='KeyH') spawnEnemy('pr_besteiro',p.x>0 ? -8 : 8,p.z>0 ? -6 : 6);
   else spawnEnemy('pr_guarda', p.x > 0 ? -5 : 5, -7);
@@ -45,7 +45,7 @@ function montarPedraNegra() {
     }
   });
   // Uneven slate with clipped corners, wear, edge shadows and the seal in one draw.
-  const floor = canvasTex(2048,1280,c => {
+  const drawSlate=c=>{
     c.scale(64,64);
     c.fillStyle='#222936'; c.fillRect(0,0,32,20);
     for(let j=0;j<20;){
@@ -76,7 +76,8 @@ function montarPedraNegra() {
       c.fillStyle=i%2?'#f3dbc415':'#08122720';
       c.fillRect(sr(0,32),sr(0,20),sr(.01,.12),sr(.01,.055));
     }
-    c.translate(16,10);
+  };
+  const drawSeal=c=>{
     c.strokeStyle='#cc9953bc';
     for(const r of [1.2,1.35,4.2,4.35,5.3,5.4]){
       c.beginPath(); c.arc(0,0,r,0,TAU); c.lineWidth=.055; c.stroke();
@@ -92,6 +93,10 @@ function montarPedraNegra() {
         c.beginPath(); c.moveTo(-.22,5.36); c.lineTo(0,5.93); c.lineTo(.22,5.36); c.stroke();
       }
     }
+  };
+  if(expedicao)return pedraFundar(grit,drawSlate,drawSeal);
+  const floor = canvasTex(2048,1280,c => {
+    drawSlate(c);c.translate(16,10);drawSeal(c);
     for(const width of [16,10,16,10]){
       const edge=c.createLinearGradient(-width,0,-width+2.8,0);
       edge.addColorStop(0,'#050915c0'); edge.addColorStop(1,'#05091500');

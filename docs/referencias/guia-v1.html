@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pedra Negra · Estudos 01</title>
+<style>
+body{background:#090f19;color:#f7e8cb;max-width:1280px;margin:auto;padding:3%;font:18px/1.5 Georgia}h2{margin-top:3em;border-top:1px solid #91663d;padding-top:1em}img{width:100%;display:block}small,b{color:#ecb86d;letter-spacing:.12em}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;font-size:clamp(10px,1.6vw,21px)}article{background:linear-gradient(#1e3046,#101926);padding:8% 1%;border-bottom:1px solid}article svg{display:block;width:55%;margin:auto;filter:drop-shadow(0 0 6px currentColor)}span{display:block;font:80%/1.5 system-ui;color:#ddd}section{position:relative;font:bold 1.5vw Georgia;container-type:inline-size}aside,footer,nav{position:absolute;background:#0b101cf7;border:1px solid #ba9156;padding:1%;font-size:1.45cqw}aside{inset:0 0 auto;text-align:center;height:8%;box-sizing:border-box}footer{bottom:0;left:0;width:35%;height:20%;padding-top:2%}nav{bottom:2%;left:40%;color:#85f4da}i{display:block;background:#cc493d;text-align:center;margin-top:3%;border-bottom:5px solid #64baff}
+</style>
+<small>CRIPTA ARCANA　 /　 ESTUDO 01　 /　 EM AVALIAÇÃO</small>
+<h1>Prisão de Pedra Negra</h1>
+<h2>01　Inimigos</h2><img src="inimigos-v1.png" alt="Quatro inimigos e ataques">
+<p>Faixa ferrugem e golpe âmbar para o esqueleto. O punho do prisioneiro toca o chão antes do salto. A lanterna sobe antes da invocação. O machado para no alto antes de cair. Marcar perigo no piso em laranja, mesmo sob a magia violeta.</p>
+<h2>02　Armas</h2><img src="armas-v1.png" alt="Três sequências de ataques">
+<p>Arco turquesa com choque metálico. Dois cortes lilás com assobios curtos. Losango azul com nota de cristal. Escudo só na primeira família.</p>
+<h2>03　Poderes e lendários</h2><div id="grid"></div>
+<p>Uma linha por família, com cinco opções para combinar. A última reúne Lamento do Carcereiro, Coração do Inverno, Pacto da Viúva, Último Juramento e Sino da Alvorada. Proposta para o quinto lendário • o cajado repete o pulso após uma badalada.</p>
+<h2>04　Percurso</h2><img src="salas-v1.png" alt="Dez ambientes">
+<svg viewBox="0 0 920 340" style="width:100%" id="map"><path stroke="#ce9c59" stroke-width="3" fill="none" d="M85 170H445V65H625V275H445V170M625 170H815V45M265 65V275"/><path stroke="#78eadc" stroke-dasharray="6 5" d="M265 275H85"/></svg>
+<p>Nas Celas, libertar a ferreira aciona o alarme e traz uma patrulha. Em troca, ela desativa uma fileira de armadilhas na Forja. Ignorar a alavanca mantém o silêncio e todas as grelhas ativas. A escolha vale só nesta expedição. O pontilhado indica o segredo.</p>
+<h2>05　Carcereiro</h2><img src="carcereiro-v1.png" alt="Três fases do chefe"><p>Alternar varredura e investida. Avisar a abertura das celas com chaves batendo. Cortar a música por um instante quando a couraça cair. O anel de impacto deixa espaço seguro nas bordas.</p>
+<h2>06　Interface em combate</h2>
+<section><img src="../pedra-negra/elenco-luz.jpg" alt="Captura da prévia"><aside>Esc　 ·　 Pedra Negra　　 /　　 Arena　　　　　　　　　 ◈ 0　　Abates 0</aside><footer>Espada de viagem　 ◇ ◇ ◇<i>120 / 120</i><br> Clique　 Ataque　　 Direito　 Defesa</footer><nav id="bar"></nav></section>
+<p>Estudo sobre a captura original. Os painéis cobrem parcialmente a interface anterior. Verificar leitura em movimento e espaço para o minimapa.</p>
+<script>
+const paths=[
+'M5 46Q51 38 53 7Q68 51 5 46Z','M32 6L54 14Q54 44 32 57Q10 44 10 14Z M32 12V48','M9 25H41Q62 25 46 50M23 11L9 25L23 39','M6 20H34V9L58 32L34 55V44H12M4 32H29','M32 58L21 37L33 33L25 5L46 32L35 39Z M6 49L14 43M56 49L48 43',
+'M7 7L57 57M57 7L7 57','M6 17L25 32L6 47M30 17L49 32L30 47','M9 48L22 10L35 48ZM35 10L51 48H42','M32 7L54 32L32 57L10 32ZM32 23V41M23 32H41','M28 50L7 19L18 23ZM32 45L27 12L32 6L37 12ZM36 50L57 19L46 23Z',
+'M6 32A26 20 0 1 0 58 32A26 20 0 1 0 6 32M20 32H44','M8 56L33 17L56 8L47 31ZM8 56L56 8','M12 32A20 20 0 1 0 52 32A20 20 0 1 0 12 32M20 30L30 20','M38 4L12 36H30L22 60L52 24H34Z','M52 53C2 66 0 5 34 7S62 49 34 45S30 17 40 30',
+'M8 56L50 7H57V15L16 56M9 32L32 55M9 17L18 8L27 17L18 26Z','M32 5V59M8 18L56 46M8 46L56 18M23 9L32 18L41 9','M20 9H44L20 55H44ZM8 15L19 32L8 49M56 15L45 32L56 49','M32 6L54 14Q54 44 32 57Q10 44 10 14ZM32 19L40 30L32 41L24 30Z','M10 46Q17 39 17 26A15 15 0 0 1 47 26Q47 39 54 46ZM27 53H37M32 5V11']
+const icon=i=>'<svg viewBox="0 0 64 64" width="36" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
+'Talho Guarda Rebote Investida Ruptura Cruz Passo Eco Marca Leque Pulso Lança Orbe Raio Vórtice Lamento Inverno Viúva Juramento Sino'.split(' ').forEach((n,i)=>document.querySelector('#grid').innerHTML+='<article style="color:'+['#82efd3','#d5aaff','#84ccff','#ffc76f'][i>>0?Math.floor(i/5):0]+'">'+icon(i)+n+'<span>'+ 'Corte frontal|Bloqueio|Reflexão|Avanço|Quebra de guarda|Golpe duplo|Esquiva longa|Repete corte|Alvo vulnerável|Facas em arco|Empurra|Perfura|Explode|Salta entre alvos|Atrai|Prende|Gela o piso|Cria sombra|Devolve dano|Repete pulso'.split('|')[i]+'</span></article>')
+document.querySelector('#bar').innerHTML=icon(0)+' Q　'+icon(1)+' E　'+icon(2)+' R　 |　 Espaço'
+;['01 Portaria','02 Galeria','03 Celas • evento','04 Ossário','05 Forja','06 Capela','07 Mercado','08 Cofre','09 Tribunal • chave','10 Arena • chefe','↑ Saída'].forEach((n,i)=>{
+const [x,y]=[[85,170],[265,170],[445,170],[445,65],[445,275],[265,65],[265,275],[85,275],[625,170],[815,170],[815,45]][i]
+document.querySelector('#map').innerHTML+='<g transform="translate('+x+' '+y+')"><rect x="-79" y="-23" width="158" height="46" fill="#152335" stroke="#c49c60"/><text text-anchor="middle" y="6" fill="#ffedca" font-size="16">'+n+'</text></g>'})
+</script></html>

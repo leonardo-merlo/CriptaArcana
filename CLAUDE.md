@@ -3,3 +3,8 @@
 @AGENTS.md
 
 Comece pelo [PLANO.md](PLANO.md). Ele reúne o estado jogável, as decisões, as tarefas e a próxima revisão. Para trabalho visual, siga [o processo de referência antes da implementação](docs/referencias/README.md). Mantenha esses documentos compartilhados com o Codex atualizados, sem criar um plano paralelo.
+
+
+## Retomar a produção visual
+
+Quando Leo pedir para continuar, avançar ou executar o que o ChatGPT deixou, leia o [roteiro de continuidade](docs/desenvolvimento/continuidade-claude.md) após o PLANO.md. Execute a primeira pendência e prossiga conforme o escopo solicitado. O roteiro aponta para os sete SKILL.md locais em .claude/skills. Leia diretamente o arquivo pertinente mesmo se não aparecer no menu. Use a [Art Bible](docs/art-bible/README.md), o [laboratório](docs/desenvolvimento/como-comecar.md) e a revisão cripta-visual-review. Preserve a distinção entre conceito aprovado, implementação testada e avaliação artística pendente.

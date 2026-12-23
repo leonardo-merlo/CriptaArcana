@@ -60,12 +60,13 @@ function tick(dt) {
     if (S.mode === 'play') {
       ray.setFromCamera(ndc, camera); if (ray.ray.intersectPlane(aimPlane, hitV)) mouseAim.copy(hitV);
       S.time += S.endT > 0 || S.loseT > 0 ? 0 : dt;
-      updPlayers(dt); updateEmberTrap(dt); updEnemies(dt); updProjs(dt); updGadgets(dt); updTeles(dt); updHazards(dt); updDrops(dt); updRooms(dt); updFlow(dt); updSay(dt);
+      updPlayers(dt); updateEmberTrap(dt); updEnemies(dt); if(salaTeste)quedasTick(dt); updProjs(dt); updGadgets(dt); updTeles(dt); updHazards(dt); updDrops(dt); if(expedicao){pedraTick(dt);pedraTraps(dt);}else{updRooms(dt); updFlow(dt);} updSay(dt);
     }
     updFx(dt); updParticles(dt); updFloats(dt);
   }
   updCamera(dt);
-  if (S.mode === 'play' || S.mode === 'pause' || S.mode === 'choice' || S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'route') { updHUD(); miniT -= dt; if (miniT <= 0) { miniT = 0.1; drawMini(); } }
+  if(expedicao)pedraAudioTick(dt);
+  if (S.mode === 'play' || S.mode === 'pause' || S.mode === 'choice' || S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'route') { updHUD();if(expedicao)pedraHUD(); miniT -= dt; if (miniT <= 0) { miniT = 0.1; drawMini(); } }
 }
 window.__game = { S, players, enemies, get MAP() { return MAP; }, startGame, loadBiome, roomAt, chests, lobby, get CHO() { return CHO; }, choose, hurtEnemy, killEnemy, BIOMES, camTarget, joinLobby, DBG, tick, renderer, render: () => renderer.render(scene, camera) };
 Object.assign(window.__game, GAME_EXPORTS);

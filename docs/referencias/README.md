@@ -70,3 +70,17 @@ Conferir também as capturas na escala de partida abaixo. As vistas traseiras si
 - Captura real, câmera e condições de teste —
 - Diferenças, desempenho e decisão —
 - Próximo ajuste —
+
+## Expedição v1 · 20/12/2026
+
+Leo aceitou por enquanto os materiais e a iluminação do elenco atual. [Guia para avaliação](guia-v1.html) com [inimigos](inimigos-v1.png), [armas](armas-v1.png), [salas](salas-v1.png) e [Carcereiro](carcereiro-v1.png). Conceitos originais gerados por IA a partir do elenco e da prisão, para uso interno, sem licença externa identificada. Planta, ícones e composição sobre elenco-luz.jpg criados em código para o projeto. Leo aprovou o guia v1 antes da modelagem. [Comparar com as capturas da expedição](../pedra-negra/expedicao.md). Preservar silhuetas distintas, avisos âmbar e centro livre. Faltam sequências individuais dos poderes, modelos dos lendários e avaliação de Leo das capturas.
+
+
+## Combate v2 · Em avaliação
+
+[Armas e 15 sequências](combate-v2.html). Seis pranchas originais geradas por IA a partir do elenco e armas v1 para direção de arte interna de Cripta Arcana, sem licença externa identificada. Preservar lâminas separadas, leitura de recarga do cristal e contraste entre defesa e contra-ataque. Leo aprovou os conceitos antes da implementação. [Avaliar as capturas v2](../pedra-negra/combate-v2.html).
+
+
+## Laboratório visual
+
+[Estudo de interface v1](laboratorio-v1.html) criado localmente para a ferramenta, usando uma captura existente da prisão ao fundo e painel lateral. [Captura da implementação](../pedra-negra/laboratorio.jpg) para comparação. O estudo é uma proposta de interface da ferramenta. A imagem real não é referência conceitual para criar personagens. [Art Bible](../art-bible/README.md).

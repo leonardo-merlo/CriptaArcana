@@ -20,4 +20,7 @@ for (const marker of ['<!-- GAME_STYLE -->', '<!-- GAME_MODULE -->']) {
 const html = template
   .replace('<!-- GAME_STYLE -->', () => css)
   .replace('<!-- GAME_MODULE -->', () => game);
-writeFileSync(new URL('index.html', import.meta.url), html);
+if(process.argv.includes('--lab')){
+  const {buildLab}=await import('./src/laboratorio/montar.mjs');
+  writeFileSync(new URL('laboratorio.html',import.meta.url),buildLab(html,read));
+}else writeFileSync(new URL('index.html', import.meta.url), html);

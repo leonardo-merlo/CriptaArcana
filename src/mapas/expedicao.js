@@ -1,0 +1,196 @@
+const expedicao=salaTeste&&new URLSearchParams(location.search).has('expedicao');
+const pedraRooms=['Portaria','Galeria','Celas','Ossário','Forja','Capela','Mercado','Cofre','Tribunal','Arena'];
+const pedraPaths=[[1],[2,5,6,0],[3,4,1],[8,2],[8,2],[1],[1,7],[6],[9,3,4,2],[]];
+const pedraWaves=[
+  ['osso osso','pr_guarda pr_besteiro'],
+  ['preso osso','pr_guarda pr_guarda pr_besteiro'],
+  ['pr_besteiro preso osso','pr_guarda preso pr_besteiro'],
+  ['mago osso osso','mago preso pr_guarda','carrasco mago osso'],
+  ['preso preso','pr_besteiro carrasco','pr_guarda mago pr_besteiro'],
+  [],[],['mago pr_guarda pr_besteiro','osso carrasco osso'],
+  ['pr_guarda mago preso','carrasco osso pr_besteiro','carrasco pr_guarda mago'],['chaves']
+];
+let X;
+function startPedra(){
+  const p=players[0];
+  p.mana=100;p.regen=0;
+  X={effects:[],ready:Array(15).fill(0),room:0,cleared:new Set(),seen:new Set(),relics:new Set(),page:[0,0,0],beat:0,next:0,decor:new THREE.Group()};
+  scene.add(X.decor);
+  document.body.classList.add('expedicao');
+  $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
+  p.weapons=pedraTypes.map(t=>createWeapon(t));equipWeapon(p,p.weapons[0]);
+  S.gold=0;
+  // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
+  // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
+  for(const i of [0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
+  for(const i of [4,5]){pedraDecor(i);renderer.render(scene,camera);}
+  pedraEnter(0);
+}
+function pedraEnter(i){
+  quedasLimpar();
+  for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
+  teles.length=0;
+  for(const a of [projs,drops]){for(const o of a)scene.remove(o.m);a.length=0;}
+  X.effects.forEach(pedraFxEnd);X.effects.length=0;
+  X.wall=null;X.counter=X.copies=X.lock=0;players[0].windup=players[0].slice=null;
+  players[0].barrier=0;
+  X.room=i;X.wave=0;X.wait=1;X.trap=2;X.seen.add(i);
+  const p=players[0];p.pos.set(0,0,5);p.kb.set(0,0,0);p.dash=null;p.invuln=Math.max(p.invuln,1);
+  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);p.bom=null;
+  banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+    X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
+    'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
+}
+// Piso que se alcança andando desde a entrada. Vãos entre um móvel e a parede ficam de fora.
+const PEDRA_PASSO=.25;
+const pedraNo=(a,b)=>(a+80)*161+b+80;
+function pedraAlcance(p){
+  const livre=new Uint8Array(161*161),fila=[[Math.round(p.pos.x/PEDRA_PASSO),Math.round(p.pos.z/PEDRA_PASSO)]];
+  livre[pedraNo(...fila[0])]=1;
+  while(fila.length){
+    const [a,b]=fila.pop();
+    for(const [c,d] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const x=a+c,z=b+d;
+      if(Math.abs(x)>80||Math.abs(z)>80||livre[pedraNo(x,z)]||blocked(x*PEDRA_PASSO,z*PEDRA_PASSO,p.r))continue;
+      livre[pedraNo(x,z)]=1;fila.push([x,z]);
+    }
+  }
+  return livre;
+}
+// Esquiva ou empurrão contra um móvel pode atravessar para o vão atrás dele. Volta ao último lugar alcançável.
+function pedraSegura(a){
+  const x=Math.round(a.pos.x/PEDRA_PASSO),z=Math.round(a.pos.z/PEDRA_PASSO);
+  let dentro=false;
+  for(let i=-1;i<2&&!dentro;i++)for(let j=-1;j<2;j++)if(Math.abs(x+i)<=80&&Math.abs(z+j)<=80&&X.livre[pedraNo(x+i,z+j)]){dentro=true;break;}
+  if(dentro){(a.bom||={}).x=a.pos.x;a.bom.z=a.pos.z;}
+  else if(a.bom){a.pos.x=a.bom.x;a.pos.z=a.bom.z;a.kb.set(0,0,0);a.mesh.position.x=a.pos.x;a.mesh.position.z=a.pos.z;}
+}
+function pedraReward(n){
+  if(X.relics.has(n))return;
+  X.relics.add(n);banner(pedraRelics[n],'Lendário · efeito equipado');pedraSom('lendario');
+}
+function pedraTick(dt){
+  const i=X.room,p=players[0];
+  if(p.dead){if((S.loseT-=dt)<=0)endGame(false);return;}
+  pedraPowerTick(dt);
+  if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
+    X.cellTimer=8;
+    if(enemies.length<4)spawnEnemy('osso',X.beat%2?8:-8,-7);
+    pedraSom('chaves',{x:0,z:-7,vol:.6});
+  }
+  if(S.time>X.next){
+    X.next=S.time+(i===9?.44:.83);
+    X.beat++;
+  }
+  if(p.barrier>0&&S.time>X.barrierUntil)p.barrier=0;
+  if(i===1)for(const a of [p,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
+  for(const g of X.gates)if(i===9?X.boss?.phase>=2:X.saved){
+    if(!g.position.y)pedraSom('grade',{x:g.position.x,z:g.position.z});
+    g.position.y=Math.min(3.5,g.position.y+dt*4);
+  }
+  pedraSegura(p);for(const e of enemies)if(!e.dead)pedraSegura(e);
+  if(X.cleared.has(i)||enemies.length)return;
+  if((X.wait-=dt)>0)return;
+  const wave=pedraWaves[i][X.wave++];
+  if(wave){
+    wave.split(' ').forEach((type,j)=>{
+      const e=spawnEnemy(type,[0,-1,1][j]*(i===1?2.6:6),j?-4:-6);
+      if(type==='chaves')X.boss=e;
+      if(type==='carrasco')e.elite=true;
+      if(i===8||i===9)e.atk+=.35*j;
+    });
+    X.wait=1.2;
+  }else{
+    X.cleared.add(i);S.rooms=X.cleared.size;
+    // Fôlego depois do combate. Recompensa quem segue sem apagar os erros da sala anterior.
+    if(i!==9&&p.hp<p.maxHp){const cura=Math.min(18,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');emit(p.pos.x,.4,p.pos.z,0x7dffc0,14,{speed:1,up:2.6,life:.7,grav:-1,size:.4,spread:1});}
+    if(i===8){p.hp=Math.min(p.maxHp,p.hp+40);X.key=true;pedraReward(0);}
+    if(i===7)pedraReward(2);
+    if(i===3)pedraReward(1);
+    if(i===4)pedraReward(4);
+    if(i===9){
+      S.gold+=100;
+      banner('O Carcereiro caiu','+100 ouro · F para sair');
+      pedraSom('vitoria');
+    }
+  }
+}
+function pedraTraps(dt){
+  if(X.room!==4||X.cleared.has(4)||(X.trap-=dt)>0)return;
+  X.trap=2.6;
+  const z=X.saved||X.north? -3:3;X.north=!X.north;
+  for(const x of [-5,0,5])telegraph(x,z,1.65,.8,0xff7420,()=>{
+    if(d2(players[0].pos,{x,z})<2.73)eachPlayer(()=>hurtPlayer(13,null));
+    ringFx(x,z,0xff7420,1.65);X.brasa={z,k:1,t:S.time};
+  },k=>{X.brasa={z,k:Math.min(.99,k)};});
+}
+function pedraActions(){
+  const i=X.room,p=players[0], actions=[];
+  if(!X.cleared.has(i))return actions;
+  const add=(key,label,run)=>actions.push({key,label,run});
+  if(i===9){add('F','Sair da prisão',()=>endGame(true));return actions;}
+  if(i===2&&!X.saved&&!X.refused)add('T','Libertar ferreira · alarme',()=>{
+    X.saved=true;X.smith.visible=false;X.cleared.delete(2);spawnEnemy('pr_guarda',-5,-5);spawnEnemy('pr_besteiro',5,-5);
+    banner('Alarme','A fileira sul da Forja será desativada');
+  });
+  if(i===5&&!X.rest)add('T','Descansar',()=>{X.rest=true;p.hp=p.maxHp;pedraSom('fonte',{x:0,z:0});ringFx(0,0,0x70fadc,5);});
+  if(i===6&&!X.relics.has(3))add('T','Último Juramento · 20 ouro',()=>{
+    if(S.gold>=20){S.gold-=20;pedraSom('moeda');pedraReward(3);}else banner('Ouro insuficiente','Volte após o próximo combate');
+  });
+  pedraPaths[i].forEach((dest,j)=>{
+    if(dest===9&&!X.key)return;
+    add('FVBC'[j],dest===7&&!X.seen.has(7)?'Investigar fresta':(dest+1)+' '+pedraRooms[dest],()=>{
+      if(i===2&&!X.saved)X.refused=true;
+      pedraEnter(dest);
+    });
+  });
+  return actions;
+}
+function pedraHUD(){
+  const p=players[0],i=X.room;
+  const write=(id,s)=>{
+    const el=$(id);
+    if(el.lastMarkup!==s){el.lastMarkup=s;el.innerHTML=s;}
+  };
+  write('#pedraBar','<b>'+weaponOf(p).n+'</b>　'+Math.ceil(Math.max(0,p.hp))+' / '+p.maxHp+(p.barrier>0?'　+'+Math.ceil(p.barrier):'')+
+    '　◆ '+S.gold+'　'+fmtTime(S.time)+'<div><i style="width:'+Math.max(0,100*p.hp/p.maxHp)+'%"></i></div><div><i style="width:'+p.energy+'%"></i></div>'+
+    (p.weapon.type==='cajado'?'<div class="mana"><i style="width:'+p.mana+'%"></i></div>Mana '+Math.floor(p.mana)+'　':'')+
+    pedraSlots.map(k=>{
+      const id=pedraIndex(p,k),wait=Math.ceil(X.ready[id]-S.time);
+      return pedraIcon(id)+'<strong>'+k.toUpperCase()+'</strong> '+pedraNames[id]+
+        (wait>0?' '+wait+'s':id>=10?' · '+arcaneCost[id-10]:'');
+    }).join('　')+
+    '<small>Tab · ficha　 Z · arma　 X · poderes　 Espaço · esquiva　 M · som '+(X.mute?'off':'on')+'　 L · '+(X.low?'leve':'alta')+'</small>');
+  const a=pedraActions(),b=X.boss;
+  if(b&&!b.dead){
+    $('#bossbox').classList.remove('hide');
+    $('#bossname').textContent='Carcereiro';
+    $('#bosshp').style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
+  }else $('#bossbox').classList.add('hide');
+  write('#pedraRoute','<b>'+(i+1)+' · '+pedraRooms[i]+'</b>　'+(a.length?a.map(v=>v.key+' · '+v.label).join('　'):
+    i===9&&b?'Carcereiro　'+['','I','II','III'][b.phase]+'　'+Math.max(0,Math.ceil(b.hp/b.maxHp*100))+'%':'Onda '+Math.min(pedraWaves[i].length,X.wave||1)+' / '+pedraWaves[i].length));
+  write('#pedraMap','Pedra Negra　'+S.rooms+'/10'+pedraMini()+(X.key?'Chave da arena':'')+
+    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>');
+}
+if(expedicao){
+  AI.pedra=pedraFoe;
+  for(const [id,hp,speed,r,dmg] of [['osso',45,4.5,.45,9],['preso',86,3,.68,15],['mago',70,2.4,.53,11],['carrasco',290,2.8,.89,22],['chaves',1360,4,1.25,23]])
+    ETYPES[id]={ai:'pedra',hp,speed,r,dmg,h:({osso:2.1,preso:2.1,mago:3})[id]||r*3+1,color:0xff932c,build:()=>pedraActor(id)};
+  ARSENAL.cajado={model:'',icon:'sword',kind:'ranged',profile:'nyra',abilities:SHARED_POWERS,
+    base:{n:'Cajado e grimório',d:'Disparo interrompível',dmg:18,cd:.72,reach:10.5,crit:.07,critMult:1.7},basic:pl=>pedraCast(pl,'basic')};
+  ARSENAL.dagger.base.n='Adagas duplas';ARSENAL.sword.base.n='Espada e escudo';Object.assign(ARSENAL.sword.base,{dmg:14,d:'Golpes frontais. O escudo amortece 20% do dano.'});
+  const unlock=()=>{if(window.AudioContext){pedraAudio??=new AudioContext();pedraAudio.resume();}};
+  addEventListener('pointerdown',unlock,{once:true});
+  addEventListener('keydown',e=>{
+    if(!X||e.repeat||S.mode!=='play'||players[0].dead)return;
+    if(!pedraAudio)unlock();
+    const p=players[0],j=pedraTypes.indexOf(p.weapon.type);
+    if(e.code==='KeyZ')equipWeapon(p,p.weapons[(j+1)%3]);
+    if(e.code==='KeyX')X.page[j]=(X.page[j]+1)%5;
+    if(e.code==='KeyM')X.mute=!X.mute;
+    if(e.code==='KeyL'){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
+    const acao=pedraActions().find(a=>e.code==='Key'+a.key);
+    if(acao){pedraSom('interacao');acao.run();}
+  });
+}
+

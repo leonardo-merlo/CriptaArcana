@@ -1,0 +1,71 @@
+# Prisão de Pedra Negra · Expedição local v3
+
+[Abrir a expedição](../../expedicao.html) · [Guia aprovado](../referencias/guia-v1.html) · [Sala de testes independente](../../pedra-negra.html)
+
+Prévia solo para teclado e mouse. Requer conexão para carregar Three.js e fontes. A campanha fica em index.html sem parâmetros. Nenhuma gravação de progresso na prévia. Recarregar começa do zero.
+
+## Como jogar
+
+- WASD move, mouse mira, clique ataca, botão direito defende e Espaço esquiva.
+- Z alterna espada com escudo, adagas duplas e cajado. X gira a seleção de três dos cinco poderes da arma. As recargas ficam nas teclas Q, E e R. Tab abre e fecha a ficha com as descrições.
+- Depois de vencer, siga as opções F, V, B ou C no alto. T interage quando houver uma escolha. M liga ou desliga o áudio, L alterna a resolução de renderização e Esc pausa.
+- O dano aparece no piso antes de atingir. Contra o Carcereiro, saia da faixa de investida, passe para trás da corrente e atravesse os anéis com esquiva. A onda final atravessa parte da defesa.
+
+## Rotas e recompensas
+
+| Local | Decisão ou recompensa |
+|---|---|
+| Portaria e Galeria | Atravesse a ponte. A Galeria leva às Celas, à Capela ou ao Mercado |
+| Capela | Recuperação total uma vez. Pode valer a pena voltar mais tarde |
+| Mercado e Cofre | Compre Último Juramento por 20 de ouro. A passagem opcional leva ao Pacto da Viúva |
+| Celas | T liberta a ferreira e chama dois guardas da Ordem, um deles arqueiro. Sair sem agir encerra a escolha |
+| Forja | Com a ferreira livre, só a linha norte dispara. Concede Sino da Alvorada |
+| Ossário | Necromantes e patrulhas. Concede Coração do Inverno |
+| Tribunal | Obtenha a chave, Lamento do Carcereiro e até 40 pontos de vida |
+| Arena | Três fases, 100 de ouro e saída em F após eliminar os reforços |
+
+## Comparação na câmera de jogo
+
+Capturas locais do Chrome em 1280 × 720, zoom padrão. O teste acelera o relógio e retira o título temporário para mostrar a cena. Miniaturas das pranchas à esquerda e da execução à direita.
+
+| Conceito aprovado | Implementação |
+|---|---|
+| ![Inimigos](../referencias/inimigos-v1.png) | ![Portaria](exp-portaria.jpg) |
+| ![Armas](../referencias/armas-v1.png) | ![Cajado](exp-cajado.jpg) |
+| ![Salas](../referencias/salas-v1.png) | ![Ossário](exp-ossario.jpg) |
+| ![Chefe](../referencias/carcereiro-v1.png) | ![Celas abertas](exp-fase2.jpg) |
+
+Outros registros • [Adagas](exp-adagas.jpg) · [Galeria](exp-galeria.jpg) · [Forja](exp-forja.jpg) · [Tribunal](exp-tribunal.jpg) · [Correntes](exp-chefe.jpg) · [Ruptura](exp-fase3.jpg).
+
+As capturas acima são da v1. A v3 está em [antes e depois](v3/antes-e-depois.jpg), [dez salas](v3/dez-salas.jpg), [poderes da espada e das adagas](v3/poderes-espada-adagas.jpg) e na pasta [v3](v3).
+
+## Versão 3 • 23/12/2026
+
+Cada sala tem planta, luz e objetos próprios. Personagens, armas e poderes foram refeitos em código, sem recursos externos. O áudio continua sintetizado no navegador.
+
+Continuam simplificados o deslocamento entre salas por comando, os lendários como efeitos passivos sem modelo exclusivo e a planta fixa. A nuvem da Tempestade Arcana é menor que na pintura.
+
+### Equilíbrio
+
+`python tests/equilibrio.py 3 espada` joga três partidas completas. O jogador automático reage com 0,25 s de atraso, ignora parte dos avisos e não altera vida nem dano. Ele joga pior que uma pessoa atenta e serve para comparar versões.
+
+| Arma | Antes dos ajustes | Depois | Tempo nas vitórias |
+|---|---|---|---|
+| Espada e escudo | 0 de 3, média de 5,7 salas | 1 de 3, média de 8,7 salas | 249 s |
+| Adagas duplas | 0 de 3, média de 6,3 salas | 2 de 2 | 177 e 189 s |
+| Cajado e grimório | 0 de 3, média de 4 salas | 2 de 3, média de 8,7 salas | 377 e 392 s |
+
+Amostras pequenas. O jogador automático também foi corrigido durante a rodada para sair dos círculos de perigo, portanto parte do ganho vem dele. As adagas foram medidas antes dos últimos ajustes, que só alteram a espada, o cajado e o Necromante.
+
+### Desempenho
+
+`MEDIR=1` em Intel UHD Graphics 0x4628, Chrome sem janela, 1280 × 720 e 30 quadros. Grupo G, G, H passou de 34,9 para 51,8 quadros/s. Portaria contra dois esqueletos passou de 39,4 para 60,1, que é o teto da tela. As medições são de dias diferentes e com carga diferente no computador, portanto não provam o tamanho do ganho. A luta final não foi medida.
+
+## Testes e limites
+
+- Gerar com node build.mjs. Rodar node tests/masmorra.cjs e python tests/expedicao.py. Este último usa Chrome e Playwright disponíveis no ambiente. THREE_MODULE pode indicar uma cópia local de Three.js 0.169.0. Em terminal Windows, usar PYTHONUTF8=1 para imprimir os símbolos.
+- O teste visual usa invulnerabilidade, limpa ondas pelo mecanismo de testes, ajusta a vida do chefe e verifica troca de arma, ficha, ataques, progressão, saída, derrota, reinício e começo da campanha. Não mede dificuldade.
+- Com PARTIDA=1, o teste alternativo usa a entrada de jogador automatizado, sem modificar vida, dano ou recargas. Uma vitória com espada nas dez salas levou 212,6 segundos simulados, 67 abates e 51 de vida restante. Uma amostra não demonstra equilíbrio para as três armas. O tempo ficou abaixo da meta de 15 a 20 minutos. A IA mira automaticamente e escolhe rotas sem tempo de leitura.
+- A medição de quadros da v1 deu 34,9 em G, G, H e 39,4 na Portaria. A comparação com a v3 está acima.
+- Próxima revisão com Leo • fidelidade dos modelos, leitura do combate em movimento, áudio, duração manual e dificuldade por arma. A planta da prévia é fixa. Geração por semente, retomada e cooperação desta versão ficam pendentes para integração à campanha.
+

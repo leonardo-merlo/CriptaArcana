@@ -39,6 +39,7 @@ function loadBiome(b) {
   heroLines(b); onBiomeStart(b);
 }
 function startGame() {
+  if(expedicao && X) return location.reload();
   if (modeRequirement(S.diff)) S.diff = 'normal';
   if (!CAMPAIGN.some(c => c.first === S.startBiome && chapOpen(c))) S.startBiome = CAMPAIGN.find(c => c.ch === 1).first;
   if (!lobby.length) lobby.push({ input:'kb', char:'kael' });
@@ -56,6 +57,7 @@ function startGame() {
   for (const id of ['#menu', '#end', '#pause', '#bossbox', '#choice']) $(id).classList.add('hide');
   $('#hud').classList.remove('hide'); $('#fade').classList.remove('on');
   if (salaTeste) {
+    if(expedicao)return startPedra();
     banner('Pedra Negra', 'WASD para andar · Clique para atacar · G guarda · H arqueiro');
     return;
   }
@@ -75,10 +77,12 @@ function endGame(win) {
   $('#endT').textContent = win ? 'Vitória!' : (pl2 ? 'Vocês caíram...' : 'Você caiu...');
   $('#endP').textContent = win ? `${who} ${pl2 ? 'libertaram' : 'libertou'} a Floresta Antiga. A jornada das profundezas da cripta até a luz do dia está completa.`
     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
+  if(expedicao) $('#endP').textContent=win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
+  if(expedicao)st.splice(2,3,['Salas',S.rooms+'/10'],['Lendários',X.relics.size+'/5'],['Ouro',S.gold]);
   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
-  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; flowEnd(win);
+  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';
   for (const pl of players) pl.aimRing.visible = false;
 }
 function toMenu() {

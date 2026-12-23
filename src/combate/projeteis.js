@@ -25,7 +25,7 @@ function updProjs(dt) {
     if (p.homing && p.owner === 'p') { const t = nearestEnemy(p.x, p.z, 11, p.hit); if (t) { const sp = Math.hypot(p.vx, p.vz), a = Math.atan2(p.vx, p.vz); let da = Math.atan2(t.pos.x - p.x, t.pos.z - p.z) - a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; const na = a + clamp(da, -p.homing * dt, p.homing * dt); p.vx = Math.sin(na) * sp; p.vz = Math.cos(na) * sp; } }
     p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt; p.m.position.set(p.x, 1, p.z);
     emit(p.x, 1, p.z, p.trail, 1, { speed: 0.5, up: 0.3, life: 0.3, size: p.size * 2.6, grav: 0 });
-    let dead = p.life <= 0 || blocked(p.x, p.z, 0.05);
+    let dead = p.life <= 0 || blocked(p.x, p.z, 0.05) || (expedicao&&pedraWallHit(p));
     if (!dead && emberTrap && !emberTrap.armed && d2(p,emberTrap) < (.9+p.r)**2) triggerEmberTrap();
     if (!dead && p.owner === 'p') {
       for (const e of enemies) {
@@ -51,6 +51,7 @@ function updProjs(dt) {
         if (pl.leap || pl.dead || d2(pl.pos, p) >= (pl.r + p.r) ** 2) continue;
         P = pl;
         if (pl.shielding && (weaponProfile(pl) !== 'kael' || S.clock < pl.parryUntil)) {
+          if(expedicao)pedraCounter(pl);
           let dx = p.x - pl.pos.x, dz = p.z - pl.pos.z;
           if (p.src && !p.src.dead) { dx = p.src.pos.x - p.x; dz = p.src.pos.z - p.z; }
           const l = Math.hypot(dx, dz) || 1, sp = Math.max(10, Math.hypot(p.vx, p.vz) * 1.5);
@@ -64,7 +65,7 @@ function updProjs(dt) {
           }
           p.color = pl.color; p.trail = 0xffffff; p.m.material = BM(pl.color);
           if(p.src?.mesh?.userData.archer) p.m.rotation.y=Math.atan2(p.vx,p.vz);
-          pl.energy = Math.max(0, pl.energy - 5 * pl.shieldCost);
+          pl.energy = Math.max(0, pl.energy - 5 * custoGuarda(pl));
           emit(p.x, 1, p.z, pl.color, 12, { speed: 4, up: 2, life: 0.35, size: 0.5 });
           if (!S.hints.reflectFirst) { S.hints.reflectFirst = true; floatText(pl.pos.x, 2.6, pl.pos.z, 'Refletido!', '#8fd0ff', 'big'); }
         } else { const r = hurtPlayer(p.dmg, p); if (p.web && r === true) { pl.slowT = Math.max(pl.slowT, 1.6); hint('web', 'Dica: a teia deixa vocês lentos por um tempo. Use a esquiva para escapar.'); } dead = true; }

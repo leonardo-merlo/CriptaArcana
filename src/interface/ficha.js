@@ -1,6 +1,7 @@
 /* ---------- ficha do herói ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function sheetHTML(pl, compact) {
+  if(expedicao&&X)return pedraSheet(pl);
   const c = ADVENTURER, W = weaponOf(pl), T = WEAPON_TREE[weaponProfile(pl)], wi = equippedType(pl).tree && pl.tier > 1 ? T.br[pl.branch || 'a'].icon : equippedType(pl).icon;
   const pct = v => Math.round(v * 100) + '%';
   const runes = pl.mods.map(k=>`<div class="srune" title="${esc(MODS[k].d)}">${svgI(MODS[k].icon)}<span>${MODS[k].n} · ${runeRank(pl,k)}</span></div>`).join('') || '<small>Nenhuma runa equipada</small>';
@@ -63,7 +64,7 @@ function openSheet() { if (S.mode !== 'play' || !players.length) return; S.mode 
 function closeSheet() { if (S.mode !== 'sheet') return; S.mode = 'play'; $('#sheetScr').classList.add('hide'); }
 addEventListener('keydown', e => {
   if (e.code === 'Tab' && S.mode === 'play') { e.preventDefault(); openSheet(); return; }
-  if (S.mode === 'sheet' && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); closeSheet(); }
+  if (S.mode === 'sheet' && ((expedicao && e.code === 'Tab') || e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); closeSheet(); }
 });
 $('#sheetG').addEventListener('click', e => {
   const button = e.target.closest('[data-equip-player]');

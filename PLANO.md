@@ -1,37 +1,56 @@
 # Cripta Arcana | Plano e continuidade
 
-Última revisão em 20/12/2026. Ponto de trabalho local em `codex/sala-pedra-negra`. Consulte `git status --short --branch` antes de editar. O estado do disco pode estar à frente do GitHub e da Vercel.
+Última revisão em 23/12/2026. Ponto de trabalho local em `codex/sala-pedra-negra`. Consulte `git status --short --branch` antes de editar. O estado do disco pode estar à frente do GitHub e da Vercel.
 
-**Onde estamos** — Uma sala de teste jogável com aventureiro, espada, guarda e arqueiro. Leo gostou do combo e do guarda. Leo aprovou a [prancha do elenco v1](docs/referencias/elenco-v1.png). Remodelagem aprovada. Materiais, dobras e luz aguardam [revisão na sala](docs/pedra-negra/elenco-luz.jpg). A primeira região completa ainda está em desenvolvimento.
+**Onde estamos** — Leo aprovou o [guia v1](docs/referencias/guia-v1.html) e considerou bons por enquanto os materiais e a iluminação do elenco inicial. A [expedição solo](expedicao.html) já permite percorrer as dez salas, vencer o Carcereiro e sair. Permanece separada da [sala de teste](pedra-negra.html) e da campanha. [Controles, capturas, diferenças e medições](docs/pedra-negra/expedicao.md).
 
-**Próxima ação sugerida** — Testar um arqueiro e dois guardas juntos. Avaliar a leitura da mira, se os guardas se amontoam e se há espaço para esquivar. Antes do próximo modelo, criar uma referência individual e uma visão dele na arena. O próximo inimigo sugerido é o prisioneiro corrompido. A escolha está aberta.
+**Combate v2** — Leo aprovou as [referências](docs/referencias/combate-v2.html). Três famílias e 15 poderes implementados na expedição local. [Comparativo com o jogo](docs/pedra-negra/combate-v2.html) e [testes](docs/pedra-negra/README.md). O roteiro de combate no Chrome passou, assim como o percurso assistido, derrota, reinício e abertura da campanha. A medição de 3min33 é da v1.
+
+**Sessão de 22 e 23/12/2026** — Leo pediu a execução completa do plano com subagentes e autonomia técnica e artística. O estado recebido do Codex está guardado localmente em `refs/backup/antes-da-noite` (`git show refs/backup/antes-da-noite --stat`). Nada foi commitado, enviado ou publicado. A bancada `tools/prova.py` abre o jogo, controla o relógio e monta folhas de quadros. `tests/equilibrio.py` joga a expedição inteira com um jogador automático.
+
+**Implementado e testado nesta sessão, com avaliação artística do Leo pendente** — [Antes e depois](docs/pedra-negra/v3/antes-e-depois.jpg) e [ficha da rodada](docs/revisoes-visuais/2026-12-23-expedicao-v3.md).
+
+| Frente | O que mudou | Onde editar |
+|---|---|---|
+| Poderes | Os 15 poderes redesenhados com volume, luz própria e som | `src/combate/efeitos-grimorio.js`, `poderes-grimorio.js`, `efeitos-laminas.js`, `poderes-pedra.js` |
+| Aventureiro e armas | Três armas remodeladas, reação pela direção do golpe, troca, cansaço e derrota própria | `src/combate/armas-pedra.js`, `espada-aventureiro.js`, `src/personagens/jogadores.js` |
+| Quedas | Corpos caem, repousam e somem após 4 s, até seis por sala | `src/inimigos/quedas.js` |
+| Inimigos e chefes | Esqueleto, Corrompido, Necromante, Executor e Carcereiro refeitos | `src/inimigos/modelos-pedra.js`, `gigantes-pedra.js`, `sentinelas.js`, `src/combate/efeitos-lacaios.js` |
+| Ambientes | Dez salas com planta, luz e objetos próprios | `src/mapas/salas-pedra.js`, `pedra-negra.js` |
+| Áudio | Música por situação, eco por sala, passos e golpes sintetizados | `src/core/audio-pedra.js`, `audio-receitas.js`, `audio-musica.js` |
+| Equilíbrio | Cura de até 18 após cada combate. Disparo do cajado com dano 18 e custo 5 de mana. Espada com dano 14, guarda mais barata e 20% menos dano recebido. Necromante ergue no máximo quatro servos | `src/mapas/expedicao.js`, `src/combate/ataques-e-defesa.js`, `src/inimigos/sentinelas.js` |
+| Correção | Esquiva contra um móvel podia prender alguém no vão da parede e travar a sala. Todos voltam ao último ponto alcançável | `pedraSegura` em `src/mapas/expedicao.js` |
+
+**Produção visual** — [Art Bible](docs/art-bible/README.md), [sete skills e roteiro de continuidade](docs/desenvolvimento/continuidade-claude.md), [laboratório](docs/desenvolvimento/como-comecar.md) e [ficha de revisão](docs/revisoes-visuais/README.md) disponíveis localmente. Para abrir, execute abrir-laboratorio.cmd. [Captura e diferenças da interface](docs/pedra-negra/README.md). O painel é exclusivo do build opcional. O elenco original é a régua de acabamento. A avaliação do laboratório por Leo está pendente.
+
+**Verificação da etapa** — `node tests/masmorra.cjs`, `python tests/laboratorio.py`, `python tests/combate-v2.py` e `python tests/expedicao.py`, com Chrome automatizado e Three.js local. As quatro passaram em 23/12/2026 na versão final. Áudio de ouvido, partida manual e dois jogadores seguem sem validação.
+
+**Movimento do elenco** — Padrão documentado na Art Bible. Quedas implementadas para os seis tipos. O arqueiro caído ainda lê pior que o guarda na câmera de partida.
+
+**Próxima ação** — Leo joga a [expedição](expedicao.html) e avalia aparência, som e dificuldade. Depois, nesta ordem:
+
+1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
+2. Refinar a queda do arqueiro, a cor do cachecol e um sinal visual da proteção curta após levar um golpe.
+3. Deixar a couraça do Carcereiro menos azulada e o Executor mais legível na câmera de jogo.
+4. Dar mais conteúdo às salas para aproximar a duração da meta de 15 a 20 minutos.
+5. Decidir com Leo a integração à campanha, que exige semente, retomada e cooperação.
 
 ## Entrega 1 em sessões curtas
 
-As 12 fases são áreas de trabalho. A Entrega 1 reúne as fases 1 a 8 em uma expedição completa. Hoje há uma sala de teste com dois dos cinco inimigos comuns. O checklist numerado mais abaixo detalha as metas de conteúdo. As letras aqui indicam a ordem sugerida das próximas sessões.
-
-| Ordem | Tarefa aberta | Como saber que terminou |
+| Itens | Versão local v1 | Pendente para fechar |
 |---|---|---|
-| A | Revisar materiais e combate em grupo | Chamar G, G e H. Ver se dá para ler a mira atrás do escudo, desviar e distinguir os três personagens. Registrar o que Leo aprovou ou pediu para ajustar |
-| B | Escolher o próximo inimigo e criar a prancha | Proposta inicial de prisioneiro corrompido, com silhueta, pose de ataque e vista na sala aprovadas antes do Blender |
-| C | Implementar um inimigo por vez | Para cada um dos quatro restantes do item 4, repetir referência, modelo, movimento, aviso de ataque, dano, reação, morte e teste em grupo |
-| D | Revisar o arsenal | Listar o que já funciona, selecionar o conteúdo do item 5 e testar uma família de cada vez. Registrar os poderes e lendários escolhidos |
-| E | Expandir a prisão | Aprovar uma planta visual, testar duas salas conectadas, depois completar os dez ambientes e o evento do item 6 |
-| F | Construir o encontro final | Aprovar conceito e arena do Carcereiro. Testar cada fase, recompensa e saída |
-| G | Fechar a entrega | Completar o item 8, validar a duração, a retomada e o cooperativo local. Combinar integração à campanha e publicação separadamente |
+| 4 | Guarda, arqueiro, esqueleto, corrompido, necromante e Executor. Grupo G, G, H verificado no Chrome | Revisão visual e de movimento. Colisões com elementos decorativos |
+| 5 | Três armas, cinco poderes por família e cinco efeitos lendários. Tab abre a ficha | Modelos exclusivos dos lendários e teste de equilíbrio das três famílias |
+| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo | Portas contínuas, variações por semente e retomada |
+| 7 | Correntes, investida, abertura de celas, perda da couraça, ondas de impacto, recompensa e saída | Aprovar o resultado em movimento e medir a luta em máquina modesta |
+| 8 | Interface, mapa, áudio sintetizado, ajuste de resolução, vitória, derrota e reinício | Duração e balanceamento manual, sons de superfície, cooperação e integração |
 
-Ao encerrar uma sessão, anotem tarefa, responsável, versão ou branch, teste, pendência e próxima ação. Para trabalhar em paralelo agora, uma pessoa pode executar A e outra preparar a proposta de B sem alterar o código.
-
-**Pedidos prontos para a IA**
-
-> Leia AGENTS.md, PLANO.md e docs/referencias/README.md. Faça somente a revisão A. Compare as imagens com a câmera normal, teste G, G e H e liste os três ajustes mais importantes. Não altere o jogo.
-
-> Leia o plano e abra as imagens da prisão e do elenco. Prepare apenas a prancha B com pose neutra, preparação do ataque e visão na escala de jogo. Diferencie o inimigo do guarda e do arqueiro. Aguarde aprovação antes de modelar.
+**Testes locais** — Build, suíte da masmorra e roteiro no Chrome com Playwright. O teste com controles automatizados venceu em 3min33s simulados com 67 abates, 51 de vida e dez salas. A meta de 15 a 20 minutos segue aberta. Ver [evidências](docs/pedra-negra/expedicao.md) para metodologia e limites.
 
 ## Retomar em outra sessão
 
 1. Ler [AGENTS.md](AGENTS.md) e este arquivo. Para detalhes da sala, abrir [histórico, capturas e medições](docs/pedra-negra/README.md).
-2. Abrir [Pedra Negra](pedra-negra.html) no Chrome ou usar `index.html?sala`. A prévia não lê nem grava o progresso. O [index.html](index.html) sem parâmetros abre a campanha. O motor e as fontes usam endereços externos.
+2. Abrir [Expedição](expedicao.html) para jogar ou [Pedra Negra](pedra-negra.html) no Chrome ou usar `index.html?sala`. A prévia não lê nem grava o progresso. O [index.html](index.html) sem parâmetros abre a campanha. O motor e as fontes usam endereços externos.
 3. WASD move, mouse mira, clique ataca, segurar encadeia golpes, botão direito defende e reflete, Espaço esquiva. G chama guarda e H chama arqueiro, até cinco inimigos juntos. F5 reinicia.
 4. Para alterações visuais, abrir [referências e processo de revisão](docs/referencias/README.md). Registrar lá a imagem escolhida. Não depender da conversa anterior.
 5. Editar as fontes. Rodar `node build.mjs` e `node tests/masmorra.cjs`. Abrir a campanha, começar uma partida e testar o fluxo alterado na prévia. Registrar a captura, a medição e os problemas ainda abertos.
@@ -54,13 +73,13 @@ Os estados descrevem a nova direção de qualidade. Vários sistemas já existem
 
 | Fase | Entrega e critério de revisão | Estado |
 |---|---|---|
-| 1. Direção artística | Paleta e proporções reconhecíveis na câmera real. Conceito de cada peça salvo | Sala aprovada como direção. Prancha e modelos aprovados. Acabamento em avaliação |
-| 2. Aventureiro e câmera | Silhueta, caminhada, postura, esquiva e leitura de equipamento | Base jogável. Revisar acabamento com a prancha do elenco |
-| 3. Armas e impacto | Anatomia, antecipação, contato, recuperação, trilha da lâmina, som e resposta do alvo | Combo de espada testado. Faltam outras armas e áudio |
-| 4. Inimigos | Ataques legíveis, defesa, reação, funções complementares e esquiva possível | Guarda e arqueiro na prévia. Próxima revisão |
-| 5. Cenário, luz e áudio | Peças modulares, caminhos claros, sombras, ambiente e sons de superfície | Uma sala. Áudio e expansão pendentes |
-| 6. Carcereiro | Apresentação, três fases, arena e recompensa | Proposta de evolução do chefe existente |
-| 7. Equipamentos e poderes | Três estilos viáveis com combinações que mudam como se joga | Arsenal existente. Curadoria da entrega pendente |
+| 1. Direção artística | Paleta e proporções reconhecíveis na câmera real. Conceito de cada peça salvo | Conceitos aprovados. Novas implementações em avaliação |
+| 2. Aventureiro e câmera | Silhueta, caminhada, postura, esquiva e leitura de equipamento | Elenco inicial aceito por enquanto |
+| 3. Armas e impacto | Anatomia, antecipação, contato, recuperação, trilha da lâmina, som e resposta do alvo | Três famílias e áudio na expedição |
+| 4. Inimigos | Ataques legíveis, defesa, reação, funções complementares e esquiva possível | Seis tipos jogáveis na expedição |
+| 5. Cenário, luz e áudio | Peças modulares, caminhos claros, sombras, ambiente e sons de superfície | Dez variações de sala e som sintetizado |
+| 6. Carcereiro | Apresentação, três fases, arena e recompensa | Três fases e saída testadas |
+| 7. Equipamentos e poderes | Três estilos viáveis com combinações que mudam como se joga | 15 poderes e cinco passivos na expedição |
 | 8. Exploração e variedade | Aplicar a arte às salas procedurais, segredos, escolhas de rota e eventos | Gerador existente. Arte nova ainda isolada |
 | 9. Refúgio | Ferreiro, alquimista, treinamento e desbloqueios entre partidas | Ideia futura |
 | 10. Narrativa dinâmica | Escolhas com consequências em expedições posteriores | Ideia futura sobre a história existente |
@@ -69,16 +88,16 @@ Os estados descrevem a nova direção de qualidade. Vários sistemas já existem
 
 ## Primeira entrega jogável | Prisão de Pedra Negra
 
-Meta de 15 a 20 minutos. Os números abaixo são objetivos de conteúdo para a experiência revisada. A duração ainda não foi medida.
+Meta de 15 a 20 minutos. Os números abaixo são objetivos de conteúdo para a experiência revisada. A duração manual ainda não foi medida.
 
 - [x] **0. Diagnóstico inicial** — registrar o jogo anterior, os recursos reutilizados e uma medição de referência.
 - [x] **1. Laboratório gráfico** — sala isolada, selo, alvenaria, grades, braseiros, profundidade, luzes e sombras. As escadas são decorativas.
-- [x] **2. Aventureiro inicial** — modelo articulado, com trança, faixa e equipamento. Remodelagem aprovada na direção da prancha. Revisar o acabamento na tarefa A.
+- [x] **2. Aventureiro inicial** — modelo articulado, com trança, faixa e equipamento. Remodelagem aprovada na direção da prancha. Acabamento aceito por enquanto.
 - [x] **3. Espada inicial** — dois cortes e um golpe pesado. Dano base 12, 12 e 18. A preparação pode ser interrompida pela defesa ou esquiva. Testar novamente ao mudar o ritmo.
-- [ ] **4. Cinco inimigos comuns e um de elite** — guarda com escudo e arqueiro jogáveis. Faltam esqueleto espadachim, prisioneiro corrompido, necromante e Executor de elite. Testar grupos mistos, corredores e posições bloqueadas.
-- [ ] **5. Três famílias de armas, 15 poderes e cinco lendários** — completar espada e escudo, adagas duplas e cajado. Rever o que o arsenal já oferece. Testar sinergias e distinguir cada estilo por pose, alcance e som.
-- [ ] **6. Dez ambientes e um evento com consequência** — selecionar salas, corredores, segredos, descanso, loja, armadilhas e tesouros. Verificar portas, chaves, minimapa, patrulhas e retomada em plantas diferentes.
-- [ ] **7. Um chefe com múltiplas fases** — prototipar o Carcereiro com correntes e investidas, abertura de celas e fase final sem armadura. Testar avisos, espaços seguros, vitória e saída.
+- [ ] **4. Cinco inimigos comuns e um de elite** — os seis foram implementados na expedição. Testar grupos mistos, corredores e posições bloqueadas.
+- [ ] **5. Três famílias de armas, 15 poderes e cinco lendários** — espada e escudo, adagas duplas e cajado disponíveis. Testar sinergias e distinguir cada estilo por pose, alcance e som.
+- [ ] **6. Dez ambientes e um evento com consequência** — planta fixa jogável com duas rotas e o evento da ferreira. Verificar portas, chaves, minimapa, patrulhas e retomada em plantas diferentes.
+- [ ] **7. Um chefe com múltiplas fases** — revisar o Carcereiro jogável com correntes e investidas, abertura de celas e fase final sem armadura. Vitória e saída verificadas. Rever avisos e espaços seguros.
 - [ ] **8. Acabamento** — interface, áudio, música, equilíbrio, configurações gráficas e teste de uma expedição inteira. Registrar duração e desempenho. Decidir com Leo quando integrar à campanha.
 
 ## Evidências e riscos
@@ -93,7 +112,7 @@ Ordem sugerida, ainda sem compromisso de escopo. Na fase 9, testar um resgate qu
 
 - **Ecos da Cripta** — resgatar o ferreiro para o refúgio, encontrar um equipamento perdido ou enfrentar um eco de uma expedição anterior. Definir o impacto no salvamento antes de implementar.
 - **Expedições** — rotas alternativas, facções, maldições, salas opcionais, enigmas, resgates, clima e objetivos secundários. Combinar módulos desenhados à mão com geração por semente.
-- **Equipamentos** — Lamento do Carcereiro prende inimigos, Coração do Inverno congela o chão, Pacto da Viúva cria uma sombra e Último Juramento devolve o dano bloqueado. Quinto lendário em aberto.
+- **Equipamentos** — Lamento do Carcereiro prende inimigos, Coração do Inverno congela o chão, Pacto da Viúva cria uma sombra e Último Juramento devolve o dano bloqueado. Sino da Alvorada proposto no guia v1.
 - **Sinergias** — água e eletricidade, gelo e impacto, óleo e fogo, invocações e sacrifícios. Testar uma combinação de cada vez, inclusive com dois jogadores.
 - **Apresentação** — passos por superfície, temas de chefes, inventário com comparação, bestiário, histórico e resumo da expedição.
 

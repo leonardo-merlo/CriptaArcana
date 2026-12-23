@@ -21,6 +21,10 @@ function hitWithWeapon(pl, e, dmg, opts = {}) {
   if (critical) { dmg *= runeCrit ? Math.max(2, W.critMult) : W.critMult; opts = { ...opts, color: '#ffd04a', cls: 'big' }; }
   const hpBefore=e.hp;
   S.inBasic = true; hurtEnemy(e, dmg, opts); S.inBasic = false;
+  if(expedicao&&e.hp<hpBefore){
+    if(!opts.from?.basic)pedraSom({osso:'acerto-osso',pr_guarda:'acerto-metal',carrasco:'acerto-metal',chaves:'acerto-metal'}[e.type]||'acerto-corpo',{x:e.pos.x,z:e.pos.z});
+    pedraHit(pl,e,opts.from?.basic);
+  }
   if (pl.cut?.striking && e.hp < hpBefore) pl.cut.target ??= e;
   const defeatedByImpact=e.dead;
   invokeRuneEvent(pl,'third',e.pos);
@@ -81,22 +85,42 @@ function playerDie() {
   const pl = P;
   pl.hp = 0; pl.dead = true; pl.shielding = false; pl.revT = 0; pl.dash = pl.charge = pl.leap = null; pl.storm = 0;
   say(DOWN_LINES[pl.char], 2);
+  if(expedicao)pedraSom('derrota');
   if (players.every(p => p.dead)) S.loseT = 1.6;
   else hint('revive', 'Dica: fique perto do colega caído por alguns segundos para colocá-lo de pé.');
 }
+// Na expedição o escudo da espada cansa menos que aparar com adagas ou cajado.
+function custoGuarda(pl) { return pl.shieldCost * (expedicao && pl.weapon?.type === 'sword' ? .55 : 1); }
 function hurtPlayer(dmg, src) {
   if (!P || S.mode !== 'play' || P.dead || P.invuln > 0 || P.leap || S.endT > 0) return false;
   dmg = Math.round(dmg * dmgMul());
   if (P.shielding) {
-    P.energy = Math.max(0, P.energy - dmg * 0.7 * P.shieldCost);
+    P.energy = Math.max(0, P.energy - dmg * (expedicao?1.25:.7) * custoGuarda(P));
+    if(expedicao){pedraCounter(P);pedraSom('bloqueio',{x:P.pos.x,z:P.pos.z});}
+    if(expedicao&&X.relics.has(3)){
+      const target=src?.st?src:nearestEnemy(P.pos.x,P.pos.z,15,new Set());
+      if(target)hurtEnemy(target,dmg);
+    }
     invokeRuneEvent(P,'block');
     emit(P.pos.x, 1, P.pos.z, P.color, 14, { speed: 4, up: 2, life: 0.4, size: 0.5, spread: 1.4 });
-    if (weaponProfile(P) !== 'kael') return 'blocked';
-    dmg = Math.max(1, Math.round(dmg * (hasMod(P,'fortaleza') ? 0.25 : 0.60)));
+    if(expedicao&&src?.type==='chaves'&&src.phase===3){
+      // A onda de chão atravessa parte da defesa, mas pode ser evitada com esquiva.
+      dmg=Math.ceil(dmg*.25);
+    }else if (weaponProfile(P) !== 'kael') return 'blocked';
+    else dmg = Math.max(1, Math.round(dmg * (hasMod(P,'fortaleza') ? 0.25 : 0.60)));
   }
+  // O escudo no braço amortece um quinto do dano, mesmo sem erguer a guarda.
+  if (expedicao && P.weapon?.type === 'sword') dmg = Math.ceil(dmg * .8);
   if (P.storm > 0 || P.avatarT > 0) dmg = Math.round(dmg * 0.5);
   if (P.barrier > 0) { const a = Math.min(P.barrier, dmg); P.barrier -= a; dmg -= a; emit(P.pos.x, 1, P.pos.z, 0x5ff2e0, 10, { speed: 3, up: 2, life: 0.35, size: 0.5, spread: 1.3 }); if (dmg <= 0) { P.invuln = 0.2; return 'absorbed'; } }
+  if(expedicao&&P.windup&&dmg>0){
+    P.windup=null;P.cd.basic=.36;
+    floatText(P.pos.x,2.9,P.pos.z,'Interrompido','#ffe09d');
+  }
   P.hp -= dmg; P.invuln = 0.35; P.hurtV = 1; shake(0.28);
+  const de = src?.pos || src;
+  P.hurtFrom = de && Number.isFinite(de.x) && Number.isFinite(de.z) ? { x: de.x, z: de.z } : null;
+  if(expedicao)pedraSom('ferido',{x:P.pos.x,z:P.pos.z});
   if (S.protect && P.hp < 1) P.hp = 1;
   floatText(P.pos.x, 2.4, P.pos.z, '-' + dmg, '#ff6a5a');
   emit(P.pos.x, 1, P.pos.z, 0xff3a2a, 12, { speed: 3, up: 3, life: 0.4, size: 0.4 });
@@ -262,6 +286,7 @@ function removeTurret(t) { scene.remove(t.g); turrets.splice(turrets.indexOf(t),
 function removeTrap(t) { scene.remove(t.g); t.disc.material.dispose(); traps.splice(traps.indexOf(t), 1); }
 function tryCast(slot) {
   if (S.mode !== 'play' || P.dead || P.cd[slot] > 0 || P.shielding || P.leap || P.dash || P.charge || S.endT > 0) return;
+  if(expedicao)return pedraCast(P,slot);
   if (slot !== 'basic' && !pwOf(P, slot)) {
     if (P.lockT <= 0) { P.lockT = 1.4; floatText(P.pos.x, 2.7, P.pos.z, slot === 'r' ? 'Especial vazio: ache um Grimório' : 'Slot vazio: ache um Grimório', '#c9b0ff', 's'); }
     return;
