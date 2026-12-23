@@ -25873,9 +25873,9 @@ function pedraGuardaSelo(i,s){
   const falta=pedraSelos-X.selos.size,g=pedraFx(s,2,(m,k)=>{
     m.position.y=s.y+1.7*Math.sin(k*Math.PI/2);m.rotation.y=Math.sin(k*7)*.7;m.scale.setScalar(1.9*(k>.85?(1-k)/.15+.001:1));
   });
-  // A moeda da sala deitada em pé vira o selo.
-  const disco=part(g,G('selo-pedra',()=>{const E=pedraEscultor();E.loft(0xe0a03c,[[0,-.07,0,.42,.42],[0,.07,0,.42,.42]],10);E.loft(0xffd98a,[[0,.07,0,.28,.28],[0,.11,0,.24,.24]],10);E.loft(PC.vinho,[[0,.11,0,.13,.13],[0,.15,0,.05,.05]],5);return E.finish();}),pedraBase.peca);
-  disco.rotation.x=Math.PI/2-.5;pedraGlow(g,0xffc45e,2.4);
+  // Usa a moeda já aprovada do Cofre, maior. Um selo com desenho próprio depende de imagem aprovada.
+  const disco=part(g,G('sala-moeda',()=>{const E=pedraEscultor();PEDRA_PECAS.moeda[1](E);return E.finish();}),pedraBase.peca);
+  disco.scale.setScalar(3);disco.rotation.x=Math.PI/2-.5;pedraGlow(g,0xffc45e,2.4);
   pedraSom('lendario',{x:s.x,z:s.z,vol:.7});
   pedraAviso('Selo '+X.selos.size+' de '+pedraSelos,falta?s.texto:'A porta redonda do Cofre espera por você');
 }

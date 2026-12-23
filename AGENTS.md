@@ -1,5 +1,7 @@
 # Cripta Arcana
 
+**Antes de criar ou mudar qualquer peça do jogo, siga o [padrão de produção](docs/padrao-de-producao.md).**
+
 ## Continuidade e revisão visual
 
 - Antes de planejar ou alterar o jogo, leia [o plano e o estado atual](PLANO.md). Ao concluir uma etapa, atualize o andamento, os testes, as pendências e o próximo passo nesse arquivo. Guarde evidências da sala em [docs/pedra-negra](docs/pedra-negra/README.md).
