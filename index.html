@@ -291,9 +291,9 @@ kbd{font:800 12px Nunito,sans-serif;background:#2a1f30;border:1px solid #5d4a2e;
 .title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
 .title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
 .title-menu nav .btn:hover{filter:brightness(1.18)}
-.title-menu :is(#prisao,#esgotos){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
-.title-menu :is(#prisao,#esgotos) b{display:block;font:800 21px/1.25 Cinzel,serif}
-.title-menu :is(#prisao,#esgotos) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+.title-menu :is(#prisao,#esgotos,#geleira){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+.title-menu :is(#prisao,#esgotos,#geleira) b{display:block;font:800 21px/1.25 Cinzel,serif}
+.title-menu :is(#prisao,#esgotos,#geleira) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
 #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
 
 /* ---------- portas ---------- */
@@ -17079,9 +17079,9 @@ function endGame(win) {
   $('#endT').textContent = win ? 'Vitória!' : (pl2 ? 'Vocês caíram...' : 'Você caiu...');
   $('#endP').textContent = win ? `${who} ${pl2 ? 'libertaram' : 'libertou'} a Floresta Antiga. A jornada das profundezas da cripta até a luz do dia está completa.`
     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
-  if(expedicao) $('#endP').textContent=esgotos&&win?'Vexa caiu e a passagem dos esgotos está livre.':win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
+  if(expedicao) $('#endP').textContent=geleira&&win?'A Coroa de Gelo está livre. A Geleira continua em teste e o chefe dela ainda não chegou.':esgotos&&win?'Vexa caiu e a passagem dos esgotos está livre.':win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
-  if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
+  if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
   $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';
@@ -27044,7 +27044,7 @@ function pedraSalva(calma){
     const p=players.find(q=>q.slot===i);
     return p?{corpo:p.corpo||'',arma:p.weapon.type,vida:p.dead?.35:p.hp/p.maxHp,mana:Math.round(p.mana),pagina:p.pd.page,tempera:p.pd.tempera||{}}:X.grupo?.[i]||null;
   });
-  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,regiao:esgotos?'esgotos':'prisao',percorridas:X.percorridas||0,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
+  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,regiao:pedraOnde(),percorridas:X.percorridas||0,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
   for(const k of PEDRA_CONJUNTOS)s[k]=[...X[k]];
   for(const k of PEDRA_CONTAS)s[k]=X[k];
   for(const k of PEDRA_MARCAS)s[k]=!!X[k];
@@ -27073,7 +27073,7 @@ function pedraLeSalvo(){
   return null;
 }
 const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
-const pedraSalasDe=s=>PEDRA_REGIOES[s.regiao==='esgotos'&&salasNovas?'esgotos':'prisao'][0];
+const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES?s.regiao:'prisao'][0];
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.
@@ -27102,8 +27102,8 @@ const PORTA_LADOS={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]},PORTA_RAIO=1
 function pedraDestinos(i){
   const abre=(dest,trancada='')=>({dest,nome:pedraRooms[dest],trancada,run(){if(!esgotos&&i===2&&!X.saved)X.refused=true;pedraEnter(dest);}});
   if(esgotos){
-    if(i===ESG_FIM)return [{dest:-1,nome:'Sair dos esgotos',lado:'sul',run:()=>endGame(true)}];
-    return salDestinos(i).map(d=>abre(d,d===ESG_FIM&&!X.key?'Falta a chave do Ninho':''));
+    if(i===ESG_FIM)return [geleira?{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+    return salDestinos(i).map(d=>abre(d,d===ESG_FIM&&!X.key?geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
   }
   if(i===9)return [{dest:-1,nome:'Descer aos Esgotos',lado:'norte',run:pedraDesce}];
   // A fresta do Mercado é um segredo: antes da primeira visita continua sendo descoberta com uma tecla.
@@ -27151,7 +27151,7 @@ function portasPlaneja(i,volta){
 }
 function portasMonta(R,i){
   R.portas=[];if(!emTeste||pedraNoLab())return;
-  const cor=esgotos?0x54e8c4:0xffb45a;
+  const cor=geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
   for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
@@ -27192,8 +27192,8 @@ function portasTick(dt){
   if(X.passa){
     for(const p of players)p.invuln=Math.max(p.invuln,1);
     if((X.passa.t-=dt)>0)return true;
-    const {run,de}=X.passa,regiao=esgotos;X.passa=null;
-    try{run();if(S.mode==='play'&&regiao===esgotos)portaChega(de);}finally{requestAnimationFrame(()=>$('#fade').classList.remove('on'));}
+    const {run,de}=X.passa,regiao=pedraOnde();X.passa=null;
+    try{run();if(S.mode==='play'&&regiao===pedraOnde())portaChega(de);}finally{requestAnimationFrame(()=>$('#fade').classList.remove('on'));}
     return true;
   }
   const lista=portasDaSala(),vivos=pedraVivos(),perto=q=>vivos.some(p=>!p.leap&&d2(p.pos,q)<PORTA_RAIO**2);
@@ -27307,7 +27307,7 @@ function pedraEnter(i,calma=false){
   snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
   for(const r of [.5,.7,1])pedraRumo(p,r);
-  if(esgotos)banner(pedraRooms[i],salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+  if(esgotos)banner(pedraRooms[i],geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
   pedraSalva(calma);
@@ -27603,6 +27603,9 @@ function cisSala(R){
 // Reaproveita o motor da expedição e troca sala, ondas, luz e chefe. Modelos em inimigos/esgotos-modelos.js.
 // Muda durante a partida: pedraRegiao, em esgotos-salas.js, troca as listas de salas.
 let esgotos=false;
+// A Geleira usa o mesmo motor: nela os dois ficam verdadeiros.
+let geleira=false;
+const pedraOnde=()=>geleira?'geleira':esgotos?'esgotos':'prisao';
 // Canais e bocas de queda, em [x0,z0,x1,z1]. A água cobre as pernas e atrasa quem atravessa.
 const ESG_CANAIS=cisNova?CIS_CANAIS:[-1,1].flatMap(s=>{const e=(a,b,c,d)=>s>0?[a,b,c,d]:[-c,b,-a,d];return [e(2.4,-3.6,9.4,-1.6),e(2.4,2.8,9.4,4.6),e(5.2,-9.2,8,-7.2)];});
 // Na sala nova o barco ocupa o canto, então os ratos saem um pouco mais perto da queda.
@@ -27755,6 +27758,7 @@ function esgMareTick(dt){
   for(const e of enemies)if(!e.dead&&e.spawnT<=0&&!(e.alto>0)&&!e.sob){move(e,e.type==='vexa'?'chefe':'lacaio',e.type==='rato'?.16:e.type==='vexa'?.3:.38);e.pos.y-=e.afunda;}
 }
 function esgTick(dt){
+  if(geleira)return gelTick(dt);
   // Cada partida começa na maré baixa.
   if(!X.mare)X.mare=esgMare={fase:'baixa',t:ESG_MARE.baixa,nivel:0};
   esgMareTick(dt);
@@ -27781,10 +27785,11 @@ function esgTick(dt){
   }
   S.gold+=100;esgMare.fase='cheia';esgMare.t=0;
   for(const p of players)if(p.dead)revive(p,.35);
-  banner('Vexa caiu','+100 ouro · Atravesse a porta para sair');pedraSom('vitoria');
+  banner('Vexa caiu','+100 ouro · A Geleira fica logo acima');pedraSom('vitoria');
 }
-const esgAcoes=()=>salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
+const esgAcoes=()=>geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
 const esgMapa=()=>{
+  if(geleira)return gelMapa();
   const plano=salasNovas?salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Cisterna':'')+'</span>':'';
   if(salasNovas&&X.room!==ESG_FIM)return '<b>Esgotos</b> '+S.rooms+' de 6'+plano;
   const {fase,t}=esgMare,cheia=fase==='cheia';
@@ -28013,14 +28018,15 @@ const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
 ]};
 // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
 function pedraRegiao(nome){
-  esgotos=nome==='esgotos'&&salasNovas;
-  const novas=PEDRA_REGIOES[esgotos?'esgotos':'prisao'];
+  geleira=nome==='geleira'&&salasNovas;esgotos=geleira||nome==='esgotos'&&salasNovas;
+  const novas=PEDRA_REGIOES[pedraOnde()];
   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
 }
 // O grupo segue com armas, lendários, selos e ouro, e chega descansado. As salas recomeçam do zero.
-function pedraDesce(){
-  X.percorridas=S.rooms;S.rooms=0;
-  pedraRegiao('esgotos');
+function pedraDesce(){pedraMuda('esgotos');}
+function pedraMuda(nome){
+  X.percorridas=(X.percorridas||0)+S.rooms;S.rooms=0;
+  pedraRegiao(nome);
   Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null});
   for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
   pedraEnter(0);
@@ -28280,6 +28286,366 @@ if(salasV2){
   luzes.splice(0,5,...Array.from({length:5},()=>[0xdcdcd0,0x46524c,1.25,0xffeccc,2.2,0x010303]));
   if(esgotos)pedraRegiao('esgotos');
 }
+// A Geleira: terceiro mapa, a céu aberto, pelas imagens planta-da-geleira-v3 e outras-salas-geleira-v3.
+// Mesmos caminhos dos Esgotos (segredo entre 1 e 3, chave na 3, baú na 4, chefe na 5), então usa o mesmo motor
+// de região: esgotos fica verdadeiro e geleira diz qual das duas é. Peças em cenario/geleira.glb.
+const gelGlb=salasNovas?await loadPreviewModel(''):null;
+const GEL_NOMES=['Acampamento Abandonado','Encosta dos Lobos','Refúgio dos Peregrinos','Cemitério dos Mamutes','Lago Congelado','Coroa de Gelo'];
+const GEL_FRASES=['Alguém partiu com pressa','Eles caçam em matilha','A fonte que o gelo não alcança','Gigantes dormem na neve','Um lago inteiro virou espelho','Algo se mexe sob o gelo'];
+// Contorno de cada sala, na mesma escrita de SAL_FORMAS: x, z, raio em x, raio em z e o quanto o canto é quadrado.
+const GEL_FORMAS=[
+  [[0,.8,10.8,6.7,2.4],[0,-5.6,2.9,4.2]],
+  [[0,0,14,7.4,3],[0,-7.6,2.8,2.4,4],[0,7.8,2.8,2.4,4]],
+  [[0,-.6,9.8,7.6,2.2],[-9.6,1,4.4,2.7,4],[9.6,1,4.4,2.7,4],[0,7,2.8,2.7,4]],
+  [[-3,-1.2,10,6.6,2.4],[4,2,9,5.8,2.3],[11,.4,3.6,2.7,4],[-3,-7.4,2.8,2.6,4],[-2,7.4,1.7,2.4,4]],
+  [[.8,.2,12.6,8,2.3],[-10.6,.4,3.8,2.7,4],[0,-7.8,2.8,2.2,4]],
+  [[0,-.8,15,8,2.6],[-9,7,2.8,3,4],[9,7,2.8,3,4],[6,-8,2.8,2,4]]
+];
+// Passagens: destino, ponto na beira e lado. Todas têm 3,6 m livres, menos a fenda secreta.
+const GEL_PASSAGENS=[
+  [[1,0,-9.2,'norte']],
+  [[0,0,9.6,'sul'],[2,0,-9.6,'norte'],[3,-13.6,-1.5,'oeste',true]],
+  [[1,0,9.6,'sul'],[3,-13.6,1,'oeste'],[4,13.6,1,'leste']],
+  [[2,14.2,.4,'leste'],[5,-3,-9.6,'norte'],[1,-2,9.4,'sul',true]],
+  [[2,-14,.4,'oeste'],[5,0,-9.6,'norte']],
+  [[3,-9,9.6,'sul'],[4,9,9.6,'sul'],[-1,6,-9.6,'norte']]
+];
+const GEL_LADO={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]};
+const gelPoe=(R,nome,lugares,op)=>cisPoe(R,nome,lugares,{...op,de:gelGlb});
+// Lista de lugares por peça, para cada tipo sair em uma chamada de desenho.
+function gelMonte(R){
+  const m={};
+  return {por:(nome,x,y,z,ry=0,k=1)=>(m[nome]||=[]).push([x,y,z,ry,k]),fecha(){for(const n in m)gelPoe(R,n,m[n]);}};
+}
+const gelNeve=()=>pedraFixo('gel-neve',()=>new THREE.MeshLambertMaterial({map:canvasTex(256,256,c=>{
+  c.fillStyle='#8da2d8';c.fillRect(0,0,256,256);
+  for(let i=0;i<150;i++){c.fillStyle=['#a9bee6a0','#7f96c670','#c4d5f290'][i%3];c.beginPath();c.ellipse(sr(0,256),sr(0,256),sr(6,34),sr(4,16),sr(0,3),0,TAU);c.fill();}
+})}));
+// Neve pisada em tom médio: placas largas, brilho nas bordas e montes claros junto das rochas.
+function gelPiso(R,pts,portas,trilhas){
+  const {rnd}=R;
+  R.pinta(c=>{
+    c.fillStyle='#aeb2e4';c.fillRect(-16,-10,32,20);c.lineJoin='round';
+    const onda=(x,j)=>-10.6+j*1.05+.2*Math.sin(x*.9+j*2.3)+.12*Math.sin(x*2.3+j);
+    for(let j=0;j<21;j++)for(let x=-16.5+rnd(0,1);x<16;){
+      const w=rnd(1,2),d=rnd(-.25,.25),v=[[x,onda(x,j)],[x+w*.5,onda(x+w*.5,j)-.06],[x+w+d,onda(x+w,j)],[x+w-d,onda(x+w,j+1)],[x+w*.4,onda(x+w*.4,j+1)+.08],[x,onda(x,j+1)]];
+      c.beginPath();v.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();
+      c.fillStyle=['#bdb6e6','#b7b0e0','#c4bdea','#b2abdc','#c9c3ec'][Math.floor(rnd(0,5))];c.fill();
+      c.strokeStyle='rgba(84,92,164,.2)';c.lineWidth=.045;c.stroke();
+      c.strokeStyle='rgba(236,238,255,.2)';c.lineWidth=.04;c.beginPath();c.moveTo(...v[5]);c.lineTo(...v[0]);c.lineTo(...v[1]);c.lineTo(...v[2]);c.stroke();x+=w;
+    }
+    for(let i=0;i<150;i++){const x=rnd(-15,15),z=rnd(-10,10),r=rnd(.3,1.5);c.fillStyle=i%3?'rgba(218,222,255,.26)':'rgba(92,98,170,.16)';c.beginPath();c.ellipse(x,z,r,r*.45,rnd(-.4,.4),0,TAU);c.fill();}
+    // Trilha pisada até cada passagem, com pegadas.
+    for(const v of trilhas||[])gelPegadas(c,v,rnd);
+    for(const [,x,z,,segredo] of trilhas?[]:portas){
+      if(segredo)continue;
+      const n=Math.hypot(x,z);c.strokeStyle='rgba(150,142,208,.2)';c.lineCap='round';
+      for(const w of [2.6,1.7]){c.lineWidth=w;c.beginPath();c.moveTo(x*.18,1+(z-1)*.12);c.quadraticCurveTo(x*.4,z*.6,x,z);c.stroke();}
+      for(let t=.12;t<1;t+=.42/n){const u=2*(1-t)*t,q=(a,b,k)=>a*(1-t)**2+b*u+k*t*t,a=q(0,x*.35,x)+rnd(-.5,.5),b=q(1,z*.6,z)+rnd(-.3,.3);c.fillStyle='rgba(66,90,150,.42)';c.beginPath();c.ellipse(a,b,.09,.15,Math.atan2(x,-z),0,TAU);c.fill();}
+    }
+    // Neve fofa na beira.
+    for(const [w,a] of [[4.2,.1],[3,.14],[2,.2],[1.1,.3]]){c.strokeStyle='rgba(232,234,255,'+a+')';c.lineWidth=w;c.beginPath();pts.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.closePath();c.stroke();}
+    for(let i=0;i<420;i++){const [x,z]=pts[Math.floor(rnd(0,pts.length))],k=1-rnd()**2*.22;c.fillStyle=i%2?'rgba(240,240,255,.42)':'rgba(138,142,208,.22)';c.beginPath();c.ellipse(x*k,z*k,rnd(.1,.7),rnd(.06,.25),rnd(-.5,.5),0,TAU);c.fill();}
+  });
+}
+// Pontos a cada passo ao longo de uma linha: x, z e a direção.
+function gelLinha(v,passo){
+  const r=[];let sobra=0;
+  for(let i=1;i<v.length;i++){const [a,b]=v[i-1],[c,d]=v[i],l=Math.hypot(c-a,d-b);for(let s=sobra;s<l;s+=passo)r.push([a+(c-a)*s/l,b+(d-b)*s/l,Math.atan2(c-a,-(d-b))]);sobra=(passo-(l-sobra)%passo)%passo;}
+  return r;
+}
+// Trilha de lobo: patas em pares, com almofada e quatro dedos.
+function gelPegadas(c,v,rnd){
+  c.lineCap='round';c.lineJoin='round';
+  for(const [w,a] of [[2.8,.12],[1.6,.14]]){c.strokeStyle='rgba(150,142,208,'+a+')';c.lineWidth=w;c.beginPath();v.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.stroke();}
+  gelLinha(v,.62).forEach(([x,z,g],i)=>{
+    c.save();c.translate(x,z);c.rotate(g+rnd(-.2,.2));c.translate(i%2?.2:-.2,0);
+    c.fillStyle='rgba(52,64,128,.62)';c.beginPath();c.ellipse(0,.05,.12,.1,0,0,TAU);c.fill();
+    for(const [a,b] of [[-.12,-.09],[-.045,-.15],[.045,-.15],[.12,-.09]]){c.beginPath();c.ellipse(a,b,.036,.055,0,0,TAU);c.fill();}
+    c.restore();
+  });
+}
+// Rochas na beira, corredor de neve em cada passagem e a neve que cai.
+function gelBase(R,i,{gelo=.12,mata=0,pula,trilhas}={}){
+  const pts=salCurva(GEL_FORMAS[i]),portas=GEL_PASSAGENS[i],{rnd}=R,M=gelMonte(R);
+  R.contorno([[0,-10],[16,-10],[16,10],[0,10]],{paredes:false,escada:false,mascara:(x,z)=>salDentroDe(pts,x,z)});
+  R.volta=pts;R.pisoPts=pts.map(([x,z])=>{const l=Math.hypot(x,z);return [x+x/l*.8,z+z/l*.8];});
+  const T=salTrilho(pts),vao=(x,z,folga)=>portas.some(([,a,b,lado,segredo])=>{const [ux,uz]=GEL_LADO[lado],l=(segredo?1:1.9)+folga,dx=x-a,dz=z-b;return Math.abs(dx*uz-dz*ux)<l&&dx*ux+dz*uz>-2.2;});
+  for(let s=0;s<T.total;){
+    const q=T.corda(s,1.2),frente=q.z>4.4&&q.nz>-.2,fundo=clamp((1-q.z)/9,0,1),k=frente?rnd(.6,1.2):rnd(.7,.95)+.45*fundo;s+=(frente?1.8:1.6)*k;
+    if(vao(q.x,q.z,.75)||pula?.(q))continue;
+    const x=q.x+q.nx*(frente?.75:.95*k),z=q.z+q.nz*(frente?.75:.95*k);
+    M.por(frente?(rnd()<.5?'beiraA':'beiraB'):fundo>.45?['rochaA','rochaB','rochaD'][Math.floor(rnd(0,3))]:rnd()<.55?'rochaC':'rochaA',x,frente?rnd(-.4,-.05):-.15,z,rnd(-.5,.5)+(frente?0:Math.atan2(-q.nx,-q.nz)*.6),k);
+    if(!frente&&rnd()<gelo+.1*fundo)M.por(rnd()<.5?'cristalA':'cristalB',q.x+q.nx*2.2+rnd(-.4,.4),0,q.z+q.nz*2.2,rnd(-.6,.6),rnd(.9,1.35));
+    if(!frente&&rnd()<mata)M.por('pinheiro',q.x+q.nx*2.5,.1,q.z+q.nz*2.5,rnd(0,6),rnd(.8,1.1));
+    // Embaixo das rochas do fundo a encosta continua, para a beira não flutuar.
+    if(!frente&&Math.abs(q.nx)>.35)M.por('beiraA',q.x+q.nx*2,-.7,q.z+q.nz*2,rnd(0,6),1.05);
+    if(!frente&&rnd()<.4)M.por('neve',q.x-q.nx*.15,-.06,q.z-q.nz*.15,Math.atan2(-q.nz,q.nx)+Math.PI/2,rnd(.6,1));
+  }
+  // Corredor: faixa de neve que segue para fora e some no escuro.
+  for(const [dest,a,b,lado,segredo] of portas){
+    const [ux,uz]=GEL_LADO[lado],l=segredo?1:2.15,L=6.5,g=new THREE.PlaneGeometry(1,1,1,8);
+    const p=g.attributes.position,cor=[];for(let k=0;k<p.count;k++){const v=(.5-p.getY(k))*L-.8,u=p.getX(k)*2*l,y=lado==='sul'?-.05*Math.max(0,v)**1.6:.02*Math.max(0,v)**1.7;p.setXYZ(k,a+ux*v+uz*u,-.015+y,b+uz*v-ux*u);cor.push(...Array(3).fill(lado==='sul'?Math.max(.03,1-Math.max(0,v)*.19):clamp(1.15-Math.max(0,v)*.2,.03,1)));}
+    g.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));g.computeVertexNormals();
+    const u=g.attributes.uv;for(let k=0;k<p.count;k++)u.setXY(k,p.getX(k)/5,p.getZ(k)/5);
+    const mat=pedraFixo('gel-trilha',()=>{const m=gelNeve().clone();m.vertexColors=true;m.side=THREE.DoubleSide;return m;}),m=part(R.g,g,mat);m.userData.unica=true;m.castShadow=false;m.receiveShadow=true;
+    for(const s of [-1,1])for(let k=0;k<4;k++){const v=.2+k*1.35,e=l+.75;M.por(lado==='sul'?'beiraB':k?'rochaC':'rochaA',a+ux*v+uz*s*e,lado==='sul'?-.35-.35*k:-.2,b+uz*v-ux*s*e,rnd(0,6),lado==='sul'?.8:.62);}
+    const q={x:a,z:b,nx:ux,nz:uz,ry:Math.atan2(-ux,-uz),toca:true,segredo:!!segredo};salPorta(R,lado==='sul'?{...q,sul:true}:q,dest);
+    // A fenda secreta começa soterrada. Só abre pela Encosta dos Lobos.
+    if(segredo&&!X.fresta){M.por('neve',a-ux*.9,-.05,b-uz*.9,ux?1.57:0,1.25);M.por('neve',a,.1,b,ux?1.4:.2,1.4);M.por('cristalB',a+ux*.9,0,b+uz*.9,.4,1);R.obs(a-ux*.6,b-uz*.6,1.1);}
+    if(lado==='sul'){const f=R.portasFixas.at(-1);f.x=a;f.z=b-1.4;}
+  }
+  const fundo=part(R.g,flatPlane(),pedraFixo('gel-abismo',()=>new THREE.MeshBasicMaterial({color:0x07122b,fog:false})),0,-6,0);fundo.scale.set(90,1,70);fundo.castShadow=false;
+  gelPiso(R,pts,portas,trilhas);
+  R.fala(dt=>{if(Math.random()<dt*26)emit(rand(-17,13),rand(3,8),rand(-10,9),0xe8f3ff,1,{speed:.4,up:-1.1,life:3.2,size:rand(.1,.2),grav:-.12});});
+  const parede=(g,recuo=.15)=>{const n=pts.length,k=Math.round(((g/360)%1+1)%1*n)%n,a=pts[(k-3+n)%n],b=pts[(k+3)%n],[x,z]=pts[k],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),nx=dz/L,nz=-dx/L;return {x:x-nx*recuo,z:z-nz*recuo,nx,nz,ry:Math.atan2(-nx,-nz)};};
+  return {pts,T,M,parede};
+}
+const gelObs=(R,x,z,r,k=1.7)=>{R.obs(x,z,r);R.sombra(x,z,r*k,r*k*.75,.42);};
+function gelFogueira(R,x,z,k=1){
+  gelPoe(R,'fogueira',[[x,0,z,.4,k]]);gelPoe(R,'fogueira_luz',[[x,0,z,.4,k]],{luz:true});gelObs(R,x,z,1.05*k,1.4);
+  R.chama(x,.3*k,z,1.5*k,.7);R.halo(x,.8*k,z+.1,5*k,0xff8a34,.3);R.luz(x,1.5,z+.2,30*k,0xff8a3c,true);
+  R.pinta(c=>{const q=c.createRadialGradient(x,z,.5,x,z,5.2*k);q.addColorStop(0,'rgba(255,168,96,.5)');q.addColorStop(.45,'rgba(240,150,120,.2)');q.addColorStop(1,'rgba(220,150,150,0)');c.fillStyle=q;c.fillRect(x-6,z-6,12,12);});
+  R.fala(dt=>{if(Math.random()<dt*7)emit(x+rand(-.3,.3),.8,z,0xffa040,1,{speed:.4,up:2.2,life:.9,size:.12,grav:.4});});
+}
+function gelAcampamento(R){
+  const {M}=gelBase(R,0,{mata:.1});
+  gelFogueira(R,.2,-.6);
+  M.por('tenda',-5.2,0,-3,.5,1.3);for(const [x,z] of [[-6.1,-3.6],[-5.2,-3],[-4.4,-2.5]])gelObs(R,x,z,1.35);
+  M.por('tenda_baixa',-7.2,0,1.6,.8,1.25);for(const [x,z] of [[-7.8,1.3],[-6.7,1.8]])gelObs(R,x,z,1.15);
+  M.por('bandeira',-7.6,0,-3.9,.1,1.12);R.obs(-7.6,-3.9,.5);
+  M.por('treno',6.1,.02,.4,-.5,1.12);for(const [x,z] of [[5.1,0],[6.2,.5],[7.2,1]])gelObs(R,x,z,.8);
+  M.por('barril',-7.2,0,-1.4,0,1);gelObs(R,-7.2,-1.4,.55);M.por('caixotes',-3.5,0,-4.7,.3,.85);gelObs(R,-3.2,-4.7,.7);M.por('caixote',-4.3,0,4.2,.5,1);gelObs(R,-4.3,4.2,.6);
+  M.por('pinheiro_vento',5.4,0,-5.6,.1,1.15);R.obs(5.4,-5.6,.6);M.por('pinheiro',8.6,0,-3.4,1,1);R.obs(8.6,-3.4,.7);M.por('pinheiro',-4.9,0,-7.2,2,1.1);
+  for(const [x,z,k] of [[-9.2,-.6,.95],[8.9,2.4,1],[3.6,5.9,1.05],[-5.8,5.6,.9],[4,-4.1,.7]])M.por('arbusto',x,0,z,x,k*1.5);
+  for(const [x,z,k] of [[-2.7,-5.9,1],[3.1,-6.3,.9],[7.6,4.4,1],[-9.1,3.7,.9],[1.9,3.2,.45],[-2.6,2.3,.4]])M.por('pedrinhas',x,0,z,z,k);
+  M.fecha();
+}
+// Dois patamares separados por uma fileira baixa de rocha. A rampa fica à direita e passa quatro lado a lado.
+const GEL_DEGRAUS=[[[-13,1.6],[-9.4,1.1],[-5.2,.4],[-1.4,.15],[1.7,-.35]],[[6.5,1],[9.6,.55],[13.4,-.1]]];
+function gelEncosta(R){
+  const {M}=gelBase(R,1,{mata:.05,gelo:.05,pula:q=>q.x<-11.6&&Math.abs(q.z)<5.6,trilhas:[[[0,9.6],[.6,5.4],[3.9,.5],[6.6,-2.2],[8.7,-3.4]],[[3.9,.5],[2.6,-3],[.4,-6],[0,-9.6]]]}),{rnd}=R;
+  R.pinta(c=>{
+    // Sombra ao pé do degrau e neve clara em cima dele: é o que faz o patamar de cima parecer mais alto.
+    c.lineCap='butt';c.lineJoin='round';
+    for(const v of GEL_DEGRAUS)for(const [dz,w,cor] of [[1.35,1.5,'rgba(62,70,142,.16)'],[1,.9,'rgba(50,58,128,.24)'],[-1.15,1.5,'rgba(236,238,255,.26)'],[-.85,.8,'rgba(244,246,255,.34)']]){c.strokeStyle=cor;c.lineWidth=w;c.beginPath();v.forEach(([x,z],i)=>i?c.lineTo(x,z+dz):c.moveTo(x,z+dz));c.stroke();}
+  });
+  for(const v of GEL_DEGRAUS)gelLinha(v,1.42).forEach(([x,z],i,L)=>{
+    const k=(i===0||i===L.length-1?.86:rnd(.95,1.15));M.por(i%2?'degrauA':'degrauB',x,-.05,z,rnd(-.25,.25),k);M.por('neve',x,-.04,z-.72,rnd(-.15,.15),.72);R.obs(x,z,.92*k);R.obs(x+.7,z-.05,.72*k);R.sombra(x,z+.5,1.3,.8,.4);
+  });
+  // Fenda de gelo do lado oeste: beira baixa, vão escuro e a parede do outro lado.
+  for(let z=-5.4;z<5.7;z+=1.55){
+    const seg=Math.abs(z+1.5)<1.7,lado=-14.4+.1*z*z*.18;
+    if(!seg)M.por(rnd()<.5?'rochaC':'beiraB',lado-.2,-.2,z,rnd(-.4,.4),rnd(.62,.8));
+    if(!seg)M.por('gelo_parede',lado-1.15,.1,z+.3,-1.2,rnd(.8,1.05));
+    if(!seg){M.por(rnd()<.5?'rochaB':'rochaA',lado-4,-.5,z-.4,rnd(0,6),rnd(.8,1.05));M.por('beiraA',lado-4.4,-1,z+.2,rnd(0,6),1.1);M.por('gelo_parede',lado-2.9,.3,z,1.3,rnd(.8,1.05));}
+  }
+  M.por('toca',9.6,0,-5.2,-.36,1.1);for(const [x,z,r] of [[7.3,-5,1],[8.4,-5.6,1.2],[9.8,-5.4,1.5],[11.6,-5,1.4],[12.6,-4.1,1]])R.obs(x,z,r);R.sombra(9.4,-3.6,2.4,1.1,.4);
+  R.halo(9.2,.5,-3.8,2.2,0xff9a5a,.12);R.luz(9,1.1,-2.9,6,0xffa468);
+  for(const [x,z,ry,k,r] of [[-9,-5.2,.1,1.15,.6],[6.6,-7.3,-.15,1,.5],[-9.3,4,.25,.95,.6],[10.4,4.3,-.1,1.1,.65]]){M.por('pinheiro_vento',x,0,z,ry,k);gelObs(R,x,z,r,1.8);}
+  for(const [x,z,k] of [[-3.8,-6.2,1.3],[-7,-3.6,1.35],[-1.2,-1.1,1.2],[6.4,-4.1,1.1],[-4.3,5.9,1.5],[7.6,4.9,1.4]])M.por('arbusto',x,0,z,x,k);
+  for(const [x,z,k] of [[-4.6,-2.4,1.15],[-3.2,2.3,.7],[-6.6,3.4,.7],[4.2,6.2,1.1],[8.6,3.2,1],[5.4,-4.9,.7],[10.8,-2.6,.6]])M.por('pedrinhas',x,0,z,z,k);
+  M.por('rochaC',8.9,0,4.9,.4,.55);gelObs(R,8.9,4.9,.75);
+  M.por('cristalA',3.9,-.1,-7.6,.3,1);M.por('cristalB',4.7,0,-7,1,1);gelObs(R,4.2,-7.2,.9);
+  for(const [x,y,z,k] of [[-9.6,-1.4,8.6,1.05],[-8,-1.5,9,.8],[7.6,-1.7,9.2,.95]])M.por('cristalA',x,y,z,x,k);
+  for(const [x,z,ry] of [[12.4,6.9,.5],[13.4,5.9,.7],[-5.6,8.6,-.1]])M.por('gelo_parede',x,-.2,z,ry,.8);
+  M.fecha();
+}
+// Fonte quente: água turquesa, ondas que se abrem, queda d'água da bica e vapor.
+const gelAgua=()=>pedraFixo('gel-agua',()=>new THREE.MeshBasicMaterial({map:canvasTex(256,256,c=>{
+  const q=c.createRadialGradient(118,120,8,128,128,128);q.addColorStop(0,'#4fc3c6');q.addColorStop(.4,'#2ba3b0');q.addColorStop(.8,'#176f84');q.addColorStop(1,'#115468');c.fillStyle=q;c.fillRect(0,0,256,256);
+  for(let i=0;i<46;i++){c.strokeStyle=i%3?'rgba(170,240,240,.16)':'rgba(10,74,98,.25)';c.lineWidth=sr(1,3);c.beginPath();c.ellipse(128+sr(-12,12),128+sr(-12,12),sr(14,124),sr(12,120),0,sr(0,6),sr(6.4,8));c.stroke();}
+})}));
+const gelQueda=()=>pedraFixo('gel-queda',()=>{const m=canvasTex(64,128,c=>{
+  c.fillStyle='#58cbe6';c.fillRect(0,0,64,128);for(let i=0;i<40;i++){c.fillStyle=['#c9f7ff','#8be4f4','#2f9fc4'][i%3];const x=sr(0,62),h=sr(20,70),y=sr(0,128);for(const d of [0,-128])c.fillRect(x,y+d,sr(1,4),h);}
+});m.wrapS=m.wrapT=THREE.RepeatWrapping;return new THREE.MeshBasicMaterial({map:m,side:THREE.DoubleSide,transparent:true,opacity:.88});});
+function gelFonte(R,x,z){
+  gelPoe(R,'fonte',[[x,0,z,0,1]]);
+  const a=part(R.g,new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),gelAgua(),x,.27,z);a.scale.set(2.45,1,2);a.castShadow=false;
+  const ondas=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.93,1,30).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xd6fffb,transparent:true,depthWrite:false}));m.position.set(x-.75,.29,z-.55);m.userData.unica=true;R.g.add(m);return m;});
+  // A queda sai do alto da bica e faz a curva até a água.
+  const g=new THREE.PlaneGeometry(1,1,3,8),p=g.attributes.position;
+  for(let k=0;k<p.count;k++){const v=.5-p.getY(k),u=p.getX(k);p.setXYZ(k,x-1.75+1.05*Math.sqrt(v)+u*.12,1.62-1.35*v*v,z-1.45+.75*Math.sqrt(v)+u*(.62+.2*v));}
+  g.computeVertexNormals();const q=part(R.g,g,gelQueda());q.userData.unica=true;q.castShadow=false;
+  R.halo(x,.5,z,5.4,0x46e0e6,.07);R.luz(x,1.1,z+.2,15,0x5fe6ea);
+  R.pinta(c=>{const f=c.createRadialGradient(x,z,1.6,x,z,4.6);f.addColorStop(0,'rgba(110,232,236,.5)');f.addColorStop(1,'rgba(110,232,236,0)');c.fillStyle=f;c.fillRect(x-5,z-5,10,10);});
+  let tempo=0;
+  R.fala(dt=>{
+    tempo+=dt;gelQueda().map.offset.y=tempo*1.3%1;a.rotation.y=.05*Math.sin(tempo*.5);
+    ondas.forEach((m,i)=>{const k=(tempo*.33+i/3)%1;m.scale.set(.2+1.35*k,1,.2+1.1*k);m.material.opacity=.5*(1-k)*Math.min(1,k*6);});
+    if(Math.random()<dt*9)emit(x+rand(-1.3,1.5),.4,z+rand(-1,1),0xc4e6ee,1,{speed:.15,up:.95,life:2.6,size:rand(.35,.65),grav:.1});
+    if(Math.random()<dt*14)emit(x-.7+rand(-.2,.2),.34,z-.7+rand(-.2,.2),0xe6ffff,1,{speed:.9,up:1.1,life:.35,size:.1,grav:-4});
+  });
+}
+// Três velas em cima de um altar. Só algumas acendem luz de verdade, para o computador não sofrer.
+function gelVelas(R,x,y,z,ry,k,luz){
+  for(const [dx,dz,h] of [[0,0,.5],[-.26,.08,.3],[.25,.1,.34]])R.chama(x+(dx*Math.cos(ry)+dz*Math.sin(ry))*k,y+h*k,z+(dz*Math.cos(ry)-dx*Math.sin(ry))*k,.2*k,0);
+  R.halo(x,y+.45,z+.15,2.1,0xffa04a,.34);if(luz)R.luz(x,y+.9,z+.4,luz,0xffa04e,true);
+  R.pinta(c=>{const q=c.createRadialGradient(x,z+.3,.2,x,z+.3,2.7);q.addColorStop(0,'rgba(255,176,104,.5)');q.addColorStop(1,'rgba(240,160,130,0)');c.fillStyle=q;c.fillRect(x-3,z-3,6,6.6);});
+}
+function gelRefugio(R){
+  const {M}=gelBase(R,2,{gelo:0,pula:q=>q.z<-1.6&&Math.abs(q.x)<9.6});
+  M.por('gruta',0,-.1,-3.1,0,1);for(let a=.12;a<3.1;a+=.17)R.obs(8.7*Math.cos(a),-3.1-4.7*Math.sin(a),1.15);
+  R.pinta(c=>{const q=c.createRadialGradient(0,-8.4,1,0,-8.4,7);q.addColorStop(0,'rgba(24,24,62,.62)');q.addColorStop(1,'rgba(24,24,62,0)');c.fillStyle=q;c.fillRect(-10,-10,20,9);});
+  gelFonte(R,.7,-2.3);for(const [x,z,r] of [[.7,-2.3,2.3],[-.6,-2.3,1.75],[2,-2.3,1.75]])R.obs(x,z,r);
+  M.por('bica',-1.75,0,-4.3,.2,1.05);R.obs(-1.9,-4.3,1.1);M.por('coluna',-2.9,-.1,-6.2,.1,1.05);
+  M.por('coluna',4.5,0,-5,-.1,1.2);gelObs(R,4.5,-5,.8);
+  for(const [nome,x,z,ry,k,y,luz] of [['altar',-6,-3.5,.35,1.15,1.18,11],['altar',3.1,-5.5,-.15,1,1.03,0],['altar_baixo',7,-1.9,-.45,1.1,.47,9],['altar_baixo',-7.3,3.7,.6,1,.43,9],['altar_baixo',3.7,5.7,-.7,.8,.34,8]]){M.por(nome,x,0,z,ry,k);gelObs(R,x,z,.85*k,1.5);gelVelas(R,x,y,z,ry,k,luz);}
+  for(const [nome,x,z,ry] of [['banco',-4.1,-1.1,.5],['banco',-5.2,4.9,-.45],['banco_manto',5.7,4.3,.62]]){M.por(nome,x,0,z,ry,1.1);const c=Math.cos(ry),d=Math.sin(ry);for(const u of [-.7,0,.7])R.obs(x+u*c,z-u*d,.5);R.sombra(x,z,1.5,.8,.4);}
+  M.por('estandarte',-4.5,3.35,-6,.35,1.15);M.por('estandarte',6.35,3.1,-4.35,-.5,1.1);
+  M.por('arbusto',-3.7,0,6,1,1.4);M.por('pedrinhas',-3.4,0,-4.2,0,.8);M.por('pedrinhas',6.9,0,2.7,1,.8);
+  M.fecha();
+}
+function gelCemiterio(R){
+  const {M}=gelBase(R,3,{gelo:.12}),{rnd}=R;
+  R.pinta(c=>{for(const [x,z,r,k] of [[-7.2,-3.6,3.4,.42],[-8,3.4,3,.3],[7.6,-3.4,3.2,.3],[3,-.6,1.9,.3],[6.2,5,2,.3]]){const q=c.createRadialGradient(x,z,.4,x,z,r);q.addColorStop(0,'rgba(58,62,128,'+k+')');q.addColorStop(1,'rgba(58,62,128,0)');c.fillStyle=q;c.fillRect(x-r,z-r,2*r,2*r);}});
+  M.por('cranio',-8.2,-.1,-4.5,.62,1.25);for(const [x,z,r] of [[-8.6,-5,1.5],[-7.4,-3.4,1.2],[-6.3,-1.9,.8],[-4.4,-1.6,.7],[-3.2,-2.9,.6]])gelObs(R,x,z,r,1.4);
+  // Duas caixas de costelas: a da esquerda se abre para dentro da sala, a do fundo vem ao encontro dela.
+  for(const [x,z,ry,k] of [[-10.9,.7,.12,1.3],[-10.2,2.1,.05,1.45],[-9.2,3.4,-.02,1.35],[-7.8,4.6,-.1,1.15]]){M.por('costela',x,0,z,ry,k);gelObs(R,x,z,.5);}
+  for(const [x,z,ry,k] of [[5.9,-5.6,3.3,1.2],[7.5,-4.8,3.22,1.4],[8.7,-3.6,3.14,1.3],[9.4,-2.3,3.05,1.1]]){M.por('costela',x,0,z,ry,k);gelObs(R,x,z,.5);}
+  for(const [x,z,ry,k] of [[3.7,-1.9,3.2,1.25],[4.8,-1.1,3.1,1.35],[5.6,-.1,3,1.2]]){M.por('costela_curta',x,0,z,ry,k);gelObs(R,x,z,.45);}
+  M.por('espinha',2.9,0,.5,-.45,.95);for(const u of [-1,0,1])R.obs(2.9+u,.5+u*.45,.6);
+  M.por('vertebras',6.3,0,4.7,.2,1.2);for(const [x,z] of [[5.7,4.7],[7,4.9]])gelObs(R,x,z,.85);
+  M.por('costela_curta',-4.4,0,6,.4,.8);gelObs(R,-4.4,6,.45);
+  for(const [x,z,ry,k] of [[-11.4,-3.9,.1,.9],[10.3,-4.6,-.05,.95],[-6.6,5.9,.05,.8],[8.9,4.6,-.1,.85]]){M.por('bandeira',x,0,z,ry,k);R.obs(x,z,.45);}
+  M.por('cristalA',-6,0,-7.9,.2,1.15);M.por('cristalB',-12.6,0,-2.2,1,1.2);M.por('cristalB',11.9,0,-3.6,.4,1);
+  for(const [x,z,k] of [[1.6,-6.2,1.2],[1.4,6.3,1.3],[-10.8,.2,1.1],[8.4,1.9,1]])M.por('arbusto',x,0,z,x,k);
+  for(const [x,z,k] of [[-5.4,.3,.6],[1,3.2,.6],[3.6,6.2,.9],[-1,-5.4,.6],[9.6,.4,.6]])M.por('pedrinhas',x,0,z,z,k);
+  const chave=pedraJoint(R.g,GEL_CHAVE.x,1.2,GEL_CHAVE.z);part(chave,cisPeca('chave',false,salGlb),pedraBase.peca).scale.setScalar(1.1);
+  const brilho=R.halo(GEL_CHAVE.x,1.2,GEL_CHAVE.z,3,0xffc45e,0);
+  R.fala(()=>{chave.visible=X.cleared.has(3)&&!X.key;brilho.k=chave.visible?.5:0;chave.rotation.y=S.clock*1.6;chave.position.y=1.2+.12*Math.sin(S.clock*2.4);});
+  M.fecha();
+}
+// Lâmina de gelo pintada no piso: fundo escuro, placas, rachaduras claras e beira de neve. dentro(x,z) diz onde escorrega.
+const GEL_LAMINA={4:[1.2,.3,9.7,6,.09,1],5:[0,-.6,11.2,6.3,.06,4]};
+const gelRaio=(L,a)=>1+L[4]*(Math.sin(3*a+L[5])+.6*Math.sin(5*a+L[5]*2)+.4*Math.sin(8*a));
+const gelNoGelo=(i,x,z)=>{const L=GEL_LAMINA[i];if(!L)return false;const u=(x-L[0])/L[2],v=(z-L[1])/L[3];return Math.hypot(u,v)<gelRaio(L,Math.atan2(v,u))-.03;};
+function gelLamina(R,i,nos){
+  const L=GEL_LAMINA[i],{rnd}=R,volta=k=>Array.from({length:72},(_,j)=>{const a=TAU*j/72,r=gelRaio(L,a)*k;return [L[0]+L[2]*r*Math.cos(a),L[1]+L[3]*r*Math.sin(a)];}),traca=(c,v)=>{c.beginPath();v.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));};
+  const rachas=[];
+  for(const [a,b] of nos){const v=[a],n=Math.max(3,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.7));for(let k=1;k<n;k++)v.push([a[0]+(b[0]-a[0])*k/n+rnd(-.24,.24),a[1]+(b[1]-a[1])*k/n+rnd(-.2,.2)]);v.push(b);rachas.push([v,1]);
+    for(let k=1;k<n;k++)if(rnd()<.42){let [x,z]=v[k],g=rnd(0,TAU);const r=[[x,z]];for(let q=0;q<4;q++){g+=rnd(-.5,.5);x+=Math.cos(g)*rnd(.3,.6);z+=Math.sin(g)*rnd(.25,.5);r.push([x,z]);}rachas.push([r,.4]);}}
+  R.pinta(c=>{
+    c.lineJoin='round';c.lineCap='round';
+    for(const [k,cor] of [[1.13,'rgba(228,234,255,.35)'],[1.07,'rgba(222,238,255,.7)'],[1.025,'#a9dcf2']]){traca(c,volta(k));c.closePath();c.fillStyle=cor;c.fill();}
+    c.save();traca(c,volta(1));c.closePath();c.clip();
+    const q=c.createRadialGradient(L[0],L[1],1,L[0],L[1],L[2]*1.05);q.addColorStop(0,'#3f7c9f');q.addColorStop(.6,'#4a8fae');q.addColorStop(.88,'#6fb4c8');q.addColorStop(1,'#a4dbe6');c.fillStyle=q;c.fillRect(-16,-10,32,20);
+    for(let k=0;k<110;k++){c.fillStyle=k%3?'rgba(150,222,246,.09)':'rgba(16,48,112,.14)';c.beginPath();c.ellipse(L[0]+rnd(-L[2],L[2]),L[1]+rnd(-L[3],L[3]),rnd(.5,2.6),rnd(.2,.8),rnd(-.3,.3),0,TAU);c.fill();}
+    // Reflexos compridos, sempre na mesma direção, dão o brilho de espelho.
+    for(let k=0;k<16;k++){const x=L[0]+rnd(-L[2],L[2]),z=L[1]+rnd(-L[3],L[3]),w=rnd(.1,.4),l=rnd(1,2.6);c.fillStyle='rgba(214,246,255,.1)';c.beginPath();c.moveTo(x,z);c.lineTo(x+w,z);c.lineTo(x+w-l*.5,z+l);c.lineTo(x-l*.5,z+l);c.fill();}
+    for(const [v,k] of rachas)for(const [w,cor] of [[.34,'rgba(90,226,255,'+.16*k+')'],[.13,'rgba(150,240,255,'+.42*k+')'],[.045,'rgba(236,254,255,'+.95*k+')']]){c.lineWidth=w;c.strokeStyle=cor;traca(c,v);c.stroke();}
+    c.restore();
+    for(let k=0;k<130;k++){const a=rnd(0,TAU),r=gelRaio(L,a)*rnd(.95,1.05);c.fillStyle=k%2?'rgba(240,246,255,.5)':'rgba(206,226,255,.35)';c.beginPath();c.ellipse(L[0]+L[2]*r*Math.cos(a),L[1]+L[3]*r*Math.sin(a),rnd(.15,.7),rnd(.06,.22),rnd(-.4,.4),0,TAU);c.fill();}
+  });
+}
+const GEL_BAU={x:9.9,z:-1.5},GEL_CHAVE={x:-3.6,z:1.4};
+function gelLago(R){
+  const {M}=gelBase(R,4,{gelo:.2});
+  gelLamina(R,4,[[[-7.6,-1],[-2.6,-.6]],[[-2.6,-.6],[.9,2]],[[.9,2],[-.3,6.4]],[[.9,2],[5.4,.6]],[[5.4,.6],[10.4,1.8]],[[-2.6,-.6],[-1.2,-5.6]],[[5.4,.6],[7.4,-4]],[[-2.6,-.6],[-5.4,3.8]],[[.9,2],[3.8,5.8]]]);
+  M.por('ilha',4.3,-.05,-2.4,.1,1);for(const [x,z,r] of [[4.3,-2.5,1.7],[5.6,-2.1,1],[3,-2.1,1],[4.4,-1.6,.9]])R.obs(x,z,r);R.sombra(4.3,-2,2.9,1.7,.42);
+  M.por('arbusto',3.4,.6,-1.6,1,.8);M.por('arbusto',5.4,.5,-1.7,2,.7);
+  for(const [x,z,ry,k] of [[-4.6,-4.1,.1,1.25],[-6.6,-2.6,.4,.8],[-4.4,2,.2,.75]])M.por('placa_neve',x,-.06,z,ry,k);
+  M.por('barco',5.9,-.12,3.4,.42,1.35);for(const u of [-1.7,-.6,.6,1.7])R.obs(5.9+u*.91,3.4-u*.41,.85);R.sombra(5.9,3.5,2.7,1.3,.45);
+  M.por('estaca',9.7,0,2.6,0,1.1);R.obs(9.7,2.6,.35);M.por('rolo_corda',8.9,.02,4,0,1.1);
+  gelCordas(R,[[8.35,.95,2.4],[9.7,.95,2.6]]);
+  for(const [nome,x,z,ry,k] of [['cristal_grande',-8,-6.6,.3,.72],['cristal_grande',7.4,-7.2,-.3,.8],['cristal_grande',12.9,-1.6,-.6,.85],['cristalB',-9.8,-4.9,.6,1.1],['cristalB',10.3,-5.4,1,1.2]]){M.por(nome,x,-.1,z,ry,k);gelObs(R,x,z,nome==='cristalB'?.7:1.25,1.4);}
+  for(const [x,z,ry,k] of [[-8.6,4.3,.2,1],[-6.9,5.9,-.1,.85]]){M.por('pinheiro_vento',x,0,z,ry,k);gelObs(R,x,z,.55,1.8);}
+  for(const [x,z,k] of [[-9.4,2.6,1.1],[9.3,5.4,1.1],[-2.4,-6.7,1]])M.por('arbusto',x,0,z,x,k);
+  M.por('cristalA',1.6,-1.5,8.7,.3,.9);
+  const bau=pedraJoint(R.g,GEL_BAU.x,0,GEL_BAU.z);bau.rotation.y=-.7;part(bau,G('sal-bau',()=>{const E=pedraEscultor();PM.bau(E,true);return E.finish();}),pedraBase.peca).scale.setScalar(1.05);
+  R.obs(GEL_BAU.x,GEL_BAU.z,.9);R.sombra(GEL_BAU.x,GEL_BAU.z,1.4,1);
+  const b=R.halo(GEL_BAU.x,.95,GEL_BAU.z+.3,2.6,0xffa030,.25);R.fala(()=>{b.k=X.bauEsg?0:X.cleared.has(4)?.5:.2;});
+  R.luz(1,2.4,.5,12,0x62d4ff);M.fecha();
+}
+// Corda frouxa entre pontos [x, y, z], com um material só.
+function gelCordas(R,...linhas){
+  const mat=pedraFixo('gel-corda',()=>new THREE.MeshLambertMaterial({color:0xa98858}));
+  for(const v of linhas)for(let i=1;i<v.length;i++){
+    const a=new THREE.Vector3(...v[i-1]),b=new THREE.Vector3(...v[i]),m=a.clone().lerp(b,.5);m.y-=.28*a.distanceTo(b)/1.8;
+    const t=part(R.g,new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,m,b),8,.045,5),mat);t.userData.unica=true;t.castShadow=false;
+  }
+}
+// Placas de ardósia: chão firme nos quatro cantos da arena. Na segunda fase do Skarn elas não quebram.
+const GEL_ARDOSIA=[[-10.6,-4.2,2.9,1.7],[10.6,-4.2,2.9,1.7],[-12,1.9,2.5,1.9],[12,1.9,2.5,1.9]];
+function gelCoroa(R){
+  const {M}=gelBase(R,5,{gelo:.55,mata:.03,pula:q=>q.z<-5&&Math.abs(q.x+1.4)<3.4}),{rnd}=R;
+  gelLamina(R,5,[[[-10,-1.6],[-5.6,.4]],[[-5.6,.4],[-6.6,-5]],[[-5.6,.4],[-2.4,3.2]],[[-2.4,3.2],[-5.2,5]],[[-2.4,3.2],[2.6,2.6]],[[2.6,2.6],[6.2,3.4]],[[6.2,3.4],[10,2.4]],[[2.6,2.6],[3,5.6]],[[2.4,-3],[7,-1.6]],[[7,-1.6],[10.4,-.6]],[[2.4,-3],[-2.4,-4]],[[2.4,-3],[4.6,-6]],[[7,-1.6],[6.2,3.4]],[[-5.6,.4],[-2.4,-4]]]);
+  R.pinta(c=>{
+    for(const [x,z,rx,rz] of GEL_ARDOSIA){
+      const v=Array.from({length:11},(_,i)=>{const a=TAU*i/11,k=rnd(.86,1.08);return [x+rx*k*Math.cos(a),z+rz*k*Math.sin(a)];}),f=(d,cor)=>{c.beginPath();v.forEach(([a,b],i)=>i?c.lineTo(a,b+d):c.moveTo(a,b+d));c.closePath();c.fillStyle=cor;c.fill();};
+      f(.5,'rgba(18,30,76,.45)');f(.3,'#39405f');f(0,'#6b7090');c.save();c.clip();
+      c.lineWidth=.07;for(let k=0;k<4;k++){const a=TAU*k/4+rnd(-.4,.4),l=rx*1.2;c.strokeStyle='rgba(38,42,72,.65)';c.beginPath();c.moveTo(x+rnd(-.5,.5),z+rnd(-.4,.4));c.lineTo(x+Math.cos(a)*l*.5+rnd(-.3,.3),z+Math.sin(a)*l*.4);c.lineTo(x+Math.cos(a+.3)*l,z+Math.sin(a+.3)*l);c.stroke();}
+      for(let k=0;k<26;k++){c.fillStyle=k%2?'rgba(150,158,192,.16)':'rgba(40,44,78,.16)';c.beginPath();c.ellipse(x+rnd(-rx,rx),z+rnd(-rz,rz),rnd(.2,.9),rnd(.1,.4),0,0,TAU);c.fill();}
+      c.restore();for(let k=0;k<9;k++){const [a,b]=v[Math.floor(rnd(0,11))];if(Math.hypot(a/15,b/8)<Math.hypot(x/15,z/8))continue;c.fillStyle='rgba(222,230,255,.75)';c.beginPath();c.ellipse(a,b,rnd(.4,1),rnd(.15,.35),rnd(-.4,.4),0,TAU);c.fill();}
+    }
+  });
+  // O antigo guardião, com a última chama nas mãos.
+  M.por('guardiao',-1.4,-.05,-8,0,1.05);for(const x of [-3.9,-2.7,-1.4,-.1,1.1])gelObs(R,x,-7.9,1.15,1.3);
+  R.chama(-1.4,2.15,-7.15,.55,0);R.halo(-1.4,2.4,-7,3,0xff9a3c,.45);R.luz(-1.4,2.2,-6,24,0xffa04a,true);
+  for(const [x,k] of [[-2.3,.4],[-1.4,.55],[-.6,.42]])R.chama(x,.1,-6.75,k,0);
+  R.pinta(c=>{const q=c.createRadialGradient(-1.4,-6.4,.2,-1.4,-6,3.6);q.addColorStop(0,'rgba(255,176,96,.55)');q.addColorStop(1,'rgba(255,150,90,0)');c.fillStyle=q;c.fillRect(-6,-10,9,9);});
+  M.por('arco',-7.6,-.1,-7.8,.2,1.15);for(const x of [-8.9,-6.3])gelObs(R,x,-7.6,.7);M.por('porta_ruina',10.2,-.1,-7.3,-.3,1.1);gelObs(R,10.2,-7.2,1.5,1.2);M.por('coluna',12.2,-.2,-6.4,-.2,.95);gelObs(R,12.2,-6.4,.7);
+  for(const [x,z,ry,k] of [[-5.3,-7.2,.05,.9],[13.4,-4.6,-.15,.9]]){M.por('bandeira',x,0,z,ry,k);R.obs(x,z,.45);}
+  for(const [x,z,ry,k] of [[-14.6,-2,.7,.9],[-13.2,-5.4,.5,.8],[14.6,-1.6,-.7,.9],[-15.2,1.2,.9,.8],[15.2,1.6,-.9,.85],[3.6,-8.4,-.1,.55]])M.por('cristal_grande',x,-.2,z,ry,k);
+  for(const s of [-1,1]){
+    gelFogueira(R,s*5.6,5.9,.62);M.por('picareta',s*12.4,0,5.2,s>0?.4:2.6,1.1);M.por('rolo_corda',s*12.9,.03,4.7,0,1);
+    // Estacas com corda dos dois lados da trilha que sobe.
+    for(const u of [-1,1]){const v=[[s*9+u*2.35,6.3],[s*9+u*2.35,8.2],[s*9+u*2.35,10.1]];for(const [x,z] of v)M.por('estaca',x,-.05,z,x,1);R.obs(v[0][0],6.3,.4);gelCordas(R,v.map(([x,z])=>[x,.86,z]));}
+  }
+  for(const u of [-1,1]){const v=[[6+u*2.4,-7.5],[6+u*2.4,-9.4],[6+u*2.4,-11.3]];for(const [x,z] of v)M.por('estaca',x,-.05,z,x,1);R.obs(v[0][0],-7.5,.4);gelCordas(R,v.map(([x,z])=>[x,.86,z]));}
+  for(const [x,z,ry,k] of [[-11.2,-7.2,.1,1],[2.9,-7.6,-.1,.85],[14.2,-6.6,-.2,1]])M.por('pinheiro_vento',x,0,z,ry,k);
+  M.por('cristalA',-3.4,-.3,7.6,.3,.9);M.por('cristalA',3.2,-.3,7.6,1.3,1);M.por('gelo_parede',0,-.4,8.8,0,1.1);
+  R.luz(0,3,1,16,0x62d4ff);M.fecha();
+}
+const GEL_ROTEIRO=[
+  [[['lobo',-3.6,-3],['lobo',4.2,-3]]],
+  [[['lobo',8.6,-2.7],['lobo',-6.5,-3.4]],[['lobo',8.6,-2.7],['espirito',7,-1.8],['lobo',-7.5,3.3]]],
+  [],
+  [[['estilhaco',2,3.6],['estilhaco',8.4,.4],['lobo',.5,-4.6]],[['yeti',7.6,2.2],['estilhaco',-1,-5]]],
+  [[['espirito',7.6,-4.6],['lobo',-6.2,-3.4],['lobo',-5.6,3.4]],[['espirito',-4,-4.6],['estilhaco',7.8,.4],['estilhaco',1.4,-5],['lobo',9,1.2]]],
+  [[['lobo',-8,-3],['lobo',8,-3],['espirito',3,-5]],[['yeti',-7,-2.6],['espirito',8,-2.8],['estilhaco',3,-5]]]
+];
+// No Difícil cada onda ganha um inimigo leve, neste ponto.
+const GEL_REFORCO=[[7.4,2.6],[4.5,-4.6],[0,3],[-1.6,-3.6],[-4.6,.4],[0,-3.6]];
+const GEL_PREMIO=[15,25,0,30,30,100];
+PEDRA_REGIOES.geleira=[
+  GEL_NOMES,GEL_ROTEIRO,[gelAcampamento,gelEncosta,gelRefugio,gelCemiterio,gelLago,gelCoroa],
+  GEL_NOMES.map(()=>[0xc6d4ff,0x34487e,1.15,0xf0f0ff,1.9,0x040c1e]),
+  GEL_NOMES.map(()=>({vento:.34,agua:0,tocha:.08,fundo:.3,ev:[]})),
+  GEL_NOMES.map(()=>'ponte')
+];
+// O gelo usa o mesmo escorregão da campanha antiga, com freio extra ao soltar o comando.
+function gelEscorrega(p,noGelo,dt){
+  if(!noGelo){p.gelV=0;return;}
+  p.iceT=.1;const v=p.iv.length();if(v<(p.gelV||0)-1e-4)p.iv.multiplyScalar(Math.exp(-2*dt));p.gelV=p.iv.length();
+}
+function gelTick(dt){
+  const i=X.room,fim=i===ESG_FIM;
+  for(const p of players){pedraSegura(p);p.speedMul=1;gelEscorrega(p,gelNoGelo(i,p.pos.x,p.pos.z),dt);}for(const e of enemies)if(!e.dead&&!e.sob)pedraSegura(e);
+  if(i===3&&X.cleared.has(3)&&!X.key&&players.some(p=>!p.dead&&d2(p.pos,GEL_CHAVE)<2.2)){X.key=true;pedraSom('chaves');pedraAviso('Chave da Coroa','A passagem para a Coroa de Gelo abriu');}
+  if(X.cleared.has(i)||enemies.length||(X.wait-=dt)>0)return;
+  const leva=GEL_ROTEIRO[i][X.wave++];
+  if(leva){
+    if(X.wave>1)for(const p of players)if(!p.dead&&p.hp<p.maxHp){const cura=Math.min(pedraNivel().cura,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');}
+    if(leva.some(([t])=>t==='lobo'))pedraSom('lobo-uiva',{x:0,z:-9});
+    const lista=leva.slice();if(pedraNivel().extra)lista.push([X.wave%2?'estilhaco':'lobo',...GEL_REFORCO[i]]);
+    lista.forEach(([tipo,x,z],j)=>{const e=spawnEnemy(tipo,x,z);e.atk+=.3*j;emit(x,.3,z,0xe8f3ff,16,{speed:2.4,up:3,life:.6,size:.34,grav:-8});});
+    pedraCompanhia(['lobo','estilhaco']);X.wait=1.2;return;
+  }
+  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=GEL_PREMIO[i];
+  for(const p of players)if(p.dead)revive(p,.35);
+  if(GEL_ROTEIRO[i].length){pedraCura(pedraNivel().cura);banner(GEL_NOMES[i]+(fim?' vencida':' livre'),'+'+GEL_PREMIO[i]+' ouro');pedraSom(fim?'vitoria':'grade',{x:0,z:0,vol:.6});}
+}
+const gelAcoes=()=>{
+  const lista=[],i=X.room;if(!X.cleared.has(i))return lista;
+  if(i===1&&!X.fresta&&pedraPertoDe({x:-12,z:-1.5},3))lista.push({key:'H',label:'Abrir a fenda na neve',run(){X.fresta=true;pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));shake(.3);pedraAviso('Passagem secreta','Um atalho até o Cemitério dos Mamutes');}});
+  if(i===4&&!X.bauEsg&&pedraPertoDe(GEL_BAU,2.6))lista.push({key:'T',label:'Abrir o baú',run(){
+    X.bauEsg=true;pedraOuro(60,GEL_BAU.x-.6,GEL_BAU.z+1);for(const p of players)if(!p.dead)p.hp=p.maxHp;pedraSom('moeda');pedraAviso('Provisões do barco','60 de ouro e vida cheia');
+  }});
+  return lista;
+};
+const gelMapa=()=>'<b>Geleira</b> '+S.rooms+' de 6'+salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Coroa':'')+'</span>';
+if(salasNovas&&new URLSearchParams(location.search).has('geleira'))pedraRegiao('geleira');
 // Esqueleto de quatro patas para modelos do Blender. As juntas vêm do próprio arquivo, então mudar a proporção não muda o código.
 // Juntas esperadas: corpo, peito, pescoco, cabeca, queixo, orelhaA/B, cauda c1.. e, por lado (A direita, B esquerda):
 //   frente fX ombro, gX cotovelo, pX pata · trás tX quadril, jX joelho, kX calcanhar
@@ -28996,6 +29362,456 @@ if(cisNova){
   for(const [id,hp,speed,r,dmg,h,extra] of [['rato',26,5.1,.42,8,1.2],['afogado',62,2.7,.5,13,2.3],['escafandro',118,2.1,.62,15,2.9],['vexa',1020,3.9,1.45,18,3.3,{nome:'Vexa, a Mãe dos Ratos'}]])
     ETYPES[id]={ai:'esgoto',hp,speed,r,dmg,h,color:0x7dffd0,build:()=>pedraActor(id),...extra};
 }
+// Lobo do Gelo, pela imagem lobo-do-gelo-v1. Corpo de criaturas/lobo.glb, andar de esgotos-quadrupede.js.
+// A matilha cerca o alvo e só um ataca por vez. Com quatro lobos ou mais, dois podem atacar juntos.
+const gelGlbLobo=salasNovas?await loadPreviewModel(''):null;
+const GEL_BOTE={aviso:.68,alcance:4.7,largura:1.05,salto:3.9,dura:.3,alto:.42};
+const gelMatilha=()=>enemies.filter(o=>o.type==='lobo'&&!o.dead);
+PEDRA_ATORES.lobo=()=>{
+  const b=esgBonecoGlb('lobo',gelGlbLobo,.74),{root,salto}=b;root.scale.setScalar(.98);
+  const m=esgAndar(b,{passo:1.25,ergue:.2,pesado:.45}),alvo=esgPose();
+  const base=esgPose({y:.07,cab:.02,queixo:-.07}),corre=esgPose({y:.01,queixo:-.05,inclina:.03,cab:.16,cauda:.5}),
+    arma=esgPose({y:-.24,z:-.3,inclina:.1,peito:.06,cab:-.22,queixo:.32,fA:-.25,fB:-.25,tA:.35,tB:.35,cauda:.55}),
+    solta=esgPose({y:.02,z:.3,inclina:-.04,cab:-.12,queixo:.6,fA:-1.45,fB:-1.35,tA:1.15,tB:1.25,cauda:.85}),
+    pousa=esgPose({y:-.2,z:.12,inclina:.14,cab:.12,queixo:.05,fA:-.45,fB:-.45,tA:.2,tB:.2,cauda:.6}),
+    tonto=esgPose({y:-.12,rola:.12,cab:.4,queixo:.25});
+  root.userData.orderPose=(e,dt)=>{
+    const a=e.acao;let taxa=11;
+    if(e.st.stun>0){Object.assign(alvo,tonto);alvo.cabY=.25*Math.sin(S.clock*4+e.wob);}
+    else if(a){
+      if(!a.bateu){taxa=16;Object.assign(alvo,arma);alvo.cauda+=.08*Math.sin(S.clock*9);}
+      else{taxa=30;esgLinha(alvo,[[0,solta],[GEL_BOTE.dura*.75,solta],[GEL_BOTE.dura+.08,pousa,BONECO_CURVA.cai],[.85,base]],a.pos);}
+    }else for(const c of ESG_QUATRO)alvo[c]=base[c]+(corre[c]-base[c])*m.ritmo;
+    const k=bonecoSuave(e.recoil||0,0,.24);e.recoil=Math.max(0,(e.recoil||0)-dt);
+    if(k>.01){alvo.z-=.14*k;alvo.cab-=.4*k;alvo.queixo+=.4*k;}
+    m.aplica(e,dt,alvo,taxa);salto.position.y=.88+(e.alto||0);
+    // A crina acende enquanto ele arma o bote.
+    b.mat.userData.luz.value=a&&!a.bateu?1.45:.95;
+  };
+  m.aplica(null,1,base,99);
+  root.userData.quedaDur=.9;let bateu=false;
+  root.userData.queda=(e,t,q)=>{
+    const L=q.lado;
+    m.aplica(null,1/60,esgPose({y:-.74,rola:-1.45*L,cab:.12,cabY:.2*L,queixo:.3,fA:-.95,fB:-1.2,tA:1.1,tB:.85,cauda:.05,caudaY:.2*L}),3+t*20,0);
+    salto.position.y=.88+.28*Math.sin(Math.PI*clamp(t/.42,0,1));b.mat.userData.luz.value=1-bonecoSuave(t,.1,.7);
+    if(!bateu&&t>.4){bateu=true;pedraSom('queda-corpo',{x:root.position.x,z:root.position.z,vol:.6,tom:1.25});gelNeveSolta(root.position.x,root.position.z,10);}
+  };
+  return root;
+};
+const gelNeveSolta=(x,z,n=12)=>emit(x,.15,z,0xe8f3ff,n,{speed:2.3,up:2.2,life:.55,size:.32,grav:-7,spread:.6});
+function gelLobo(e,dt,c){
+  if(e.acao){e.face=e.acao.face;return;}
+  e.face=Math.atan2(c.ux,c.uz);e.atk-=dt*c.slow;
+  const vel=e.T.speed*c.slow,bando=gelMatilha(),n=bando.length,i=bando.indexOf(e),ve=techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist);
+  if(c.dist>7||!ve){moveE(e,c.ux,c.uz,vel,dt);return;}
+  if(e.atk<=0&&c.dist>1.4&&c.dist<GEL_BOTE.alcance-.5&&pedraVezDeBater(e)&&bando.filter(o=>o.acao&&!o.acao.bateu).length<(n>3?1:0)+pedraNivel().juntos){
+    // Pousa logo à frente de onde o alvo estava, para não parar dentro dele.
+    const face=e.face,f=giganteFaixa(face,0,GEL_BOTE.alcance,GEL_BOTE.largura),[x,z]=giganteFrente(e,face,GEL_BOTE.alcance/2);let salta;
+    esgSom(e,'lobo-rosna');
+    esgAcao(e,'gel-bote',[{aviso:GEL_BOTE.aviso*pedraVaria(.95,1.25),x,z,areas:[f],bate(a){salta=esgSalta(e,a.face,clamp(Math.sqrt(d2(P.pos,e.pos))-.75,1.3,GEL_BOTE.salto),GEL_BOTE.dura,GEL_BOTE.alto);gelNeveSolta(e.pos.x,e.pos.z);esgSom(e,'lobo-morde');},durante:d=>salta(d)}],{recupera:.62,folga:rand(1.3,2.3)*pedraNivel().pausa,segue:{meio:GEL_BOTE.alcance/2,passo:.7}});
+    return;
+  }
+  // Cerco: cada lobo tem um lugar em volta do alvo, e a roda gira devagar.
+  const giro=(e.giro??=rand(-.35,.35))+S.clock*.35+i*TAU/n,ax=e.pos.x+c.ux*c.dist+Math.sin(giro)*3.5,az=e.pos.z+c.uz*c.dist+Math.cos(giro)*3.5,dx=ax-e.pos.x,dz=az-e.pos.z,l=Math.hypot(dx,dz);
+  if(l<.35)return;
+  // Longe do lugar ele corre para lá; perto, anda encarando o alvo.
+  if(l>2.2)e.face=Math.atan2(dx,dz);
+  moveE(e,dx/l,dz/l,vel*(l>2.2?.95:.5),dt);
+}
+Object.assign(pedraReceitas,{
+  'lobo-rosna':[.7,.7,{v:3,pri:3,min:.12,eco:.3},k=>{k.rui(.6,.7,{de:620,ate:1500,q:1.6,at:.12});k.ton(230,.5,.22,{ate:300,tipo:'triangle',at:.1,vib:.08,vibHz:31});k.rui(.4,.3,{de:2400,ate:3400,q:1.2,em:.1,at:.12});}],
+  'lobo-morde':[.24,.7,{v:3,pri:2,min:.06},k=>{k.rui(.06,.85,{de:2500,q:1.2});k.modos(1050,'osso',.05,.45,{em:.03});k.rui(.18,.4,{de:900,ate:2200,q:.8,em:.02,at:.04});}],
+  'lobo-uiva':[2.1,.6,{v:1,pri:4,min:4,eco:.75},k=>{k.ton(370,.5,.3,{ate:585,tipo:'triangle',at:.14});k.ton(585,1.4,.34,{ate:490,tipo:'triangle',em:.42,at:.12,vib:.012,vibHz:5});k.rui(1.6,.16,{de:700,ate:1100,q:2.4,em:.15,at:.3});}]
+});
+if(salasNovas){
+  AI.gelo=gelLobo;
+  ETYPES.lobo={ai:'gelo',hp:36,speed:4.9,r:.48,dmg:9,h:1.5,color:0x9fdcff,build:()=>pedraActor('lobo')};
+}
+// Espírito da Nevasca, pela imagem espirito-da-nevasca-v1. Corpo de criaturas/espirito.glb.
+// Fica longe e lança bola de neve com a mão direita. De perto, sopra para abrir espaço e recua.
+const gelGlbEspirito=salasNovas?await loadPreviewModel(''):null;
+const GEL_BOLA={aviso:.95,velocidade:8.6,raio:1.45,lento:1.5},GEL_SOPRO={aviso:.8,perto:2.7,alcance:4.2,largura:2.6,forca:.7,lento:1.1};
+// Cada braço é dito pela direção de cada trecho, no espaço do tronco. x negativo é o lado direito dela.
+const GEL_BRACOS=['uA','fA','mA','uB','fB','mB'];
+function gelPoseFlutua({y=0,z=0,inclina=0,rola=0,torso=0,gira=0,cab=0,cabY=0,...b}={}){
+  const p={y,z,inclina,rola,torso,gira,cab,cabY};
+  for(const [k,v] of Object.entries({uA:[-.7,-.7,.1],fA:[-.6,-.55,.5],mA:[-.65,-.6,.35],uB:[.7,-.7,.1],fB:[.6,-.55,.5],mB:[.65,-.6,.35],...b})){
+    const l=Math.hypot(...v);p[k+'x']=v[0]/l;p[k+'y']=v[1]/l;p[k+'z']=v[2]/l;
+  }
+  return p;
+}
+const GEL_CANAIS=Object.keys(gelPoseFlutua());
+const gelMistura=(s,a,b,k)=>{for(const c of GEL_CANAIS)s[c]=a[c]+(b[c]-a[c])*k;return s;};
+function gelLinha2(s,chaves,t){
+  let i=1;while(i<chaves.length-1&&t>chaves[i][0])i++;
+  const a=chaves[i-1],b=chaves[i];return gelMistura(s,a[1],b[1],(b[2]||BONECO_CURVA.suave)(clamp((t-a[0])/(b[0]-a[0]),0,1)));
+}
+PEDRA_ATORES.espirito=()=>{
+  const b=esgBonecoGlb('espirito',gelGlbEspirito,.68),{root,salto,o,ossos}=b;root.scale.setScalar(1.04);
+  const base=gelPoseFlutua(),P=gelPoseFlutua(),alvo=gelPoseFlutua(),
+    anda=gelPoseFlutua({inclina:.2,cab:-.16,uA:[-.65,-.75,-.2],fA:[-.6,-.65,.2],uB:[.65,-.75,-.2],fB:[.6,-.65,.2]}),
+    junta=gelPoseFlutua({y:.1,z:-.16,inclina:-.1,torso:-.1,gira:-.6,cab:.1,cabY:.5,uA:[-.85,.1,-.5],fA:[-.45,.85,-.1],mA:[-.2,.95,.2],uB:[.5,-.3,.75],fB:[.3,-.1,.9],mB:[.3,-.1,.9]}),
+    lanca=gelPoseFlutua({y:-.04,z:.22,inclina:.26,torso:.16,gira:.55,cab:-.28,cabY:-.4,uA:[-.35,.05,1],fA:[-.1,.02,1],mA:[-.05,-.15,1],uB:[.8,-.5,-.5],fB:[.7,-.5,-.3]}),
+    enche=gelPoseFlutua({y:.2,z:-.2,inclina:-.26,torso:-.2,cab:-.3,uA:[-1,.35,-.35],fA:[-.7,.7,-.1],mA:[-.6,.8,0],uB:[1,.35,-.35],fB:[.7,.7,-.1],mB:[.6,.8,0]}),
+    sopra=gelPoseFlutua({y:-.02,z:.2,inclina:.42,torso:.2,cab:-.42,uA:[-.55,-.05,1],fA:[-.35,0,1],mA:[-.5,.1,1],uB:[.55,-.05,1],fB:[.35,0,1],mB:[.5,.1,1]}),
+    tonta=gelPoseFlutua({y:-.12,inclina:.22,rola:.16,torso:.2,cab:.45,uA:[-.3,-1,.1],fA:[-.15,-1,.2],mA:[0,-1,.1],uB:[.3,-1,.1],fB:[.15,-1,.2],mB:[0,-1,.1]});
+  const dir=(n,m)=>new THREE.Vector3(ossos[m][1]-ossos[n][1],ossos[m][2]-ossos[n][2],ossos[m][3]-ossos[n][3]).normalize(),
+    uA=dir('bracoA','anteA'),fA=dir('anteA','maoA'),uB=dir('bracoB','anteB'),fB=dir('anteB','maoB'),
+    v=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),mola={x:{x:0,v:0},z:{x:0,v:0},lx:{x:0,v:0},lz:{x:0,v:0}};
+  let tempo=rand(0,9),ritmo=0,antes=null,vx=0,vz=0,vivo=1;
+  const braco=(l,u,f)=>{
+    q1.setFromUnitVectors(u,v.set(P['u'+l+'x'],P['u'+l+'y'],P['u'+l+'z']).normalize());o['braco'+l].quaternion.copy(q1);
+    q2.setFromUnitVectors(f,v.set(P['f'+l+'x'],P['f'+l+'y'],P['f'+l+'z']).normalize());o['ante'+l].quaternion.copy(q1).invert().multiply(q2);
+    q3.setFromUnitVectors(f,v.set(P['m'+l+'x'],P['m'+l+'y'],P['m'+l+'z']).normalize());o['mao'+l].quaternion.copy(q2).invert().multiply(q3);
+  };
+  const aplica=(e,dt,taxa)=>{
+    gelMistura(P,P,alvo,1-Math.exp(-taxa*dt));tempo+=dt;
+    if(e){
+      const c=Math.cos(e.face),s=Math.sin(e.face),dx=antes?(e.pos.x-antes.x)/Math.max(dt,.001):0,dz=antes?(e.pos.z-antes.z)/Math.max(dt,.001):0,k=1-Math.exp(-7*dt);
+      (antes??={}).x=e.pos.x;antes.z=e.pos.z;
+      vx+=(clamp(dx*c-dz*s,-5,5)-vx)*k;vz+=(clamp(dx*s+dz*c,-5,5)-vz)*k;ritmo=Math.min(1,Math.hypot(vx,vz)/2);
+    }
+    const resp=Math.sin(tempo*1.9);
+    salto.position.y=.88+.17*vivo+.055*resp*vivo;
+    o.corpo.position.y=ossos.corpo[2]-.88+P.y;o.corpo.position.z=ossos.corpo[3]+P.z;
+    o.corpo.rotation.set(P.inclina+.05*vz,P.gira*.45,P.rola-.07*vx,'YXZ');
+    o.torso.rotation.set(P.torso+.03*resp,P.gira*.55,0,'YXZ');o.cabeca.rotation.set(P.cab-.03*resp,P.cabY,0,'YXZ');
+    // Pano atrasa em relação ao corpo e ondula no vento.
+    bonecoMola(mola.x,.13*vz-P.inclina*.7,dt,42,5.5);bonecoMola(mola.z,-.12*vx-P.rola*.6,dt,42,5.5);
+    o.saia.rotation.set(mola.x.x+.05*Math.sin(tempo*2.7),0,mola.z.x+.05*Math.sin(tempo*2.1+1));
+    o.barra.rotation.set(mola.x.x*.9+.1*Math.sin(tempo*3.1-1),.08*Math.sin(tempo*1.7),mola.z.x*.9+.08*Math.sin(tempo*2.6));
+    o.vento.rotation.set(-P.inclina*.8+.06*vz,tempo*5.5%TAU,0,'XYZ');
+    braco('A',uA,fA);braco('B',uB,fB);
+    // O lampião pende para baixo, qualquer que seja a posição do braço, e balança.
+    q1.copy(o.corpo.quaternion).multiply(o.torso.quaternion).multiply(o.bracoB.quaternion).multiply(o.anteB.quaternion).multiply(o.maoB.quaternion).invert();
+    bonecoMola(mola.lx,.16*vz+.08*Math.sin(tempo*1.6),dt,30,2.6);bonecoMola(mola.lz,-.16*vx-P.gira*.4,dt,30,2.6);
+    o.lampiao.quaternion.copy(q1).multiply(q2.setFromEuler(new THREE.Euler(mola.lx.x,0,mola.lz.x)));
+    salto.updateMatrixWorld(true);
+  };
+  root.userData.maoA=o.maoA;
+  root.userData.orderPose=(e,dt)=>{
+    const a=e.acao;let taxa=7,luz=1;
+    if(e.st.stun>0)Object.assign(alvo,tonta);
+    else if(a){
+      const arma=a.nome==='gel-sopro'?enche:junta,solta=a.nome==='gel-sopro'?sopra:lanca;
+      if(!a.bateu){taxa=11;Object.assign(alvo,arma);alvo.y+=.03*Math.sin(tempo*22);luz=1+1.1*Math.min(1,a.t/a.etapa.aviso);}
+      else{taxa=26;gelLinha2(alvo,[[0,solta],[a.nome==='gel-sopro'?.5:.26,solta],[.95,base]],a.pos);}
+    }else gelMistura(alvo,base,anda,ritmo);
+    const k=bonecoSuave(e.recoil||0,0,.24);e.recoil=Math.max(0,(e.recoil||0)-dt);
+    if(k>.01){alvo.z-=.2*k;alvo.inclina-=.25*k;alvo.cab+=.3*k;}
+    aplica(e,dt,taxa);b.mat.userData.luz.value=luz;
+    if(Math.random()<dt*9){const t=rand(0,TAU);emit(e.pos.x+.4*Math.cos(t),rand(.1,.6),e.pos.z+.4*Math.sin(t),0xe8f3ff,1,{speed:.6,up:.3,life:.6,size:.17,grav:-1.5});}
+  };
+  aplica(null,1/60,99);
+  // Queda: o vento que a segura acaba. Ela se curva, desce e vira um monte de neve.
+  root.userData.quedaDur=1.15;let caiu=false;
+  root.userData.queda=(e,t)=>{
+    vivo=Math.max(0,1-t/.3);Object.assign(alvo,tonta);alvo.inclina=.75*bonecoSuave(t,.1,.6);alvo.y=-.35*bonecoSuave(t,.1,.6);
+    aplica(null,1/60,10);const k=bonecoSuave(t,.38,1.05);
+    salto.scale.set(1+.35*k,Math.max(.03,1-k),1+.35*k);salto.position.y=(.88+.17*vivo)*Math.max(.03,1-k);
+    b.mat.userData.luz.value=1-bonecoSuave(t,.05,.5);
+    if(t>.3&&t<1&&Math.random()<.5)gelNeveSolta(root.position.x+rand(-.3,.3),root.position.z+rand(-.3,.3),3);
+    if(!caiu&&t>.62){caiu=true;gelNeveSolta(root.position.x,root.position.z,22);pedraSom('neve-estoura',{x:root.position.x,z:root.position.z,vol:.7,tom:.8});}
+  };
+  return root;
+};
+// Quem é pego fica lento. Esquiva e escudo evitam.
+const gelEsfria=(x,z,r,dura)=>eachPlayer(pl=>{
+  if(pl.dead||pl.dash||pl.leap||pl.shielding||d2(pl.pos,{x,z})>(r+pl.r)**2)return;
+  pl.slowT=Math.max(pl.slowT,dura);pl.slowK=Math.min(pl.slowK,.6);
+});
+function gelBolaDeNeve(e){
+  const m=e.mesh.userData.maoA.getWorldPosition(new THREE.Vector3()),a=e.acao.face;
+  esgSom(e,'espirito-lanca');emit(m.x,m.y,m.z,0xe8f3ff,10,{speed:2.4,up:1,life:.35,size:.32,grav:-3});
+  enemyShot(e,Math.sin(a),Math.cos(a),GEL_BOLA.velocidade,e.T.dmg,0xeaf5ff,.34,{trail:0x8fd4ff,life:1.7,onEnd:p=>{
+    if(p.owner!=='e')return;
+    gelNeveSolta(p.x,p.z,16);ringFx(p.x,p.z,0xbfe6ff,GEL_BOLA.raio,.35);pedraSom('neve-estoura',{x:p.x,z:p.z});gelEsfria(p.x,p.z,GEL_BOLA.raio,GEL_BOLA.lento);
+  }});
+  const p=projs[projs.length-1],bola=gelMalhaBola(a);bola.position.copy(p.m.position);scene.remove(p.m);scene.add(bola);p.m=bola;
+}
+// Bola facetada com dois fios de vento enrolados atrás, como na ação da imagem.
+let gelMatBola=null,gelMatFio=null;
+function gelMalhaBola(face){
+  gelMatBola??=new THREE.MeshStandardMaterial({color:0xf2f8ff,emissive:0x6fa8dc,emissiveIntensity:.42,roughness:.8,flatShading:true});
+  gelMatFio??=new THREE.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:.62,depthWrite:false});
+  const g=G('gel-bola',()=>{
+      const q=new THREE.IcosahedronGeometry(.36,1).toNonIndexed(),A=q.attributes.position,v=new THREE.Vector3();
+      for(let i=0;i<A.count;i++){v.fromBufferAttribute(A,i);v.multiplyScalar(1+.13*Math.sin(v.x*17+v.y*11)*Math.cos(v.z*13));A.setXYZ(i,v.x,v.y,v.z);}
+      q.computeVertexNormals();return q;}),
+    fio=i=>G('gel-fio'+i,()=>{
+      const pts=Array.from({length:15},(_,k)=>{const t=k/14,w=i*Math.PI+t*7.5,r=.46*(1-t*.75);return new THREE.Vector3(r*Math.cos(w),r*Math.sin(w),.15-1.55*t);}),
+        q=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.045,4),A=q.attributes.position,c=new THREE.Vector3();
+      // O fio afina até a ponta.
+      for(let a=0;a<=30;a++){new THREE.CatmullRomCurve3(pts).getPointAt(a/30,c);for(let b=0;b<5;b++){const n=a*5+b,f=1-a/30*.9;A.setXYZ(n,c.x+(A.getX(n)-c.x)*f,c.y+(A.getY(n)-c.y)*f,c.z+(A.getZ(n)-c.z)*f);}}
+      return q;}),
+    m=new THREE.Mesh(g,gelMatBola);
+  m.rotation.set(0,face,0,'YXZ');m.castShadow=true;for(const i of [0,1])m.add(new THREE.Mesh(fio(i),gelMatFio));
+  m.onBeforeRender=()=>{m.rotation.z=S.clock*9;};
+  return m;
+}
+function gelEspirito(e,dt,c){
+  const a=e.acao;
+  if(a){
+    // Ela acompanha o alvo enquanto junta a neve e trava a direção antes de soltar.
+    // No Normal e no Difícil ela mira onde ele vai estar quando a bola chegar.
+    const n=pedraNivel(),falta=(a.etapa.aviso-a.t)/tempoNow();
+    if(a.nome==='gel-bola'&&!a.bateu&&(n.antecipa?falta>n.trava:a.t<a.etapa.aviso*.72)){
+      const q=pedraPreve(P,falta+c.dist/(GEL_BOLA.velocidade*(1+(tempoNow()-1)*.7)));a.face=Math.atan2(q.x-e.pos.x,q.z-e.pos.z);
+    }
+    e.face=a.face;return;
+  }
+  e.face=Math.atan2(c.ux,c.uz);e.atk-=dt*c.slow;e.sopro=(e.sopro||0)-dt*c.slow;
+  const ve=techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist);
+  if(c.dist<GEL_SOPRO.perto&&e.sopro<=0&&ve&&pedraVezDeBater(e)){
+    const face=e.face,[x,z]=giganteFrente(e,face,GEL_SOPRO.alcance/2);e.sopro=rand(4.5,6)*pedraNivel().pausa;esgSom(e,'espirito-junta',{tom:.8});
+    esgAcao(e,'gel-sopro',[{aviso:GEL_SOPRO.aviso,forca:GEL_SOPRO.forca,x,z,areas:[giganteFaixa(face,0,GEL_SOPRO.alcance,GEL_SOPRO.largura)],
+      antes(k){if(Math.random()<k*.7){const t=rand(0,TAU);emit(e.pos.x+1.3*Math.cos(t),1.2,e.pos.z+1.3*Math.sin(t),0xdff0ff,1,{speed:.2,up:.6,life:.35,size:.22,grav:0});}},
+      bate(a,x,z){
+        const face=a.face;esgSom(e,'espirito-sopro');gelEsfria(x,z,GEL_SOPRO.largura*.75,GEL_SOPRO.lento);
+        for(let i=0;i<26;i++){const d=rand(.6,GEL_SOPRO.alcance),l=rand(-1,1)*GEL_SOPRO.largura*.5*(.4+.6*d/GEL_SOPRO.alcance);
+          emit(e.pos.x+Math.sin(face)*d+Math.cos(face)*l,rand(.4,1.5),e.pos.z+Math.cos(face)*d-Math.sin(face)*l,i%3?0xeaf5ff:0x9fdcff,1,{speed:1.6,up:.8,life:.45,size:.34,grav:-2});}
+      },
+      // O sopro empurra a própria dona para trás.
+      durante:(d,a)=>{const t=(e.recuo=(e.recuo||0)+d);if(t<.45)moveE(e,-Math.sin(a.face),-Math.cos(a.face),4.2*(1-t/.45),d,true);else{e.recuo=0;return true;}}}],
+      {recupera:.75,folga:rand(.9,1.5)*pedraNivel().pausa,face,segue:{meio:GEL_SOPRO.alcance/2}});
+    return;
+  }
+  if(e.atk<=0&&c.dist<10.5&&c.dist>2.2&&ve&&pedraVezDeBater(e)&&enemies.filter(o=>o.type==='espirito'&&o!==e&&o.acao&&!o.acao.bateu).length<2){
+    // Às vezes são duas bolas seguidas, a segunda com nova mira.
+    const uma=()=>({aviso:GEL_BOLA.aviso*pedraVaria(.95,1.3),antes(k){
+        if(Math.random()<.35+.5*k){const m=e.mesh.userData.maoA.getWorldPosition(new THREE.Vector3()),t=rand(0,TAU),r=.5*(1-k*.6);emit(m.x+r*Math.cos(t),m.y+.15+r*.5*Math.sin(t),m.z+r*Math.sin(t),k>.72?0xffffff:0xbfe6ff,1,{speed:.3,up:.3,life:.28,size:.2+.3*k,grav:0});}
+      },bate(){gelBolaDeNeve(e);},durante:d=>true,pausa:.35}),
+      n=Math.random()<(pedraNivel().antecipa?pedraNivel().cadeia:.3)?[uma(),{...uma(),aviso:.62}]:[uma()];
+    esgSom(e,'espirito-junta');esgAcao(e,'gel-bola',n,{recupera:.6,folga:rand(1.7,2.7)*pedraNivel().pausa});return;
+  }
+  e.t=(e.t||0)+dt;if(e.t>2.6){e.t=0;e.strafe=-(e.strafe||1);}
+  const s=e.strafe||(e.strafe=Math.random()<.5?1:-1);let mx=-c.uz*s*.55,mz=c.ux*s*.55;
+  if(c.dist>8.5||!ve){mx=c.ux;mz=c.uz;}else if(c.dist<5.2){mx=-c.ux+mx*.8;mz=-c.uz+mz*.8;}
+  moveE(e,mx,mz,e.T.speed*c.slow,dt);
+}
+Object.assign(pedraReceitas,{
+  'espirito-junta':[1.1,.5,{v:2,pri:2,min:.2,eco:.5},k=>{k.rui(1,.4,{de:380,ate:1500,q:2.6,em:0,at:.5});k.ton(520,.95,.1,{ate:780,tipo:'sine',at:.4,vib:.02,vibHz:5});}],
+  'espirito-lanca':[.35,.55,{v:3,pri:2,min:.06},k=>{k.rui(.3,.6,{de:1700,ate:600,q:1,at:.02});k.ton(700,.2,.1,{ate:420,tipo:'sine',at:.02});}],
+  'neve-estoura':[.4,.6,{v:3,pri:2,min:.05},k=>{k.rui(.22,.8,{de:1100,ate:380,q:.7});k.rui(.3,.3,{de:3600,ate:2200,q:1.1,em:.03,at:.02});}],
+  'espirito-sopro':[.9,.7,{v:2,pri:3,min:.2,eco:.4},k=>{k.rui(.8,.8,{de:1900,ate:420,q:.9,at:.05});k.ton(610,.6,.12,{ate:380,tipo:'sine',at:.05,vib:.03,vibHz:6});}]
+});
+if(salasNovas){
+  AI.nevasca=gelEspirito;
+  ETYPES.espirito={ai:'nevasca',hp:42,speed:2.7,r:.46,dmg:10,h:2.25,color:0x9fdcff,build:()=>pedraActor('espirito')};
+}
+// Estilhaço, pela imagem estilhaco-v1. Corpo de criaturas/estilhaco.glb, com uma junta por placa.
+// Corre até o alvo, crava os pés, abre as placas e explode. Quebrado antes disso, não explode.
+const gelGlbEstilhaco=salasNovas?await loadPreviewModel(''):null;
+const GEL_ESTOURO={aviso:1.05,perto:1.75,raio:2.35};
+PEDRA_ATORES.estilhaco=()=>{
+  const b=esgBonecoGlb('estilhaco',gelGlbEstilhaco,.38),{root,salto,o,ossos}=b;root.scale.setScalar(.92);
+  const placas=Object.keys(o).filter(n=>/^p\d+$/.test(n)).map((n,i)=>{
+      const d=new THREE.Vector3(ossos[n][1]-ossos.nucleo[1],ossos[n][2]-ossos.nucleo[2],ossos[n][3]-ossos.nucleo[3]).normalize();
+      return {j:o[n],casa:o[n].position.clone(),d,s:1+.35*Math.sin(i*2.3),v:new THREE.Vector3(),giro:new THREE.Vector3(Math.sin(i*1.7),Math.cos(i*2.1),Math.sin(i*3.1)).multiplyScalar(6)};
+    }),
+    P={y:0,inclina:0,abre:0,luz:1,bracos:0,agacha:0},alvo={...P};
+  let anda=0,ultimo=null,ritmo=0,tempo=rand(0,9),vira=0;
+  const aplica=(e,dt,taxa,vivo=1)=>{
+    const k=1-Math.exp(-taxa*dt);for(const c in P)P[c]+=(alvo[c]-P[c])*k;tempo+=dt;
+    const s=e?e.walk-(ultimo??e.walk):0;if(e)ultimo=e.walk;anda+=s;ritmo+=((s>1e-5?1:0)-ritmo)*(1-Math.exp(-12*dt));
+    // Passos curtos, com o corpo balançando de um pé para o outro como um boneco pesado em cima.
+    const t=anda/.62*TAU,r=ritmo*vivo,resp=Math.sin(tempo*2.6)*vivo;
+    o.corpo.position.y=ossos.corpo[2]-.88-P.agacha+.05*r*Math.abs(Math.sin(t))+.012*resp;
+    o.corpo.rotation.set(P.inclina+.12*r,0,.13*r*Math.sin(t),'YXZ');
+    vira+=((e&&!e.acao&&!r?.35*Math.sin(tempo*.9):0)-vira)*k;o.nucleo.rotation.set(-.06*r,vira,0,'YXZ');o.nucleo.position.y=ossos.nucleo[2]-ossos.corpo[2]+P.y;
+    const treme=P.abre*.02;
+    for(const p of placas){
+      const f=P.abre*p.s*.2+.008*resp;p.j.position.copy(p.casa).addScaledVector(p.d,f);
+      p.j.rotation.set(P.abre*p.giro.x*.035+treme*Math.sin(tempo*47*p.s),P.abre*p.giro.y*.035,P.abre*p.giro.z*.035+treme*Math.cos(tempo*41*p.s));
+    }
+    for(const [l,s2] of [['A',-1],['B',1]]){
+      const f=l==='A'?t:t+Math.PI,g=.75*r;
+      // Agachado, o joelho dobra e o pé fica no chão.
+      const dobra=P.agacha*3.4+.3*r*Math.max(0,Math.cos(f));
+      o['coxa'+l].rotation.set(g*Math.sin(f)-dobra,0,s2*P.agacha*.9);o['canela'+l].rotation.x=dobra*1.9;o['pe'+l].rotation.x=-g*Math.sin(f)*.6-dobra*.9;
+      o['braco'+l].rotation.set(-g*.7*Math.sin(f)-.25*P.bracos,0,s2*(P.bracos*.9+.05*resp));o['ante'+l].rotation.set(-.35*r-.4*P.bracos,0,s2*.35*P.bracos);
+      o['mao'+l].rotation.set(-.3*P.bracos,0,s2*(.3*P.bracos+.06*Math.sin(tempo*3+s2)));
+    }
+    b.mat.userData.luz.value=P.luz;salto.updateMatrixWorld(true);
+  };
+  root.userData.orderPose=(e,dt)=>{
+    const a=e.acao;let taxa=11;Object.assign(alvo,{y:0,inclina:0,abre:0,luz:1+.12*Math.sin(tempo*3),bracos:0,agacha:0});
+    if(e.st.stun>0){alvo.inclina=.3;alvo.luz=.4;alvo.agacha=.05;}
+    else if(a){
+      const k=Math.min(1,a.t/a.etapa.aviso);taxa=20;
+      // Primeiro agacha e fecha, depois as placas se afastam e o núcleo clareia.
+      alvo.agacha=.09-.05*k;alvo.bracos=bonecoSuave(k,.08,.4);alvo.abre=k<.18?-.12:bonecoSuave(k,.18,1)*1.05;alvo.luz=1+3.4*k*k+.5*k*Math.sin(tempo*(14+26*k));alvo.y=.07*k;
+    }
+    const k=bonecoSuave(e.recoil||0,0,.24);e.recoil=Math.max(0,(e.recoil||0)-dt);
+    if(k>.01){alvo.inclina-=.3*k;alvo.abre+=.28*k;}
+    aplica(e,dt,taxa);
+  };
+  aplica(null,1,99);
+  // Queda: as placas se soltam e o núcleo apaga. Na explosão elas voam longe e o núcleo some.
+  root.userData.quedaDur=1.05;let antes=-1,som=0;
+  root.userData.queda=(e,t)=>{
+    const forte=!!e.estourou,h=clamp(t-antes,0,.05),chao=.08-ossos.nucleo[2];
+    if(antes<0){
+      for(const p of placas){p.v.copy(p.d).multiplyScalar(forte?5.2*p.s:1.5);p.v.y+=forte?2.6:1.7;p.pos=p.j.position.clone();}
+      if(forte)for(const n of ['bracoA','bracoB','coxaA','coxaB'])o[n].scale.setScalar(.001);
+      o.corpo.rotation.set(0,0,0);o.corpo.position.y=ossos.corpo[2]-.88;o.nucleo.rotation.set(0,0,0);o.nucleo.position.y=ossos.nucleo[2]-ossos.corpo[2];
+    }
+    antes=t;
+    // As placas são filhas do núcleo. Quando ele encolhe, elas compensam a escala.
+    const q=forte?.02:Math.max(.02,1-bonecoSuave(t,.1,.55)),fim=Math.max(.02,1-bonecoSuave(t,.8,1.05));
+    if(!forte)for(const l of ['A','B']){o['braco'+l].rotation.x=.9*bonecoSuave(t,0,.3);o['braco'+l].scale.setScalar(fim*Math.max(.02,1-bonecoSuave(t,.3,.7)));o['coxa'+l].scale.setScalar(Math.max(.02,1-bonecoSuave(t,.25,.6)));}
+    for(const p of placas){
+      p.v.y-=13*h;p.pos.addScaledVector(p.v,h);
+      if(p.v.lengthSq()>.3){p.j.rotation.x+=p.giro.x*h;p.j.rotation.z+=p.giro.z*h;}
+      if(p.pos.y<chao){p.pos.y=chao;if(p.v.y<-1.2&&som++<3)pedraSom('gelo-quebra',{x:root.position.x,z:root.position.z,vol:.3,tom:1.5});p.v.y*=-.25;p.v.x*=.5;p.v.z*=.5;}
+      p.j.position.copy(p.pos).multiplyScalar(1/q);p.j.scale.setScalar(fim/q);
+    }
+    o.nucleo.scale.setScalar(q);b.mat.userData.luz.value=forte?1.6:1-bonecoSuave(t,0,.4);salto.updateMatrixWorld(true);
+  };
+  return root;
+};
+function gelEstilhaco(e,dt,c){
+  // No Normal e no Difícil ele continua arrastando os pés atrás do alvo até perto de estourar.
+  if(e.acao){e.face=e.acao.face;return;}
+  e.face=Math.atan2(c.ux,c.uz);e.atk-=dt*c.slow;
+  if(c.dist<GEL_ESTOURO.perto&&e.atk<=0&&techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist)){
+    esgSom(e,'estilhaco-carrega');
+    esgAcao(e,'gel-estouro',[{aviso:GEL_ESTOURO.aviso*pedraVaria(1,1.2),areas:[{inner:0,outer:GEL_ESTOURO.raio,width:TAU,angle:0}],
+      antes(k){if(Math.random()<.25+.6*k){const t=rand(0,TAU),r=1.1*(1.2-k);emit(e.pos.x+r*Math.cos(t),rand(.2,1.1),e.pos.z+r*Math.sin(t),k>.7?0xe8fbff:0x59d0ff,1,{speed:.2,up:.5,life:.25,size:.2+.2*k,grav:0});}},
+      bate(){
+        const {x,z}=e.pos;e.estourou=true;
+        lamEstouro(x,.7,z,0x7fe0ff,GEL_ESTOURO.raio*1.5,.34);ringFx(x,z,0x9fe6ff,GEL_ESTOURO.raio,.32);boom(x,z,0x8fdcff,22,.8);shake(.16);esgSom(e,'estilhaco-explode');
+        killEnemy(e);
+      }}],{recupera:.2,folga:1,segue:{passo:.8}});
+    return;
+  }
+  // Corre em zigue-zague leve, cada um no próprio tempo.
+  const w=Math.sin(S.clock*3.1+(e.wob||0)*7)*.45*clamp((c.dist-1.5)/3,0,1),mx=c.ux-c.uz*w,mz=c.uz+c.ux*w,l=Math.hypot(mx,mz)||1;
+  if(c.dist>GEL_ESTOURO.perto*.8)moveE(e,mx/l,mz/l,e.T.speed*c.slow,dt);
+}
+Object.assign(pedraReceitas,{
+  'gelo-quebra':[.35,.6,{v:3,pri:2,min:.05},k=>{k.modos(1900,'osso',.1,.4,{});k.rui(.16,.5,{de:4200,ate:2600,q:1.2});k.graos?.(.28,.3,{de:3200,q:2,n:6});}],
+  'estilhaco-carrega':[1.15,.55,{v:2,pri:3,min:.12},k=>{k.ton(420,1.05,.2,{ate:1250,tipo:'triangle',at:.25,vib:.03,vibHz:19});k.rui(.9,.2,{de:2600,ate:5200,q:2,at:.5});}],
+  'estilhaco-explode':[.8,.8,{v:3,pri:3,min:.06,eco:.35},k=>{k.ton(150,.3,.6,{ate:52,tipo:'sine'});k.rui(.3,.8,{de:2400,ate:420,q:.7});k.rui(.5,.4,{de:5200,ate:3000,q:1.3,em:.04,at:.02});k.modos(1500,'osso',.16,.35,{em:.03});}]
+});
+if(salasNovas){
+  AI.estouro=gelEstilhaco;
+  ETYPES.estilhaco={ai:'estouro',hp:20,speed:3.7,r:.42,dmg:15,h:1.15,color:0x8fdcff,build:()=>pedraActor('estilhaco')};
+}
+// Yeti Ancião, pela imagem yeti-anciao-v1. Corpo de criaturas/yeti.glb, no mesmo boneco dos humanos.
+// De longe arranca uma pedra de gelo do chão e arremessa. De perto esmaga com as duas mãos. Cercado, gira os braços.
+const gelGlbYeti=salasNovas?await loadPreviewModel(''):null;
+const GEL_PEDRA={aviso:1.35,voo:.78,raio:1.75,min:4.2,max:10.5,alto:2.4},GEL_ESMAGA={aviso:1,ini:.5,alcance:3.3,largura:2.5,forca:1.15},GEL_GIRO={aviso:.85,raio:2.95,forca:.7};
+const GEL_MED={braco:[.6,.54],perna:[.34,.33],tornozelo:.13,sola:.22,ciclo:1.7,apoio:.62,largura:.32,ergue:.14,balanca:.05,bracos:.2,joelho:.4};
+PEDRA_ATORES.yeti=()=>{
+  const b=esgBonecoGlb('yeti',gelGlbYeti,.8),{root,salto,o}=b;root.scale.setScalar(1.1);
+  const base=bonecoPose(null,{quadril:[0,.84,-.04],bacia:[.1,0,0],torso:[.2,0,0],cabeca:[-.24,0,0],maoA:[-.98,.66,.36],giraA:[-.15,.25,-.12],maoB:[.98,.66,.36],giraB:[-.15,-.25,.12],peA:[-.34,0,.1],rotA:[0,-.25,0],peB:[.34,0,-.06],rotB:[0,.25,0],extra:[-.03,-.5,.5]});
+  const anda=bonecoPose(base,{quadril:[0,.8,.02],bacia:[.2,0,0],torso:[.3,0,0],cabeca:[-.44,0,0],maoA:[-.95,.6,.5],maoB:[.95,.6,.5]});
+  const cava=bonecoPose(base,{quadril:[0,.6,-.16],bacia:[.5,0,0],torso:[.55,0,0],cabeca:[-.55,0,0],maoA:[-.62,.42,.95],giraA:[-.5,.2,0],maoB:[.62,.42,.95],giraB:[-.5,-.2,0],peA:[-.42,0,.2],peB:[.42,0,-.12],extra:[.05,-.7,.7]});
+  const ergue=bonecoPose(base,{quadril:[0,.86,-.06],bacia:[-.06,0,0],torso:[-.14,0,0],cabeca:[-.12,0,0],maoA:[-.62,2.72,.12],giraA:[3.05,.1,0],maoB:[.62,2.72,.12],giraB:[3.05,-.1,0],peA:[-.42,0,.24],peB:[.42,0,-.2],extra:[.55,-.5,.5]});
+  const recua=bonecoPose(ergue,{quadril:[0,.8,-.2],bacia:[-.2,0,0],torso:[-.26,0,0],cabeca:[.1,0,0],maoA:[-.6,2.55,-.35],maoB:[.6,2.55,-.35],giraA:[3.4,.1,0],giraB:[3.4,-.1,0]});
+  const lanca=bonecoPose(base,{quadril:[0,.74,.2],bacia:[.34,0,0],torso:[.5,0,0],cabeca:[-.55,0,0],maoA:[-.5,1.35,1.35],giraA:[-1.5,.1,0],maoB:[.5,1.35,1.35],giraB:[-1.5,-.1,0],peA:[-.4,0,.5],peB:[.4,0,-.42],rotB:[.35,.2,0],extra:[.45,-.4,.4]});
+  const arma=bonecoPose(ergue,{maoA:[-.34,2.66,-.12],maoB:[.34,2.66,-.12],torso:[-.24,0,0],giraA:[3.3,.3,0],giraB:[3.3,-.3,0],extra:[.5,-.7,.7]});
+  const esmaga=bonecoPose(base,{quadril:[0,.58,.12],bacia:[.55,0,0],torso:[.68,0,0],cabeca:[-.8,0,0],maoA:[-.36,.44,1.35],giraA:[-.35,.2,0],maoB:[.36,.44,1.35],giraB:[-.35,-.2,0],peA:[-.42,0,.42],peB:[.42,0,-.4],rotB:[.4,.2,0],extra:[.35,-.8,.8]});
+  const torce=bonecoPose(base,{quadril:[0,.7,-.05],bacia:[.12,-.4,0],torso:[.2,-.75,0],cabeca:[-.25,.8,0],maoA:[-1.1,1.15,-.75],giraA:[-.9,.6,0],maoB:[-.1,1.1,.85],giraB:[-1.2,.7,0],peA:[-.46,0,-.1],peB:[.46,0,.14],extra:[.3,-.5,.5]});
+  const abre=bonecoPose(base,{quadril:[0,.72,0],bacia:[.1,.2,0],torso:[.12,.2,0],cabeca:[-.2,-.2,0],maoA:[-1.72,1.2,.2],giraA:[-.3,0,-1.45],maoB:[1.72,1.2,.2],giraB:[-.3,0,1.45],peA:[-.46,0,.16],peB:[.46,0,-.16],extra:[.45,-.4,.4]});
+  const tonto=bonecoPose(base,{quadril:[0,.72,-.06],torso:[.5,0,.1],cabeca:[.15,.1,.25],maoA:[-.8,.6,.5],maoB:[.8,.6,.5],extra:[.35,-.4,.4]});
+  const alvo=bonecoPose(base),m=bonecoMarionete(b,GEL_MED,base),v=new THREE.Vector3(),w=new THREE.Vector3();
+  let passo=0,giro=0;
+  root.userData.maos=s=>{o.maoA.getWorldPosition(s);o.maoB.getWorldPosition(w);s.add(w).multiplyScalar(.5);s.y+=.34;return s;};
+  const pedra=(p,k,g=0)=>{o.pedra.scale.setScalar(Math.max(.001,k));if(k>.001){salto.worldToLocal(v.copy(p));o.pedra.position.copy(v);o.pedra.rotation.set(g*1.3,g*.7,0);}};
+  root.userData.orderPose=(e,dt)=>{
+    const a=e.acao;let taxa=7;giro=0;
+    if(e.st.stun>0){alvo.set(tonto);alvo[11]+=.15*Math.sin(S.clock*3+e.wob);}
+    else if(a){
+      taxa=24;const k=Math.min(1,a.t/a.etapa.aviso);
+      if(a.nome==='gel-pedra'){
+        if(a.i===0&&!a.bateu){bonecoLinha(alvo,[[0,base],[.24,cava],[.42,cava],[.74,ergue,BONECO_CURVA.solta],[.88,ergue],[1,recua]],k);if(k>.24&&k<.42)alvo[1]+=.025*Math.sin(k*140);if(k>.74)alvo[13]=alvo[19]+=.02*Math.sin(S.clock*34);}
+        else{const t=a.i?a.t+(a.bateu?a.pos+.4:0):0;bonecoLinha(alvo,[[0,recua],[.1,lanca,BONECO_CURVA.cai],[.42,lanca],[1.2,base]],a.i?t:0);}
+      }else if(a.nome==='gel-esmaga'){
+        if(!a.bateu)bonecoLinha(alvo,[[0,base],[.5,arma,BONECO_CURVA.solta],[.86,arma],[1,esmaga,BONECO_CURVA.cai]],k);
+        else bonecoLinha(alvo,[[0,esmaga],[.45,esmaga],[1.1,base]],a.pos);
+      }else{
+        if(!a.bateu)bonecoLinha(alvo,[[0,base],[.55,torce],[.84,torce],[1,abre,BONECO_CURVA.cai]],k);
+        else bonecoLinha(alvo,[[0,abre],[.36,abre],[.9,base]],a.pos);
+        // Uma volta inteira, que começa pouco antes do golpe.
+        const t=a.bateu?.13+a.pos:Math.max(0,a.t-a.etapa.aviso+.13);giro=TAU*bonecoSuave(t,0,.5);
+      }
+    }else{bonecoMistura(alvo,base,anda,m.ritmo);alvo[8]+=.03*Math.sin(S.clock*1.3+e.wob);alvo[1]+=.015*Math.sin(S.clock*1.5+e.wob);alvo[10]+=.18*Math.sin(S.clock*.6+e.wob)*(1-m.ritmo);}
+    m.chega(alvo,dt,taxa);m.passos(e,dt);m.golpe(e,dt,.45);m.olha(e);m.aplica();salto.rotation.y=giro;
+    const n=Math.floor(m.anda/(GEL_MED.ciclo/2));if(n!==passo){passo=n;if(m.ritmo>.5){esgSom(e,'yeti-passo');gelNeveSolta(e.pos.x,e.pos.z,4);}}
+    // A pedra sai do chão entre as mãos, sobe com elas e depois voa sozinha até o ponto marcado.
+    if(a?.nome==='gel-pedra'&&!(a.i&&a.bateu)){
+      if(!a.i){const k=a.t/a.etapa.aviso;root.userData.maos(v);if(k<.42)v.y=Math.max(.3,v.y-.28);pedra(w.copy(v),a.bateu?1:bonecoSuave(k,.16,.4),k*.3);}
+      else{const k=Math.min(1,a.t/a.etapa.aviso),d=a.de;pedra(w.set(d.x+(a.etapa.x-d.x)*k,d.y+(.45-d.y)*k+GEL_PEDRA.alto*4*k*(1-k)*.55,d.z+(a.etapa.z-d.z)*k),1,.3+k*5);}
+    }else pedra(null,0);
+    b.mat.userData.luz.value=1;
+  };
+  pedra(null,0);m.aplica();
+  const joelhos=bonecoPose(base,{quadril:[0,.56,-.05],bacia:[.35,.1,.06],torso:[.45,-.1,.08],cabeca:[.1,.15,.1],maoA:[-.75,.42,.7],giraA:[-.4,.2,0],maoB:[.75,.42,.7],giraB:[-.4,-.2,0],peA:[-.36,.06,-.4],rotA:[1.2,0,0],peB:[.36,.06,-.45],rotB:[1.2,0,0],extra:[.45,-.4,.4]}),
+    chao=bonecoPose(joelhos,{quadril:[0,.42,-.25],bacia:[1.32,.05,.05],torso:[.14,.08,.04],cabeca:[-.5,.45,.1],maoA:[-1.15,.16,.75],giraA:[-1.35,.3,0],maoB:[1.1,.16,.95],giraB:[-1.35,-.3,0],peA:[-.36,.08,-.85],rotA:[1.45,0,0],peB:[.36,.08,-.9],rotB:[1.45,0,0],extra:[.2,-.4,.4]});
+  root.userData.quedaDur=1.5;let inicio,sons=0;
+  root.userData.queda=(e,t)=>{
+    inicio??=Float32Array.from(m.C);pedra(null,0);salto.rotation.y=0;
+    bonecoLinha(m.C,[[0,inicio],[.5,joelhos,BONECO_CURVA.cai],[.72,joelhos],[1.14,chao,BONECO_CURVA.cai],[1.5,chao]],t);if(t>1.14)m.C[1]+=.04*Math.sin(Math.PI*clamp((t-1.14)/.24,0,1));
+    m.P.set(m.C);m.ritmo=0;m.aplica();salto.position.y=.88;b.mat.userData.luz.value=1-bonecoSuave(t,.1,.9);
+    const {x,z}=root.position;
+    if(!sons&&t>.48){sons=1;pedraSom('yeti-passo',{x,z,vol:1.3});gelNeveSolta(x,z,10);}
+    if(sons===1&&t>1.12){sons=2;pedraSom('queda-corpo',{x,z,vol:1.3,tom:.7});gelNeveSolta(x,z,26);shake(.12);}
+  };
+  return root;
+};
+function gelLascas(x,z,raio,forca){
+  giganteImpacto(x,z,raio,{pedras:12,cor:0x6fd0ff,forca});gelNeveSolta(x,z,20);
+}
+function gelYeti(e,dt,c){
+  // Corpo pesado: quase não é empurrado.
+  e.kb.multiplyScalar(Math.exp(-14*dt));
+  const a=e.acao,quer=Math.atan2(c.ux,c.uz),dif=x=>Math.atan2(Math.sin(quer-x),Math.cos(quer-x));
+  if(a){
+    if(a.nome==='gel-pedra'&&!a.i&&!a.bateu&&a.t<a.etapa.aviso*.8){const n=pedraNivel(),g=Math.max(1.6,n.giro*.6)*dt;a.face+=clamp(dif(a.face),-g,g);}
+    if(a.nome==='gel-pedra'&&a.i&&!a.de)a.de=e.mesh.userData.maos(new THREE.Vector3());
+    e.face=a.face;return;
+  }
+  const caca=pedraNivel().antecipa>0,vira=(caca?2.9*pedraNivel().passo:2.3)*dt*c.slow;e.face+=clamp(dif(e.face),-vira,vira);e.atk-=dt*c.slow;
+  const torto=Math.abs(dif(e.face)),ve=techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist);
+  let perto=0;eachPlayer(pl=>{if(!pl.dead&&d2(pl.pos,e.pos)<GEL_GIRO.raio**2)perto++;});
+  e.cercado=c.dist<(caca?3.1:2.7)&&torto>(caca?.8:1.15)?(e.cercado||0)+dt:0;
+  if(e.atk<=0&&ve&&pedraVezDeBater(e)){
+    const {x,z}=e.pos,pausa=pedraNivel().pausa;
+    if(e.cercado>.25||perto>1&&Math.random()<.5){
+      esgSom(e,'yeti-ronco');e.cercado=0;
+      esgAcao(e,'gel-giro',[{aviso:GEL_GIRO.aviso*pedraVaria(1,1.15),forca:GEL_GIRO.forca,areas:[{inner:0,outer:GEL_GIRO.raio,width:TAU,angle:0}],bate(a,x,z){esgSom(e,'yeti-giro');ringFx(x,z,0xdff0ff,GEL_GIRO.raio,.3);gelNeveSolta(x,z,18);}}],{recupera:.95,folga:rand(.9,1.5)*pausa,segue:{passo:1.3}});return;
+    }
+    if(c.dist<3.1&&torto<(caca?.8:.45)){
+      const face=e.face,meio=(GEL_ESMAGA.ini+GEL_ESMAGA.alcance)/2,[px,pz]=giganteFrente(e,face,meio);esgSom(e,'yeti-ronco');
+      esgAcao(e,'gel-esmaga',[{aviso:GEL_ESMAGA.aviso*pedraVaria(1,1.3),forca:GEL_ESMAGA.forca,x:px,z:pz,areas:[giganteFaixa(face,GEL_ESMAGA.ini,GEL_ESMAGA.alcance,GEL_ESMAGA.largura)],
+        bate(a){const [ix,iz]=giganteFrente(e,a.face,1.75);esgSom(e,'yeti-esmaga');gelLascas(ix,iz,1.5,.26);}}],{recupera:1.15,folga:rand(.9,1.6)*pausa,face,segue:{meio,passo:1.3}});return;
+    }
+    if(c.dist>GEL_PEDRA.min&&c.dist<GEL_PEDRA.max&&torto<.5){
+      esgSom(e,'yeti-arranca');
+      const cai={aviso:GEL_PEDRA.voo,x,z,areas:[{inner:0,outer:GEL_PEDRA.raio,width:TAU,angle:0}],bate(a,ix,iz){esgSom(e,'yeti-pedra');gelLascas(ix,iz,GEL_PEDRA.raio,.24);}};
+      esgAcao(e,'gel-pedra',[{aviso:GEL_PEDRA.aviso*pedraVaria(1,1.2),bate(a){
+        // O ponto da queda é decidido na hora do arremesso, dentro do que ele alcança naquela direção.
+        const q=pedraPreve(e.target&&!e.target.dead?e.target:P,GEL_PEDRA.voo/tempoNow()),dx=q.x-e.pos.x,dz=q.z-e.pos.z,d=clamp(Math.hypot(dx,dz),2.6,GEL_PEDRA.max+1.5),f=a.face+clamp(Math.atan2(Math.sin(Math.atan2(dx,dz)-a.face),Math.cos(Math.atan2(dx,dz)-a.face)),-.4,.4);
+        cai.x=e.pos.x+Math.sin(f)*d;cai.z=e.pos.z+Math.cos(f)*d;a.firme=true;esgSom(e,'yeti-giro');
+      }},cai],{recupera:1,folga:rand(1.6,2.6)*pausa});return;
+    }
+  }
+  if(c.dist>2.3||!ve)moveE(e,Math.sin(e.face)*.5+c.ux*.5,Math.cos(e.face)*.5+c.uz*.5,e.T.speed*c.slow,dt);
+}
+Object.assign(pedraReceitas,{
+  'yeti-passo':[.35,.5,{v:2,pri:1,min:.12},k=>{k.ton(70,.22,.6,{ate:42,tipo:'sine'});k.rui(.2,.3,{de:900,ate:380,q:.8});}],
+  'yeti-ronco':[1.1,.7,{v:2,pri:3,min:.3,eco:.3},k=>{k.ton(98,1,.42,{ate:74,tipo:'sawtooth',at:.14,vib:.05,vibHz:23});k.rui(.95,.4,{de:420,ate:760,q:1.8,at:.15});}],
+  'yeti-arranca':[1.3,.7,{v:2,pri:3,min:.3},k=>{k.rui(.5,.6,{de:700,ate:1700,q:1.1,em:.25,at:.2});k.modos(620,'osso',.2,.35,{em:.45});k.ton(88,.9,.36,{ate:132,tipo:'sawtooth',em:.3,at:.2,vib:.05,vibHz:21});}],
+  'yeti-giro':[.5,.6,{v:2,pri:2,min:.1},k=>{k.rui(.42,.75,{de:420,ate:1100,q:.9,at:.08});}],
+  'yeti-esmaga':[.7,.9,{v:2,pri:3,min:.1,eco:.25},k=>{k.ton(92,.4,.85,{ate:38,tipo:'sine'});k.rui(.3,.8,{de:1300,ate:260,q:.7});k.modos(900,'osso',.12,.3,{em:.03});}],
+  'yeti-pedra':[.9,.9,{v:2,pri:3,min:.1,eco:.3},k=>{k.ton(110,.32,.7,{ate:44,tipo:'sine'});k.modos(1250,'osso',.2,.5,{});k.rui(.4,.7,{de:3600,ate:900,q:.9});k.rui(.6,.3,{de:5400,ate:3200,q:1.4,em:.06});}]
+});
+if(salasNovas){
+  AI.yeti=gelYeti;
+  ETYPES.yeti={ai:'yeti',hp:185,speed:1.75,r:.95,dmg:19,h:2.9,color:0xdff0ff,build:()=>pedraActor('yeti')};
+}
 /* ---------- a Prisão de Pedra Negra no menu inicial ---------- */
 // Primeiro passo da união: o menu leva à expedição e ela volta para cá. Para desfazer, tire este arquivo de ordem.json e o botão #prisao da página.
 {
@@ -29005,6 +29821,8 @@ if(cisNova){
   // No testar.html os Esgotos também abrem direto, sem passar pela prisão.
   if(emTeste){
     $('#prisao').insertAdjacentHTML('afterend','<button class="btn" id="esgotos"><b>Esgotos</b><small>Em teste · seis salas até a Vexa</small></button>');
+    $('#esgotos').insertAdjacentHTML('afterend','<button class="btn" id="geleira"><b>Geleira</b><small>Em teste · seis salas, ainda sem o chefe</small></button>');
+    $('#geleira').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira');
     $('#esgotos').onclick=()=>location.assign(location.pathname+'?sala&expedicao&esgotos');
   }
 }
