@@ -3,6 +3,8 @@
 const cisNova=emTeste&&expedicao;
 // As cinco salas anteriores à da Vexa.
 const salasNovas=cisNova;
+// Versão 2 das cinco salas. &salas=v1 mostra a versão anterior.
+const salasV2=salasNovas&&new URLSearchParams(location.search).get('salas')!=='v1';
 const cisGlb=cisNova?await loadPreviewModel('__ESG_CISTERNA__'):null;
 const cisLados=e=>[-1,1].flatMap(s=>e((a,b,c,d)=>s>0?[a,b,c,d]:[-c,b,-a,d]));
 // Dois canais compridos por lado, o tanque de cada queda do norte e o de cada queda lateral.

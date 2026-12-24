@@ -100,6 +100,7 @@
   "mapas/esgotos-cisterna.js",
   "mapas/esgotos-pedra.js",
   "mapas/esgotos-salas.js",
+  "mapas/esgotos-salas-v2.js",
   "inimigos/esgotos-quadrupede.js",
   "inimigos/esgotos-modelos.js",
   "inimigos/esgotos-ia.js",

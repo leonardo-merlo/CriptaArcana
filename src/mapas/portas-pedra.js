@@ -56,9 +56,9 @@ function portasPlaneja(i,volta){
 function portasMonta(R,i){
   R.portas=[];if(!emTeste||pedraNoLab())return;
   const cor=esgotos?0x54e8c4:0xffb45a;
-  for(const p of portasPlaneja(i,R.volta)){
+  for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
-    if(lado!=='sul'&&!portaPronta(i,p)){
+    if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
       // De lado, o arco vira um pouco para a câmera, senão só se vê a quina.
       const ry=ux?-ux*(Math.PI/2-1):0,ax=p.bx+ux*.15,az=p.bz+uz*.2;
       R.arco(ax,az,.98,1.3,{ry,esp:.85,larg:.46,tom:1.3});
@@ -138,12 +138,14 @@ function portasHUD(){
   if(!caixa){$('#hud').insertAdjacentHTML('beforeend','<div id="pedraPortas"></div>');caixa=$('#pedraPortas');}
   const abertas=portasLivres()?portasDaSala():[],destinos=abertas.length?pedraDestinos(X.room):[];
   while(caixa.children.length<abertas.length)caixa.insertAdjacentHTML('beforeend','<div><i></i><b></b><small></small></div>');
-  const seta={norte:'▲',sul:'▼',oeste:'◄',leste:'►'};
+  const topo=document.querySelector('#pedraRoute')?.getBoundingClientRect(),seta={norte:'▲',sul:'▼',oeste:'◄',leste:'►'};
   [...caixa.children].forEach((el,k)=>{
     const q=abertas[k],d=q&&destinos.find(v=>v.dest===q.dest);
     el.hidden=!d;if(!d)return;
     portaTela.set(q.x+q.ux*.9,q.lado==='sul'?0:3.1,q.z+q.uz*(q.uz>0?2.6:.9)).project(camera);
-    const x=clamp((portaTela.x+1)/2*innerWidth,110,innerWidth-110),y=clamp((1-portaTela.y)/2*innerHeight,96,innerHeight*.76);
+    const x=clamp((portaTela.x+1)/2*innerWidth,110,innerWidth-110),meia=el.offsetWidth/2,
+      // Embaixo do título da sala, para não cobrir as ações escritas nele.
+      alto=topo&&x+meia>topo.left&&x-meia<topo.right?topo.bottom+el.offsetHeight/2+8:96,y=clamp((1-portaTela.y)/2*innerHeight,alto,innerHeight*.76);
     el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';
     el.style.setProperty('--t',Math.min(1,q.tempo||0)*100+'%');
     const nome=seta[q.lado]+' '+d.nome,aviso=d.trancada||(X.cleared.has(q.dest)?'Já vencida':'');

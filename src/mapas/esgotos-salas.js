@@ -15,6 +15,7 @@ const ESG_ROTEIRO=[
 ];
 // No Difícil cada onda ganha um inimigo, sempre em piso livre.
 const ESG_REFORCO=[5,5,5,4,10,5];
+if(salasV2)for(const [t,b] of [[-8.6,-7],[8.6,7]])for(const o of ESG_ROTEIRO[3].flat())if(o[1]===t){o[1]=b;o[2]=-4.2;}
 const ESG_PREMIO=[15,25,30,30,30,100];
 const ESG_BAU={x:10.9,z:-1.9},ESG_FRESTA={x:-12.4,z:4.4};
 const salGlb=salasNovas?await loadPreviewModel('__ESG_SALAS__'):null;
@@ -24,7 +25,7 @@ const SAL_CANAIS=[[],[[-13,-2.3,-6.9,2.3],[-3.5,-2.3,3.5,2.3],[6.9,-2.3,13,2.3]]
 const SAL_TANQUE={x:0,z:-1.1};
 const salTanque=(k=1)=>Array.from({length:36},(_,i)=>{const t=i*TAU/36,r=k*(1-.085*Math.cos(4*t));return [SAL_TANQUE.x+6.1*r*Math.cos(t),SAL_TANQUE.z+4*r*Math.sin(t)];});
 const salNoTanque=(x,z)=>{const a=(x-SAL_TANQUE.x)/6.1,b=(z-SAL_TANQUE.z)/4;return Math.hypot(a,b)<1-.085*Math.cos(4*Math.atan2(b,a));};
-const esgAguaSala=(x,z)=>X?.room===2&&salNoTanque(x,z)?1:0;
+const esgAguaSala=(x,z)=>X?.room===2&&(salasV2?salDentroDe(SAL_TREVO_PTS,x,z,SAL_TREVO.x,SAL_TREVO.z):salNoTanque(x,z))?1:0;
 
 // A luz da sala clareia as pedras do Blender. O tom iguala as peças às paredes.
 const SAL_TOM={banco:0xc8b8a8,banco_quebrado:0xc8b8a8,ninhada:0xb8aca0,trapo:0xffffff,escada_ferro:0xd0c0b8,cano_alto:0xb8aca4,cano_s:0xb8aca4,estatua:0xf0ffe6,toca:0x9c9c94};

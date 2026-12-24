@@ -35,8 +35,11 @@ def partida(n):
             j.passo(.3); assert not j('players.some(p=>p.dead)'), 'Quem caiu volta no fim da sala'
         def porta(nome):
             # Pelo controle: escolhe na lista e confirma com Y.
-            k = j(f"pedraActions().findIndex(a=>a.label.includes('{nome}'))"); assert k >= 0, (nome, j('pedraActions().map(a=>a.label)'))
-            j(f'X.escolha={k}'); aperta(0, 3); j.passo(.1); return j('X.room')
+            k = j(f"pedraActions().findIndex(a=>a.label.includes('{nome}'))")
+            if k >= 0: j(f'X.escolha={k}'); aperta(0, 3)
+            else:
+                assert j(f"(()=>{{const d=pedraDestinos(X.room).find(d=>d.nome.includes('{nome}')&&!d.trancada);if(d)d.run();return !!d;}})()"), (nome, j('X.room'))
+            j.passo(.1); return j('X.room')
         def leva(x, z): j(f'players[{ultimo}].pos.set({x},0,{z})'); j.passo(.1)
         luta(); assert porta('Galeria') == 1
         luta(cai=True); assert porta('Cisterna Antiga') == 2

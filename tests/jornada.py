@@ -64,7 +64,7 @@ globalThis.joga=(segundos,grupo)=>{
     const t=S.time-N.entrou;if(t>(N.pior?.[1]||0))N.pior=[chave,Math.round(t)];
     if(t>240)return {travou:chave,t,onda:X.wave,luta:!!X.luta,ev:X.ev?.tipo,limpa:X.cleared.has(X.room),alvo:N.alvo&&[N.alvo.dest,N.alvo.x,N.alvo.z],
       j:players.map(p=>[p.pos.x.toFixed(1),p.pos.z.toFixed(1),p.dead]),i:enemies.map(e=>[e.type,e.pos.x.toFixed(1),e.pos.z.toFixed(1),Math.round(e.hp),e.spawnT,!!e.sob])};
-    if(grupo>1&&!N.caiu&&t>5&&enemies.length&&!players.some(p=>p.dead)){N.caiu=true;const p=players[N.idas%players.length];pedraVez(p,()=>{p.invuln=0;p.dash=null;p.shielding=false;p.barrier=0;hurtPlayer(9999,null);});if(p.dead)N.quedas=(N.quedas||0)+1;}
+    if(players.length>1&&!N.caiu&&t>5&&enemies.length&&!players.some(p=>p.dead)){N.caiu=true;const p=players[N.idas%players.length];pedraVez(p,()=>{p.invuln=0;p.dash=null;p.shielding=false;p.barrier=0;hurtPlayer(9999,null);});if(p.dead)N.quedas=(N.quedas||0)+1;}
     for(const p of players)if(!p.dead&&p.hp<p.maxHp*.35)p.hp=p.maxHp*.7;
     // O último de pé não cai: a derrota do grupo é regra do jogo, não travamento.
     if(pedraVivos().length===1)pedraVivos()[0].invuln=.5;
