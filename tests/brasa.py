@@ -1,7 +1,6 @@
-"""Brasa no testar.html: as sete armas acertam, a esquiva volta antes, a voz própria toca e a cor do jogador chega ao corpo."""
+"""Brasa: as sete armas acertam, a esquiva volta antes, a voz própria toca e a cor do jogador chega ao corpo."""
 import os, sys
 from pathlib import Path
-os.environ['PAGINA'] = 'testar.html'
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ/'tools'))
 from prova import jogo

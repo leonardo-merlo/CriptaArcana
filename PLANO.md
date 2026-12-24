@@ -57,7 +57,7 @@
 
 **Skarn no testar.html, 24/12/2026** — O chefe e a música da Geleira entraram, com um botão que leva direto à luta e não toca na partida guardada. Os quatro inimigos da Geleira ficaram com os valores que o Léo jogou e mandou manter. Falta o ok do Léo. Para voltar em um passo, a página anterior está em `testar-antes-do-skarn.html`, só neste computador. No código, a volta é o commit `98f70ac`.
 
-**Aprovados por jogar, 24/12/2026** — Dara, Kael, Brasa e Nix, a Geleira e a dificuldade atual. Os quatro personagens ainda precisam ir para o `index.html`. O Grum versão 2 espera resposta do Léo. A Geleira vai junto com o Skarn, depois do ok dele.
+**Aprovados por jogar, 24/12/2026** — Dara, Kael, Brasa e Nix, a Geleira e a dificuldade atual. Os quatro personagens já estão no `index.html`. O Grum versão 2 espera resposta do Léo. A Geleira vai junto com o Skarn, depois do ok dele.
 
 **Corredores antigos** — Não ligar. O mapa contínuo vem no lugar deles: [resumo para quem vai fazer](docs/mapa-continuo-base.md).
 
