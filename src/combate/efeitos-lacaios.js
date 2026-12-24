@@ -102,6 +102,7 @@ function lacaioInvoca(x,z,r){
   });
   Object.assign(g.userData,{laje:part(g,lacaioLajes(),lacaioTinta()),luz:lacaioChao(g,0xa95cff,.75,r)});
   g.userData.laje.castShadow=false;g.userData.laje.scale.set(r/2.6,1,r/2.6);g.rotation.y=x+z;
+  pedraSom('invoca-abre',{x,z});
   emit(x,.2,z,0xb968ff,24,{speed:1.6,up:4.6,life:.7,grav:-1,size:.6,spread:1.1});
 }
 // Sabre do Esqueleto: lâmina de jade que engrossa na frente e some atrás.

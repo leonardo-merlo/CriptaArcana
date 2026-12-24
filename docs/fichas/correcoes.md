@@ -31,16 +31,16 @@ A ordem segue o que o jogador mais sente. Ao corrigir, atualize a ficha da peça
 | Lendários e armas novas | O Martelo só aproveita um dos cinco, e o Arco, dois | Ganha um prêmio raro e nada muda | Armas |
 | Quantidade de inimigos em grupo | Só a vida aumenta com mais jogadores | Com quatro, a sala fica vazia e os inimigos demoram a cair | Principal. Testar com quatro |
 | Duração da partida | De 7 a 9 minutos com jogador automático. A meta é de 15 a 20 | Acaba rápido | Principal |
-| Som do Arqueiro igual ao do jogador | Os dois usam `arco-solta` | Não sabe se o tiro é dele ou do inimigo | Principal |
+| ~~Som do Arqueiro igual ao do jogador~~ | **Feito em 24/12/2026.** `flecha-inimiga`, só ar, mais grave | Aguarda o ouvido do Léo | Principal |
 | ~~Salto do Corrompido~~ | **Feito em 23/12/2026.** `corrompido-prepara` toca no começo | Aguarda o ouvido do Léo | Principal |
-| Círculo do Necromante | Explode sem som | Golpe sem peso | Principal |
+| ~~Círculo do Necromante~~ | **Feito em 24/12/2026.** `invoca-abre` na explosão | Aguarda o ouvido do Léo | Principal |
 | Heróis repetidos no grupo | Toran, Lira e Kael não mudam de cor | Dois iguais só se distinguem pelo anel e pela luz | Armas e personagens |
 
 ## 4. Acabamento
 
 | Item | O que não cumpre | O que o jogador percebe | Frente |
 |---|---|---|---|
-| Sons repetidos sem variante | `cajado-carga`, `aviso-leve`, `aviso-pesado`, `interacao` e `invocacao` | Cansa em partidas longas | Principal |
+| ~~Sons repetidos sem variante~~ | **Feito em 24/12/2026.** De duas a três variantes em `cajado-carga`, `aviso-leve`, `aviso-pesado`, `interacao` e `invocacao` | Cansa menos em partidas longas | Principal |
 | Heróis sem som próprio | Toran soa igual à Lira | Personagens com menos identidade | Armas e personagens |
 | Cajado sem combo | Os disparos são iguais | Luta mais parada que com as outras armas | Armas. **Decisão do Léo** |
 | Traço do Kael | Só serve com o cajado | Com outra arma, o traço não faz nada | Armas. **Decisão do Léo** |

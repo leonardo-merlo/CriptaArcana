@@ -48,7 +48,7 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 - **Menor aviso no Difícil:** 0,70 s. Cumpre.
 - **Em grupo:** ergue no máximo quatro servos, e só com menos de cinco inimigos vivos. No Tribunal, protege o Executor pelo elo.
-- **Sons:** sopro grave de magia. Falta som na explosão do círculo e variante em `invocacao`. **Pendência.**
+- **Sons:** sopro grave de magia, com duas variantes, e `invoca-abre` na explosão do círculo, desde 24/12/2026. Aguarda o ouvido do Léo.
 - **Imagem, modelo e situação:** [imagem](../referencias/inimigos-v1.png). Feito por código.
 
 ## Guarda
@@ -76,11 +76,11 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 | Golpe | Gesto do aviso | Som do aviso | Aviso | Área | Impacto e som | Recuperação |
 |---|---|---|---|---|---|---|
-| Uma flecha | Puxa a corda | `arco-tensiona` | 0,8 s | Linha, flecha a 16 m/s | `arco-solta` | 2,3 a 3,1 s |
-| Duas flechas, alternadas com a anterior | Puxa a corda | `arco-tensiona` | 0,8 s | Duas linhas abertas | `arco-solta` | 2,3 a 3,1 s |
+| Uma flecha | Puxa a corda | `arco-tensiona` | 0,8 s | Linha, flecha a 16 m/s | `flecha-inimiga` | 2,3 a 3,1 s |
+| Duas flechas, alternadas com a anterior | Puxa a corda | `arco-tensiona` | 0,8 s | Duas linhas abertas | `flecha-inimiga` | 2,3 a 3,1 s |
 
 - **Menor aviso no Difícil:** 0,62 s. Cumpre.
 - **Muda entre dificuldades:** a linha de mira só aparece no Fácil.
-- **Sons:** só ar. O `arco-solta` é o mesmo do Arco Lunar do jogador, então não dá para saber de quem é o tiro. **Pendência.**
+- **Sons:** só ar. Desde 24/12/2026 a flecha dele é mais grave que a do jogador. Aguarda o ouvido do Léo.
 - **Reações:** a queda ainda se lê pior que a do guarda na câmera do jogo.
 - **Imagem, modelo e situação:** cumpre na aparência. [Imagem](../referencias/elenco-v1.png), modelo do Blender.

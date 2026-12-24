@@ -559,7 +559,7 @@
           if (e.wind <= 0) {
             for (const angle of e.prVolley) enemyShot(e,Math.sin(angle),Math.cos(angle),16,e.T.dmg,0xffb060,.26,{life:1.3});
             if(e.mesh.userData.archer) e.release=.32;
-            if(expedicao)pedraSom('arco-solta',{x:e.pos.x,z:e.pos.z});
+            if(expedicao)pedraSom('flecha-inimiga',{x:e.pos.x,z:e.pos.z});
             e.atk = e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1);
           }
           return;

@@ -15,16 +15,20 @@ with jogo(raiz=RAIZ, semente=5) as j:
     def confere(tipo, dist, seg, aviso, contato, minimo):
         r = j(f'cena("{tipo}",{dist},{seg})')
         avisos = [t for n, t in r['ouvidos'] if n == aviso]
+        # O necromante chama esqueletos, e eles avisam com o próprio som.
+        preparos = avisos+[t for n, t in r['ouvidos'] if n.endswith('-prepara')]
         contatos = [t for n, t in r['ouvidos'] if n == contato]
         assert avisos and contatos, f'{tipo}: {r}'
         for t in contatos:
             antes = [t-a for a in avisos if a < t]
             assert antes and min(antes) >= minimo, f'{tipo}: aviso {antes[-1:]} antes do contato'
-        assert all(any(0 < d-a < 1.6 for a in avisos) for d in r['danos']), f'{tipo}: dano sem aviso {r}'
+        assert all(any(0 < d-a < 1.6 for a in preparos) for d in r['danos']), f'{tipo}: dano sem aviso {r}'
         print(tipo, len(avisos), 'avisos,', len(r['danos']), 'danos, menor folga', round(min(min(t-a for a in avisos if a < t) for t in contatos), 2))
     confere('osso', 1.8, 8, 'osso-prepara', 'osso-ataque', .3)
     confere('pr_guarda', 1.4, 12, 'guarda-prepara', 'guarda-corta', .3)
     confere('preso', 4, 8, 'corrompido-prepara', 'corrompido-impacto', .6)
+    confere('mago', 8, 9, 'invocacao', 'invoca-abre', .5)
+    confere('pr_besteiro', 9, 9, 'arco-tensiona', 'flecha-inimiga', .5)
     j('''for(const e of [...enemies]){clearTechnique(e);scene.remove(e.mesh);e.bar.remove();}enemies.length=0;ouvidos.length=0;
       globalThis.c=nasce('chaves',0,-5);c.face=0;c.atk=99;GIGANTE_GOLPES.investida(c,{ux:0,uz:1,dist:8,slow:1});0''')
     j.passo(2.4); o = j('ouvidos.map(a=>a)')

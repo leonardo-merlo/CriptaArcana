@@ -175,8 +175,9 @@ const pedraReceitas={
     k.rui(.05,.45,{de:600,q:1});k.rui(.02,.6,{de:2400,em:.2});k.ton(240,.05,.35,{ate:140,em:.2});
   }],
   // Cajado e grimório
-  'cajado-carga':[.72,0.213,{pri:2},k=>{
-    k.ton(220,.62,.38,{ate:445,at:.42});k.ton(332,.6,.22,{ate:668,at:.44});k.pulsa(17,.7).ton(880,.6,.1,{ate:1780,at:.46});
+  'cajado-carga':[.72,0.213,{v:3,pri:2},k=>{
+    const f=.95+.1*k.sorte();
+    k.ton(220*f,.62,.38,{ate:445*f,at:.42});k.ton(332*f,.6,.22,{ate:668*f,at:.44});k.pulsa(17,.7).ton(880,.6,.1,{ate:1780,at:.46});
     k.rui(.56,.16,{de:1400,ate:6000,q:2,at:.42});
   }],
   // Sopro que se abre, acorde de cristal subindo e poeira brilhante atrás. Sem queda de altura, que soava a laser.
@@ -300,12 +301,13 @@ const pedraReceitas={
     k.modos(932,'vidro',.42,.24);k.graos(9,.38,em=>k.modos(1700+1900*k.sorte(),'vidro',.11,.11,{em:.03+em}));
   }],
   // Avisos: timbres curtos que não se confundem com contato
-  'aviso-leve':[.34,0.649,{pri:4,min:.18,eco:.1},k=>{
-    k.modos(740,'sino',.16,.32,{at:.005});k.modos(784,'sino',.2,.28,{em:.08,at:.005});
+  'aviso-leve':[.34,0.649,{v:3,pri:4,min:.18,eco:.1},k=>{
+    const f=.95+.1*k.sorte();
+    k.modos(740*f,'sino',.16,.32,{at:.005});k.modos(784*f,'sino',.2,.28,{em:.07+.03*k.sorte(),at:.005});
   }],
-  'aviso-pesado':[.85,0.247,{pri:5,min:.25,eco:.15},k=>{
-    const g=k.sujo(1.6,720);g.ton(98,.72,.38,{tipo:'sawtooth',at:.1});g.ton(103.8,.7,.32,{tipo:'sawtooth',at:.12});
-    k.ton(49,.6,.5,{at:.04});k.modos(392,'sino',.5,.16,{at:.004});
+  'aviso-pesado':[.85,0.247,{v:3,pri:5,min:.25,eco:.15},k=>{
+    const f=.95+.1*k.sorte(),g=k.sujo(1.6,720);g.ton(98*f,.72,.38,{tipo:'sawtooth',at:.1});g.ton(103.8*f,.7,.32,{tipo:'sawtooth',at:.12});
+    k.ton(49*f,.6,.5,{at:.04});k.modos(392*f,'sino',.5,.16,{at:.004});
   }],
   // Elenco
   'arco-tensiona':[.7,1.44,{v:2,pri:2,min:.12,eco:.1},k=>{
@@ -328,8 +330,8 @@ const pedraReceitas={
     k.baque(125,.34,1.1,{ate:34});k.rui(.2,.9,{de:1500,ate:220,filtro:'lowpass'});k.rui(.19,1.1,{de:1450,ate:360,q:5,em:.018});
     k.graos(8,.32,em=>k.rui(.025,.3,{de:800+1500*k.sorte(),q:3,em:.04+em}));
   }],
-  'invocacao':[1.55,0.197,{pri:3,min:.3,duck:.2},k=>{
-    [110,116.5,164.8].forEach((f,i)=>k.sujo(1.4,800).ton(f,1.35,.16,{tipo:'sawtooth',at:.45+.08*i,vib:.01,vibHz:4.7}));
+  'invocacao':[1.55,0.197,{v:2,pri:3,min:.3,duck:.2},k=>{
+    const a=.95+.1*k.sorte();[110,116.5,164.8].forEach((f,i)=>k.sujo(1.4,800).ton(f*a,1.35,.16,{tipo:'sawtooth',at:.45+.08*i,vib:.01,vibHz:4.7}));
     k.rui(1,.4,{de:360,ate:2100,q:4,at:.6});k.graos(11,.95,em=>k.modos(560+900*k.sorte(),'osso',.045,.2,{em:.35+em}),1);
   }],
   'machado-impacto':[1.15,0.319,{v:2,pri:4,min:.12,duck:.4},k=>{
@@ -398,8 +400,9 @@ const pedraReceitas={
     [...pedraMotivo,12].forEach((n,i)=>k.modos(pedraNota(n),'sino',i===5?1.5:.8,.24,{em:.12*i,at:.004}));
     [-12,-5,4].forEach(n=>k.ton(pedraNota(n),1.7,.13,{at:.5,em:.5,tipo:'triangle'}));k.rui(1.4,.1,{de:3600,ate:9000,q:2,at:.7});k.baque(110,.6,.45,{ate:55});
   }],
-  'interacao':[.28,0.627,{pri:2,min:.08},k=>{
-    k.rui(.013,.6,{de:2100,q:1.2});k.ton(330,.05,.5,{ate:235,tipo:'triangle'});k.modos(660,'sino',.2,.12,{em:.03});k.rui(.013,.35,{de:1500,q:1.4,em:.07});
+  'interacao':[.28,0.627,{v:3,pri:2,min:.08},k=>{
+    const f=.96+.08*k.sorte();
+    k.rui(.013,.6,{de:2100*f,q:1.2});k.ton(330*f,.05,.5,{ate:235*f,tipo:'triangle'});k.modos(660*f,'sino',.2,.12,{em:.03});k.rui(.013,.35,{de:1500,q:1.4,em:.07});
   }],
   'fonte':[1.95,0.6,{pri:3,min:.5,duck:.2,eco:.45},k=>{
     k.graos(17,1.15,em=>{const f=420+850*k.sorte();k.ton(f,.07,.27,{ate:f*1.75,em,at:.008});},1);

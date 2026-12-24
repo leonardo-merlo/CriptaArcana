@@ -33,6 +33,15 @@ Object.assign(pedraReceitas,{
   }],
   'grelha-fogo':[.8,.8,{v:2,pri:4,min:.3,duck:.15},k=>{
     k.rui(.62,1.1,{de:900,ate:260,q:.6,at:.05});k.rui(.36,.4,{de:2600,ate:900,q:.8,at:.03});k.baque(88,.22,.45,{ate:46});
+  }],
+  // Flecha do Arqueiro: só ar, como a do jogador, porém mais grave e larga, vindo na sua direção.
+  'flecha-inimiga':[.6,.3,{v:3,pri:3,min:.05},k=>{
+    const f=.94+.12*k.sorte();k.sopro(.54,1,{de:430*f,ate:760*f,q:.7,pico:.45});k.sopro(.4,.3,{de:1100*f,ate:1500*f,q:.8,pico:.5,em:.06});
+  }],
+  // Necromante: o piso cede e a magia escapa como vidro fino.
+  'invoca-abre':[.9,.6,{v:2,pri:4,min:.12,duck:.15,eco:.3},k=>{
+    const f=.94+.12*k.sorte();
+    k.baque(112*f,.24,.55,{ate:52});k.rui(.5,.8,{de:1500*f,ate:380,q:.9,at:.02});k.graos(9,.5,em=>k.modos((900+900*k.sorte())*f,'vidro',.16,.09,{em:.03+em}),1);
   }]
 });
 // Qual som abre o golpe de cada inimigo comum da expedição e qual acompanha o contato.
