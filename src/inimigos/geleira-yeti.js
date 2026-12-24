@@ -62,7 +62,9 @@ PEDRA_ATORES.yeti=()=>{
   return root;
 };
 function gelLascas(x,z,raio,forca){
-  giganteImpacto(x,z,raio,{pedras:12,cor:0x6fd0ff,forca});gelNeveSolta(x,z,20);
+  giganteImpacto(x,z,raio,{pedras:12,cor:0x6fd0ff,forca});
+  // As lascas do gelo são claras, não de pedra.
+  X.effects.at(-1).g.traverse(o=>{if(o.isInstancedMesh)o.material.color.set(0xa6dcff);});gelNeveSolta(x,z,20);
 }
 function gelYeti(e,dt,c){
   // Corpo pesado: quase não é empurrado.

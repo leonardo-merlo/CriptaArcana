@@ -114,7 +114,7 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720), saidas=
         if semente is not None:
             page.add_init_script(f'{{let s={semente};Math.random=()=>{{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}}}')
         # A Geleira só existe no testar.html. PAGINA=testar.html passa qualquer roteiro por ele.
-        html = (raiz/('testar.html' if modo == 'geleira' else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
+        html = (raiz/('testar.html' if modo in ('geleira', 'skarn') else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
         fim = 'requestAnimationFrame(frame);'
         i = html.rindex(fim)
         ajuda = '''window.__J=s=>eval(s);if(typeof players!=='undefined'&&players[0])globalThis.p=players[0];
@@ -123,12 +123,11 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720), saidas=
         # Sem semente pedida, as medidas usam a prisão fixa. Com semente, a planta e os móveis saem dela.
         fixa = "if(typeof X!=='undefined'&&X){X.molde=0;pedraDecor(0);X.livre=pedraAlcance(players[0]);}" if semente is None else ''
         html = html[:i] + ajuda.replace('FIXA', fixa) + html[i:]
-        # Por arquivo: mandar 50 MB de texto a cada recarga derrubava o navegador de teste.
+        # Abre direto do arquivo, como quem joga. Mandar 70 MB pelo canal de controle do Playwright derrubava o navegador.
         pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         pagina = Path(pasta.name)/'pagina.html'; pagina.write_text(html, encoding='utf8')
-        page.route('http://prova.local/**', lambda r: r.fulfill(path=pagina, content_type='text/html;charset=utf-8') if 'index' in r.request.url else r.abort())
-        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'sala': '?sala'}.get(modo, '')
-        page.goto('http://prova.local/index.html' + busca, wait_until='commit', timeout=150000)
+        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'sala': '?sala'}.get(modo, '')
+        page.goto(pagina.as_uri() + busca, wait_until='commit', timeout=150000)
         # Erro na abertura encerra logo, em vez de esperar o tempo inteiro.
         for _ in range(2400):
             if erros or page.evaluate('window.__pronto===true'):

@@ -2,6 +2,8 @@
 
 Última revisão em 23/12/2026. Ponto de trabalho local em `codex/sala-pedra-negra`. Consulte `git status --short --branch` antes de editar. O estado do disco pode estar à frente do GitHub e da Vercel.
 
+**Direção e andamento** — O plano atual do jogo novo, com etapas, mapas e responsáveis, está em [docs/direcao-do-jogo.md](docs/direcao-do-jogo.md).
+
 **Onde estamos** — Leo aprovou o [guia v1](docs/referencias/guia-v1.html) e considerou bons por enquanto os materiais e a iluminação do elenco inicial. A [expedição solo](expedicao.html) já permite percorrer as dez salas, vencer o Carcereiro e sair. Permanece separada da [sala de teste](pedra-negra.html) e da campanha. [Controles, capturas, diferenças e medições](docs/pedra-negra/expedicao.md).
 
 **Combate v2** — Leo aprovou as [referências](docs/referencias/combate-v2.html). Três famílias e 15 poderes implementados na expedição local. [Comparativo com o jogo](docs/pedra-negra/combate-v2.html) e [testes](docs/pedra-negra/README.md). O roteiro de combate no Chrome passou, assim como o percurso assistido, derrota, reinício e abertura da campanha. A medição de 3min33 é da v1.
@@ -53,7 +55,11 @@
 
 **Novidades no testar.html, 24/12/2026** — Marcados "em teste", à espera do ok do Leo: Grum versão 2, Dara, Kael, Brasa, Nix e a Geleira (seis salas, sem o chefe Skarn; a Coroa termina com duas ondas). A porta da Vexa leva à Geleira. Partidas inteiras automáticas, da prisão à Coroa, com 1, 3 e 4 jogadores, e outras até a Vexa com cada corpo novo, chegaram ao fim. Com a Geleira o arquivo tem 70 MB, usa cerca de 11% mais memória que antes dos corpos novos e mantém a velocidade. Falta ouvir os sons novos, jogar com pessoas e medir o chefe da Geleira quando existir. No mesmo dia, o index.html recebeu o que o Leo aprovou: Lira, Grum versão 1, Rato, Afogado, Escafandrista, as salas dos Esgotos e as portas que se atravessam andando. Partidas inteiras com som, com 4 jogadores no Normal e 2 no Difícil, chegaram ao fim. Kael, Brasa, Nix, Dara versão 2, Grum versão 2 e a Geleira seguem só no testar.html. `tests/sons.py` toca todos os sons e deve rodar sempre que um som entrar: um som com defeito já travou a partida.
 
-**Prontos fora do jogo, 24/12/2026** — Para entrar no testar.html depois do jogo de hoje, um por vez: o chefe Skarn com a Geleira mais dura (`estudos/juntar-depois/skarn-sobre-fb13794.patch`) e os corredores entre as salas ([como ligar](estudos/mapa-conectado/ligar.md)). Cada um passou nos testes sozinho; os dois juntos ainda não foram testados.
+**Skarn no testar.html, 24/12/2026** — O chefe e a música da Geleira entraram, com um botão que leva direto à luta e não toca na partida guardada. Os quatro inimigos da Geleira ficaram com os valores que o Léo jogou e mandou manter. Falta o ok do Léo. Para voltar em um passo, a página anterior está em `testar-antes-do-skarn.html`, só neste computador. No código, a volta é o commit `98f70ac`.
+
+**Aprovados por jogar, 24/12/2026** — Dara, Kael, Brasa e Nix, a Geleira e a dificuldade atual. Os quatro personagens ainda precisam ir para o `index.html`. O Grum versão 2 espera resposta do Léo. A Geleira vai junto com o Skarn, depois do ok dele.
+
+**Corredores antigos** — Não ligar. O mapa contínuo vem no lugar deles: [resumo para quem vai fazer](docs/mapa-continuo-base.md).
 
 - Portas: a sala muda ao andar até a porta iluminada, com o grupo todo (`src/mapas/portas-pedra.js`). F deixou de trocar de sala.
 - Segundo jogador no mesmo teclado: ponto entra e ataca, setas andam, K L Ç são os poderes, vírgula esquiva.
@@ -68,7 +74,7 @@
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
 2. Criar um sinal visual da proteção curta após levar um golpe.
 3. Ouvir com Leo a música mais calma e o novo som da flecha, e jogar as salas com eventos e segredos.
-4. Unir a expedição à campanha, nas etapas abaixo.
+4. (Antigo) Unir a expedição à campanha. Ver a [direção do jogo](docs/direcao-do-jogo.md).
 
 ## Entrega 1 em sessões curtas
 
@@ -83,6 +89,8 @@
 **Testes locais** — Build, suíte da masmorra e roteiro no Chrome com Playwright. O teste com controles automatizados venceu em 3min33s simulados com 67 abates, 51 de vida e dez salas. A meta de 15 a 20 minutos segue aberta. Ver [evidências](docs/pedra-negra/expedicao.md) para metodologia e limites.
 
 ## Unir a expedição à campanha
+
+**Antigo, 24/12/2026.** Este trecho e a campanha de 16 mapas foram substituídos pela [direção do jogo](docs/direcao-do-jogo.md), com sete mapas. Fica como histórico.
 
 | Etapa | Entrega | Estado |
 |---|---|---|

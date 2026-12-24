@@ -315,7 +315,8 @@ const GEL_ROTEIRO=[
   [],
   [[['estilhaco',2,3.6],['estilhaco',8.4,.4],['lobo',.5,-4.6]],[['yeti',7.6,2.2],['estilhaco',-1,-5]]],
   [[['espirito',7.6,-4.6],['lobo',-6.2,-3.4],['lobo',-5.6,3.4]],[['espirito',-4,-4.6],['estilhaco',7.8,.4],['estilhaco',1.4,-5],['lobo',9,1.2]]],
-  [[['lobo',-8,-3],['lobo',8,-3],['espirito',3,-5]],[['yeti',-7,-2.6],['espirito',8,-2.8],['estilhaco',3,-5]]]
+  // Uma onda curta com a sombra rondando sob o gelo, e então ele.
+  [[['lobo',-8,-3],['lobo',8,-3],['espirito',3,-5]],[['skarn',0,-1.4]]]
 ];
 // No Difícil cada onda ganha um inimigo leve, neste ponto.
 const GEL_REFORCO=[[7.4,2.6],[4.5,-4.6],[0,3],[-1.6,-3.6],[-4.6,.4],[0,-3.6]];
@@ -334,15 +335,18 @@ function gelEscorrega(p,noGelo,dt){
 function gelTick(dt){
   const i=X.room,fim=i===ESG_FIM;
   for(const p of players){pedraSegura(p);p.speedMul=1;gelEscorrega(p,gelNoGelo(i,p.pos.x,p.pos.z),dt);}for(const e of enemies)if(!e.dead&&!e.sob)pedraSegura(e);
+  if(fim&&!X.cleared.has(i))skRonda();
+  if(fim&&X.boss?.fendas)for(const p of players)skCaiNaFenda(p,dt);
   if(i===3&&X.cleared.has(3)&&!X.key&&players.some(p=>!p.dead&&d2(p.pos,GEL_CHAVE)<2.2)){X.key=true;pedraSom('chaves');pedraAviso('Chave da Coroa','A passagem para a Coroa de Gelo abriu');}
   if(X.cleared.has(i)||enemies.length||(X.wait-=dt)>0)return;
   const leva=GEL_ROTEIRO[i][X.wave++];
   if(leva){
     if(X.wave>1)for(const p of players)if(!p.dead&&p.hp<p.maxHp){const cura=Math.min(pedraNivel().cura,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');}
     if(leva.some(([t])=>t==='lobo'))pedraSom('lobo-uiva',{x:0,z:-9});
-    const lista=leva.slice();if(pedraNivel().extra)lista.push([X.wave%2?'estilhaco':'lobo',...GEL_REFORCO[i]]);
+    const chefe=leva[0][0]==='skarn',lista=leva.slice();if(pedraNivel().extra&&!chefe)lista.push([X.wave%2?'estilhaco':'lobo',...GEL_REFORCO[i]]);
     lista.forEach(([tipo,x,z],j)=>{const e=spawnEnemy(tipo,x,z);e.atk+=.3*j;emit(x,.3,z,0xe8f3ff,16,{speed:2.4,up:3,life:.6,size:.34,grav:-8});});
-    pedraCompanhia(['lobo','estilhaco']);X.wait=1.2;return;
+    if(chefe){X.boss=enemies.at(-1);banner('Skarn','O Senhor do Gelo');}else pedraCompanhia(['lobo','estilhaco']);
+    X.wait=1.2;return;
   }
   X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=GEL_PREMIO[i];
   for(const p of players)if(p.dead)revive(p,.35);
@@ -358,3 +362,11 @@ const gelAcoes=()=>{
 };
 const gelMapa=()=>'<b>Geleira</b> '+S.rooms+' de 6'+salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Coroa':'')+'</span>';
 if(gelNova&&new URLSearchParams(location.search).has('geleira'))pedraRegiao('geleira');
+// Entrada direta: a Coroa de Gelo com o que um grupo traz de quem veio andando desde a prisão.
+// São os lendários do caminho e o do Mercado, uma têmpera em cada arma e os 20 de vida de um dos segredos. A onda antes do chefe fica de fora.
+function gelLutaSkarn(){
+  Object.assign(X,{percorridas:16,cleared:new Set([0,1,2,3,4]),seen:new Set([0,1,2,3,4]),relics:new Set([0,1,3,4]),key:true,vida:20,tempera:1});
+  S.rooms=X.cleared.size;S.gold=60;
+  for(const p of players){p.maxHp+=20;p.hp=p.maxHp;p.mana=100;p.pd.tempera=Object.fromEntries(pedraTypes.map(t=>[t,1]));}
+  pedraEnter(5);X.wave=1;X.wait=2.5;
+}

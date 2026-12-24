@@ -24,6 +24,8 @@ def anda(j, a):
 MANETES = "()=>{window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;}"
 for n in (1, 4):
     with jogo('geleira', semente=2+n) as j:
+        # Com um clique o som liga, como na partida de verdade.
+        avisos = []; j.page.on('console', lambda m: avisos.append(m.text) if 'Som ' in m.text else None); j.page.mouse.click(640, 360)
         j(ANDA); vai = lambda *l: [anda(j, a) for a in l]
         if n > 1: j.page.evaluate(MANETES)
         for i in range(n-1):
@@ -35,5 +37,6 @@ for n in (1, 4):
         j('players[0].pos.set(GEL_CHAVE.x,0,GEL_CHAVE.z);tick(1/30)'); assert j('X.key') is True, 'Chave'
         vai(2, 1); j("players[0].pos.set(-12,0,-1.5);tick(1/30);pedraActions().find(a=>a.key==='H').run()"); vai(3, 1, 3, 2, 4, 5)
         assert j('X.cleared.size') == 6
+        assert not avisos and j("pedraRig?.ctx.state==='running'"), avisos[:3]
         print(n, 'jogador(es): todas as passagens, erros', j.erros); assert not j.erros
 print('Geleira OK')

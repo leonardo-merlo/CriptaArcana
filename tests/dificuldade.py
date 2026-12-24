@@ -25,13 +25,14 @@ CASOS = {
     'Espírito e Lobo': ('geleira', [['espirito', 0, -5], ['lobo', 4, -3]]),
     'Estilhaços': ('geleira', [['estilhaco', -4, -3], ['estilhaco', 4, -3], ['estilhaco', 0, -5]]),
     'Yeti': ('geleira', [['yeti', 0, -5]]),
+    'Skarn': ('geleira', [['skarn', 0, -1.4]]),
 }
 PREPARA = r"""
 globalThis.M={};
 // Circula no raio do alcance da arma, sempre de frente para o inimigo mais perto. Ao encostar na parede, inverte.
 window.__bot=(p,I)=>{
   Object.assign(I,{mx:0,mz:0,fire:false,dash:false,shield:false});if(p.dead)return I;
-  const e=enemies.filter(e=>!e.dead&&e.spawnT<=0&&!e.sob).sort((a,b)=>d2(a.pos,p.pos)-d2(b.pos,p.pos))[0];if(!e)return I;
+  const e=enemies.filter(e=>!e.dead&&e.spawnT<=0).sort((a,b)=>!!a.sob-!!b.sob||d2(a.pos,p.pos)-d2(b.pos,p.pos))[0];if(!e)return I;
   const l=Math.sqrt(d2(e.pos,p.pos))||1,ux=(e.pos.x-p.pos.x)/l,uz=(e.pos.z-p.pos.z)/l,quer=M.longe?6.5:e.r+1.75,erro=clamp((l-quer)*.9,-1,1);
   p.aim.copy(e.pos);
   const anda=s=>{const x=ux*erro-uz*s,z=uz*erro+ux*s,h=Math.hypot(x,z)||1;return [x/h,z/h];};
@@ -58,13 +59,15 @@ globalThis.mede=(nivel,longe,lista,limite,atento)=>{
   M.longe=longe;M.atento=atento;M.plano=new WeakMap();M.guarda=0;
   pedraAjustes.nivel=nivel;
   for(const e of enemies){clearTechnique(e);scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}enemies.length=0;
-  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
+  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(lista[0][0]==='skarn'?5:typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
   const p=players[0];P=p;pedraVez(p,()=>equipWeapon(p,p.weapons[pedraTypes.indexOf(longe?'arco':'sword')]));p.pos.set(0,0,4);p.hp=p.maxHp;p.energy=100;M.lado=1;
-  for(const [t,x,z] of lista)nasce(t,x,z);
+  for(const [t,x,z] of lista)nasce(t,x,z);if(lista[0][0]==='skarn')X.boss=enemies[0];
+  // A luta fecha as passagens, como no jogo. Aberta, o herói saía da sala no meio da medida.
+  const sala=X.room;X.cleared.delete(sala);X.wave=9;
   let t=0,perda=0,golpes=0,certo=0,junto=0;const antes=new Map();
   while(t<limite&&enemies.some(e=>!e.dead)){
     p.invuln=Math.min(p.invuln,0);const hp=p.hp;tick(1/60);t+=1/60;
-    if(p.hp<hp){perda+=hp-p.hp;certo++;}p.hp=p.maxHp;if(p.dead)throw Error('morreu');
+    if(p.hp<hp){perda+=hp-p.hp;certo++;}p.hp=p.maxHp;if(p.dead||S.mode!=='play'||X.room!==sala)throw Error('a medida saiu da luta');
     for(const e of enemies){const a=e.dead?null:e.acao||e.technique||(e.prep?1:null);if(a&&a!==antes.get(e))golpes++;antes.set(e,a);}
   }
   return [t,perda,golpes,certo,p.maxHp];

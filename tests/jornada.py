@@ -41,7 +41,11 @@ window.__bot=(p,I)=>{
     if(l>(longe?6:1.7))vai(p,I,'e'+p.slot,e.pos.x,e.pos.z);else if(longe&&l<3){I.mx=(p.pos.x-e.pos.x)/l;I.mz=(p.pos.z-e.pos.z)/l;}
     I.fire=l<(longe?9:2.8);if(l<7&&Math.random()<.03)I['qer'[Math.random()*3|0]]=true;if(Math.random()<.01)I.dash=true;return I;
   }
-  if(p===pedraVivos()[0]&&N.alvo)vai(p,I,'p',N.alvo.x,N.alvo.z);
+  if(p===pedraVivos()[0]&&N.alvo){
+    // Indo e voltando em um canto apertado: segura uma direção por meio segundo, como uma pessoa faria. Fica anotado.
+    if(!N.marco||S.time-N.marco.t>3){if(N.marco&&N.marco.s===X.room&&S.time-N.marco.t<3.2&&Math.hypot(p.pos.x-N.marco.x,p.pos.z-N.marco.z)<.6){N.solta={t:S.time+.5,g:Math.random()*TAU};N.soltas=(N.soltas||0)+1;}N.marco={t:S.time,x:p.pos.x,z:p.pos.z,s:X.room};}
+    if(N.solta?.t>S.time){I.mx=Math.cos(N.solta.g);I.mz=Math.sin(N.solta.g);}else vai(p,I,'p',N.alvo.x,N.alvo.z);
+  }
   return I;
 };
 // A Geleira usa o motor dos Esgotos: as duas ligam a mesma variável.
@@ -77,7 +81,7 @@ globalThis.joga=(segundos,grupo)=>{
       N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
     }
   }
-  return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,pior:N.pior,rota:N.rota.join(' ')};
+  return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
 };
 """
 

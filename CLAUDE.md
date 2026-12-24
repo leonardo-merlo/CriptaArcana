@@ -8,6 +8,8 @@ Vale para personagem, inimigo, chefe, arma, poder e mapa, tanto os que já exist
 - Ao mexer em uma peça que não cumpre o padrão, corrija ou registre a pendência na ficha dela.
 - Nada entra no jogo sem a imagem aprovada, a ficha completa, a conferência final do padrão e o ok do Léo em movimento.
 
+**Para saber a direção do jogo e o andamento, leia [docs/direcao-do-jogo.md](docs/direcao-do-jogo.md).**
+
 @AGENTS.md
 
 Comece pelo [PLANO.md](PLANO.md). Ele reúne o estado jogável, as decisões, as tarefas e a próxima revisão. Para trabalho visual, siga [o processo de referência antes da implementação](docs/referencias/README.md). Mantenha esses documentos compartilhados com o Codex atualizados, sem criar um plano paralelo.

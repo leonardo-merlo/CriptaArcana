@@ -6,7 +6,9 @@
 const PEDRA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
 const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
 // O laboratório monta salas de estudo e nunca grava.
-const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab();
+// A entrada direta para o Skarn, só no testar.html, não lê, não grava e não apaga a partida guardada.
+const lutaSkarn=emTeste&&salaTeste&&new URLSearchParams(location.search).has('skarn');
+const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab()&&!lutaSkarn;
 let pedraSalvoAntes='';
 function pedraSalva(calma){
   if(!pedraSalvaLigado()||!X||X.inicio||S.mode==='end')return;
@@ -30,7 +32,7 @@ function pedraSalvaTick(dt){
 }
 // Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
 function pedraLeSalvo(){
-  if(pedraNoLab())return null;
+  if(pedraNoLab()||lutaSkarn)return null;
   let texto=null;
   try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
   if(!texto)return null;

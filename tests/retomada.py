@@ -3,11 +3,12 @@
     PYTHONUTF8=1 python tests/retomada.py
 """
 from pathlib import Path
-import sys
+import os, sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 
-CHAVE = 'cripta-arcana-expedicao'
+# O testar.html guarda em chave própria.
+CHAVE = 'cripta-arcana-expedicao'+('-teste' if os.getenv('PAGINA') == 'testar.html' else '')
 CAMPANHA = '{"crystals":77,"chap":3}'
 VENCE = """globalThis.vence=(n=60)=>{for(let k=0;k<n;k++){for(const e of enemies.slice())if(!e.dead)killEnemy(e);for(let i=0;i<20;i++)tick(.05);}};
 globalThis.faz=k=>{const a=pedraActions().find(a=>a.key===k);if(!a)throw Error('Sem ação '+k);a.run();};"""
@@ -82,12 +83,12 @@ with jogo('') as j:
     pagina = j.page
     espera = lambda: pagina.wait_for_function('window.__pronto===true', timeout=90000)
     textos = lambda: pagina.locator('#menu .title-menu button').all_inner_texts()
-    assert 'Expedição' in textos()[0] and textos()[1].startswith('Esgotos') and textos()[2] == 'Jogar campanha', textos()
+    assert 'Expedição' in textos()[0] and textos()[1].startswith('Esgotos') and 'Jogar campanha' in textos(), textos()
     assert pagina.evaluate("localStorage.getItem('%s')" % CHAVE) is None, 'O menu não cria partida'
-    pagina.click('#prisao'); pagina.wait_for_url('**/index.html?sala&expedicao', wait_until='commit'); espera()
+    pagina.click('#prisao'); pagina.wait_for_url('**/*.html?sala&expedicao', wait_until='commit'); espera()
     j("players[0].invuln=9999;X.cleared.add(0);pedraEnter(1);pedraMenuAbre()")
     pagina.click('#pm [data-a=sai]'); pagina.wait_for_url(lambda u: 'sala' not in u, wait_until='commit'); espera()
     assert 'Continuar em Galeria · 1 sala vencida' in textos()[0], textos()
-    pagina.click('#prisao'); pagina.wait_for_url('**/index.html?sala&expedicao', wait_until='commit'); espera()
+    pagina.click('#prisao'); pagina.wait_for_url('**/*.html?sala&expedicao', wait_until='commit'); espera()
     assert j('X.room') == 1, 'Volta para a sala guardada'
 print('Retomada OK')
