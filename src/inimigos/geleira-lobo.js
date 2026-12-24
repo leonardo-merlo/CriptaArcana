@@ -1,6 +1,6 @@
 // Lobo do Gelo, pela imagem lobo-do-gelo-v1. Corpo de criaturas/lobo.glb, andar de esgotos-quadrupede.js.
 // A matilha cerca o alvo e só um ataca por vez. Com quatro lobos ou mais, dois podem atacar juntos.
-const gelGlbLobo=salasNovas?await loadPreviewModel('__GEL_LOBO__'):null;
+const gelGlbLobo=gelNova?await loadPreviewModel('__GEL_LOBO__'):null;
 const GEL_BOTE={aviso:.68,alcance:4.7,largura:1.05,salto:3.9,dura:.3,alto:.42};
 const gelMatilha=()=>enemies.filter(o=>o.type==='lobo'&&!o.dead);
 PEDRA_ATORES.lobo=()=>{
@@ -59,7 +59,7 @@ Object.assign(pedraReceitas,{
   'lobo-morde':[.24,.7,{v:3,pri:2,min:.06},k=>{k.rui(.06,.85,{de:2500,q:1.2});k.modos(1050,'osso',.05,.45,{em:.03});k.rui(.18,.4,{de:900,ate:2200,q:.8,em:.02,at:.04});}],
   'lobo-uiva':[2.1,.6,{v:1,pri:4,min:4,eco:.75},k=>{k.ton(370,.5,.3,{ate:585,tipo:'triangle',at:.14});k.ton(585,1.4,.34,{ate:490,tipo:'triangle',em:.42,at:.12,vib:.012,vibHz:5});k.rui(1.6,.16,{de:700,ate:1100,q:2.4,em:.15,at:.3});}]
 });
-if(salasNovas){
+if(gelNova){
   AI.gelo=gelLobo;
   ETYPES.lobo={ai:'gelo',hp:36,speed:4.9,r:.48,dmg:9,h:1.5,color:0x9fdcff,build:()=>pedraActor('lobo')};
 }

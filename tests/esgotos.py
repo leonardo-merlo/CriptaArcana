@@ -19,7 +19,7 @@ if __name__ == '__main__':
     for s in range(n):
         for arma in range(3):
             if so and ARMAS[arma] != so: continue
-            with jogo(os.environ.get('ESGOTOS_MODO', 'esgotos'), semente=100+s) as j:
+            with jogo(os.environ.get('ESGOTOS_MODO', 'esgotos'), semente=100+s, saidas=True) as j:
                 j(f"pedraAjustes.nivel='{nivel}'")
                 # Soma o dano pelo inimigo que estava batendo em cada passo.
                 r = j((ROTEIRO % (arma, 'direto')).replace('if(sala===9)return', 'if(tem("F"))return').replace('tick(.05);', "{const h=p.hp;tick(.05);if(p.hp<h){const q=enemies.filter(e=>e.acao?.bateu&&e.acao.desde<.4||e.acao?.correndo).map(e=>e.acao.nome).join('+')||'outro';const d=globalThis.__d??={};d[q]=(d[q]||0)+Math.round(h-p.hp);}if(!globalThis.__c&&X.boss)globalThis.__c=[Math.round(S.time),Math.round(p.hp)];}"))

@@ -10,7 +10,7 @@ from prova import jogo
 MANETES = """()=>{window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
   navigator.getGamepads=()=>__m;window.__aperta=(i,b,v)=>{__m[i].buttons[b]={pressed:!!v,value:v?1:0};}}"""
 
-with jogo(semente=3) as j:
+with jogo(semente=3, saidas=True) as j:
     j.page.evaluate(MANETES)
     def aperta(manete, botao):
         for v in (1, 0):
@@ -39,7 +39,7 @@ with jogo(semente=3) as j:
 
 # A ronda e a batida fecham as saídas na volta. Vencida a luta, a manete volta a escolher o caminho e a aceitar as opções.
 VENCE = "for(let k=0;k<60&&!pedraActions().some(a=>a.key==='F');k++){for(const e of enemies.slice())if(!e.dead)killEnemy(e);for(let i=0;i<20;i++)tick(.05);}"
-with jogo(semente=3) as j:
+with jogo(semente=3, saidas=True) as j:
     j.page.evaluate(MANETES)
     def aperta(manete, botao):
         for v in (1, 0):

@@ -1,6 +1,6 @@
 // Yeti Ancião, pela imagem yeti-anciao-v1. Corpo de criaturas/yeti.glb, no mesmo boneco dos humanos.
 // De longe arranca uma pedra de gelo do chão e arremessa. De perto esmaga com as duas mãos. Cercado, gira os braços.
-const gelGlbYeti=salasNovas?await loadPreviewModel('__GEL_YETI__'):null;
+const gelGlbYeti=gelNova?await loadPreviewModel('__GEL_YETI__'):null;
 const GEL_PEDRA={aviso:1.35,voo:.78,raio:1.75,min:4.2,max:10.5,alto:2.4},GEL_ESMAGA={aviso:1,ini:.5,alcance:3.3,largura:2.5,forca:1.15},GEL_GIRO={aviso:.85,raio:2.95,forca:.7};
 const GEL_MED={braco:[.6,.54],perna:[.34,.33],tornozelo:.13,sola:.22,ciclo:1.7,apoio:.62,largura:.32,ergue:.14,balanca:.05,bracos:.2,joelho:.4};
 PEDRA_ATORES.yeti=()=>{
@@ -108,7 +108,7 @@ Object.assign(pedraReceitas,{
   'yeti-esmaga':[.7,.9,{v:2,pri:3,min:.1,eco:.25},k=>{k.ton(92,.4,.85,{ate:38,tipo:'sine'});k.rui(.3,.8,{de:1300,ate:260,q:.7});k.modos(900,'osso',.12,.3,{em:.03});}],
   'yeti-pedra':[.9,.9,{v:2,pri:3,min:.1,eco:.3},k=>{k.ton(110,.32,.7,{ate:44,tipo:'sine'});k.modos(1250,'osso',.2,.5,{});k.rui(.4,.7,{de:3600,ate:900,q:.9});k.rui(.6,.3,{de:5400,ate:3200,q:1.4,em:.06});}]
 });
-if(salasNovas){
+if(gelNova){
   AI.yeti=gelYeti;
   ETYPES.yeti={ai:'yeti',hp:185,speed:1.75,r:.95,dmg:19,h:2.9,color:0xdff0ff,build:()=>pedraActor('yeti')};
 }

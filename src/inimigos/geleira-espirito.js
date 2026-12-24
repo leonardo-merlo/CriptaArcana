@@ -1,6 +1,6 @@
 // Espírito da Nevasca, pela imagem espirito-da-nevasca-v1. Corpo de criaturas/espirito.glb.
 // Fica longe e lança bola de neve com a mão direita. De perto, sopra para abrir espaço e recua.
-const gelGlbEspirito=salasNovas?await loadPreviewModel('__GEL_ESPIRITO__'):null;
+const gelGlbEspirito=gelNova?await loadPreviewModel('__GEL_ESPIRITO__'):null;
 const GEL_BOLA={aviso:.95,velocidade:8.6,raio:1.45,lento:1.5},GEL_SOPRO={aviso:.8,perto:2.7,alcance:4.2,largura:2.6,forca:.7,lento:1.1};
 // Cada braço é dito pela direção de cada trecho, no espaço do tronco. x negativo é o lado direito dela.
 const GEL_BRACOS=['uA','fA','mA','uB','fB','mB'];
@@ -166,7 +166,7 @@ Object.assign(pedraReceitas,{
   'neve-estoura':[.4,.6,{v:3,pri:2,min:.05},k=>{k.rui(.22,.8,{de:1100,ate:380,q:.7});k.rui(.3,.3,{de:3600,ate:2200,q:1.1,em:.03,at:.02});}],
   'espirito-sopro':[.9,.7,{v:2,pri:3,min:.2,eco:.4},k=>{k.rui(.8,.8,{de:1900,ate:420,q:.9,at:.05});k.ton(610,.6,.12,{ate:380,tipo:'sine',at:.05,vib:.03,vibHz:6});}]
 });
-if(salasNovas){
+if(gelNova){
   AI.nevasca=gelEspirito;
   ETYPES.espirito={ai:'nevasca',hp:42,speed:2.7,r:.46,dmg:10,h:2.25,color:0x9fdcff,build:()=>pedraActor('espirito')};
 }

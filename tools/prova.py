@@ -76,6 +76,11 @@ class Jogo:
         Path(caminho).parent.mkdir(parents=True, exist_ok=True)
         Path(caminho).write_bytes(base64.b64decode(dados.split(',')[1]))
 
+# No jogo as saídas são portas que se atravessa andando, e disso cuidam jornada.py, manetes.py e esgotos-portas.py.
+# Os roteiros que saltam de sala por tecla ligam isto, que devolve às saídas as teclas F, V, B e C.
+SAIDAS = """{const antes=pedraActions;pedraActions=()=>[...antes(),...(portasLivres()?pedraDestinos(X.room):[]).filter(d=>!d.trancada)
+  .map((d,k)=>({key:'FVBC'[k],label:d.dest<0?d.nome:esgotos?d.nome:(d.dest+1)+' '+pedraRooms[d.dest],run:d.run}))];}"""
+
 @contextmanager
 def vaga(limite=3):
     """No máximo três navegadores ao mesmo tempo nesta máquina, mesmo com vários roteiros rodando."""
@@ -96,7 +101,7 @@ def vaga(limite=3):
         time.sleep(1)
 
 @contextmanager
-def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720)):
+def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720), saidas=False):
     raiz = Path(raiz)
     with vaga(), sync_playwright() as a:
         b = a.chromium.launch(channel='chrome', args=['--enable-unsafe-swiftshader', '--use-angle=d3d11', '--ignore-gpu-blocklist'])
@@ -108,8 +113,8 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720)):
             page.route('**/three.module.js', lambda r: r.fulfill(path=os.environ['THREE_MODULE'], content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
         if semente is not None:
             page.add_init_script(f'{{let s={semente};Math.random=()=>{{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}}}')
-        # Os Esgotos só existem no testar.html. PAGINA=testar.html passa qualquer roteiro por ele.
-        html = (raiz/('testar.html' if modo in ('esgotos', 'geleira') else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
+        # A Geleira só existe no testar.html. PAGINA=testar.html passa qualquer roteiro por ele.
+        html = (raiz/('testar.html' if modo == 'geleira' else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
         fim = 'requestAnimationFrame(frame);'
         i = html.rindex(fim)
         ajuda = '''window.__J=s=>eval(s);if(typeof players!=='undefined'&&players[0])globalThis.p=players[0];
@@ -118,7 +123,10 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720)):
         # Sem semente pedida, as medidas usam a prisão fixa. Com semente, a planta e os móveis saem dela.
         fixa = "if(typeof X!=='undefined'&&X){X.molde=0;pedraDecor(0);X.livre=pedraAlcance(players[0]);}" if semente is None else ''
         html = html[:i] + ajuda.replace('FIXA', fixa) + html[i:]
-        page.route('http://prova.local/**', lambda r: r.fulfill(body=html, content_type='text/html;charset=utf-8') if 'index' in r.request.url else r.abort())
+        # Por arquivo: mandar 50 MB de texto a cada recarga derrubava o navegador de teste.
+        pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        pagina = Path(pasta.name)/'pagina.html'; pagina.write_text(html, encoding='utf8')
+        page.route('http://prova.local/**', lambda r: r.fulfill(path=pagina, content_type='text/html;charset=utf-8') if 'index' in r.request.url else r.abort())
         busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'sala': '?sala'}.get(modo, '')
         page.goto('http://prova.local/index.html' + busca, wait_until='commit', timeout=150000)
         # Erro na abertura encerra logo, em vez de esperar o tempo inteiro.
@@ -129,6 +137,7 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720)):
         assert not erros, 'O jogo não abriu'
         page.wait_for_function('window.__pronto===true', timeout=1000)
         j = Jogo(page, erros)
+        if saidas: j(SAIDAS)
         try:
             yield j
         finally:

@@ -43,7 +43,7 @@ function pedraLeSalvo(){
   return null;
 }
 const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
-const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES?s.regiao:'prisao'][0];
+const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')?s.regiao:'prisao'][0];
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.

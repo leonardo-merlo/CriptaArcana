@@ -30,7 +30,7 @@ with jogo() as j:
     antes = j(RETRATO)
     recarrega()
     assert j(RETRATO) == antes, f'A partida volta igual\n{antes}\n{j(RETRATO)}'
-    assert not j('enemies.length') and j("pedraActions().some(a=>a.key==='F')"), 'Volta com o caminho aberto'
+    assert not j('enemies.length') and j('portasLivres() && portasDaSala().length>0'), 'Volta com o caminho aberto'
 
     # No meio da luta: volta à entrada da mesma sala, com as mesmas ondas e a vida com que entrou.
     j("players[0].hp=60;pedraEnter(3);for(let i=0;i<60;i++)tick(.05);players[0].hp=20;players[0].invuln=9999;for(let i=0;i<60;i++)tick(.05);")
@@ -82,7 +82,7 @@ with jogo('') as j:
     pagina = j.page
     espera = lambda: pagina.wait_for_function('window.__pronto===true', timeout=90000)
     textos = lambda: pagina.locator('#menu .title-menu button').all_inner_texts()
-    assert 'Expedição' in textos()[0] and textos()[1] == 'Jogar campanha', textos()
+    assert 'Expedição' in textos()[0] and textos()[1].startswith('Esgotos') and textos()[2] == 'Jogar campanha', textos()
     assert pagina.evaluate("localStorage.getItem('%s')" % CHAVE) is None, 'O menu não cria partida'
     pagina.click('#prisao'); pagina.wait_for_url('**/index.html?sala&expedicao', wait_until='commit'); espera()
     j("players[0].invuln=9999;X.cleared.add(0);pedraEnter(1);pedraMenuAbre()")

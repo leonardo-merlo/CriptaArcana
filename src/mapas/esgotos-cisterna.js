@@ -1,8 +1,10 @@
 // A Cisterna dos Afogados refeita pelas imagens cisterna-mare-baixa-v2 e cisterna-mare-alta-v2.
-// Peças em assets/modelos-low-poly/cenario/cisterna.glb. Até o ok do Léo, os Esgotos só existem no testar.html.
-const cisNova=emTeste&&expedicao;
+// Peças em assets/modelos-low-poly/cenario/cisterna.glb.
+const cisNova=expedicao;
 // As cinco salas anteriores à da Vexa.
 const salasNovas=cisNova;
+// Até o ok do Léo, a Geleira só existe no testar.html.
+const gelNova=emTeste&&expedicao;
 // Versão 2 das cinco salas. &salas=v1 mostra a versão anterior.
 const salasV2=salasNovas&&new URLSearchParams(location.search).get('salas')!=='v1';
 const cisGlb=cisNova?await loadPreviewModel('__ESG_CISTERNA__'):null;

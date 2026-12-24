@@ -22,7 +22,7 @@ AJUDA = """globalThis.__T={
   leva(x,z){const p=players[0];p.pos.x=x;p.pos.z=z;p.invuln=9;tick(1/30);tick(1/30);return X.livre[pedraNo(Math.round(p.pos.x/PEDRA_PASSO),Math.round(p.pos.z/PEDRA_PASSO))];}
 }"""
 def percurso():
-    with jogo('esgotos', semente=3) as j:
+    with jogo('esgotos', semente=3, saidas=True) as j:
         j(AJUDA); T = lambda e: j('__T.'+e)
         assert T('acoes()') == [], 'Porta fechada durante a luta'
         assert T('vence()'); assert T('acoes()') == ['F Galeria do Canal'], T('acoes()')
@@ -32,7 +32,7 @@ def percurso():
         assert T('vence()'); assert not any('Ninho' in a for a in T('acoes()'))
         assert T('leva(-11.6,4.4)'), 'A grade solta é alcançável'
         assert any('grade' in a for a in T('acoes()')), T('acoes()'); T("vai('grade')")
-        assert any('Atalho' in a for a in T('acoes()'))
+        assert any('Ninho' in a for a in T('acoes()'))
         assert T("vai('Cisterna Antiga')") == 2
         assert j("(__T.leva(0,-1),players[0].speedMul)") == .84 and j("(__T.leva(0,4.6),players[0].speedMul)") == 1, 'Tanque raso com volta seca'
         assert T('vence()') and T("vai('Capela')") == 4 and T('vence()')
@@ -44,7 +44,7 @@ def percurso():
         assert T('vence()'); T('leva(0,-1)'); assert j('X.key') is True, 'A chave é pega ao encostar'
         assert T("vai('Afogados')") == 5
         assert j('enemies.length') == 0 or True
-        assert T('vence()') and T('acoes()') == ['F Sair dos esgotos'], T('acoes()')
+        assert T('vence()') and T('acoes()') == ['F Sair dos Esgotos'], T('acoes()')
         T("vai('Sair')"); j.passo(3)
         print('percurso', j("S.mode"), j("document.querySelector('#endP').textContent"), 'esgotos', j('S.rooms'), 'erros', j.erros)
         assert j('S.rooms') == 6 and not j.erros
@@ -62,7 +62,7 @@ def bot(arma, semente):
     if(sala===4&&!X.bauEsg&&(desistiu[4]=(desistiu[4]||0)+1)<160){if(tem('T'))return tem('T');procura=ESG_BAU;return null;}
     """+r[f:]
     t('if(sala===9)return', 'if(sala===5)return')
-    with jogo('esgotos', semente=semente) as j:
+    with jogo('esgotos', semente=semente, saidas=True) as j:
         j(f"pedraAjustes.nivel='{nivel}'")
         v = j(r); v['erros'] = j.erros; return v
 

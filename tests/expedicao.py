@@ -1,8 +1,15 @@
 """Chrome + Playwright. Roteiro acelerado para testar a prévia local."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import os
+import os, sys, tempfile
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root/'tools'))
+from prova import SAIDAS
+# Cópia da página com as saídas por tecla, que este roteiro usa para saltar de sala.
+html = (root/'index.html').read_text(encoding='utf8')
+fim = html.rindex('requestAnimationFrame(frame);')
+copia = Path(tempfile.mkdtemp())/'expedicao-teclas.html'
+copia.write_text(html[:fim]+'if(expedicao)'+SAIDAS+html[fim:], encoding='utf8')
 with sync_playwright() as api:
     browser = api.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
     page = browser.new_page(viewport={'width':1280,'height':720})
@@ -12,7 +19,7 @@ with sync_playwright() as api:
     if os.getenv('THREE_MODULE'):
         page.route('**/three.module.js',lambda r:r.fulfill(path=os.environ['THREE_MODULE'],content_type='text/javascript',headers={'Access-Control-Allow-Origin':'*'}))
     # O roteiro anda por teclas, então usa uma semente da planta 1 com a Portaria vazia. As outras plantas ficam em variacoes.py.
-    page.goto((root/'index.html').as_uri()+'?sala&expedicao&semente=62',wait_until='commit')
+    page.goto(copia.as_uri()+'?sala&expedicao&semente=62',wait_until='commit')
     def comeca():
         page.wait_for_selector('#pm .cj',timeout=60000)
         page.keyboard.press('Enter')
@@ -128,7 +135,10 @@ with sync_playwright() as api:
         shot('fase'+str(ph))
     assert ev("document.querySelector('#pedraMap small').innerText.split('\\n').length")==5
     clear('Arena')
-    key('f')
+    key('f',40)
+    # A Arena desce aos Esgotos na mesma partida. Parado e sem proteção, o jogador cai e a tela final aparece.
+    assert 'Esgotos' in ev("document.querySelector('#pedraMap').innerText") and ev("__game.S.mode")=='play'
+    ev("() => {const g=__game;g.players[0].invuln=0;for(let j=0;j<6000&&g.S.mode==='play';j++)g.tick(.05)}")
     assert ev("__game.S.mode")=='end'
     assert not errors
     page.locator('#again').click()

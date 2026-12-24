@@ -1,7 +1,7 @@
 // A Geleira: terceiro mapa, a céu aberto, pelas imagens planta-da-geleira-v3 e outras-salas-geleira-v3.
 // Mesmos caminhos dos Esgotos (segredo entre 1 e 3, chave na 3, baú na 4, chefe na 5), então usa o mesmo motor
 // de região: esgotos fica verdadeiro e geleira diz qual das duas é. Peças em cenario/geleira.glb.
-const gelGlb=salasNovas?await loadPreviewModel('__GELEIRA__'):null;
+const gelGlb=gelNova?await loadPreviewModel('__GELEIRA__'):null;
 const GEL_NOMES=['Acampamento Abandonado','Encosta dos Lobos','Refúgio dos Peregrinos','Cemitério dos Mamutes','Lago Congelado','Coroa de Gelo'];
 const GEL_FRASES=['Alguém partiu com pressa','Eles caçam em matilha','A fonte que o gelo não alcança','Gigantes dormem na neve','Um lago inteiro virou espelho','Algo se mexe sob o gelo'];
 // Contorno de cada sala, na mesma escrita de SAL_FORMAS: x, z, raio em x, raio em z e o quanto o canto é quadrado.
@@ -357,4 +357,4 @@ const gelAcoes=()=>{
   return lista;
 };
 const gelMapa=()=>'<b>Geleira</b> '+S.rooms+' de 6'+salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Coroa':'')+'</span>';
-if(salasNovas&&new URLSearchParams(location.search).has('geleira'))pedraRegiao('geleira');
+if(gelNova&&new URLSearchParams(location.search).has('geleira'))pedraRegiao('geleira');

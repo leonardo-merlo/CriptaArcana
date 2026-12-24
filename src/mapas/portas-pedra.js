@@ -1,12 +1,11 @@
 /* ---------- portas para atravessar andando ---------- */
 // Cada saída da sala vira uma porta no contorno. Quem para nela leva o grupo inteiro para a sala seguinte.
-// Só no testar.html até o ok do Léo. No jogo aprovado as saídas continuam nas teclas.
 const PORTA_LADOS={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]},PORTA_RAIO=1.15;
 // Para onde a sala leva agora. A Vexa e a Arena também têm a porta de saída da região.
 function pedraDestinos(i){
   const abre=(dest,trancada='')=>({dest,nome:pedraRooms[dest],trancada,run(){if(!esgotos&&i===2&&!X.saved)X.refused=true;pedraEnter(dest);}});
   if(esgotos){
-    if(i===ESG_FIM)return [geleira?{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+    if(i===ESG_FIM)return [geleira?{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
     return salDestinos(i).map(d=>abre(d,d===ESG_FIM&&!X.key?geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
   }
   if(i===9)return [{dest:-1,nome:'Descer aos Esgotos',lado:'norte',run:pedraDesce}];
@@ -54,7 +53,7 @@ function portasPlaneja(i,volta){
   return melhor.map((v,k)=>({...v,dest:destinos[k].dest}));
 }
 function portasMonta(R,i){
-  R.portas=[];if(!emTeste||pedraNoLab())return;
+  R.portas=[];if(pedraNoLab())return;
   const cor=geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
   for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
@@ -92,7 +91,7 @@ function portaPassa(run,de){
   X.passa={t:.26,run,de};$('#fade').classList.add('on');pedraSom('grade',{x:0,z:0,vol:.4});
 }
 function portasTick(dt){
-  if(!emTeste)return false;
+  if(!expedicao)return false;
   if(X.passa){
     for(const p of players)p.invuln=Math.max(p.invuln,1);
     if((X.passa.t-=dt)>0)return true;
@@ -133,7 +132,7 @@ function portaChega(de){
 // Nome de cada porta aberta. Fora da tela, o nome fica na borda e aponta o caminho.
 const portaTela=new THREE.Vector3();
 function portasHUD(){
-  if(!emTeste)return;
+  if(!expedicao)return;
   let caixa=$('#pedraPortas');
   if(!caixa){$('#hud').insertAdjacentHTML('beforeend','<div id="pedraPortas"></div>');caixa=$('#pedraPortas');}
   const abertas=portasLivres()?portasDaSala():[],destinos=abertas.length?pedraDestinos(X.room):[];

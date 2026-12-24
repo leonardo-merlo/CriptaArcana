@@ -1,6 +1,6 @@
 // Estilhaço, pela imagem estilhaco-v1. Corpo de criaturas/estilhaco.glb, com uma junta por placa.
 // Corre até o alvo, crava os pés, abre as placas e explode. Quebrado antes disso, não explode.
-const gelGlbEstilhaco=salasNovas?await loadPreviewModel('__GEL_ESTILHACO__'):null;
+const gelGlbEstilhaco=gelNova?await loadPreviewModel('__GEL_ESTILHACO__'):null;
 const GEL_ESTOURO={aviso:1.05,perto:1.75,raio:2.35};
 PEDRA_ATORES.estilhaco=()=>{
   const b=esgBonecoGlb('estilhaco',gelGlbEstilhaco,.38),{root,salto,o,ossos}=b;root.scale.setScalar(.92);
@@ -93,7 +93,7 @@ Object.assign(pedraReceitas,{
   'estilhaco-carrega':[1.15,.55,{v:2,pri:3,min:.12},k=>{k.ton(420,1.05,.2,{ate:1250,tipo:'triangle',at:.25,vib:.03,vibHz:19});k.rui(.9,.2,{de:2600,ate:5200,q:2,at:.5});}],
   'estilhaco-explode':[.8,.8,{v:3,pri:3,min:.06,eco:.35},k=>{k.ton(150,.3,.6,{ate:52,tipo:'sine'});k.rui(.3,.8,{de:2400,ate:420,q:.7});k.rui(.5,.4,{de:5200,ate:3000,q:1.3,em:.04,at:.02});k.modos(1500,'osso',.16,.35,{em:.03});}]
 });
-if(salasNovas){
+if(gelNova){
   AI.estouro=gelEstilhaco;
   ETYPES.estilhaco={ai:'estouro',hp:20,speed:3.7,r:.42,dmg:15,h:1.15,color:0x8fdcff,build:()=>pedraActor('estilhaco')};
 }

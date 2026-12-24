@@ -149,7 +149,7 @@ function palcoDesenha(dt){
 /* ---------- páginas ---------- */
 const pmCor=p=>'--pc:'+PEDRA_CSS[p.slot];
 const pmControle=p=>p.input==='kb'?'Teclado e mouse':p.input==='kb2'?'Teclado, setas':'Manete '+(p.input+1);
-const pmComoEntra=()=>'Aperte A na manete'+(emTeste&&!players.some(p=>p.input==='kb2')?' ou . no teclado':'');
+const pmComoEntra=()=>'Aperte A na manete'+(!players.some(p=>p.input==='kb2')?' ou . no teclado':'');
 const pmFio=(a,rotulo,extra='')=>'<button data-a="'+a+'" '+extra+'>'+rotulo+'</button>';
 const pmTeclas=p=>p.input==='kb'?['Q','E','R']:p.input==='kb2'?['K','L','Ç']:['X','Y','B'];
 function pmPoderes(p){
@@ -318,7 +318,7 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;
   const dois=players.some(q=>q.input==='kb2'),letra={KeyA:[0,-1],KeyD:[0,1],KeyW:[1,0],KeyS:[1,0]}[e.code],um=players.find(q=>q.input==='kb');
   if(pmEstado.tela==='escolha'&&dois&&letra&&um){if(letra[0])pmEstado.campo[um.slot]^=1;else pmPasso(um,pmEstado.campo[um.slot],letra[1]);return pmPinta();}
-  if(emTeste&&e.code==='Period'&&!dois){const n=pedraEntra('kb2');if(n)pedraRelembra(n);return pmPinta();}
+  if(e.code==='Period'&&!dois){const n=pedraEntra('kb2');if(n)pedraRelembra(n);return pmPinta();}
   if(e.code==='Enter'&&pmEstado.tela==='escolha'){e.preventDefault();return pedraMenuFecha();}
   if(['Escape','KeyP','Tab'].includes(e.code)){e.preventDefault();pmVolta();}
   if(e.code==='KeyM'){pedraMusicaAlterna();pmPinta();}

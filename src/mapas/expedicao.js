@@ -98,7 +98,7 @@ function pedraReforco(nomes){
 }
 // Com três ou quatro jogadores entram mais inimigos leves por onda, para ninguém ficar sem ter com quem lutar.
 function pedraCompanhia(tipos){
-  const n=emTeste?players.length-2:0;
+  const n=players.length-2;
   if(n>0)pedraReforco(tipos.slice(0,n));
 }
 // Põe uma onda em campo e devolve quem entrou.
@@ -181,7 +181,7 @@ function pedraActions(){
   const i=X.room,actions=[];
   if(!X.cleared.has(i)||X.luta||X.resto||X.passa)return actions;
   const add=(key,label,run)=>actions.push({key,label,run});
-  if(i===9){if(!emTeste)add('F','Sair da prisão',()=>endGame(true));return actions;}
+  if(i===9)return actions;
   if(i===2&&!X.saved&&!X.refused)add('T','Libertar ferreira · alarme',()=>{
     X.saved=true;X.smith.visible=false;
     pedraLuta('Alarme','A fileira sul da Forja será desativada',['pr_guarda pr_besteiro'],()=>pedraAviso('Ferreira livre','Procure por ela na Forja'));
@@ -192,8 +192,8 @@ function pedraActions(){
   });
   pedraEventoAcoes(i,add);pedraSegredoAcoes(i,add);
   pedraPlanta().saidas[i].forEach((dest,j)=>{
-    if(dest===9&&!X.key||emTeste&&(dest!==7||X.seen.has(7)))return;
-    add('FVBC'[j],dest===7&&!X.seen.has(7)?'Investigar fresta':(dest+1)+' '+pedraRooms[dest],()=>{
+    if(dest!==7||X.seen.has(7))return;
+    add('FVBC'[j],'Investigar fresta',()=>{
       if(i===2&&!X.saved)X.refused=true;
       pedraEnter(dest);
     });
@@ -220,7 +220,7 @@ if(expedicao){
     const q=players.find(v=>v.input==='kb2'&&!v.dead);
     if(q&&['KeyO','Numpad7'].includes(e.code))pedraArma(q,1);
     if(q&&['KeyI','Numpad8'].includes(e.code))pedraViraPagina(q);
-    if(emTeste&&e.code==='Period'&&!players.some(v=>v.input==='kb2')){const n=pedraEntra('kb2');if(n)pedraRelembra(n);}
+    if(e.code==='Period'&&!players.some(v=>v.input==='kb2')){const n=pedraEntra('kb2');if(n)pedraRelembra(n);}
     if(e.code==='KeyL'&&!players.some(v=>v.input==='kb2')){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
     if(p)pedraAge(pedraActions().find(a=>e.code==='Key'+a.key));
   });

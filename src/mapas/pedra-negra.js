@@ -17,7 +17,7 @@ async function loadPreviewModel(data) {
 }
 const [prisonKit, travelerModel, guardModel, archerModel, armasModel, toranModel, liraModel, grumModel, kaelModel, brasaModel, nixModel] = salaTeste
   ? await Promise.all([loadPreviewModel('__PRISON_KIT__'),loadPreviewModel('__ADVENTURER__'),
-    loadPreviewModel('__GUARD__'),loadPreviewModel('__ARCHER__'),loadPreviewModel('__ARMAS__'),loadPreviewModel('__TORAN__'),emTeste?loadPreviewModel('__LIRA__'):null,emTeste?loadPreviewModel('__GRUM__'):null,emTeste?loadPreviewModel('__KAEL__'):null,emTeste?loadPreviewModel('__BRASA__'):null,emTeste?loadPreviewModel('__NIX__'):null])
+    loadPreviewModel('__GUARD__'),loadPreviewModel('__ARCHER__'),loadPreviewModel('__ARMAS__'),loadPreviewModel('__TORAN__'),loadPreviewModel('__LIRA__'),loadPreviewModel('__GRUM__'),emTeste?loadPreviewModel('__KAEL__'):null,emTeste?loadPreviewModel('__BRASA__'):null,emTeste?loadPreviewModel('__NIX__'):null])
   : Array(11).fill(null);
 if(travelerModel) prepareTraveler(travelerModel);
 

@@ -177,13 +177,10 @@ const salDestinos=i=>[...ESG_CAMINHOS[i],...(X.fresta&&i===1?[3]:X.fresta&&i===3
 function salAcoes(){
   const i=X.room,lista=[],add=(key,label,run)=>lista.push({key,label,run});
   if(!X.cleared.has(i))return lista;
-  if(i===ESG_FIM&&!emTeste)return [{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}];
-  if(i===1&&!X.fresta&&pedraPertoDe(ESG_FRESTA,3))add('H','Puxar a grade solta',()=>{X.fresta=true;if(emTeste)pedraDecor(1);shake(.3);pedraSom('grade',{x:ESG_FRESTA.x,z:ESG_FRESTA.z});salPoeira(ESG_FRESTA);pedraAviso('Passagem secreta','Um atalho até o Ninho dos Ratos');});
+  if(i===1&&!X.fresta&&pedraPertoDe(ESG_FRESTA,3))add('H','Puxar a grade solta',()=>{X.fresta=true;pedraDecor(1);shake(.3);pedraSom('grade',{x:ESG_FRESTA.x,z:ESG_FRESTA.z});salPoeira(ESG_FRESTA);pedraAviso('Passagem secreta','Um atalho até o Ninho dos Ratos');});
   if(i===4&&!X.bauEsg&&pedraPertoDe(ESG_BAU,2.6))add('T','Abrir o baú',()=>{
     X.bauEsg=true;pedraOuro(60,ESG_BAU.x,ESG_BAU.z+1);for(const p of players)if(!p.dead)p.hp=p.maxHp;pedraSom('moeda');pedraAviso('Oferenda do lodo','60 de ouro e vida cheia');
   });
-  if(emTeste)return lista;
-  salDestinos(i).forEach((d,j)=>{if(d===ESG_FIM&&!X.key)return;add('FVBC'[j],(i===1&&d===3||i===3&&d===1?'Atalho · ':'')+ESG_NOMES[d],()=>pedraEnter(d));});
   return lista;
 }
 const salPoeira=({x,z})=>emit(x+.6,1,z,0x9aa79c,24,{speed:2,up:2,life:.8,size:.6,grav:-4,spread:.8});
@@ -204,7 +201,7 @@ const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
 ]};
 // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
 function pedraRegiao(nome){
-  geleira=nome==='geleira'&&salasNovas;esgotos=geleira||nome==='esgotos'&&salasNovas;
+  geleira=nome==='geleira'&&gelNova;esgotos=geleira||nome==='esgotos'&&salasNovas;
   const novas=PEDRA_REGIOES[pedraOnde()];
   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
 }

@@ -148,7 +148,7 @@ function updPlayers(dt) {
   }
   const alive = players.filter(p => !p.dead);
   // Com as portas abertas ninguém é puxado de volta: quem fica parado longe não pode prender o grupo na sala.
-  if (alive.length > 1 && !(emTeste && X && portasLivres())) {
+  if (alive.length > 1 && !(X && portasLivres())) {
     const c = centroid(alive);
     for (const pl of alive) { const dx = pl.pos.x - c.x, dz = pl.pos.z - c.z, d = Math.hypot(dx, dz); if (d > 13) { pl.pos.x = c.x + dx / d * 13; pl.pos.z = c.z + dz / d * 13; collide(pl.pos, pl.r); } }
   }

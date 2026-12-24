@@ -127,7 +127,7 @@ ROTEIRO = r"""
 
 def amostra(par):
     arma, semente = par
-    with jogo(semente=semente) as j:
+    with jogo(semente=semente, saidas=True) as j:
         j(f"pedraAjustes.nivel='{NIVEL}'")
         return arma, semente, j(ROTEIRO % (arma, CAMINHO))
 

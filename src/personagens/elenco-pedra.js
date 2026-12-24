@@ -55,7 +55,7 @@ const pedraElenco=(()=>{
 
   const CORPOS={
    // crina: o cabelo fica preso à cabeça e gira com ela, em vez de cair pelas costas.
-   ...(emTeste?{grum:{ombro:.5,crina:true},brasa:{ombro:.37,crina:true},nix:{ombro:.262,crina:true}}:{}),
+   grum:{ombro:.5,crina:true},...(emTeste?{brasa:{ombro:.37,crina:true},nix:{ombro:.262,crina:true}}:{}),
    toran:{ombro:.375,anel:0x7fe6ff,...(()=>{
     const azul=0x2C5FA8,fundo=0x1D3A6E,peloc=0x7A5340,cobre=0xC65A26,cobre2=0xE98142;
     const [wA,wE]=braco(1,.375,1.35,PELE,0x5A3524,LATAO,ombreira),[fA,fE]=braco(-1,.375,1.35,PELE,0x5A3524,LATAO,ombreira);
@@ -188,9 +188,10 @@ const pedraElenco=(()=>{
   };
   // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
   // Com final _cor, também acompanha a peça e recebe a cor do jogador em pedraTinge.
-  // A Lira e a versão 1 do Grum já têm o ok do Léo. O Grum 2, o Kael, o Brasa e o Nix esperam e só aparecem no testar.html.
-  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel,kael:()=>kaelModel,brasa:()=>brasaModel,nix:()=>nixModel}:{})};
-  if(emTeste){TRACOS.kael.nome='Kael · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15,voz:'grum'};
+  // A Lira e a versão 1 do Grum já têm o ok do Léo. A versão 2 do Grum, o Kael, o Brasa e o Nix esperam e só aparecem no testar.html.
+  const ESCULPIDOS={toran:()=>toranModel,lira:()=>liraModel,grum:()=>grumModel,...(emTeste?{kael:()=>kaelModel,brasa:()=>brasaModel,nix:()=>nixModel}:{})};
+  TRACOS.grum={nome:'Grum',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15};
+  if(emTeste){TRACOS.kael.nome='Kael · em teste';Object.assign(TRACOS.grum,{nome:'Grum · em teste',voz:'grum'});
     TRACOS.brasa={nome:'Brasa · em teste',titulo:'Demônio Brincalhão',vida:0,ritmo:1,esquiva:.8,voz:'brasa'};
     TRACOS.nix={nome:'Nix · em teste',titulo:'Sombra Travessa',vida:0,ritmo:1,costas:1.2,voz:'nix'};}
   let armadura,pano,brilho;
