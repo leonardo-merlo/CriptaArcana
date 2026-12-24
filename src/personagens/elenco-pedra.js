@@ -55,7 +55,7 @@ const pedraElenco=(()=>{
 
   const CORPOS={
    // crina: o cabelo fica preso à cabeça e gira com ela, em vez de cair pelas costas.
-   ...(emTeste?{grum:{ombro:.5,crina:true}}:{}),
+   ...(emTeste?{grum:{ombro:.5,crina:true},brasa:{ombro:.37,crina:true},nix:{ombro:.262,crina:true}}:{}),
    toran:{ombro:.375,anel:0x7fe6ff,...(()=>{
     const azul=0x2C5FA8,fundo=0x1D3A6E,peloc=0x7A5340,cobre=0xC65A26,cobre2=0xE98142;
     const [wA,wE]=braco(1,.375,1.35,PELE,0x5A3524,LATAO,ombreira),[fA,fE]=braco(-1,.375,1.35,PELE,0x5A3524,LATAO,ombreira);
@@ -188,10 +188,13 @@ const pedraElenco=(()=>{
   };
   // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
   // Com final _cor, também acompanha a peça e recebe a cor do jogador em pedraTinge.
-  // A Lira e a versão 1 do Grum já têm o ok do Léo. O Grum 2 e o Kael esperam e só aparecem no testar.html.
-  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel,kael:()=>kaelModel}:{})};
-  if(emTeste){TRACOS.kael.nome='Kael · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15,voz:'grum'};}
+  // A Lira e a versão 1 do Grum já têm o ok do Léo. O Grum 2, o Kael, o Brasa e o Nix esperam e só aparecem no testar.html.
+  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel,kael:()=>kaelModel,brasa:()=>brasaModel,nix:()=>nixModel}:{})};
+  if(emTeste){TRACOS.kael.nome='Kael · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15,voz:'grum'};
+    TRACOS.brasa={nome:'Brasa · em teste',titulo:'Demônio Brincalhão',vida:0,ritmo:1,esquiva:.8,voz:'brasa'};
+    TRACOS.nix={nome:'Nix · em teste',titulo:'Sombra Travessa',vida:0,ritmo:1,costas:1.2,voz:'nix'};}
   let armadura,pano,brilho;
+  const pelasCostas=(p,e)=>{const a=e.mesh?.rotation.y||0,x=p.pos.x-e.pos.x,z=p.pos.z-e.pos.z;return Math.sin(a)*x+Math.cos(a)*z<-.25*Math.hypot(x,z);};
   function cria(id){
     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
     armadura??=prisonFinish(.5);pano??=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -219,7 +222,53 @@ const pedraElenco=(()=>{
     if(id==='lira'&&modelo)u.manto=peca('ombreiraLivre');
     if(u.tintas.length)pedraTinge(g,0);
     u.animateTraveler=travelerPose(g,torso,peca('weaponArm'),u.grip,peca('freeArm'),peca('freeElbow'),peca('head'),peca('scarf'),peca('braid'));
+    if(peca('asaArma'))asasERabo(g,torso);
+    if(peca('fumo0'))fiapos(g,torso);
     return g;
+  }
+  // Asas abrem na esquiva, nos golpes fortes e nos poderes. O rabo é uma corrente: cada gomo chega depois do anterior.
+  function asasERabo(g,torso){
+    const u=g.userData,peca=n=>g.getObjectByName(n),pose=u.animateTraveler,asas=[[peca('asaArma'),1],[peca('asaLivre'),-1]],rabo=[0,1,2,3,4].map(i=>peca('rabo'+i));
+    for(const [m] of asas)torso.attach(m);
+    rabo.forEach((m,i)=>(i?rabo[i-1]:torso).attach(m));
+    const fogo=peca('braid_luz'),gomos=rabo.map(()=>({x:0,y:0,vx:0,vy:0}));
+    let abre=0,va=0,usos=0,aberta=0,giro=g.rotation.y,px=g.position.x,pz=g.position.z,corre=0,caida=0;
+    u.animateTraveler=(pl,moving,dt)=>{
+      pose(pl,moving,dt);
+      if(!(dt>0))return;
+      dt=Math.min(dt,1/30);
+      const golpe=pl.cut||pl.obra,total=pl.pd?.ready.reduce((a,b)=>a+b,0)||0;
+      if(pl.dash||total>usos||golpe&&(golpe.heavy||golpe.passo===3))aberta=.34;
+      usos=total;aberta=Math.max(0,aberta-dt);
+      const anda=Math.min(1,Math.hypot(g.position.x-px,g.position.z-pz)/dt/7);px=g.position.x;pz=g.position.z;
+      corre+=(anda-corre)*(1-Math.exp(-8*dt));caida+=((pl.dead?1:0)-caida)*(1-Math.exp(-5*dt));
+      let vira=g.rotation.y-giro;giro=g.rotation.y;vira=clamp(Math.atan2(Math.sin(vira),Math.cos(vira)),-.4,.4);
+      va+=((aberta&&!pl.dead?1:0)-abre)*420*dt-va*26*dt;abre+=va*dt;
+      const vento=Math.sin(S.clock*(2+4*corre));
+      for(const [m,s] of asas){m.rotation.set(-.1*corre+.35*caida,s*(.26+.24*corre*(1-abre)-.45*abre-.55*caida),s*(.06*vento*(1-caida)+.5*abre-.12*corre));m.scale.setScalar(1+.3*abre);}
+      gomos.forEach((q,i)=>{
+        const alvoY=(.13+.05*i)*Math.sin(S.clock*2.1-i*.75)*(1-caida),alvoX=((i?-.02:.12)+.05*Math.sin(S.clock*1.3-i*.6)+(i<3?.17:-.1)*corre+(i?.05:.2)*abre)*(1-caida)+caida*[-.5,-.3,-.2,-.1,0][i];
+        q.y=clamp(q.y-vira*.45,-.8,.8);
+        q.vx+=((alvoX-q.x)*(80-9*i)-q.vx*9)*dt;q.vy+=((alvoY-q.y)*(80-9*i)-q.vy*9)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+        rabo[i].rotation.set(q.x,q.y,0);
+      });
+      fogo.scale.set(1+.03*Math.sin(S.clock*11),1+.07*Math.sin(S.clock*8.3),1+.06*Math.sin(S.clock*6.7+1));
+    };
+  }
+  // Fiapos de sombra: ondulam parados e se esticam para trás na corrida e na esquiva.
+  let nevoa;
+  function fiapos(g,torso){
+    const u=g.userData,pose=u.animateTraveler,L=[0,1,2].map(i=>g.getObjectByName('fumo'+i));let px=g.position.x,pz=g.position.z,corre=0;
+    nevoa??=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.62,depthWrite:false});
+    for(const m of L){torso.attach(m);m.material=nevoa;m.castShadow=false;}
+    u.animateTraveler=(pl,moving,dt)=>{
+      pose(pl,moving,dt);
+      if(!(dt>0))return;
+      corre+=(Math.min(1.6,Math.hypot(g.position.x-px,g.position.z-pz)/dt/7)-corre)*(1-Math.exp(-7*dt));px=g.position.x;pz=g.position.z;
+      L.forEach((m,i)=>{const s=i===1?1:-1,t=S.clock*(1.5+.3*i)+i*2.1;
+        m.rotation.set(-.25*corre+.1*Math.sin(t*.7),s*(.75*Math.min(1,corre)+.2*Math.sin(t)),s*(.16*Math.sin(t+1)-.3*corre));
+        m.scale.set(1+.1*Math.sin(t*1.3),1+.18*Math.sin(t*.9+2),1+.5*corre);m.visible=!pl.dead;});
+    };
   }
   return {
     cria,TRACOS,
@@ -228,9 +277,9 @@ const pedraElenco=(()=>{
       const antes=p.traco,t=TRACOS[p.mesh.userData.corpo]||null;
       if((antes||null)===t){p.traco=t;return;}
       const cheio=p.hp>=p.maxHp;
-      if(antes){p.maxHp-=antes.vida;p.speed/=antes.ritmo;}
+      if(antes){p.maxHp-=antes.vida;p.speed/=antes.ritmo;p.dashCd/=antes.esquiva||1;}
       p.traco=t;
-      if(t){p.maxHp+=t.vida;p.speed*=t.ritmo;}
+      if(t){p.maxHp+=t.vida;p.speed*=t.ritmo;p.dashCd*=t.esquiva||1;}
       p.hp=cheio?p.maxHp:Math.min(p.hp,p.maxHp);
     },
     // Personagem com voz própria: passo, esforço, dor e queda. Os outros usam o som comum.
@@ -241,11 +290,13 @@ const pedraElenco=(()=>{
         const golpe=p.cut||p.obra,usos=p.pd.ready.reduce((a,b)=>a+b,0),forte=golpe!==p.ultimoGolpe&&golpe&&(golpe.heavy||golpe.passo===3);
         if(!p.dead&&(forte||usos>p.usos))pedraSom(p.traco.voz+'-esforco',{x:p.pos.x,z:p.pos.z});
         p.ultimoGolpe=golpe;p.usos=usos;
+        if(p.dash&&p.dash!==p.ultimaEsquiva&&p.traco.esquiva)pedraSom(p.traco.voz+'-asas',{x:p.pos.x,z:p.pos.z});
+        p.ultimaEsquiva=p.dash;
       }
       if(p.traco?.firme)p.kb.multiplyScalar(Math.exp(-7*dt));
       if(p.traco?.mana&&!p.windup)p.mana=Math.min(100,p.mana+p.traco.mana*dt);
     },
-    // furia: bate mais forte com menos da metade da vida.
-    dano:(p,e)=>p.traco?.longe&&d2(p.pos,e.pos)>30?p.traco.longe:p.traco?.furia&&p.hp<p.maxHp/2?p.traco.furia:1
+    // furia: bate mais forte com menos da metade da vida. costas: bate mais forte em quem olha para o outro lado.
+    dano:(p,e)=>p.traco?.longe&&d2(p.pos,e.pos)>30?p.traco.longe:p.traco?.furia&&p.hp<p.maxHp/2?p.traco.furia:p.traco?.costas&&pelasCostas(p,e)?p.traco.costas:1
   };
 })();

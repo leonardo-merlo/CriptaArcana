@@ -15,10 +15,10 @@ if (salaTeste) addEventListener('keydown', e => {
 async function loadPreviewModel(data) {
   return (await mobLoader.parseAsync(Uint8Array.from(atob(data), c=>c.charCodeAt(0)).buffer,'')).scene;
 }
-const [prisonKit, travelerModel, guardModel, archerModel, armasModel, toranModel, liraModel, grumModel, kaelModel] = salaTeste
+const [prisonKit, travelerModel, guardModel, archerModel, armasModel, toranModel, liraModel, grumModel, kaelModel, brasaModel, nixModel] = salaTeste
   ? await Promise.all([loadPreviewModel('__PRISON_KIT__'),loadPreviewModel('__ADVENTURER__'),
-    loadPreviewModel('__GUARD__'),loadPreviewModel('__ARCHER__'),loadPreviewModel('__ARMAS__'),loadPreviewModel('__TORAN__'),emTeste?loadPreviewModel('__LIRA__'):null,emTeste?loadPreviewModel('__GRUM__'):null,emTeste?loadPreviewModel('__KAEL__'):null])
-  : [null,null,null,null,null,null,null,null,null];
+    loadPreviewModel('__GUARD__'),loadPreviewModel('__ARCHER__'),loadPreviewModel('__ARMAS__'),loadPreviewModel('__TORAN__'),emTeste?loadPreviewModel('__LIRA__'):null,emTeste?loadPreviewModel('__GRUM__'):null,emTeste?loadPreviewModel('__KAEL__'):null,emTeste?loadPreviewModel('__BRASA__'):null,emTeste?loadPreviewModel('__NIX__'):null])
+  : Array(11).fill(null);
 if(travelerModel) prepareTraveler(travelerModel);
 
 function montarPedraNegra() {

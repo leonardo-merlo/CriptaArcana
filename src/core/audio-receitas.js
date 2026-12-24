@@ -413,6 +413,43 @@ const pedraReceitas={
     k.baque(104,.2,.6,{ate:40,em:.29});k.rui(.09,.4,{de:800,filtro:'lowpass',em:.29});
     k.rui(.75,.5,{de:560,ate:300,q:2.4,at:.14,em:.42});k.ton(104,.6,.13,{ate:62,at:.12,em:.42,tipo:'triangle',grave:420});
   }],
+  // Brasa: bota com um estalo de brasa, voz média e solta, com ar de fogo.
+  'brasa-passo':[.2,.15,{v:4,pri:0,min:.12,eco:.3},k=>{
+    k.ton(118+16*k.sorte(),.055,.75,{ate:62});k.rui(.045,.6,{de:1600,ate:520,filtro:'lowpass'});
+    k.graos(3,.12,em=>k.rui(.009,.16,{de:3200+2400*k.sorte(),q:3,em:.03+em}));
+  }],
+  'brasa-asas':[.42,.34,{v:3,pri:2,min:.1,eco:.3},k=>{
+    k.sopro(.2,1.1,{de:420,ate:950,q:.9,pico:.35});k.sopro(.2,.8,{de:700,ate:300,q:.9,pico:.4,em:.18});k.sopro(.34,.3,{de:1500,ate:2800,q:1.1,pico:.4});
+  }],
+  'brasa-esforco':[.46,.33,{v:3,pri:3,min:.5,eco:.3},k=>{
+    const f=.94+.13*k.sorte();
+    k.ton(196*f,.4,.36,{ate:150*f,at:.06,tipo:'sawtooth',grave:760});
+    k.sopro(.32,1.4,{de:820*f,ate:640*f,q:3,pico:.3});k.sopro(.28,.75,{de:1500*f,ate:1150*f,q:3.2,pico:.3});k.sopro(.4,.3,{de:1800,ate:3400,q:.9,pico:.45});
+  }],
+  'brasa-dor':[.52,.3,{v:3,pri:5,min:.45,eco:.3},k=>{
+    const f=.94+.13*k.sorte();
+    k.ton(262*f,.48,.36,{ate:158*f,at:.04,tipo:'sawtooth',grave:900});
+    k.sopro(.38,1.4,{de:1080*f,ate:640*f,q:2.8,pico:.18});k.sopro(.3,.8,{de:1950*f,ate:1200*f,q:3,pico:.18});k.sopro(.16,.22,{de:3200,ate:2000,q:1.2,pico:.2});
+  }],
+  'brasa-queda':[1.3,.2,{v:2,pri:4,min:.15,duck:.3,eco:.35},k=>{
+    k.rui(.2,.35,{de:620,ate:260,at:.05});k.baque(104,.24,1,{ate:40,em:.06});k.rui(.15,.8,{de:1300,ate:260,filtro:'lowpass',em:.06});
+    k.sopro(.95,.55,{de:2600,ate:420,q:.8,pico:.12,em:.2});k.graos(6,.6,em=>k.rui(.01,.13,{de:2800+2600*k.sorte(),q:3,em:.35+em}));
+  }],
+  // Nix: passo quase sem peso e voz de sopro, sem corda vocal. Aguda, mas sem chiado longo.
+  'nix-passo':[.16,.11,{v:4,pri:0,min:.12,eco:.35},k=>{
+    k.ton(170+24*k.sorte(),.04,.5,{ate:96});k.rui(.04,.6,{de:1300,ate:600,filtro:'lowpass'});k.sopro(.12,.35,{de:900,ate:1500,q:1,pico:.4});
+  }],
+  'nix-esforco':[.44,.33,{v:3,pri:3,min:.5,eco:.45},k=>{
+    const f=.93+.15*k.sorte();
+    k.sopro(.3,1.5,{de:980*f,ate:1420*f,q:3.4,pico:.35});k.sopro(.26,.7,{de:2100*f,ate:2700*f,q:3.2,pico:.35});k.ton(420*f,.3,.12,{ate:560*f,at:.09});k.sopro(.4,.35,{de:420,ate:760,q:1.2,pico:.45});
+  }],
+  'nix-dor':[.5,.3,{v:3,pri:5,min:.45,eco:.45},k=>{
+    const f=.94+.13*k.sorte();
+    k.sopro(.36,1.5,{de:1500*f,ate:820*f,q:3.2,pico:.18});k.sopro(.3,.75,{de:2700*f,ate:1600*f,q:3,pico:.18});k.ton(620*f,.34,.14,{ate:330*f,at:.05});
+  }],
+  'nix-queda':[1.2,.26,{v:2,pri:4,min:.15,duck:.3,eco:.5},k=>{
+    k.rui(.16,.3,{de:620,ate:260,at:.05});k.baque(128,.16,.6,{ate:60,em:.06});k.sopro(.85,.9,{de:1300,ate:360,q:2,pico:.2,em:.1});k.sopro(.8,.3,{de:2400,ate:800,q:1.6,pico:.25,em:.12});
+  }],
   // Mundo e recompensas
   'moeda':[.55,0.37,{v:3,pri:1,min:.06,eco:.2},k=>{
     k.modos(2640,'moeda',.3,.36);k.modos(3520,'moeda',.38,.27,{em:.065});k.rui(.006,.4,{de:7000});

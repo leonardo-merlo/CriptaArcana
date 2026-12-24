@@ -23,10 +23,10 @@ function pedraVeste(p){
   pedraTinge(p.mesh,p.slot);
 }
 // Vale também para a cópia de vitrine do menu. A geometria do pano já é só deste corpo.
-// Corpos do Blender recebem a cor nas peças _cor. A primeira vaga fica com as cores da imagem: pintura laranja e borda de bronze.
-const PEDRA_TINTAS={};
+// Corpos do Blender recebem a cor nas peças _cor. A primeira vaga fica com as cores da imagem.
+const PEDRA_TINTAS={},PEDRA_PRIMEIRA={ombreiraArma_cor:0xb07a3e,asaArma_cor:0x8c1e30,asaLivre_cor:0x8c1e30,coat_cor:0x6c3580};
 function pedraTinta(peca,vaga){
-  const cor=vaga?PEDRA_CORES[vaga]:peca==='ombreiraArma_cor'?0xb07a3e:0xe07818;
+  const cor=vaga?PEDRA_CORES[vaga]:PEDRA_PRIMEIRA[peca]||0xe07818;
   if(!PEDRA_TINTAS[cor]){PEDRA_TINTAS[cor]=prisonFinish(.5);PEDRA_TINTAS[cor].color.setHex(cor);}
   return PEDRA_TINTAS[cor];
 }
