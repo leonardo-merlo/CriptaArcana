@@ -88,6 +88,15 @@ function pedraMesa(ctx,saida,t0,tom=1,semente=1){
       s.connect(f).connect(g).connect(destino);
       s.start(t,sorte()*1.8);s.stop(t+Math.max(dur,at+.01)+.01);
     },
+    // Ar que cresce e some em curva de sino, sem ataque nem corte. pico diz em que parte do tempo ele é mais forte.
+    sopro(dur,vol,{de=1000,ate=de,q=.6,pico=.4,em=0}={}){
+      const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),t=t0+em;
+      s.buffer=ruido.branco;s.loop=true;f.type='bandpass';f.Q.value=q;
+      f.frequency.setValueAtTime(hz(de),t);if(ate!==de)f.frequency.linearRampToValueAtTime(hz(ate),t+dur);
+      g.gain.value=0;g.gain.setValueCurveAtTime(Float32Array.from({length:65},(_,i)=>{
+        const k=i/64,u=k<pico?k/pico:(1-k)/(1-pico);return vol*(.5-.5*Math.cos(Math.PI*u))**1.3;}),t,dur);
+      s.connect(f).connect(g).connect(destino);s.start(t,sorte()*1.8);s.stop(t+dur);
+    },
     // Pancada grave com harmônicos: continua audível em alto-falante de notebook, que não reproduz o fundamental.
     baque(f,dur,vol,{ate=f*.4,em=0,brilho=1500}={}){
       const g=ctx.createGain(),m=mesa(g);g.gain.value=vol;g.connect(destino);

@@ -32,7 +32,8 @@ function armaNovaUsa(p,slot){
   const {x,z}=p.pos;
   if(id<0){
     p.combo=passo;p.cd.basic=dur;p.emenda=S.time+dur+.42;
-    pedraSom(tipo==='arco'?'arco-tensao':'martelo-vento',{x,z,tom:passo===3?.76:passo===2?1.1:1});return;
+    // O tiro comum do arco só tem o som da flecha voando.
+    if(tipo!=='arco')pedraSom('martelo-vento',{x,z,tom:passo===3?.76:passo===2?1.1:1});return;
   }
   p.combo=0;X.ready[id]=S.time+pedraCooldown[id];X.lock=S.time+Math.min(.42,dur*.6);
   if(id===20)mrtQueda(p,o);

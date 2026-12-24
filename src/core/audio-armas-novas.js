@@ -1,4 +1,10 @@
 // Timbres do Martelo Rúnico e do Arco Lunar. Mesma mesa e mesmo formato de audio-receitas.js.
+// As três versões do voo da flecha, da mais discreta à mais presente: [volume, receita]. ARCO_SOPRO escolhe a que toca.
+const ARCO_SOPRO=0,ARCO_SOPROS=[
+  [.13,k=>k.sopro(.5+.06*k.sorte(),1,{de:760+90*k.sorte(),q:.55,pico:.42})],
+  [.2,k=>{const v=.95+.1*k.sorte();k.sopro(.56,.9,{de:1050*v,ate:900*v,q:.6,pico:.38});k.sopro(.44,.32,{de:2700*v,ate:2400*v,q:.7,pico:.4,em:.03});}],
+  [.26,k=>{const v=.95+.1*k.sorte();k.sopro(.66,.75,{de:900*v,ate:800*v,q:.6,pico:.35});k.pulsa(24,.35).sopro(.6,1.1,{de:1650*v,ate:1480*v,q:6,pico:.38,em:.02});}]
+];
 Object.assign(pedraReceitas,{
   // Martelo: pedra e gelo, com grave no impacto
   'martelo-vento':[.5,.62,{v:3,pri:2},k=>{
@@ -30,15 +36,11 @@ Object.assign(pedraReceitas,{
     k.pulsa(19,.55).rui(.8,1.1,{de:180,ate:720,q:.8,filtro:'lowpass',at:.14});k.rui(.62,.42,{de:900,ate:3600,q:1.1,at:.3});
     k.graos(16,.7,em=>k.modos(1700+2100*k.sorte(),'vidro',.08,.09,{em}),1);k.ton(70,.62,.45,{ate:48,at:.08});
   }],
-  // Arco: a corda quase não aparece e a flecha é um sopro só, que nasce rápido e some. Nada bate no fim do tiro.
-  'arco-tensao':[.36,.3,{v:3,pri:1},k=>{k.rui(.3,1,{de:420,ate:820,q:2.4,at:.2});}],
-  'arco-solta':[.6,.33,{v:4,pri:2,min:.05,eco:.12},k=>{
-    const v=.9+.2*k.sorte();
-    k.ton(196,.08,.16,{ate:150,tipo:'triangle',at:.006});
-    k.rui(.54,.95,{de:4300*v,ate:1500*v,q:1.2,at:.05});k.rui(.32,.2,{de:7400,ate:3800,q:.9,at:.04});
-  }],
-  // Só quando acerta alguém ou uma parede: um toque curto e abafado.
-  'arco-impacto':[.12,.2,{v:3,pri:1,min:.05,eco:.1},k=>{k.rui(.06,.7,{de:1000,ate:520,q:.9,at:.006});k.ton(205,.05,.22,{ate:150,at:.006});}],
+  // Flecha: só ar. Sem corda, sem ataque e sem varredura de agudos, que lembravam um chicote.
+  'arco-tensao':[.36,.12,{v:3,pri:1},k=>{k.sopro(.34,1,{de:420,q:.8,pico:.6});}],
+  'arco-solta':[.7,ARCO_SOPROS[ARCO_SOPRO][0],{v:4,pri:2,min:.05,eco:.1},k=>ARCO_SOPROS[ARCO_SOPRO][1](k)],
+  // Só quando acerta alguém ou uma parede: um toque macio.
+  'arco-impacto':[.16,.1,{v:3,pri:1,min:.05,eco:.05},k=>{k.sopro(.13,1,{de:480,q:.7,pico:.3});k.ton(150,.12,.3,{ate:120,at:.03});}],
   'arco-estrela':[.6,.3,{v:3,pri:2,min:.06,eco:.42},k=>{
     k.rui(.11,.4,{de:6400,ate:1900,q:3,at:.05});k.modos([1175,1397,1760][Math.floor(k.sorte()*3)],'sino',.44,.26,{em:.09});k.baque(170,.07,.3,{ate:80,em:.09});
   }],
