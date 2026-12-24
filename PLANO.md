@@ -53,6 +53,8 @@
 
 **Novidades no testar.html, 24/12/2026** — Marcados "em teste", à espera do ok do Leo: Grum versão 2, Dara, Kael, Brasa, Nix e a Geleira (seis salas, sem o chefe Skarn; a Coroa termina com duas ondas). A porta da Vexa leva à Geleira. Partidas inteiras automáticas, da prisão à Coroa, com 1, 3 e 4 jogadores, e outras até a Vexa com cada corpo novo, chegaram ao fim. Com a Geleira o arquivo tem 70 MB, usa cerca de 11% mais memória que antes dos corpos novos e mantém a velocidade. Falta ouvir os sons novos, jogar com pessoas e medir o chefe da Geleira quando existir. No mesmo dia, o index.html recebeu o que o Leo aprovou: Lira, Grum versão 1, Rato, Afogado, Escafandrista, as salas dos Esgotos e as portas que se atravessam andando. Partidas inteiras com som, com 4 jogadores no Normal e 2 no Difícil, chegaram ao fim. Kael, Brasa, Nix, Dara versão 2, Grum versão 2 e a Geleira seguem só no testar.html. `tests/sons.py` toca todos os sons e deve rodar sempre que um som entrar: um som com defeito já travou a partida.
 
+**Prontos fora do jogo, 24/12/2026** — Para entrar no testar.html depois do jogo de hoje, um por vez: o chefe Skarn com a Geleira mais dura (`estudos/juntar-depois/skarn-sobre-fb13794.patch`) e os corredores entre as salas ([como ligar](estudos/mapa-conectado/ligar.md)). Cada um passou nos testes sozinho; os dois juntos ainda não foram testados.
+
 - Portas: a sala muda ao andar até a porta iluminada, com o grupo todo (`src/mapas/portas-pedra.js`). F deixou de trocar de sala.
 - Segundo jogador no mesmo teclado: ponto entra e ataca, setas andam, K L Ç são os poderes, vírgula esquiva.
 - Com três ou quatro jogadores entram um ou dois inimigos leves a mais por onda, fora das lutas de chefe. A dificuldade em grupo ainda não foi medida.

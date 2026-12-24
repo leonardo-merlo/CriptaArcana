@@ -1,0 +1,262 @@
+diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
+index bd25d06..b7fe436 100644
+--- a/src/mapas/expedicao.js
++++ b/src/mapas/expedicao.js
+@@ -42,6 +42,8 @@ function startPedra(){
+ }
+ // calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
+ function pedraEnter(i,calma=false){
++  // Quem troca de sala sem passar por um corredor interrompe a caminhada anterior.
++  if(!X.travessia){X.anda=null;if(X.velha){corredorLimpa(X.velha);X.velha=null;}}
+   quedasLimpar();
+   for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
+   teles.length=0;
+diff --git a/src/mapas/portas-pedra.js b/src/mapas/portas-pedra.js
+index 22ff5ce..bc1ce0d 100644
+--- a/src/mapas/portas-pedra.js
++++ b/src/mapas/portas-pedra.js
+@@ -54,17 +54,21 @@ function portasPlaneja(i,volta){
+ }
+ function portasMonta(R,i){
+   R.portas=[];if(pedraNoLab())return;
+-  const cor=geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
+-  for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
++  const cor=geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a,liga=corredores&&!geleira;
++  // Porta que a sala trouxe pronta não diz onde fica a parede: é logo depois do ponto onde se pisa.
++  const planejadas=R.portasFixas?.map(p=>({...p,bx:p.bx??p.x+p.ux*.8,bz:p.bz??p.z+p.uz*.8}))||portasPlaneja(i,R.volta);
++  if(X.travessia)corredorMonta(R,planejadas);
++  for(const p of planejadas){
+     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
+     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
+       // De lado, o arco vira um pouco para a câmera, senão só se vê a quina.
+-      const ry=ux?-ux*(Math.PI/2-1):0,ax=p.bx+ux*.15,az=p.bz+uz*.2;
++      const ry=ux?-ux*(liga?Math.PI/2:Math.PI/2-1):0,ax=p.bx+ux*.15,az=p.bz+uz*.2;
++      if(liga){R.vao(p.bx,p.bz,ux,uz);corredorTrecho(R,[p.bx,p.bz],[p.bx+ux*2.6,p.bz+uz*2.6]);}
+       R.arco(ax,az,.98,1.3,{ry,esp:.85,larg:.46,tom:1.3});
+       const g=pedraJoint(R.g,ax,0,az);g.rotation.y=ry;
+-      const fundo=part(g,G('porta-fundo',()=>{const f=new THREE.Shape();f.moveTo(-.98,0);f.lineTo(.98,0);f.lineTo(.98,1.3);f.absarc(0,1.3,.98,0,Math.PI);f.lineTo(-.98,0);return new THREE.ShapeGeometry(f,10);}),
++      const fundo=liga?null:part(g,G('porta-fundo',()=>{const f=new THREE.Shape();f.moveTo(-.98,0);f.lineTo(.98,0);f.lineTo(.98,1.3);f.absarc(0,1.3,.98,0,Math.PI);f.lineTo(-.98,0);return new THREE.ShapeGeometry(f,10);}),
+         new THREE.MeshBasicMaterial({color:0x05070d}),0,0,-.1);
+-      fundo.castShadow=false;q.fundo=fundo.material;
++      if(fundo){fundo.castShadow=false;q.fundo=fundo.material;}
+     }
+     q.halo=R.halo(x+ux*.6,lado==='sul'?.3:1.2,z+uz*.6,3.4,cor,0);
+     q.cor=new THREE.Color(cor);
+@@ -84,14 +88,111 @@ function portasMonta(R,i){
+   });
+ }
+ // As portas abrem quando as teclas de saída abririam: sala vencida e nenhum evento no meio.
+-const portasLivres=()=>X.cleared.has(X.room)&&!X.luta&&!X.resto&&!X.ev&&!X.passa&&S.mode==='play';
++const portasLivres=()=>!X.anda&&X.cleared.has(X.room)&&!X.luta&&!X.resto&&!X.ev&&!X.passa&&S.mode==='play';
+ const portasDaSala=()=>pedraSala?.portas||[];
+ // Escurece, troca de sala e clareia. O grupo não apanha enquanto isso.
+-function portaPassa(run,de){
++/* ---------- corredor entre salas ---------- */
++// Só no testar.html até o ok do Léo, e ainda sem a Geleira. &corredores=nao no endereço volta à troca com a tela escura.
++let corredores=emTeste&&new URLSearchParams(location.search).get('corredores')!=='nao';
++// A sala ativa continua na origem. A anterior é empurrada para o lugar dela no mapa e o corredor liga as duas portas.
++function corredorTrecho(R,a,b,larg=2.3){
++  const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)return;
++  const vx=(b[0]-a[0])/L,vz=(b[1]-a[1])/L,ry=Math.atan2(-vz,vx),n=Math.max(1,Math.round(L/1.3)),w=L/n;
++  for(let i=0;i<n;i++){
++    const t=(i+.5)*w,x=a[0]+vx*t,z=a[1]+vz*t;
++    for(const s of [-.5,.5])R.bloco(x-vz*s*larg/2,-.16,z+vx*s*larg/2,w-.03,.3,larg/2-.03,ry,.8);
++    for(const s of [-1,1])R.bloco(x-vz*s*(larg/2+.3),.2,z+vx*s*(larg/2+.3),w-.03,1,.6,ry,.95);
++  }
++}
++const corredorCaixa=(volta,x=0,z=0)=>{const a=volta.map(p=>p[0]+x),b=volta.map(p=>p[1]+z);return [Math.min(...a),Math.min(...b),Math.max(...a),Math.max(...b)];};
++function corredorMonta(R,portas){
++  // Porta em parede curva sai inclinada. O corredor usa só as quatro direções.
++  const eixo=p=>({...p,ux:PORTA_LADOS[p.lado][0],uz:PORTA_LADOS[p.lado][1]});
++  const t=X.travessia,n=eixo(portas.find(p=>p.dest===t.de)||{lado:'sul',bx:0,bz:9.2,x:0,z:8.6}),v=eixo(t.saida);
++  t.porta=n;
++  const reto=n.ux===-v.ux&&n.uz===-v.uz,lado=n.ux*v.ux+n.uz*v.uz===0,nova=corredorCaixa(R.volta);
++  const em=(l1,l2)=>{const k=[n.bx+n.ux*l1,n.bz+n.uz*l1];return {k,x:k[0]-v.ux*l2-v.bx,z:k[1]-v.uz*l2-v.bz};};
++  // A parede alta do norte não pode ficar na frente da sala nova.
++  let melhor=null;const perto=v.uz<0?8:5;
++  for(let l1=reto?perto:3;l1<(reto?perto+1:24);l1++)for(let l2=reto?0:3;l2<(reto?1:24);l2++){
++    if(!reto&&!lado)break;
++    const o=em(l1,l2),c=corredorCaixa(t.volta,o.x,o.z);
++    if(!reto&&c[0]<nova[2]+2&&c[2]>nova[0]-2&&c[1]<nova[3]+2&&c[3]>nova[1]-2)continue;
++    if(!melhor||l1+l2<melhor.custo)melhor={...o,custo:l1+l2};
++  }
++  if(!melhor){t.falhou=true;return;}
++  const fim=[v.bx+melhor.x,v.bz+melhor.z];
++  t.muda={x:melhor.x,z:melhor.z};t.caminho=reto?[fim,[n.bx,n.bz]]:[fim,melhor.k,[n.bx,n.bz]];
++  for(let i=1;i<t.caminho.length;i++)corredorTrecho(R,t.caminho[i-1],t.caminho[i]);
++  if(!reto)corredorTrecho(R,[melhor.k[0]-1.15,melhor.k[1]],[melhor.k[0]+1.15,melhor.k[1]]);
++}
++function corredorLimpa(g){
++  if(!g)return;scene.remove(g);
++  g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.unica)o.geometry.dispose();if(o.userData.pisoVelho){o.material.map.dispose();o.material.dispose();}});
++}
++// Muro, arco ou corrente de uma sala que cairia dentro da outra ou no corredor some.
++function corredorApara(velha,[x0,z0,x1,z1],caminho){
++  const m=new THREE.Matrix4(),p=new THREE.Vector3();
++  const noCaminho=()=>caminho.some(([x,z],i)=>{if(!i)return false;const [a,c]=caminho[i-1],l=Math.hypot(x-a,z-c)||1,ux=(x-a)/l,uz=(z-c)/l,ao=(p.x-a)*ux+(p.z-c)*uz;return ao>1&&ao<l&&Math.abs((p.x-a)*uz-(p.z-c)*ux)<1.3&&p.y>.3;});
++  const dentro=()=>p.x>x0-.4&&p.x<x1+.4&&p.z>z0-.4&&p.z<z1+.4||noCaminho();
++  velha.updateMatrixWorld(true);
++  velha.traverse(o=>{
++    if(o.isInstancedMesh){
++      let mudou=false;
++      for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);p.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);if(dentro()){o.setMatrixAt(i,m.makeScale(0,0,0));mudou=true;}}
++      if(mudou)o.instanceMatrix.needsUpdate=true;
++    }else if((o.isMesh||o.isSprite)&&!o.userData.pisoVelho){p.setFromMatrixPosition(o.matrixWorld);if((o.position.x||o.position.z||o.parent!==velha)&&dentro())o.visible=false;}
++  });
++}
++function corredorAtravessa(run,de,saida){
++  const velha=X.decor,volta=pedraSala.volta,anterior=X.velha,era=players.map(p=>p.pos.clone()),cam=camTarget.clone();
++  // O piso das salas usa uma tela só. A sala que fica para trás guarda uma cópia.
++  const {tela,piso}=pedraBase,copia=document.createElement('canvas');copia.width=tela.image.width;copia.height=tela.image.height;
++  copia.getContext('2d').drawImage(tela.image,0,0);
++  const mapa=tela.clone();mapa.source=new THREE.Source(copia);mapa.needsUpdate=true;
++  velha.traverse(o=>{if(o.isMesh&&o.material===piso){o.material=piso.clone();o.material.map=o.material.bumpMap=mapa;o.userData.pisoVelho=true;}});
++  velha.userData.sala=true;X.decor=new THREE.Group();X.decor.userData.sala=true;scene.add(X.decor);X.travessia={de,saida,volta};
++  run();
++  const t=X.travessia;X.travessia=null;corredorLimpa(anterior);
++  if(!t.muda){corredorLimpa(velha);X.velha=null;portaChega(de);$('#fade').classList.add('on');requestAnimationFrame(()=>$('#fade').classList.remove('on'));globalThis.DBG&&(DBG.semCorredor=(DBG.semCorredor||0)+1);return;}
++  X.velha=velha;velha.position.set(t.muda.x,0,t.muda.z);
++  corredorApara(velha,corredorCaixa(pedraSala.volta),t.caminho);corredorApara(X.decor,corredorCaixa(t.volta,t.muda.x,t.muda.z),[]);
++  portaChega(de);
++  const n=t.porta,chega=players.map(p=>p.pos.clone());
++  // Entra em fila pelo corredor e se espalha na chegada.
++  X.anda=players.map((p,k)=>({p,pts:[[era[k].x+t.muda.x,era[k].z+t.muda.z],...t.caminho,[n.bx-n.ux*1.2,n.bz-n.uz*1.2],[chega[k].x,chega[k].z]],i:0,d:0}));
++  camTarget.set(cam.x+t.muda.x,0,cam.z+t.muda.z);corredorAnda(0);X.wait=2.5;
++}
++function corredorAnda(dt){
++  let falta=false;
++  for(const a of X.anda){
++    let passo=8.5*dt,[x,z]=a.pos||a.pts[0];
++    while(a.i<a.pts.length-1){
++      const [tx,tz]=a.pts[a.i+1],l=Math.hypot(tx-x,tz-z);
++      if(l>passo){x+=(tx-x)/l*passo;z+=(tz-z)/l*passo;a.p.face=Math.atan2(tx-x,tz-z);falta=true;break;}
++      passo-=l;x=tx;z=tz;a.i++;
++    }
++    a.pos=[x,z];a.p.pos.set(x,0,z);a.p.mesh.position.set(x,0,z);a.p.bom=null;a.p.invuln=Math.max(a.p.invuln,1);
++  }
++  if(!falta)X.anda=null;
++}
++function portaPassa(run,de,saida){
++  if(corredores&&!geleira&&saida&&saida.dest>=0){
++    pedraSom('grade',{x:0,z:0,vol:.3});
++    // Um erro no corredor não pode parar a partida: desliga os corredores e chega pela porta, como antes.
++    try{corredorAtravessa(run,de,saida);}
++    catch(erro){
++      console.warn('Corredor desligado',erro);corredores=false;X.anda=X.travessia=null;corredorLimpa(X.velha);X.velha=null;
++      for(const g of scene.children.filter(o=>o.userData.sala&&o!==X.decor))corredorLimpa(g);
++      pedraEnter(saida.dest);portaChega(de);
++    }
++    return;
++  }
+   X.passa={t:.26,run,de};$('#fade').classList.add('on');pedraSom('grade',{x:0,z:0,vol:.4});
+ }
+ function portasTick(dt){
+   if(!expedicao)return false;
++  if(X.anda){corredorAnda(dt);return true;}
+   if(X.passa){
+     for(const p of players)p.invuln=Math.max(p.invuln,1);
+     if((X.passa.t-=dt)>0)return true;
+@@ -108,7 +209,7 @@ function portasTick(dt){
+     if(!d||d.trancada||!perto(q)){q.tempo=0;continue;}
+     // Em grupo há um instante a mais, para ninguém ser levado por um esbarrão.
+     q.tempo=(q.tempo||0)+dt/(players.length>1?.8:.3);
+-    if(q.tempo>=1){q.tempo=0;portaPassa(d.run,X.room);return true;}
++    if(q.tempo>=1){q.tempo=0;portaPassa(d.run,X.room,q);return true;}
+   }
+   return false;
+ }
+diff --git a/src/mapas/salas-pedra.js b/src/mapas/salas-pedra.js
+index f87d00c..dfb126d 100644
+--- a/src/mapas/salas-pedra.js
++++ b/src/mapas/salas-pedra.js
+@@ -199,6 +199,14 @@ function pedraObra(g,semente){
+   };
+   R.bloco=(x,y,z,w,h,d,ry=0,tom=1,rz=0)=>R.put('ashlar'+Math.floor(rnd(0,3)),x,y,z,w,h,d,rz,ry,tom*rnd(.84,1.1));
+   R.fala=fn=>anima.push(fn);
++  // Abre um vão de verdade: tira as pedras da parede que ficam na frente da porta.
++  const ponto=new THREE.Vector3(),tamanho=new THREE.Vector3(),gira=new THREE.Quaternion();
++  R.vao=(x,z,ux,uz,meia=1.15,alto=2.7)=>{
++    for(const [nome,lista] of lotes)if(nome.startsWith('ashlar'))lotes.set(nome,lista.filter(([m])=>{
++      m.decompose(ponto,gira,tamanho);const dx=ponto.x-x,dz=ponto.z-z,lado=Math.abs(dz*ux-dx*uz),fundo=dx*ux+dz*uz;
++      return ponto.y<0||ponto.y>alto||fundo<-.7||fundo>3||lado>meia+Math.max(0,tamanho.x/2-.4);
++    }));
++  };
+   R.luz=(x,y,z,base=34,color=0xff851e,flame=false)=>{const q={x,y,z,base,color,flame};MAP.spots.push(q);return q;};
+   R.obs=(x,z,r)=>addObs(x,z,r);
+   R.halo=(x,y,z,tam,c=0xff8a24,k=.6,alto=tam)=>{
+@@ -1139,7 +1147,7 @@ function pedraDecor(i){
+   g.clear();obstacles.length=0;MAP.spots.length=0;X.gates=[];X.smith=null;
+   for(const t of torches)t.spot=null;
+   spotT=0;
+-  setLighting(pedraLuzes[i],true);
++  setLighting(pedraLuzes[i],!X.travessia);
+   const R=pedraObra(g,i+1);
+   (pedraSalas[i]||pedraSalas[0])(R);
+   pedraArranja(R,i);portasMonta(R,i);
+diff --git a/src/personagens/grupo-pedra.js b/src/personagens/grupo-pedra.js
+index 9a095c7..11f5520 100644
+--- a/src/personagens/grupo-pedra.js
++++ b/src/personagens/grupo-pedra.js
+@@ -45,7 +45,7 @@ function pedraTinge(mesh,vaga){
+ // Quatro luzes juntas lavariam a cena: a soma fica perto da luz de um jogador só.
+ function grupoLuzes(){for(const p of players)p.light.intensity=10/(.35+.65*players.length);}
+ function pedraEntra(input){
+-  if(!X||players.some(p=>p.input===input))return null;
++  if(!X||X.anda||players.some(p=>p.input===input))return null;
+   // Manete que caiu e voltou com outro número continua com o mesmo jogador.
+   const orfao=typeof input==='number'&&players.find(p=>typeof p.input==='number'&&!padState[p.input]);
+   if(orfao){orfao.input=input;floatText(orfao.pos.x,2.8,orfao.pos.z,'Jogador '+(orfao.slot+1),orfao.css,'big');return null;}
+diff --git a/tests/corredores.py b/tests/corredores.py
+new file mode 100644
+index 0000000..3cbe9c7
+--- /dev/null
++++ b/tests/corredores.py
+@@ -0,0 +1,11 @@
++import os,sys;os.environ.setdefault('PAGINA','testar.html');sys.path.insert(0,'tools')
++from prova import jogo
++with jogo(semente=7) as j:
++    j("X.key=true;X.seen.add(7);for(const k of ['ronda','batida'])X.feitos.add(k);DBG.semCorredor=0;globalThis.R=[];globalThis.tenta=(a,d)=>{pedraEnter(a,true);X.ev=X.luta=null;for(let k=0;k<20;k++)tick(1/30);const Q=portasDaSala().find(q=>q.dest===d);if(!Q)return;const f=DBG.semCorredor;players[0].pos.set(Q.x,0,Q.z);X.portaPronta=true;let k=0;for(;k<30&&X.room===a;k++)tick(1/30);let q=0,nan=false;for(;q<300&&X.anda;q++){tick(1/30);nan||=!Number.isFinite(camera.position.x)}const p=players[0].pos;R.push([a,d,DBG.semCorredor>f?'SEM':'ok',X.room===d,+(q/30).toFixed(1),blocked(p.x,p.z,.4)||nan])}")
++    for reg,n,sem in (('prisao',9,range(1,16)),('esgotos',5,(1,))):
++        tot=sem_=0;ruins=[];tempo=0
++        for s in sem:
++            r=j(f"pedraRegiao('{reg}');X.semente={s};R.length=0;for(let a=0;a<{n+(reg=='prisao')};a++){{X.cleared=new Set(pedraRooms.keys());const L=pedraDestinos(a).map(d=>d.dest).filter(d=>d>=0);for(const d of L){{X.cleared=new Set(pedraRooms.keys());tenta(a,d)}}}}R.slice()")
++            tot+=len(r);sem_+=sum(x[2]=='SEM' for x in r);tempo=max(tempo,max(x[4] for x in r));ruins+=[(s,x) for x in r if not x[3] or x[5]]
++        print(reg,'travessias',tot,'sem corredor',sem_,'mais longa',tempo,'s, problemas',ruins[:6],j.erros,flush=True)
++        if reg=='esgotos':print(r)
+diff --git a/tests/esgotos-portas.py b/tests/esgotos-portas.py
+index 6f4c507..a2ab8cc 100644
+--- a/tests/esgotos-portas.py
++++ b/tests/esgotos-portas.py
+@@ -15,6 +15,7 @@ ANDA = """globalThis.__anda=(para)=>{
+   const por=n=>{p.pos.x=(Math.floor(n/N)-80)*PEDRA_PASSO;p.pos.z=(n%N-80)*PEDRA_PASSO;tick(1/30);};
+   for(const n of v){por(n);if(X.room!==de||X.passa)break;}
+   for(let i=0;i<90&&X.room===de;i++){if(X.passa)tick(1/30);else por(fim);}
++  while(X.anda)tick(1/30);
+   const r=X.room,preso=players.some(q=>blocked(q.pos.x,q.pos.z,q.r*.8));
+   for(let i=0;i<60;i++)tick(1/30);
+   return X.room!==r?'voltou sozinho':preso?'preso':r;}
+diff --git a/tests/jornada.py b/tests/jornada.py
+index 612149b..b4b76db 100644
+--- a/tests/jornada.py
++++ b/tests/jornada.py
+@@ -60,7 +60,7 @@ globalThis.joga=(segundos,grupo)=>{
+   for(let k=0;S.time<fim&&S.mode==='play';k++){
+     tick(1/30);
+     const chave=(frio()?'g':esgotos?'e':'p')+X.room;
+-    if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
++    if(N.sala!==chave&&!X.anda){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
+       if(grupo>1&&N.idas===4){pedraSai(players.at(-1));}
+       if(grupo>1&&N.idas===5&&players.length<grupo)N.volta?.();
+       const preso=players.filter(p=>blocked(p.pos.x,p.pos.z,p.r*.8));if(preso.length)throw Error('Nasceu preso em '+chave);}
+diff --git a/tests/testar.py b/tests/testar.py
+index d009b6e..544862c 100644
+--- a/tests/testar.py
++++ b/tests/testar.py
+@@ -39,6 +39,7 @@ with jogo(semente=5) as j:
+     j("players[0].pos.set(0,0,-5);players.slice(1).forEach((p,i)=>p.pos.set(-3+i*3,0,6))")
+     k.down('w'); j.passo(2.2); k.up('w'); j.passo(.6)
+     assert j('X.room') == 1, ('Atravessa andando', j('[players[0].pos.x,players[0].pos.z,X.portaPronta]'))
++    j('while(X.anda)tick(1/30)')
+     assert j('players.every(p=>!blocked(p.pos.x,p.pos.z,p.r*.8)&&Math.abs(p.pos.x)<4)'), 'Todos chegam em piso livre'
+     j.passo(1); assert j('X.room') == 1, 'Quem chega não volta sozinho pela mesma porta'
+     assert not j("pedraActions().some(a=>a.key==='F')"), 'F não troca de sala'
