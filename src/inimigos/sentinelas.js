@@ -366,7 +366,7 @@ const GIGANTE_GOLPES={
     const a=giganteAcao(e,'investida',[{aviso:.98,x,z,areas:[f],forca:0,bate(a){a.correndo=true;e.rush={dx:ux,dz:uz,left:len};pedraSom('investida',{x:e.pos.x,z:e.pos.z});},
       durante(dt,a){
         if(!a.correndo)return true;
-        const passo=Math.min(resta,dt*(resta<1.6?13:23));moveE(e,ux,uz,passo,1);collide(e.pos,e.r*.8);resta-=passo;if(e.rush)e.rush.left=resta;
+        const passo=Math.min(resta,dt*(resta<1.6?13:23));moveE(e,ux,uz,passo,1,true);collide(e.pos,e.r*.8);resta-=passo;if(e.rush)e.rush.left=resta;
         if((po+=dt)>.05){po=0;emit(e.pos.x,.2,e.pos.z,0x9a8fa0,4,{speed:2,up:1.2,life:.5,size:.8,spread:1.4,grav:0});}
         if(!acertou)eachPlayer(pl=>{if(Math.abs((pl.pos.x-e.pos.x)*ux+(pl.pos.z-e.pos.z)*uz)<1.5&&techniqueContains(f,pl.pos.x-x,pl.pos.z-z)){acertou=true;hurtPlayer(19,e);}});
         if(resta>0)return false;

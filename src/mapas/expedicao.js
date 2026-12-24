@@ -1,6 +1,5 @@
 const expedicao=salaTeste&&new URLSearchParams(location.search).has('expedicao');
 const pedraRooms=['Portaria','Galeria','Celas','Ossário','Forja','Capela','Mercado','Cofre','Tribunal','Arena'];
-const pedraPaths=[[1],[2,5,6,0],[3,4,1],[8,2],[8,2],[1],[1,7],[6],[9,3,4,2],[]];
 // Cada item é uma onda. Uma lista dentro da lista são alternativas: a partida sorteia uma.
 // O que vem depois de '+' chega por outro lado quando sobra um inimigo ou depois de alguns segundos.
 const pedraWaves=[
@@ -27,7 +26,7 @@ const pedraSorteiaOndas=semente=>pedraWaves.map((sala,i)=>{const dado=pedraDado(
 let X;
 function startPedra(){
   const p=players[0],semente=pedraSemente();P=p;p.pd=pedraEstado();
-  X=pedraPessoal({effects:[],room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,semente,ondas:pedraSorteiaOndas(semente),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
+  X=pedraPessoal({effects:[],molde:pedraNoLab()?0:PEDRA_MOLDE,room:0,cleared:new Set(),seen:new Set(),relics:new Set(),beat:0,next:0,semente,ondas:pedraSorteiaOndas(semente),feitos:new Set(),selos:new Set(),bencao:false,luta:null,ev:null,tempera:0,frascos:0,baus:0,vida:0,decor:new THREE.Group()});
   scene.add(X.decor);
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
@@ -54,6 +53,8 @@ function pedraEnter(i,calma=false){
   const p=players[0];
   players.forEach((q,j)=>{q.pos.set((j-(players.length-1)/2)*1.5,0,5);q.kb.set(0,0,0);q.dash=null;q.invuln=Math.max(q.invuln,1);q.bom=null;});
   snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
+  // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
+  for(const r of [.5,.7,1])pedraRumo(p,r);
   banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
@@ -177,7 +178,7 @@ function pedraActions(){
     if(S.gold>=20){S.gold-=20;pedraSom('moeda');pedraReward(3);}else banner('Ouro insuficiente','Volte após o próximo combate');
   });
   pedraEventoAcoes(i,add);pedraSegredoAcoes(i,add);
-  pedraPaths[i].forEach((dest,j)=>{
+  pedraPlanta().saidas[i].forEach((dest,j)=>{
     if(dest===9&&!X.key)return;
     add('FVBC'[j],dest===7&&!X.seen.has(7)?'Investigar fresta':(dest+1)+' '+pedraRooms[dest],()=>{
       if(i===2&&!X.saved)X.refused=true;

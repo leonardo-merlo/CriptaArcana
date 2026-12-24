@@ -11,7 +11,8 @@ with sync_playwright() as api:
     page.on('console',lambda m:print(m.text[:160]) if m.type=='error' else None)
     if os.getenv('THREE_MODULE'):
         page.route('**/three.module.js',lambda r:r.fulfill(path=os.environ['THREE_MODULE'],content_type='text/javascript',headers={'Access-Control-Allow-Origin':'*'}))
-    page.goto((root/'expedicao.html').as_uri(),wait_until='commit')
+    # O roteiro anda por teclas, então usa uma semente da planta 1 com a Portaria vazia. As outras plantas ficam em variacoes.py.
+    page.goto((root/'index.html').as_uri()+'?sala&expedicao&semente=62',wait_until='commit')
     def comeca():
         page.wait_for_selector('#pm .cj',timeout=60000)
         page.keyboard.press('Enter')

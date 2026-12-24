@@ -13,7 +13,7 @@ function pedraSalva(calma){
     const p=players.find(q=>q.slot===i);
     return p?{corpo:p.corpo||'',arma:p.weapon.type,vida:p.dead?.35:p.hp/p.maxHp,mana:Math.round(p.mana),pagina:p.pd.page,tempera:p.pd.tempera||{}}:X.grupo?.[i]||null;
   });
-  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
+  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
   for(const k of PEDRA_CONJUNTOS)s[k]=[...X[k]];
   for(const k of PEDRA_CONTAS)s[k]=X[k];
   for(const k of PEDRA_MARCAS)s[k]=!!X[k];
@@ -43,6 +43,8 @@ function pedraLeSalvo(){
 }
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;
+  // Partida guardada antes de as salas mudarem continua na prisão em que começou.
+  X.molde=s.molde===PEDRA_MOLDE?PEDRA_MOLDE:0;
   X.semente=s.semente;X.ondas=pedraSorteiaOndas(s.semente);
   for(const k of PEDRA_CONJUNTOS)X[k]=new Set(s[k]);
   for(const k of [...PEDRA_CONTAS,...PEDRA_MARCAS])X[k]=s[k];

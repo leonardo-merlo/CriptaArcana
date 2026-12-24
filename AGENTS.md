@@ -2,6 +2,12 @@
 
 **Antes de criar ou mudar qualquer peça do jogo, siga o [padrão de produção](docs/padrao-de-producao.md).**
 
+Vale para personagem, inimigo, chefe, arma, poder e mapa, tanto os que já existem quanto os próximos:
+
+- Toda peça tem uma **ficha** de mecânica, combos, sons e ritmo. O modelo está no padrão e as preenchidas em `docs/fichas`. Abra a ficha antes de começar e atualize na mesma tarefa em que o valor mudar no código.
+- Ao mexer em uma peça que não cumpre o padrão, corrija ou registre a pendência na ficha dela.
+- Nada entra no jogo sem a imagem aprovada, a ficha completa, a conferência final do padrão e o ok do Léo em movimento.
+
 ## Continuidade e revisão visual
 
 - Antes de planejar ou alterar o jogo, leia [o plano e o estado atual](PLANO.md). Ao concluir uma etapa, atualize o andamento, os testes, as pendências e o próximo passo nesse arquivo. Guarde evidências da sala em [docs/pedra-negra](docs/pedra-negra/README.md).

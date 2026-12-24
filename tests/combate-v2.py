@@ -16,7 +16,7 @@ with sync_playwright() as a:
       DBG.steps=0;DBG.noRender=true;pedraMenuFecha();
       Object.assign(window,{X,step(n){for(let i=0;i<n;i++)tick(.05)},p:players[0],projs,enemies,spawnEnemy,hurtPlayer,shoot,renderV2(){renderer.render(scene,camera)}});""")
     page.route('**/index.html*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8'))
-    page.goto((root/'index.html').as_uri()+'?sala&expedicao',wait_until='domcontentloaded',timeout=120000)
+    page.goto((root/'index.html').as_uri()+'?sala&expedicao&semente=62',wait_until='domcontentloaded',timeout=120000)
     page.wait_for_function('!!window.p',timeout=90000)
     ev=page.evaluate
     ev("""()=>{p.invuln=999;step(38);document.querySelector('#banner').classList.remove('go');

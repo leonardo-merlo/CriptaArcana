@@ -74,7 +74,14 @@ ROTEIRO = r"""
     return I;
   };
   const completo='%s'==='completo';
-  const rotas=completo?[1,5,1,2,4,2,3,2,1,6,7,6,1,2,3,8,9]:[1,5,1,6,7,6,1,2,4,2,3,8,9];
+  // Destinos em ordem. O caminho entre eles sai da planta da partida, sem passar pelo Tribunal antes da hora.
+  const metas=completo?[5,2,4,3,6,7,6,1,8,9]:[5,6,7,6,2,4,3,8,9];
+  const proxima=()=>{
+    while(metas[0]===X.room)metas.shift();
+    const alvo=metas[0],de={[X.room]:-1},fila=[X.room],{saidas}=pedraPlanta();
+    for(const s of fila)for(const d of saidas[s])if(!(d in de)&&(d<8||d<=alvo&&alvo>7)){de[d]=s;fila.push(d);}
+    let s=alvo;while(de[s]!==X.room)s=de[s];return s;
+  };
   // Sem achar caminho entre os móveis em uns 36 s, segue viagem.
   let procura=null;const desistiu={};
   const escolhe=()=>{
@@ -94,7 +101,7 @@ ROTEIRO = r"""
     }
     procura=null;
     if(sala===9)return tem('F');
-    const vai=rotas.shift();
+    const vai=proxima();
     return a.find(v=>v.label.includes(pedraRooms[vai])||vai===7&&v.label.includes('fresta'));
   };
   let entrada=S.time, danoSala=0;

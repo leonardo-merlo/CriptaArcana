@@ -9,9 +9,11 @@ const pedraInfo=[
   'A sombra repete o terceiro golpe das adagas','Devolva dano ao bloquear','Uma badalada reforça a Tempestade Arcana'
 ];
 function pedraMini(){
-  const points=[[20,95],[53,95],[95,95],[95,54],[95,136],[53,54],[53,136],[20,136],[139,95],[139,54]];
-  return '<svg viewBox="0 24 162 135" width="155" style="display:block"><path d="M20 95H139V54M53 54V136M95 95V54H118V136H95V95M118 95H139" stroke="#a6885d" stroke-width="2" fill="none"/>'+
-    (X.seen.has(6)?'<path d="M20 136H53" stroke="#84dccc" stroke-dasharray="4 3"/>':'')+
+  const {saidas,mapa:points}=pedraPlanta(),meio=(a,b)=>a[0]===b[0]||a[1]===b[1]?'':'H'+(a[0]+b[0])/2+'V'+b[1];
+  const fios=saidas.flatMap((para,a)=>para.filter(b=>a<b?b!==7:!saidas[b].includes(a)).map(b=>{
+    const [p,q]=[points[a],points[b]].sort((u,v)=>u[0]-v[0]);return 'M'+p+meio(p,q)+'L'+q;})).join('');
+  return '<svg viewBox="0 24 162 135" width="155" style="display:block"><path d="'+fios+'" stroke="#a6885d" stroke-width="2" fill="none"/>'+
+    (X.seen.has(6)?'<path d="M'+points[6]+'L'+points[7]+'" stroke="#84dccc" stroke-dasharray="4 3"/>':'')+
     points.map(([x,y],i)=>{
       if(i===7&&!X.seen.has(6))return '';
       const c=i===X.room?'#ffe097':X.cleared.has(i)?'#84dccc':'#99a4bb';

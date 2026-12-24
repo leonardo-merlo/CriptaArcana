@@ -86,6 +86,7 @@
   "core/audio-musica.js",
   "mapas/salas-pedra.js",
   "personagens/grupo-pedra.js",
+  "mapas/variacoes-pedra.js",
   "mapas/eventos-pedra.js",
   "mapas/segredos-pedra.js",
   "mapas/salva-pedra.js",

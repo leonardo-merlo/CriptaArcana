@@ -31,8 +31,17 @@ Prévia para um a quatro jogadores no mesmo computador. Requer conexão para car
 - A partida é gravada ao entrar em cada sala e, com a sala calma, até um segundo depois de algo mudar. Quem fecha no meio da luta volta à entrada daquela sala, com a vida que tinha ao entrar.
 - Com pelo menos uma sala vencida, a tela de escolha mostra Continuar. Nova expedição pede dois toques, porque apaga a anterior. Com manete, A continua e Y começa outra.
 - Os outros jogadores entram de novo com A ou Start e recuperam personagem, arma, vida, mana e têmpera.
-- As ondas, a ronda da Galeria e o terceiro túmulo do Ossário saem da semente da partida. `index.html?sala&expedicao&semente=123` repete um sorteio. A planta das salas continua fixa.
+- As ondas, a ronda da Galeria e o terceiro túmulo do Ossário saem da semente da partida. `index.html?sala&expedicao&semente=123` repete um sorteio.
 - Chave `cripta-arcana-expedicao`, versão 1, em `src/mapas/salva-pedra.js`. Uma gravação ilegível ou de outra versão vai para `cripta-arcana-expedicao-copia`. Testes em `tests/semente.py` e `tests/retomada.py`.
+
+## O que muda a cada partida
+
+- **Caminhos** — quatro plantas ligam as mesmas dez salas de formas diferentes. O mapa do canto mostra a planta da partida. O caminho mais curto até a Arena tem sempre quatro salas de luta. O Cofre continua atrás do Mercado, e a chave no Tribunal.
+- **Móveis** — Portaria, Celas, Ossário, Forja e Tribunal têm quatro arranjos cada, um deles igual ao de antes. O sorteio também vira o arranjo de lado. São caixotes, barris, bancos, fogaréus e pilares quebrados, feitos com as peças que as salas já usavam. Eles bloqueiam passagem e flechas.
+- **Retomada** — a partida guardada volta com a mesma planta e os mesmos móveis. Partidas guardadas antes desta mudança continuam na prisão fixa.
+- **Dificuldade** — com o mesmo jogador automático, sementes e armas, no Normal, a prisão fixa teve 3 vitórias em 12 e 6,0 salas em média. A variada teve 2 em 12 e 5,6 salas. Nenhuma partida travou. A amostra é pequena e foi feita antes de os inimigos aprenderem a contornar os móveis.
+- **Inimigos** — com um móvel no meio, seguem uma trilha até o jogador, calculada sobre o piso livre da sala (`pedraRumo`). Investidas continuam retas e param nos móveis.
+- **Testes** — `tests/variacoes.py` confere em cada combinação se há caminho livre, se inimigos e jogadores entram fora dos móveis e se segredos e túmulos ficam alcançáveis e se um trio de inimigos chega em quem está parado.
 
 ## Eventos e segredos
 
@@ -97,5 +106,5 @@ Amostras pequenas. O jogador automático também foi corrigido durante a rodada 
 - O teste visual usa invulnerabilidade, limpa ondas pelo mecanismo de testes, ajusta a vida do chefe e verifica troca de arma, pausa, ataques, progressão, saída, derrota, reinício e começo da campanha. Não mede dificuldade.
 - Com PARTIDA=1, o teste alternativo usa a entrada de jogador automatizado, sem modificar vida, dano ou recargas. Uma vitória com espada nas dez salas levou 212,6 segundos simulados, 67 abates e 51 de vida restante. Uma amostra não demonstra equilíbrio para as três armas. O tempo ficou abaixo da meta de 15 a 20 minutos. A IA mira automaticamente e escolhe rotas sem tempo de leitura.
 - A medição de quadros da v1 deu 34,9 em G, G, H e 39,4 na Portaria. A comparação com a v3 está acima.
-- Próxima revisão com Leo • fidelidade dos modelos, leitura do combate em movimento, áudio, duração manual e dificuldade por arma. A planta da prévia é fixa. Geração por semente, retomada e cooperação desta versão ficam pendentes para integração à campanha.
+- Próxima revisão com Leo • fidelidade dos modelos, leitura do combate em movimento, áudio, duração manual e dificuldade por arma. A integração à campanha está no PLANO.md.
 

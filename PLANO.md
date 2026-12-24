@@ -45,6 +45,8 @@
 
 **Elenco e armas** — Personagem e arma são escolhas independentes: qualquer personagem usa qualquer arma. Desde 23/12/2026 a expedição tem a aventureira, Toran, Lira e Kael, com espada, adagas, cajado, Martelo Rúnico e Arco Lunar. [Como funciona e como acrescentar](docs/desenvolvimento/ligar-armas-novas.md). Teste em `tests/armas-novas.py`. Os desenhos dos poderes 20 a 29 são pintados por `tools/pinta-poderes.py` sobre o piso das pranchas aprovadas. [Comparação](docs/pedra-negra/v3/poderes-pintados.jpg), avaliação do Leo pendente. Orc, sombra, demônio, lança e foice aguardam avaliação do Leo.
 
+**Fichas de produção** — A pedido do Leo em 23/12/2026, toda peça tem [ficha de mecânica, combos, sons e ritmo](docs/fichas/README.md). As existentes foram preenchidas pela leitura do código, sem jogar nem ouvir. O que não cumpre está na [lista de correções](docs/fichas/correcoes.md), com a frente responsável. Nada foi corrigido ainda. O limite de 0,45 s para o aviso do inimigo comum é provisório, escolhido por nós, ainda sem o ok do Leo.
+
 **Próxima ação** — Leo experimenta o menu, o som e as manetes de verdade. Depois, nesta ordem:
 
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.
@@ -58,7 +60,7 @@
 |---|---|---|
 | 4 | Guarda, arqueiro, esqueleto, corrompido, necromante e Executor. Grupo G, G, H verificado no Chrome | Revisão visual e de movimento. Colisões com elementos decorativos |
 | 5 | Cinco armas, cinco poderes por família e cinco efeitos lendários. Tab abre a pausa com poderes e lendários | Modelos exclusivos dos lendários e teste de equilíbrio das cinco armas |
-| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo. Ondas e eventos por semente, com retomada | Portas contínuas e plantas que variam |
+| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo. Ondas e eventos por semente, com retomada | Portas contínuas. Móveis que variam na Galeria e no Cofre |
 | 7 | Correntes, investida, abertura de celas, perda da couraça, ondas de impacto, recompensa e saída | Aprovar o resultado em movimento e medir a luta em máquina modesta |
 | 8 | Interface, mapa, áudio sintetizado, ajuste de resolução, vitória, derrota e reinício | Duração e balanceamento manual, sons de superfície, cooperação e integração |
 
@@ -71,7 +73,7 @@
 | 1 | Semente própria da partida | Pronta em 23/12/2026 |
 | 2 | Salvar e continuar a expedição, em chave separada da campanha | Pronta em 23/12/2026 |
 | 3 | Menu do `index.html` com a Prisão de Pedra Negra em destaque e a campanha logo abaixo | Pronta em 23/12/2026 como primeiro passo. Escolha da coordenação, sem ok do Leo. Para desfazer, ver `src/interface/menu-inicial.js` |
-| 4 | Salas e caminhos que mudam a cada partida, com as peças já aprovadas | Depois da etapa 3 |
+| 4 | Quatro plantas e móveis que mudam em cinco salas, sorteados pela semente, com as peças já aprovadas | Implementada em 23/12/2026 em `src/mapas/variacoes-pedra.js`. Sem avaliação do Leo |
 | 5 | Prisão nova dentro da campanha, com cópia do salvamento `cripta-arcana-v2` antes de qualquer mudança nele | Não começada. Levantamento abaixo |
 
 **O que falta para a prisão nova entrar na campanha**
