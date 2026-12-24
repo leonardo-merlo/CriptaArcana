@@ -348,7 +348,7 @@ function gelTick(dt){
     if(chefe){X.boss=enemies.at(-1);banner('Skarn','O Senhor do Gelo');}else pedraCompanhia(['lobo','estilhaco']);
     X.wait=1.2;return;
   }
-  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=GEL_PREMIO[i];
+  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=GEL_PREMIO[i];jorSalaVencida(i);
   for(const p of players)if(p.dead)revive(p,.35);
   if(GEL_ROTEIRO[i].length){pedraCura(pedraNivel().cura);banner(GEL_NOMES[i]+(fim?' vencida':' livre'),'+'+GEL_PREMIO[i]+' ouro');pedraSom(fim?'vitoria':'grade',{x:0,z:0,vol:.6});}
 }

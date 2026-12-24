@@ -212,6 +212,6 @@ function pedraMuda(nome){
   pedraRegiao(nome);
   Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null,santuario:null,lancas:null});
   for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
-  pedraEnter(0);
+  pedraEnter(0);jorComeco();
 }
 if(salasNovas&&new URLSearchParams(location.search).has('esgotos'))pedraRegiao('esgotos');

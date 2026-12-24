@@ -62,7 +62,13 @@ globalThis.rumo=()=>{
 };
 globalThis.joga=(segundos,grupo)=>{
   const fim=S.time+segundos;
-  for(let k=0;S.time<fim&&S.mode==='play';k++){
+  const cartas=()=>pmEstado.tela==='cartas';
+  for(let k=0;S.time<fim&&(S.mode==='play'||cartas());k++){
+    // Subiu de nível: cada um pega uma carta qualquer.
+    if(cartas()){
+      crtTela.trava=0;for(let n=0;n<90&&cartas();n++){const p=players.find(q=>crtFaltam(q)&&!crtVaga(q).pronto);if(!p)break;crtPega(p,Math.random()*3|0);}
+      N.telas=(N.telas||0)+1;if(cartas())pedraMenuFecha();continue;
+    }
     tick(1/30);
     const chave=(areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
     if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
@@ -82,7 +88,7 @@ globalThis.joga=(segundos,grupo)=>{
       N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
     }
   }
-  return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
+  return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,nivel:typeof jorNivel==='function'?jorNivel():1,telas:N.telas||0,cartas:typeof crtDe==='function'?players.map(p=>crtDe(p).length):[],pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
 };
 """
 

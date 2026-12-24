@@ -70,7 +70,7 @@ function startGame() {
 }
 function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
 function endGame(win) {
-  S.mode = 'end'; mouseL = mouseR = false; if(expedicao)pedraApaga();
+  S.mode = 'end'; mouseL = mouseR = false; if(expedicao&&(win||!jorCaiu()))pedraApaga();
   const names = players.map(p => CHARS[p.char].name), pl2 = names.length > 1;
   const who = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
   const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players), r = roomAt(c.x, c.z);
@@ -82,7 +82,8 @@ function endGame(win) {
   if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
-  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';
+  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent=!win&&jorLigada()?'Recomeçar o mapa':'Nova expedição';
+  if(!win&&jorLigada())$('#endP').textContent='O mapa recomeça do início. O nível e as cartas ficam com vocês.';
   for (const pl of players) pl.aimRing.visible = false;
 }
 function toMenu() {

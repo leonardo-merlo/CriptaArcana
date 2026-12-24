@@ -122,9 +122,9 @@ function pedraReward(n){
 }
 function pedraTick(dt){
   const i=X.room;
-  if(players.every(p=>p.dead)){pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
+  if(players.every(p=>p.dead)){if(!jorCaiu())pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
   if(portasTick(dt))return;
-  pedraPowerTick(dt);pedraSalvaTick(dt);
+  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);
   if(esgotos)return esgTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
@@ -149,7 +149,7 @@ function pedraTick(dt){
   const wave=X.ondas[i][X.wave++];
   if(wave)pedraEventoOnda(i,X.wave,pedraOnda(wave));
   else{
-    X.cleared.add(i);S.rooms=X.cleared.size;
+    X.cleared.add(i);S.rooms=X.cleared.size;jorSalaVencida(i);
     // Fôlego depois do combate. Recompensa quem segue sem apagar os erros da sala anterior.
     for(const p of players)if(p.dead)revive(p,.35);
     if(i!==9)pedraCura(pedraNivel().cura);

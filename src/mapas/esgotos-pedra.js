@@ -180,7 +180,7 @@ function esgTick(dt){
     if(fim&&X.wave>1&&X.wave<4&&esgMare.fase==='baixa')esgMare.t=Math.min(esgMare.t,3);
     X.wait=1.2;return;
   }
-  X.cleared.add(i);S.rooms=X.cleared.size;
+  X.cleared.add(i);S.rooms=X.cleared.size;jorSalaVencida(i);
   if(!fim){
     S.gold+=ESG_PREMIO[i];for(const p of players)if(p.dead)revive(p,.35);
     pedraCura(pedraNivel().cura);banner(ESG_NOMES[i]+' livre','+'+ESG_PREMIO[i]+' ouro');pedraSom('grade',{x:0,z:0,vol:.6});return;

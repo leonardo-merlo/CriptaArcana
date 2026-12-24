@@ -30,6 +30,7 @@
   "mapas/campanha.js",
   "config/progresso-e-dificuldade.js",
   "config/nivel-pedra.js",
+  "config/jornada.js",
   "itens/economia.js",
   "interface/dialogos.js",
   "personagens/companheiros.js",
@@ -122,5 +123,8 @@
   "interface/menu-inicial.js",
   "itens/arsenal-novo.js",
   "itens/arsenal-alvorada.js",
+  "itens/cartas.js",
+  "interface/cartas.js",
+  "combate/cartas-efeitos.js",
   "core/loop.js"
 ]

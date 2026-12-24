@@ -388,7 +388,7 @@ function desTick(dt){
     if(chefe){X.boss=enemies.at(-1);X.boss.spawnT=0;X.boss.mesh.scale.setScalar(X.boss.baseScale);banner('Sekhet','O Faraó do Sol Partido');}else pedraCompanhia(['escaravelho','mumia']);
     X.wait=1.2;return;
   }
-  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=DES_PREMIO[i];
+  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=DES_PREMIO[i];jorSalaVencida(i);
   for(const p of players)if(p.dead)revive(p,.35);
   if(DES_ROTEIRO[i].length){pedraCura(pedraNivel().cura);banner(DES_NOMES[i]+(fim?' vencido':' livre'),'+'+DES_PREMIO[i]+' ouro');pedraSom(fim?'vitoria':'grade',{x:0,z:0,vol:.6});}
 }

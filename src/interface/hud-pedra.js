@@ -27,7 +27,8 @@ function pedraHUD(){
     pedraSlots.forEach((k,j)=>{
       const id=pedraIndex(p,k),falta=p.pd.ready[id]-S.time,pod=h.pods[j];
       poe('espera'+j,falta>0,x=>pod.classList.toggle('espera',x));
-      if(falta>0)poe('p'+j,Math.round(100*(1-falta/pedraCooldown[id])),x=>pod.style.setProperty('--p',x+'%'));
+      if(falta>0)poe('p'+j,Math.round(100*(1-falta/crtRecarga(p,id))),x=>pod.style.setProperty('--p',x+'%'));
+      poe('fechado'+j,crtFechado(p,id),x=>pod.classList.toggle('fechado',x));
       poe('seco'+j,id>=10&&id<15&&p.mana<arcaneCost[id-10],x=>pod.classList.toggle('seco',x));
     });
   });
@@ -41,5 +42,5 @@ function pedraHUD(){
     pedraObjetivo()||(X.cleared.has(i)?'Atravesse uma porta iluminada':(i===9||esgotos)&&b?(b.T.nome||'Carcereiro')+'　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
   portasHUD();
   write('#pedraMap',esgotos?esgMapa():'<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
-    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>');
+    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>'+crtNivelHUD());
 }

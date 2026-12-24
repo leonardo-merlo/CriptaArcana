@@ -13,6 +13,7 @@ Toda peça tem uma ficha de mecânica, combos, sons e ritmo. Os modelos e as reg
 | [Salas da prisão](salas-prisao.md) | As dez salas | Preenchida |
 | [Esgotos](esgotos.md) | Cisterna, três inimigos e a Vexa, que é o exemplo de chefe | Preenchida. Fora do jogo |
 | [Mapas antigos](mapas-antigos.md) | Uma linha por mapa | Só o que falta |
+| [Níveis com cartas](niveis.md) | Experiência, cartas, valores, dificuldade e controles | Em teste no `testar.html` desde 24/12/2026. Imagens provisórias em oito cartas |
 | [Correções](correcoes.md) | O que não cumpre, por prioridade | Aberta |
 
 **Como foram feitas.** Pela leitura do código em 23/12/2026, sem jogar nem ouvir. Onde a ficha diz "conferir", falta teste ou ouvido. A [conferência final](../padrao-de-producao.md#conferência-final-antes-de-pedir-o-ok-do-léo) continua valendo antes do ok do Léo.

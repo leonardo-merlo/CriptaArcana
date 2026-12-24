@@ -49,8 +49,8 @@ with jogo(semente=5) as j:
     pg.reload(wait_until='commit', timeout=120000); pg.wait_for_function('window.__pronto===true', timeout=90000)
     assert j('[esgotos,X.room,S.gold,X.percorridas]') == [True, 0, 140, 10], 'Volta aos Esgotos, sem refazer a prisão'
     pg.evaluate(MANETES); pg.keyboard.press('Period'); assert j('[players[1].corpo,players[1].weapon.type]') == ['toran', 'dagger'], 'O segundo volta como era'
-    # Derrota apaga a partida guardada do teste e não toca na do jogo aprovado.
+    # Derrota devolve o grupo ao começo do mapa, com o que tinha ao entrar, e não toca na partida do jogo aprovado.
     pg.evaluate("localStorage.setItem('cripta-arcana-expedicao','x')")
     j("for(const p of players)pedraVez(p,()=>{p.invuln=0;hurtPlayer(9999,null)})"); j.passo(2.4)
-    assert j('S.mode') == 'end' and pg.evaluate("[localStorage.getItem('cripta-arcana-expedicao-teste'),localStorage.getItem('cripta-arcana-expedicao')]") == [None, 'x']
+    assert j('S.mode') == 'end' and pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('cripta-arcana-expedicao-teste'));return [s.regiao,s.sala,s.cleared.length,localStorage.getItem('cripta-arcana-expedicao')]})()") == ['esgotos', 0, 0, 'x']
 print('Testar OK')

@@ -3,7 +3,7 @@
     PYTHONUTF8=1 python tests/retomada.py
 """
 from pathlib import Path
-import os, sys
+import json, os, sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 
@@ -11,6 +11,8 @@ from prova import jogo
 CHAVE = 'cripta-arcana-expedicao'+('-teste' if os.getenv('PAGINA') == 'testar.html' else '')
 CAMPANHA = '{"crystals":77,"chap":3}'
 VENCE = """globalThis.vence=(n=60)=>{for(let k=0;k<n;k++){for(const e of enemies.slice())if(!e.dead)killEnemy(e);for(let i=0;i<20;i++)tick(.05);}};
+// Com níveis, a tela de cartas abre sozinha. Aqui a escolha fica para depois.
+if(typeof crtAbre==='function')crtAbre=()=>{X.jorSobe=0;};
 globalThis.faz=k=>{const a=pedraActions().find(a=>a.key===k);if(!a)throw Error('Sem ação '+k);a.run();};"""
 RETRATO = """JSON.stringify({sala:X.room,semente:X.semente,ondas:X.ondas,ouro:S.gold,abates:S.kills,salas:S.rooms,limpas:[...X.cleared].sort(),vistas:[...X.seen].sort(),rel:[...X.relics].sort(),
   feitos:[...X.feitos].sort(),selos:[...X.selos],tempera:X.tempera,frascos:X.frascos,baus:X.baus,vida:X.vida,key:!!X.key,saved:!!X.saved,refused:!!X.refused,rest:!!X.rest,
@@ -59,9 +61,11 @@ with jogo() as j:
         pagina.evaluate('([k,v])=>localStorage.setItem(k,v)', [CHAVE, ruim]); recarrega()
         assert j('X.room') == 0 and le(CHAVE+'-copia') == ruim
 
-    # Cair apaga já na queda, antes da tela final. Escapar também apaga.
+    # Cair vale já na queda, antes da tela final: apaga a partida ou, com níveis, volta ao começo do mapa. Escapar apaga.
+    niveis = j("typeof jorLigada==='function'&&jorLigada()")
     j("pedraVez(players[0],()=>{players[0].invuln=0;hurtPlayer(9999,null)});tick(.05)")
-    assert le() is None and j('S.mode') == 'play', 'Recarregar não desfaz a derrota'
+    guardada = json.loads(le() or 'null')
+    assert ([guardada['sala'], guardada['cleared']] == [0, []] if niveis else guardada is None) and j('S.mode') == 'play', 'Recarregar não desfaz a derrota'
     recarrega(); assert j('X.room') == 0 and le()
     j('endGame(true)'); assert le() is None
     assert le('cripta-arcana-v2') == CAMPANHA, 'O progresso da campanha não muda'

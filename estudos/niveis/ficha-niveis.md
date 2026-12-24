@@ -1,11 +1,13 @@
 # Níveis com cartas
 
-**Situação:** pronto em cópia, à espera do Léo jogar. Só aparece no `testar.html`. As imagens das oito cartas do personagem são símbolos provisórios.
+**Situação:** no `testar.html`, em teste, à espera do Léo jogar. Fora do `index.html`. As imagens das oito cartas do personagem são símbolos provisórios.
 
 ## Identidade
 - **O que é:** o grupo ganha experiência, sobe de nível e cada jogador escolhe uma entre três cartas.
 - **Para que serve:** o personagem fica mais forte aos poucos e do jeito que o jogador escolher.
 - **Quem pediu:** Léo. A opção de começar com dois poderes é sugestão nossa, sem o ok dele, e vem desligada.
+
+Vale na Prisão, nos Esgotos, na Geleira e no Deserto. A entrada direta para o Skarn e para a Sekhet não usa níveis.
 
 ## Experiência
 | Regra | Valor |
@@ -83,6 +85,7 @@ Usa só sons que o jogo já tem: interação, gelo e os dos próprios poderes. N
 - [x] Escolha com um e com quatro jogadores, entrada tardia, saída, queda e página recarregada
 - [x] Partida guardada antes dos níveis continua abrindo
 - [x] Telas vistas em tamanho real, com um e com quatro jogadores
+- [x] Partida guardada na página anterior abre nos quatro mapas
 - [ ] Imagens das oito cartas do personagem
 - [ ] Sons ouvidos
 - [ ] Ok do Léo em movimento

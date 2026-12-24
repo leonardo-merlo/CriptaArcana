@@ -17,9 +17,10 @@ LUTA = """globalThis.__sala=i=>{
     // Cada um luta um pouco antes de cair.
     if(t%420===419)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0&&e!==X.boss)hurtEnemy(e,99999,{pl:players[0]});
     if(X.boss&&!X.boss.dead&&X.boss.hp<X.boss.maxHp*.12)hurtEnemy(X.boss,99999,{pl:players[0]});
-    tick(1/30);
+    tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();
     for(const e of enemies)if(!Number.isFinite(e.pos.x+e.pos.z+e.hp))throw Error('posição quebrada: '+e.type);
   }
+  for(let k=0;k<75;k++){tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();}
   return [X.cleared.has(i),[...nomes],[...golpes],fase,Math.round(t/30)];}"""
 for n in (1, 4):
     with jogo('deserto', semente=2+n) as j:

@@ -1,6 +1,6 @@
 # Ligar os níveis com cartas no testar.html
 
-**Situação:** pronto em cópia, conferido contra o commit `9728525`. Só funciona no `testar.html`. No `index.html` o código entra, mas fica desligado.
+**Situação:** ligado ao `testar.html` em 24/12/2026, em teste, já com o Deserto. A página anterior é `testar-antes-dos-niveis.html`. No `index.html` o código fica desligado quando ele for gerado de novo. Os passos abaixo ficam como registro.
 
 ## Passos
 1. `git apply --check estudos/niveis/ligacoes.patch` e, sem erro, `git apply estudos/niveis/ligacoes.patch`. O patch já traz os arquivos novos.

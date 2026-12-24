@@ -170,7 +170,7 @@ index 0000000..61491de
 +const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead);
 diff --git a/src/config/jornada.js b/src/config/jornada.js
 new file mode 100644
-index 0000000..7d4db51
+index 0000000..9d68446
 --- /dev/null
 +++ b/src/config/jornada.js
 @@ -0,0 +1,79 @@
@@ -182,8 +182,8 @@ index 0000000..7d4db51
 +const JORNADA_SALAS=180,JORNADA_CHEFE=120,JORNADA_REPETE=.25;
 +// O segundo nível custa a metade, para a primeira carta chegar cedo.
 +const jorCusto=n=>n===1?50:100;
-+// A entrada direta para o Skarn não lê nem grava partida, então também fica sem níveis.
-+const jorLigada=()=>expedicao&&emTeste&&!pedraNoLab()&&!lutaSkarn;
++// A entrada direta para um chefe não lê nem grava partida, então também fica sem níveis.
++const jorLigada=()=>expedicao&&emTeste&&!pedraNoLab()&&!lutaDireta;
 +const jorNova=()=>({v:JORNADA_VERSAO,semente:Math.floor(Math.random()*4294967296),xp:0,vencidas:{},forca:{},cartas:{},inicio:null});
 +const jornada=(()=>{
 +  let texto=null;
@@ -220,7 +220,7 @@ index 0000000..7d4db51
 +}
 +// Tradução das salas de hoje para a chamada acima. Sala sem onda não paga.
 +function jorSalaVencida(i){
-+  const fim=esgotos||geleira?ESG_FIM:9,ondas=geleira?GEL_ROTEIRO:esgotos?ESG_ROTEIRO:pedraWaves;
++  const fim=esgotos?ESG_FIM:9,ondas=deserto?DES_ROTEIRO:geleira?GEL_ROTEIRO:esgotos?ESG_ROTEIRO:pedraWaves;
 +  if(ondas[i]?.length)jorVenceu(pedraOnde(),i,ondas.filter((o,k)=>o.length&&k!==fim).length,i===fim);
 +}
 +
@@ -254,7 +254,7 @@ index 0000000..7d4db51
 +  try{localStorage.setItem(PEDRA_SALVO,JSON.stringify(s));pedraSalvoAntes='caiu';return true;}catch{return false;}
 +}
 diff --git a/src/core/partida.js b/src/core/partida.js
-index 059f079..f47fb25 100644
+index b00bcf5..0294812 100644
 --- a/src/core/partida.js
 +++ b/src/core/partida.js
 @@ -70,7 +70,7 @@ function startGame() {
@@ -267,7 +267,7 @@ index 059f079..f47fb25 100644
    const who = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
    const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players), r = roomAt(c.x, c.z);
 @@ -82,7 +82,8 @@ function endGame(win) {
-   if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
+   if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
    $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
    $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
 -  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';
@@ -411,7 +411,7 @@ index c737da6..029af80 100644
 +    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>'+crtNivelHUD());
  }
 diff --git a/src/interface/menu-pedra.js b/src/interface/menu-pedra.js
-index 6baceaa..260f21f 100644
+index 3c9daf9..58a8717 100644
 --- a/src/interface/menu-pedra.js
 +++ b/src/interface/menu-pedra.js
 @@ -157,14 +157,14 @@ function pmPoderes(p){
@@ -465,8 +465,8 @@ index 6baceaa..260f21f 100644
    if(pmEstado.tela==='escolha'){
      pedraLembra();
      if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
--    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaSkarn)gelLutaSkarn();else pedraEnter(0);
-+    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaSkarn)gelLutaSkarn();else{pedraEnter(0);jorComeco();}
+-    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)(lutaDireta==='skarn'?gelLutaSkarn:desLutaSekhet)();else pedraEnter(0);
++    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)(lutaDireta==='skarn'?gelLutaSkarn:desLutaSekhet)();else{pedraEnter(0);jorComeco();}
    }
    S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
    $('#pm').classList.add('hide');$('#hud').classList.remove('hide');
@@ -495,7 +495,7 @@ index 6baceaa..260f21f 100644
      e.preventDefault();
      // Com dois no teclado, as setas são do segundo e o primeiro usa W A S D.
 diff --git a/src/interface/pedra.css b/src/interface/pedra.css
-index 457585b..bfaaa9f 100644
+index 44f19c2..3f9b073 100644
 --- a/src/interface/pedra.css
 +++ b/src/interface/pedra.css
 @@ -99,3 +99,32 @@
@@ -632,11 +632,24 @@ index 0000000..5a34dca
 +  return oferta;
 +}
 +function pedraSemear(texto){let h=2166136261;for(const c of texto)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
+diff --git a/src/mapas/deserto-salas.js b/src/mapas/deserto-salas.js
+index ea41d41..bb21401 100644
+--- a/src/mapas/deserto-salas.js
++++ b/src/mapas/deserto-salas.js
+@@ -388,7 +388,7 @@ function desTick(dt){
+     if(chefe){X.boss=enemies.at(-1);X.boss.spawnT=0;X.boss.mesh.scale.setScalar(X.boss.baseScale);banner('Sekhet','O Faraó do Sol Partido');}else pedraCompanhia(['escaravelho','mumia']);
+     X.wait=1.2;return;
+   }
+-  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=DES_PREMIO[i];
++  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=DES_PREMIO[i];jorSalaVencida(i);
+   for(const p of players)if(p.dead)revive(p,.35);
+   if(DES_ROTEIRO[i].length){pedraCura(pedraNivel().cura);banner(DES_NOMES[i]+(fim?' vencido':' livre'),'+'+DES_PREMIO[i]+' ouro');pedraSom(fim?'vitoria':'grade',{x:0,z:0,vol:.6});}
+ }
 diff --git a/src/mapas/esgotos-pedra.js b/src/mapas/esgotos-pedra.js
-index e580363..dc0fb1e 100644
+index 99a9e6a..180504d 100644
 --- a/src/mapas/esgotos-pedra.js
 +++ b/src/mapas/esgotos-pedra.js
-@@ -177,7 +177,7 @@ function esgTick(dt){
+@@ -180,7 +180,7 @@ function esgTick(dt){
      if(fim&&X.wave>1&&X.wave<4&&esgMare.fase==='baixa')esgMare.t=Math.min(esgMare.t,3);
      X.wait=1.2;return;
    }
@@ -646,19 +659,19 @@ index e580363..dc0fb1e 100644
      S.gold+=ESG_PREMIO[i];for(const p of players)if(p.dead)revive(p,.35);
      pedraCura(pedraNivel().cura);banner(ESG_NOMES[i]+' livre','+'+ESG_PREMIO[i]+' ouro');pedraSom('grade',{x:0,z:0,vol:.6});return;
 diff --git a/src/mapas/esgotos-salas.js b/src/mapas/esgotos-salas.js
-index 30658e4..6139ea1 100644
+index 240a226..e9acbfe 100644
 --- a/src/mapas/esgotos-salas.js
 +++ b/src/mapas/esgotos-salas.js
 @@ -212,6 +212,6 @@ function pedraMuda(nome){
    pedraRegiao(nome);
-   Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null});
+   Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null,santuario:null,lancas:null});
    for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
 -  pedraEnter(0);
 +  pedraEnter(0);jorComeco();
  }
  if(salasNovas&&new URLSearchParams(location.search).has('esgotos'))pedraRegiao('esgotos');
 diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
-index bd25d06..9df0a2f 100644
+index 77084ec..4971b64 100644
 --- a/src/mapas/expedicao.js
 +++ b/src/mapas/expedicao.js
 @@ -122,9 +122,9 @@ function pedraReward(n){
@@ -696,7 +709,7 @@ index 34dbf94..80e1ec3 100644
    if(GEL_ROTEIRO[i].length){pedraCura(pedraNivel().cura);banner(GEL_NOMES[i]+(fim?' vencida':' livre'),'+'+GEL_PREMIO[i]+' ouro');pedraSom(fim?'vitoria':'grade',{x:0,z:0,vol:.6});}
  }
 diff --git a/src/ordem.json b/src/ordem.json
-index ce50290..c3218b3 100644
+index 4a6b6f0..3a125ef 100644
 --- a/src/ordem.json
 +++ b/src/ordem.json
 @@ -30,6 +30,7 @@
@@ -707,7 +720,7 @@ index ce50290..c3218b3 100644
    "itens/economia.js",
    "interface/dialogos.js",
    "personagens/companheiros.js",
-@@ -115,5 +116,8 @@
+@@ -122,5 +123,8 @@
    "interface/menu-inicial.js",
    "itens/arsenal-novo.js",
    "itens/arsenal-alvorada.js",
@@ -718,10 +731,10 @@ index ce50290..c3218b3 100644
  ]
 diff --git a/tests/cartas.py b/tests/cartas.py
 new file mode 100644
-index 0000000..6133c51
+index 0000000..94553a5
 --- /dev/null
 +++ b/tests/cartas.py
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,148 @@
 +"""Níveis com cartas no testar.html: experiência, escolha de 1 a 4 jogadores, entrada tardia, queda, retomada e efeitos.
 +
 +    PYTHONUTF8=1 python tests/cartas.py [pasta-das-fotos]
@@ -860,15 +873,45 @@ index 0000000..6133c51
 +        j.page.reload(wait_until='commit', timeout=120000); j.page.wait_for_function('window.__pronto===true', timeout=90000); j.passo(.1)
 +        assert j('[X.room,S.gold,jorNivel()]') == [1, 77, 1], j('[X.room,S.gold,jorNivel()]')
 +    assert j.page.evaluate("localStorage.getItem('cripta-arcana-jornada-teste-copia')") == '{quebrado'
-+# Cada mapa novo paga 300 pontos, com o chefe valendo 120. Na entrada direta para o Skarn não há níveis.
++# Cada mapa novo paga 300 pontos, com o chefe valendo 120. Na entrada direta para um chefe não há níveis.
 +with jogo(semente=5) as j:
-+    for mapa in ('prisao', 'esgotos', 'geleira'):
++    for mapa in ('prisao', 'esgotos', 'geleira', 'deserto'):
 +        if mapa != 'prisao': j(f"X.jorSobe=0;pedraMuda('{mapa}')")
 +        pago = j("(()=>{jornada.xp=0;jornada.vencidas={};const r=[];for(let i=0;i<pedraRooms.length;i++){const a=jornada.xp;jorSalaVencida(i);r.push(jornada.xp-a);}return r;})()")
-+        print(mapa, pago); assert 296 <= sum(pago) <= 304 and pago[-1] == 120, (mapa, pago)
-+with jogo('skarn') as j:
-+    assert j('[jorLigada(),jorNivel(),crtNivelHUD()]') == [False, 1, '']
++        print(mapa, pago); assert j('pedraOnde()') == mapa; assert 296 <= sum(pago) <= 304 and pago[-1] == 120, (mapa, pago)
++for chefe in ('skarn', 'sekhet'):
++    with jogo(chefe) as j:
++        assert j('[jorLigada(),jorNivel(),crtNivelHUD()]') == [False, 1, '']
 +print('Cartas OK')
+diff --git a/tests/deserto-luta.py b/tests/deserto-luta.py
+index 70cdc5d..90f379c 100644
+--- a/tests/deserto-luta.py
++++ b/tests/deserto-luta.py
+@@ -17,9 +17,10 @@ LUTA = """globalThis.__sala=i=>{
+     // Cada um luta um pouco antes de cair.
+     if(t%420===419)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0&&e!==X.boss)hurtEnemy(e,99999,{pl:players[0]});
+     if(X.boss&&!X.boss.dead&&X.boss.hp<X.boss.maxHp*.12)hurtEnemy(X.boss,99999,{pl:players[0]});
+-    tick(1/30);
++    tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();
+     for(const e of enemies)if(!Number.isFinite(e.pos.x+e.pos.z+e.hp))throw Error('posição quebrada: '+e.type);
+   }
++  for(let k=0;k<75;k++){tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();}
+   return [X.cleared.has(i),[...nomes],[...golpes],fase,Math.round(t/30)];}"""
+ for n in (1, 4):
+     with jogo('deserto', semente=2+n) as j:
+diff --git a/tests/deserto-portas.py b/tests/deserto-portas.py
+index f8eb94a..b2a3ad3 100644
+--- a/tests/deserto-portas.py
++++ b/tests/deserto-portas.py
+@@ -18,7 +18,7 @@ ANDA = """globalThis.__anda=(para)=>{
+   const r=X.room,preso=players.some(q=>blocked(q.pos.x,q.pos.z,q.r*.8));
+   for(let i=0;i<60;i++)tick(1/30);
+   return X.room!==r?'voltou sozinho':preso?'preso':r;}
+-globalThis.__vence=()=>{for(let i=0;i<6000&&!X.cleared.has(X.room);i++){for(const p of players)p.invuln=9;if(i%30===0)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0)hurtEnemy(e,99999,{pl:players[0]});tick(1/30);}}"""
++globalThis.__vence=()=>{for(let i=0;i<6000&&!X.cleared.has(X.room);i++){for(const p of players)p.invuln=9;if(i%30===0)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0)hurtEnemy(e,99999,{pl:players[0]});tick(1/30);}for(let i=0;i<75;i++){tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();}}"""
+ def anda(j, a):
+     r = j(f'__anda({a})'); assert r == a, (j('X.room'), a, r); j('__vence()')
+ MANETES = "()=>{window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;}"
 diff --git a/tests/geleira-portas.py b/tests/geleira-portas.py
 index d6fe7a4..a57ae68 100644
 --- a/tests/geleira-portas.py
@@ -883,10 +926,10 @@ index d6fe7a4..a57ae68 100644
      r = j(f'__anda({a})'); assert r == a, (j('X.room'), a, r); j('__vence()')
  MANETES = "()=>{window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;}"
 diff --git a/tests/jornada.py b/tests/jornada.py
-index 7dd8c85..dd23f50 100644
+index acd7650..77e1df2 100644
 --- a/tests/jornada.py
 +++ b/tests/jornada.py
-@@ -61,7 +61,13 @@ globalThis.rumo=()=>{
+@@ -62,7 +62,13 @@ globalThis.rumo=()=>{
  };
  globalThis.joga=(segundos,grupo)=>{
    const fim=S.time+segundos;
@@ -899,9 +942,9 @@ index 7dd8c85..dd23f50 100644
 +      N.telas=(N.telas||0)+1;if(cartas())pedraMenuFecha();continue;
 +    }
      tick(1/30);
-     const chave=(frio()?'g':esgotos?'e':'p')+X.room;
+     const chave=(areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
      if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
-@@ -81,7 +87,7 @@ globalThis.joga=(segundos,grupo)=>{
+@@ -82,7 +88,7 @@ globalThis.joga=(segundos,grupo)=>{
        N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
      }
    }
@@ -943,6 +986,42 @@ index 0000000..9391814
 +            v = sum(j(f"mede('{arma}',{n},{s})") for s in (1, 2, 3))/3; linha.append(v); soma.setdefault(n, []).append(v/linha[0])
 +        print(f'{arma:9}' + ''.join(f'{v:8.0f}' for v in linha), '  x', ' '.join(f'{v/linha[0]:.2f}' for v in linha), flush=True)
 +    print('média', {n: round(sum(v)/len(v), 2) for n, v in soma.items()})
+diff --git a/tests/retomada.py b/tests/retomada.py
+index d4d9029..adc1641 100644
+--- a/tests/retomada.py
++++ b/tests/retomada.py
+@@ -3,7 +3,7 @@
+     PYTHONUTF8=1 python tests/retomada.py
+ """
+ from pathlib import Path
+-import os, sys
++import json, os, sys
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
+ from prova import jogo
+ 
+@@ -11,6 +11,8 @@ from prova import jogo
+ CHAVE = 'cripta-arcana-expedicao'+('-teste' if os.getenv('PAGINA') == 'testar.html' else '')
+ CAMPANHA = '{"crystals":77,"chap":3}'
+ VENCE = """globalThis.vence=(n=60)=>{for(let k=0;k<n;k++){for(const e of enemies.slice())if(!e.dead)killEnemy(e);for(let i=0;i<20;i++)tick(.05);}};
++// Com níveis, a tela de cartas abre sozinha. Aqui a escolha fica para depois.
++if(typeof crtAbre==='function')crtAbre=()=>{X.jorSobe=0;};
+ globalThis.faz=k=>{const a=pedraActions().find(a=>a.key===k);if(!a)throw Error('Sem ação '+k);a.run();};"""
+ RETRATO = """JSON.stringify({sala:X.room,semente:X.semente,ondas:X.ondas,ouro:S.gold,abates:S.kills,salas:S.rooms,limpas:[...X.cleared].sort(),vistas:[...X.seen].sort(),rel:[...X.relics].sort(),
+   feitos:[...X.feitos].sort(),selos:[...X.selos],tempera:X.tempera,frascos:X.frascos,baus:X.baus,vida:X.vida,key:!!X.key,saved:!!X.saved,refused:!!X.refused,rest:!!X.rest,
+@@ -59,9 +61,11 @@ with jogo() as j:
+         pagina.evaluate('([k,v])=>localStorage.setItem(k,v)', [CHAVE, ruim]); recarrega()
+         assert j('X.room') == 0 and le(CHAVE+'-copia') == ruim
+ 
+-    # Cair apaga já na queda, antes da tela final. Escapar também apaga.
++    # Cair vale já na queda, antes da tela final: apaga a partida ou, com níveis, volta ao começo do mapa. Escapar apaga.
++    niveis = j("typeof jorLigada==='function'&&jorLigada()")
+     j("pedraVez(players[0],()=>{players[0].invuln=0;hurtPlayer(9999,null)});tick(.05)")
+-    assert le() is None and j('S.mode') == 'play', 'Recarregar não desfaz a derrota'
++    guardada = json.loads(le() or 'null')
++    assert ([guardada['sala'], guardada['cleared']] == [0, []] if niveis else guardada is None) and j('S.mode') == 'play', 'Recarregar não desfaz a derrota'
+     recarrega(); assert j('X.room') == 0 and le()
+     j('endGame(true)'); assert le() is None
+     assert le('cripta-arcana-v2') == CAMPANHA, 'O progresso da campanha não muda'
 diff --git a/tests/testar.py b/tests/testar.py
 index d009b6e..ccdc2e3 100644
 --- a/tests/testar.py

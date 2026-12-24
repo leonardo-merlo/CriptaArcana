@@ -99,3 +99,32 @@
 #pedraPortas div[hidden]{display:none}#pedraPortas i{display:none}#pedraPortas b{display:block;color:#ffe2a0}
 #pedraPortas small{display:block;font-size:12px;color:#c9d2e6}#pedraPortas small:empty{display:none}
 #pedraPortas .trancada{border-color:#57627c}#pedraPortas .trancada b{color:#aab4ca}
+
+/* ---------- cartas da jornada ---------- */
+#pm .crt{position:absolute;left:36px;right:36px;top:112px;bottom:52px;display:flex;gap:16px;justify-content:center}
+#pm .crt section{flex:1;max-width:560px;min-width:0;display:flex;flex-direction:column;gap:10px;border:2px solid var(--pc);border-radius:16px;background:rgba(9,16,34,.84);padding:12px}
+#pm .crt .dono{display:flex;gap:12px;align-items:center;min-height:52px}#pm .crt .dono img{width:52px;height:52px;border-radius:50%;border:2px solid var(--pc)}
+#pm .crt .dono b{font-size:18px;line-height:1.2;color:var(--pc)}#pm .crt .dono small{font-size:14px}
+#pm .crt .tres{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+#pm .carta{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid #4a6194;background:#16223f;color:#f3e9dc;min-height:0;transition:transform .12s}
+#pm .carta .foto,#pm .pess .foto{flex:none;display:block;width:88px;height:88px;border-radius:50%;overflow:hidden;border:2px solid #c9a24a;box-shadow:0 0 0 3px #0a1122}
+#pm .foto img{width:100%;height:100%;display:block}
+#pm .simb{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(circle at 50% 35%,#35549a,#101b38)}
+#pm .simb svg{width:62%;height:62%;fill:#ffd77a;stroke:#ffd77a;stroke-linecap:round;stroke-linejoin:round;stroke-width:0}
+#pm .carta b{display:block;font:800 21px/1.15 Cinzel,serif;color:#ffe2a0}#pm .carta small{font:700 18px/1.25 Nunito,sans-serif;color:#f3e9dc;margin-top:5px}
+#pm button.foco{border-color:#fff3c8;background:#2b4478;box-shadow:0 0 0 3px #ffd77a,0 0 26px rgba(255,205,110,.5);transform:scale(1.02)}
+#pm .crt button:focus-visible{outline:none}
+#pm .crt .fim{display:flex;gap:10px;justify-content:center}#pm .crt .fim button{padding:7px 16px;font-size:15px}
+#pm .crt .ok{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}#pm .crt .ok>b{font:800 24px Cinzel,serif;color:#ffe2a0}#pm .crt .ok .carta{flex:none}#pm .crt .feito{opacity:.86}
+#pm .entra{position:absolute;left:0;right:0;bottom:18px;margin:0;text-align:center;font-size:14px;color:#c9d2e6}
+/* Um jogador: três cartas em pé, grandes. */
+#pm .crt.n1 section{max-width:1040px}#pm .crt.n1 .tres{flex-direction:row;gap:18px}
+#pm .crt.n1 .carta{flex-direction:column;justify-content:center;text-align:center;gap:18px;padding:18px}
+#pm .crt.n1 .carta .foto{width:168px;height:168px}#pm .crt.n1 .carta b{font-size:26px}#pm .crt.n1 .carta small{font-size:21px;margin-top:10px}
+#pm .crt.n4{gap:12px;left:22px;right:22px}#pm .crt.n4 .carta{gap:11px;padding:8px 9px}#pm .crt.n4 .carta .foto{width:76px;height:76px}#pm .crt.n4 .carta b{font-size:18px}#pm .crt.n4 .carta small{font-size:17px}
+#pm .crt.n4 .dono b{font-size:16px}#pm .crt.n4 .fim button{padding:7px 11px;font-size:14px}
+#pm .selo{display:block;font-style:normal;font-weight:800;font-size:13px;color:#8fe6c0}
+#pm .pess{display:flex;gap:7px;margin-top:12px;justify-content:flex-end}#pm .pess .foto{width:32px;height:32px}
+#pm .carta em{display:block;font:800 15px Nunito,sans-serif;color:#8fd3ff;margin-bottom:2px}
+.jor-n{margin-top:8px}.jor-n i{display:block;height:7px;margin-top:3px;border-radius:5px;background:#0a1020;overflow:hidden}.jor-n u{display:block;height:100%;background:linear-gradient(90deg,#c9902e,#ffd77a)}
+.pod.fechado{border-color:#3b4766;box-shadow:0 0 0 3px #0a1122;animation:none}.pod.fechado .cheio{display:none}.pod.fechado::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(6,10,22,.55);z-index:1}
