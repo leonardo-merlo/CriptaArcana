@@ -168,6 +168,7 @@ function esgTick(dt){
     if(X.wave>1)for(const p of players)if(!p.dead&&p.hp<p.maxHp){const cura=Math.min(pedraNivel().cura,p.maxHp-p.hp);p.hp+=cura;floatText(p.pos.x,2.7,p.pos.z,'+'+Math.ceil(cura),'#9dffc8');}
     if(pedraNivel().extra&&lista[0][0]!=='vexa'){const x=salasNovas?ESG_REFORCO[i]:5;lista.push(X.wave%2?['rato',x,3.6]:['afogado',-x,3.6]);};
     lista.forEach(([tipo,x,z],j)=>{const e=spawnEnemy(tipo,x,z);e.atk+=.3*j;if(tipo==='vexa'){X.boss=e;banner('Vexa','A Mãe dos Ratos');pedraSom('vexa-rugido',{x,z});}else esgRespinga(x,z,.9,!j);});
+    if(lista[0][0]!=='vexa')pedraCompanhia(['rato',X.wave%2?'rato':'afogado']);
     // Cada leva comum chega com a água: quem lutar no seco ganha tempo.
     if(fim&&X.wave>1&&X.wave<4&&esgMare.fase==='baixa')esgMare.t=Math.min(esgMare.t,3);
     X.wait=1.2;return;
@@ -179,7 +180,7 @@ function esgTick(dt){
   }
   S.gold+=100;esgMare.fase='cheia';esgMare.t=0;
   for(const p of players)if(p.dead)revive(p,.35);
-  banner('Vexa caiu','+100 ouro · F para sair');pedraSom('vitoria');
+  banner('Vexa caiu','+100 ouro · Atravesse a porta para sair');pedraSom('vitoria');
 }
 const esgAcoes=()=>salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
 const esgMapa=()=>{

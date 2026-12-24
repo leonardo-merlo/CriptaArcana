@@ -92,8 +92,14 @@ function pedraReforco(nomes){
   const vagas=(X.room===1?pedraEntradasPonte:pedraEntradas)
     .filter(([x,z])=>X.livre[pedraNo(Math.round(x/PEDRA_PASSO),Math.round(z/PEDRA_PASSO))])
     .map(v=>[v,longe(v)>4.5?Math.random():-1]).sort((a,b)=>b[1]-a[1]);
+  if(!vagas.length)return [];
   pedraSom('chaves',{x:vagas[0][0][0],z:vagas[0][0][1],vol:.7});
   return nomes.map((type,j)=>{const [x,z]=vagas[j%vagas.length][0];return spawnEnemy(type,x,z);});
+}
+// Com três ou quatro jogadores entram mais inimigos leves por onda, para ninguém ficar sem ter com quem lutar.
+function pedraCompanhia(tipos){
+  const n=emTeste?players.length-2:0;
+  if(n>0)pedraReforco(tipos.slice(0,n));
 }
 // Põe uma onda em campo e devolve quem entrou.
 function pedraOnda(onda){
@@ -101,6 +107,7 @@ function pedraOnda(onda){
   X.resto=resto?.split(' ')||null;X.restoT=9;X.wait=1.2;
   // No Difícil cada onda ganha um inimigo, menos na luta com o Carcereiro.
   if(pedraNivel().extra&&i!==9)nomes.push(nomes.includes('mago')?'preso':X.wave%2?'osso':'pr_besteiro');
+  if(i!==9)pedraCompanhia(X.wave%2?['osso','preso']:['preso','osso']);
   return nomes.map((type,j)=>{
     const e=spawnEnemy(type,[0,-1,1,0][j]*(i===1?2.6:6),[-6,-4,-4,-2][j]);
     if(type==='chaves')X.boss=e;
