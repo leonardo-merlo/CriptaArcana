@@ -8,6 +8,7 @@
   $('#prisao').insertAdjacentHTML('afterend','<button class="btn" id="esgotos"><b>Esgotos</b><small>Seis salas até a Vexa</small></button>');
   $('#esgotos').onclick=()=>location.assign(location.pathname+'?sala&expedicao&esgotos');
   if(emTeste){
+    $('#prisao small').insertAdjacentText('beforeend',' · Arqueiro e Guarda novos em teste');
     $('#esgotos').insertAdjacentHTML('afterend','<button class="btn" id="geleira"><b>Geleira</b><small>Em teste · seis salas e o chefe Skarn</small></button>');
     $('#geleira').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira');
     $('#geleira').insertAdjacentHTML('afterend','<button class="btn" id="skarn"><b>Skarn</b><small>Em teste · direto na luta com o chefe</small></button>');

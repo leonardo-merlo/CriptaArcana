@@ -30,6 +30,9 @@ function orderStance(root,baixa,passo,recuo,abre=0,frente=0){
 }
 const orderV=[...Array(4)].map(()=>new THREE.Vector3());
 
+// As versões 2 (docs/referencias/*-v2.png) têm a perna esculpida, com muito mais pontos.
+const orderNovo=model=>model.getObjectByName('leg').geometry.attributes.position.count>300;
+
 function orderBody(model){
   const root=model.clone();
   // Uma única cor de reação por inimigo, sem duplicar a geometria.
@@ -39,6 +42,11 @@ function orderBody(model){
     if(m.isMesh){ m.material=metal; m.castShadow=true; }
   });
   bindOrderLegs(root);
+  // Nos modelos novos a canela é mais fina que a coxa e fica dentro da bota.
+  if(orderNovo(model)){
+    root.userData.gait=makeGait(root);
+    for(const {shin} of root.userData.gait.legs)shin.scale.x=shin.scale.z=.66;
+  }
   return root;
 }
 function buildOrderGuard(){

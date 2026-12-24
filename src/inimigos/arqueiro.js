@@ -37,6 +37,8 @@ function buildOrderArcher(){
   const second=arrow.clone(); second.visible=false; root.add(second);
   const shoulder=new THREE.Vector3(), elbow=new THREE.Vector3(), hand=new THREE.Vector3();
   const upper=new THREE.Vector3(), lower=new THREE.Vector3();
+  // O modelo novo tem braços de tamanho real: o cotovelo dobra em vez de o braço encolher.
+  const inteiro=orderNovo(archerModel), cotovelo=new THREE.Vector3();
   const joints=[...Array(6)].map(()=>new THREE.Vector3());
   const smooth=THREE.MathUtils.smoothstep;
   let draw=0,pace=0,lastWalk=0,daze=0,brace=0,shock=0;
@@ -103,6 +105,7 @@ function buildOrderArcher(){
     s1.set(-.31,1.378,0).applyQuaternion(coat.quaternion).add(coat.position);
     e1.set(-.44+.21*raised,1.02+.37*raised+lift-.1*daze,.21+.23*raised);
     h1.copy(bow.position);
+    if(inteiro)quedaJunta(e1,s1,h1,cotovelo.set(-.55,-.6,-.35),.4,.42);
     poseSegment(sleeve,e1,s1,1);
     poseSegment(bracer,h1,e1,1);
     s2.set(.31,1.378,0).applyQuaternion(coat.quaternion).add(coat.position);
@@ -112,6 +115,7 @@ function buildOrderArcher(){
     h2.x+=.76*grip+.2*kick;
     h2.y-=.14*grip+.3*daze;
     h2.z-=.21*grip+.3*kick;
+    if(inteiro)quedaJunta(e2,s2,h2,cotovelo.set(.6,-.45+.6*raised,-.6),.4,.42);
     poseSegment(otherSleeve,e2,s2,1);
     poseSegment(otherBracer,h2,e2,1);
 
