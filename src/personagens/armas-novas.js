@@ -97,6 +97,8 @@ const armasNovas=(()=>{
 
   /* ---------- posturas do arco ---------- */
   const aGuarda={p:[0,-.08,0],t:[.05,.4,0],M:[.42,.92,.16],g:[.2,-.95,.2],f:Z_,O:[-.5,1.08,.36],e:[.12,1,.05],ef:[-.5,0,.85],a:[.1,-.18],b:[-.08,.2]};
+  // Corpo largo segura o arco mais à frente, para a haste não entrar na ombreira.
+  const aGuardaLarga={...aGuarda,O:[-.42,1,.66],e:[.3,1,.12]};
   const mira={p:[0,-.12,-.03],t:[.02,1.15,0],M:[.06,1.45,-.14],cm:[.6,.3,-1],g:[-.12,-.02,1],f:Y_,O:[-.1,1.42,.9],e:[.1,1,0],ef:Z_,a:[.12,-.34],b:[-.08,.34]};
   const encaixa={...mira,p:[0,-.1,0],t:[.04,.9,0],M:[-.02,1.36,.42],g:[-.1,0,1],O:[-.16,1.36,.78]};
   const larga={...mira,p:[0,-.12,-.08],t:[-.03,1.25,0],M:[.32,1.46,-.44],g:Z_,O:[-.1,1.44,.9],e:[-.1,1,.12],a:[.12,-.36],b:[-.08,.36]};
@@ -141,10 +143,10 @@ const armasNovas=(()=>{
     const tipo=p.weapon.type;if(!FONTES[tipo])return null;
     const u=p.mesh.userData,ombro=u.ombro??=Math.abs(p.mesh.getObjectByName('weaponArm').position.x)||.302,chave=tipo+ombro.toFixed(3);
     if(tabelas[chave])return tabelas[chave];
-    const t={},fonte=FONTES[tipo],base=monta(travGuarda,fonte.guarda,ombro);
+    const t={},fonte=FONTES[tipo],largo=ombro>.36,troca=c=>largo&&c===aGuarda?aGuardaLarga:c,base=monta(travGuarda,troca(fonte.guarda),ombro);
     for(const k in fonte){
       const v=fonte[k];
-      t[k]=Array.isArray(v)?v.map(([f,c])=>[f,monta(base,{h:[0,0],l:[0,0],...c},ombro)]):monta(v.base||base,v,ombro);
+      t[k]=Array.isArray(v)?v.map(([f,c])=>[f,monta(base,{h:[0,0],l:[0,0],...troca(c)},ombro)]):monta(v.base||base,largo&&v===arco.corrida?{...v,O:[-.42,.98,.6]}:troca(v),ombro);
     }
     return tabelas[chave]=t;
   }
@@ -196,9 +198,9 @@ const armasNovas=(()=>{
     if(EXTRAS[tipo])return EXTRAS[tipo].vida(p,dt,u,p.obra);
     if(tipo==='martelo'){
       u.martelo.visible=!longe(p);
-      const alvo=p.dead?.25:armado?.9+1.1*k:o?1.25:.8+.12*Math.sin(S.clock*2.2);
+      const alvo=p.dead?.25:armado?1.5+.7*k:o?1.6:1.5+.15*Math.sin(S.clock*2.2);
       u.forca=(u.forca??1)+(alvo-(u.forca??1))*(1-Math.exp(-14*dt));
-      u.runa.color.setScalar(u.forca);u.frio.material.opacity=p.dead?0:Math.max(0,.55*(u.forca-.55));u.frio.scale.setScalar(.9+.5*u.forca);
+      u.runa.color.setScalar(u.forca);u.frio.material.opacity=p.dead?0:Math.max(0,.45*(u.forca-.7));u.frio.scale.setScalar(.9+.5*u.forca);
       if(armado&&(o.id<0?o.passo===3:true)&&Math.random()<dt*30){
         u.martelo.getWorldPosition(ptA);u.martelo.localToWorld(ptB.set(0,.93,0));
         emit(ptB.x,ptB.y,ptB.z,0xbdf6ff,1,{speed:.6,up:.4,life:.35,size:.26,grav:1});

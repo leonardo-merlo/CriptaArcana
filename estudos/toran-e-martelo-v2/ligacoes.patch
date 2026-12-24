@@ -1,0 +1,144 @@
+diff --git a/build.mjs b/build.mjs
+index 8b36cff..86d0b5b 100644
+--- a/build.mjs
++++ b/build.mjs
+@@ -15,6 +15,7 @@ const game = order.map(file => read('src/' + file)).join('')
+   .replace('__ADVENTURER__', model('aventureiro'))
+   .replace('__GUARD__', model('guarda'))
+   .replace('__ARCHER__', model('arqueiro'))
++  .replace('__TORAN__', model('toran'))
+   .replace('__ARMAS__', model('armas'))
+   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
+ // As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.
+diff --git a/src/combate/espada-aventureiro.js b/src/combate/espada-aventureiro.js
+index 0aa4d91..e0ea62a 100644
+--- a/src/combate/espada-aventureiro.js
++++ b/src/combate/espada-aventureiro.js
+@@ -243,6 +243,18 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
+     c.yaw=clamp(c.yaw-turned*.8,-1.9,1.9);
+     c.vp+=((pitch-c.pitch)*stiff-c.vp*damp)*dt;c.vy+=((yaw-c.yaw)*stiff-c.vy*damp)*dt;
+     c.pitch+=c.vp*dt;c.yaw+=c.vy*dt;
++    // Capa presa nos dois ombros: cai reta, abre com a corrida e deita sobre as costas na queda.
++    if(u.capaLonga&&c===panos[0]){
++      c.mesh.rotation.set(settle?c.pitch*(1-settle):clamp((c.pitch-.16)*.55-lean*.4,-.1,.5),(c.yaw-twist)*.22,0);
++      const a=c.position.array,r=c.rest,by=clamp(-c.vp*.05,-.4,.4),bx=clamp(c.vy*.05,-.4,.4),time=S.clock*(4+4*est.run);
++      for(let i=0;i<a.length;i+=3){
++        const t=clamp(-r[i+1]/1.15,0,1),t2=t*t,w=(flutter*.7+.05*est.run)*t*(1-settle);
++        a[i]=r[i]+bx*t2;a[i+1]=r[i+1]+(.1*est.run+.12*est.dash)*t2*(1-settle);
++        a[i+2]=r[i+2]-(by*.6+.16*est.run+.3*est.dash)*t2*(1-settle)+w*Math.sin(5*t+r[i]*4-time)+settle*.09*t;
++      }
++      c.position.needsUpdate=true;c.mesh.geometry.computeVertexNormals();
++      return;
++    }
+     c.mesh.rotation.set(c.pitch-lean,c.yaw-twist,0);
+     const a=c.position.array,r=c.rest,by=clamp(-c.vp*.045,-.5,.5),bx=clamp(c.vy*.05,-.6,.6),time=S.clock*(6+3*est.run);
+     for(let i=0;i<a.length;i+=3){
+@@ -450,6 +462,10 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
+     head.rotation.set(v[34]-.72*look*v[3],v[35]-look*(.86*v[4]+.25*est.lag),-.6*look*v[5]);
+     torso.updateMatrix();
+     limb(arm,elbow,v,'m','cm');limb(free,offElbow,v,'o','co');
++    for(const [placa,braco] of u.ombreiras||[]){
++      by.set(0,-1,0);turn.setFromUnitVectors(by,dir.set(0,-1,0).applyQuaternion(braco.quaternion));
++      placa.quaternion.identity().slerp(turn,.42);
++    }
+     aimHeld(u.wpn,arm,elbow,v,'g','f');
+     const gear=u.gear;
+     if(gear?.shield.visible)aimHeld(gear.shield,free,offElbow,v,'e','ef',true);
+diff --git a/src/mapas/pedra-negra.js b/src/mapas/pedra-negra.js
+index ca94583..ee36b46 100644
+--- a/src/mapas/pedra-negra.js
++++ b/src/mapas/pedra-negra.js
+@@ -15,10 +15,10 @@ if (salaTeste) addEventListener('keydown', e => {
+ async function loadPreviewModel(data) {
+   return (await mobLoader.parseAsync(Uint8Array.from(atob(data), c=>c.charCodeAt(0)).buffer,'')).scene;
+ }
+-const [prisonKit, travelerModel, guardModel, archerModel, armasModel] = salaTeste
++const [prisonKit, travelerModel, guardModel, archerModel, armasModel, toranModel] = salaTeste
+   ? await Promise.all([loadPreviewModel('__PRISON_KIT__'),loadPreviewModel('__ADVENTURER__'),
+-    loadPreviewModel('__GUARD__'),loadPreviewModel('__ARCHER__'),loadPreviewModel('__ARMAS__')])
+-  : [null,null,null,null,null];
++    loadPreviewModel('__GUARD__'),loadPreviewModel('__ARCHER__'),loadPreviewModel('__ARMAS__'),loadPreviewModel('__TORAN__')])
++  : [null,null,null,null,null,null];
+ if(travelerModel) prepareTraveler(travelerModel);
+ 
+ function montarPedraNegra() {
+diff --git a/src/personagens/armas-novas.js b/src/personagens/armas-novas.js
+index b005ff7..3aa7c2b 100644
+--- a/src/personagens/armas-novas.js
++++ b/src/personagens/armas-novas.js
+@@ -97,6 +97,8 @@ const armasNovas=(()=>{
+ 
+   /* ---------- posturas do arco ---------- */
+   const aGuarda={p:[0,-.08,0],t:[.05,.4,0],M:[.42,.92,.16],g:[.2,-.95,.2],f:Z_,O:[-.5,1.08,.36],e:[.12,1,.05],ef:[-.5,0,.85],a:[.1,-.18],b:[-.08,.2]};
++  // Corpo largo segura o arco mais à frente, para a haste não entrar na ombreira.
++  const aGuardaLarga={...aGuarda,O:[-.42,1,.66],e:[.3,1,.12]};
+   const mira={p:[0,-.12,-.03],t:[.02,1.15,0],M:[.06,1.45,-.14],cm:[.6,.3,-1],g:[-.12,-.02,1],f:Y_,O:[-.1,1.42,.9],e:[.1,1,0],ef:Z_,a:[.12,-.34],b:[-.08,.34]};
+   const encaixa={...mira,p:[0,-.1,0],t:[.04,.9,0],M:[-.02,1.36,.42],g:[-.1,0,1],O:[-.16,1.36,.78]};
+   const larga={...mira,p:[0,-.12,-.08],t:[-.03,1.25,0],M:[.32,1.46,-.44],g:Z_,O:[-.1,1.44,.9],e:[-.1,1,.12],a:[.12,-.36],b:[-.08,.36]};
+@@ -141,10 +143,10 @@ const armasNovas=(()=>{
+     const tipo=p.weapon.type;if(!FONTES[tipo])return null;
+     const u=p.mesh.userData,ombro=u.ombro??=Math.abs(p.mesh.getObjectByName('weaponArm').position.x)||.302,chave=tipo+ombro.toFixed(3);
+     if(tabelas[chave])return tabelas[chave];
+-    const t={},fonte=FONTES[tipo],base=monta(travGuarda,fonte.guarda,ombro);
++    const t={},fonte=FONTES[tipo],largo=ombro>.36,troca=c=>largo&&c===aGuarda?aGuardaLarga:c,base=monta(travGuarda,troca(fonte.guarda),ombro);
+     for(const k in fonte){
+       const v=fonte[k];
+-      t[k]=Array.isArray(v)?v.map(([f,c])=>[f,monta(base,{h:[0,0],l:[0,0],...c},ombro)]):monta(v.base||base,v,ombro);
++      t[k]=Array.isArray(v)?v.map(([f,c])=>[f,monta(base,{h:[0,0],l:[0,0],...troca(c)},ombro)]):monta(v.base||base,largo&&v===arco.corrida?{...v,O:[-.42,.98,.6]}:troca(v),ombro);
+     }
+     return tabelas[chave]=t;
+   }
+@@ -196,9 +198,9 @@ const armasNovas=(()=>{
+     if(EXTRAS[tipo])return EXTRAS[tipo].vida(p,dt,u,p.obra);
+     if(tipo==='martelo'){
+       u.martelo.visible=!longe(p);
+-      const alvo=p.dead?.25:armado?.9+1.1*k:o?1.25:.8+.12*Math.sin(S.clock*2.2);
++      const alvo=p.dead?.25:armado?1.5+.7*k:o?1.6:1.5+.15*Math.sin(S.clock*2.2);
+       u.forca=(u.forca??1)+(alvo-(u.forca??1))*(1-Math.exp(-14*dt));
+-      u.runa.color.setScalar(u.forca);u.frio.material.opacity=p.dead?0:Math.max(0,.55*(u.forca-.55));u.frio.scale.setScalar(.9+.5*u.forca);
++      u.runa.color.setScalar(u.forca);u.frio.material.opacity=p.dead?0:Math.max(0,.45*(u.forca-.7));u.frio.scale.setScalar(.9+.5*u.forca);
+       if(armado&&(o.id<0?o.passo===3:true)&&Math.random()<dt*30){
+         u.martelo.getWorldPosition(ptA);u.martelo.localToWorld(ptB.set(0,.93,0));
+         emit(ptB.x,ptB.y,ptB.z,0xbdf6ff,1,{speed:.6,up:.4,life:.35,size:.26,grav:1});
+diff --git a/src/personagens/elenco-pedra.js b/src/personagens/elenco-pedra.js
+index 3baf0be..b9d1267 100644
+--- a/src/personagens/elenco-pedra.js
++++ b/src/personagens/elenco-pedra.js
+@@ -184,23 +184,33 @@ const pedraElenco=(()=>{
+     lira:{nome:'Lira',titulo:'Arqueira Lunar',vida:0,ritmo:1.08,longe:1.15},
+     kael:{nome:'Kael',titulo:'Elementalista',vida:0,ritmo:1,mana:6}
+   };
+-  let armadura,pano;
++  // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
++  const ESCULPIDOS={toran:()=>toranModel};
++  let armadura,pano,brilho;
+   function cria(id){
+     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
+     armadura??=prisonFinish(.5);pano??=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+-    const g=new THREE.Group();
+-    for(const [nome,[o,fn]] of Object.entries(CORPOS[id].pecas)){
++    const modelo=ESCULPIDOS[id]?.(),g=modelo?modelo.clone():new THREE.Group();
++    if(modelo)g.traverse(m=>{
++      if(!m.isMesh)return;
++      const luz=m.name.endsWith('_luz');
++      m.castShadow=!luz;m.material=luz?(brilho??=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})):m.name==='scarf'?pano:armadura;
++    });
++    else for(const [nome,[o,fn]] of Object.entries(CORPOS[id].pecas)){
+       const m=pedraEsculpida(g,'elenco-'+id+'-'+nome,nome==='scarf'?pano:armadura,fn,...o);
+       m.name=nome;m.castShadow=true;
+     }
+     bindOrderLegs(g);
+     // Mesma hierarquia de buildTravelerPreview.
+     const peca=n=>g.getObjectByName(n),torso=new THREE.Group();torso.position.y=.8;g.add(torso);
++    for(const m of g.children.filter(m=>m.name.endsWith('_luz')))peca(m.name.slice(0,-4)).attach(m);
+     for(const n of ['coat','head','braid','scarf','weaponArm','freeArm'])torso.attach(peca(n));
+     peca('weaponArm').attach(peca('swordElbow'));peca('freeArm').attach(peca('freeElbow'));
+     peca('head').attach(peca('braid'));torso.attach(peca('braid'));
+     const u=g.userData;
+-    u.corpo=id;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
++    u.corpo=id;u.capaLonga=!!modelo;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
++    // Ombreiras soltas do braço: ficam no tronco e acompanham só parte do movimento.
++    u.ombreiras=[['ombreiraArma','weaponArm'],['ombreiraLivre','freeArm']].filter(([n])=>peca(n)).map(([n,b])=>{torso.attach(peca(n));return [peca(n),peca(b)];});
+     u.animateTraveler=travelerPose(g,torso,peca('weaponArm'),u.grip,peca('freeArm'),peca('freeElbow'),peca('head'),peca('scarf'),peca('braid'));
+     return g;
+   }

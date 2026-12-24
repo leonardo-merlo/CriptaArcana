@@ -15,6 +15,7 @@ const game = order.map(file => read('src/' + file)).join('')
   .replace('__ADVENTURER__', model('aventureiro'))
   .replace('__GUARD__', model('guarda'))
   .replace('__ARCHER__', model('arqueiro'))
+  .replace('__TORAN__', model('toran'))
   .replace('__ARMAS__', model('armas'))
   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
 // As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.

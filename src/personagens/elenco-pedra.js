@@ -184,23 +184,33 @@ const pedraElenco=(()=>{
     lira:{nome:'Lira',titulo:'Arqueira Lunar',vida:0,ritmo:1.08,longe:1.15},
     kael:{nome:'Kael',titulo:'Elementalista',vida:0,ritmo:1,mana:6}
   };
-  let armadura,pano;
+  // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
+  const ESCULPIDOS={toran:()=>toranModel};
+  let armadura,pano,brilho;
   function cria(id){
     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
     armadura??=prisonFinish(.5);pano??=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
-    const g=new THREE.Group();
-    for(const [nome,[o,fn]] of Object.entries(CORPOS[id].pecas)){
+    const modelo=ESCULPIDOS[id]?.(),g=modelo?modelo.clone():new THREE.Group();
+    if(modelo)g.traverse(m=>{
+      if(!m.isMesh)return;
+      const luz=m.name.endsWith('_luz');
+      m.castShadow=!luz;m.material=luz?(brilho??=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})):m.name==='scarf'?pano:armadura;
+    });
+    else for(const [nome,[o,fn]] of Object.entries(CORPOS[id].pecas)){
       const m=pedraEsculpida(g,'elenco-'+id+'-'+nome,nome==='scarf'?pano:armadura,fn,...o);
       m.name=nome;m.castShadow=true;
     }
     bindOrderLegs(g);
     // Mesma hierarquia de buildTravelerPreview.
     const peca=n=>g.getObjectByName(n),torso=new THREE.Group();torso.position.y=.8;g.add(torso);
+    for(const m of g.children.filter(m=>m.name.endsWith('_luz')))peca(m.name.slice(0,-4)).attach(m);
     for(const n of ['coat','head','braid','scarf','weaponArm','freeArm'])torso.attach(peca(n));
     peca('weaponArm').attach(peca('swordElbow'));peca('freeArm').attach(peca('freeElbow'));
     peca('head').attach(peca('braid'));torso.attach(peca('braid'));
     const u=g.userData;
-    u.corpo=id;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
+    u.corpo=id;u.capaLonga=!!modelo;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
+    // Ombreiras soltas do braço: ficam no tronco e acompanham só parte do movimento.
+    u.ombreiras=[['ombreiraArma','weaponArm'],['ombreiraLivre','freeArm']].filter(([n])=>peca(n)).map(([n,b])=>{torso.attach(peca(n));return [peca(n),peca(b)];});
     u.animateTraveler=travelerPose(g,torso,peca('weaponArm'),u.grip,peca('freeArm'),peca('freeElbow'),peca('head'),peca('scarf'),peca('braid'));
     return g;
   }

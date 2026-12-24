@@ -243,6 +243,18 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     c.yaw=clamp(c.yaw-turned*.8,-1.9,1.9);
     c.vp+=((pitch-c.pitch)*stiff-c.vp*damp)*dt;c.vy+=((yaw-c.yaw)*stiff-c.vy*damp)*dt;
     c.pitch+=c.vp*dt;c.yaw+=c.vy*dt;
+    // Capa presa nos dois ombros: cai reta, abre com a corrida e deita sobre as costas na queda.
+    if(u.capaLonga&&c===panos[0]){
+      c.mesh.rotation.set(settle?c.pitch*(1-settle):clamp((c.pitch-.16)*.55-lean*.4,-.1,.5),(c.yaw-twist)*.22,0);
+      const a=c.position.array,r=c.rest,by=clamp(-c.vp*.05,-.4,.4),bx=clamp(c.vy*.05,-.4,.4),time=S.clock*(4+4*est.run);
+      for(let i=0;i<a.length;i+=3){
+        const t=clamp(-r[i+1]/1.15,0,1),t2=t*t,w=(flutter*.7+.05*est.run)*t*(1-settle);
+        a[i]=r[i]+bx*t2;a[i+1]=r[i+1]+(.1*est.run+.12*est.dash)*t2*(1-settle);
+        a[i+2]=r[i+2]-(by*.6+.16*est.run+.3*est.dash)*t2*(1-settle)+w*Math.sin(5*t+r[i]*4-time)+settle*.09*t;
+      }
+      c.position.needsUpdate=true;c.mesh.geometry.computeVertexNormals();
+      return;
+    }
     c.mesh.rotation.set(c.pitch-lean,c.yaw-twist,0);
     const a=c.position.array,r=c.rest,by=clamp(-c.vp*.045,-.5,.5),bx=clamp(c.vy*.05,-.6,.6),time=S.clock*(6+3*est.run);
     for(let i=0;i<a.length;i+=3){
@@ -450,6 +462,10 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     head.rotation.set(v[34]-.72*look*v[3],v[35]-look*(.86*v[4]+.25*est.lag),-.6*look*v[5]);
     torso.updateMatrix();
     limb(arm,elbow,v,'m','cm');limb(free,offElbow,v,'o','co');
+    for(const [placa,braco] of u.ombreiras||[]){
+      by.set(0,-1,0);turn.setFromUnitVectors(by,dir.set(0,-1,0).applyQuaternion(braco.quaternion));
+      placa.quaternion.identity().slerp(turn,.42);
+    }
     aimHeld(u.wpn,arm,elbow,v,'g','f');
     const gear=u.gear;
     if(gear?.shield.visible)aimHeld(gear.shield,free,offElbow,v,'e','ef',true);
