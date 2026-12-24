@@ -7,7 +7,7 @@ e quanto de uma vida inteira cada luta gasta. O segundo jogador, o atento, tamb√
 """
 from pathlib import Path
 import json, os, sys
-os.environ['PAGINA'] = 'testar.html'
+os.environ.setdefault('PAGINA', 'testar.html')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 

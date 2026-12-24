@@ -188,9 +188,9 @@ const pedraElenco=(()=>{
   };
   // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
   // Com final _cor, também acompanha a peça e recebe a cor do jogador em pedraTinge.
-  // A Lira nova e o Grum esperam o ok do Léo e só aparecem no testar.html.
-  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel}:{})};
-  if(emTeste){TRACOS.lira.nome='Lira · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15,voz:'grum'};}
+  // A Lira e a versão 1 do Grum já têm o ok do Léo. O Grum 2 e o Kael esperam e só aparecem no testar.html.
+  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel,kael:()=>kaelModel}:{})};
+  if(emTeste){TRACOS.kael.nome='Kael · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15,voz:'grum'};}
   let armadura,pano,brilho;
   function cria(id){
     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
@@ -199,7 +199,7 @@ const pedraElenco=(()=>{
     if(modelo)g.traverse(m=>{
       if(!m.isMesh)return;
       const luz=m.name.endsWith('_luz');
-      m.castShadow=!luz;m.material=luz?(brilho??=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})):m.name==='scarf'?pano:armadura;
+      m.castShadow=!luz;m.material=luz?(brilho??=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})):m.name==='scarf'||id==='kael'?pano:armadura;   // Kael veste só pano: sem o brilho de metal, o amarelo fica igual ao da imagem
     });
     else for(const [nome,[o,fn]] of Object.entries(CORPOS[id].pecas)){
       const m=pedraEsculpida(g,'elenco-'+id+'-'+nome,nome==='scarf'?pano:armadura,fn,...o);

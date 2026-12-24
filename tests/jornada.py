@@ -8,11 +8,11 @@ Em toda sala alguém cai e é socorrido. No meio do caminho um jogador sai e vol
 """
 from pathlib import Path
 import json, os, sys
-os.environ['PAGINA'] = 'testar.html'
+os.environ.setdefault('PAGINA', 'testar.html')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 
-CORPOS = ['grum', 'toran', 'lira', 'kael']
+CORPOS = os.getenv('CORPOS', 'grum,toran,lira,kael').split(',')  # vazio é a aventureira
 PREPARA = r"""
 globalThis.N={campo:new Map(),t:0};
 // Distância até um ponto, andando pelo piso livre da sala.
@@ -84,7 +84,7 @@ def noite(n, semente):
         j(PREPARA)
         j(f"pedraAjustes.nivel='{os.getenv('NIVEL', 'normal')}'")
         j("""window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;tick(1/60);""")
-        j("pedraTrocaCorpo(players[0],'grum')")
+        j(f"pedraTrocaCorpo(players[0],{json.dumps(CORPOS[0])})")
         entra = f"while(players.length<{n}){{const i=[0,1,2].find(k=>!players.some(p=>p.input===k)),p=pedraEntra(i);pedraTrocaCorpo(p,{json.dumps(CORPOS)}[p.slot]);pedraArma(p,[0,3,2,5][p.slot]+{semente}%3);}}"
         j(f"N.volta=()=>{{{entra}}};N.volta()")
         for _ in range(40):
