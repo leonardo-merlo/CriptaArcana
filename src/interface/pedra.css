@@ -87,9 +87,9 @@
 .title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
 .title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
 .title-menu nav .btn:hover{filter:brightness(1.18)}
-.title-menu :is(#prisao,#esgotos,#geleira,#skarn){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
-.title-menu :is(#prisao,#esgotos,#geleira,#skarn) b{display:block;font:800 21px/1.25 Cinzel,serif}
-.title-menu :is(#prisao,#esgotos,#geleira,#skarn) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) b{display:block;font:800 21px/1.25 Cinzel,serif}
+.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
 #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
 
 /* ---------- portas ---------- */

@@ -61,6 +61,8 @@
 
 **Voz do Skarn, 24/12/2026** — O Léo jogou contra o Skarn, gostou e pediu som de dragão. A voz nova está no `testar.html` e espera o ok dele de ouvido. A página anterior está em `testar-antes-da-voz-do-skarn.html`, só neste computador. No código, a volta é o commit `bb001e6`.
 
+**Templo no Deserto no testar.html, 24/12/2026** — Quarto mapa, em teste, à espera do ok do Léo: seis salas, quatro inimigos e o chefe Sekhet, com as portas atuais. O menu tem um botão para o mapa e outro direto para o Sekhet. A saída da Geleira leva ao Deserto. Com quatro jogadores, em 1920x1080 e com o computador ocupado, a sala mais cheia ficou em cerca de 34 ms por quadro, contra 29 ms na Geleira. Falta alguém ouvir a música. A página anterior está em `testar-antes-do-deserto.html`, só neste computador. No código, a volta é o commit `fd739a7`. Ficha em [deserto.md](docs/fichas/deserto.md).
+
 **Arqueiro e Guarda novos no testar.html, 24/12/2026** — Os modelos da versão 2 aparecem só no `testar.html`, em teste. O `index.html` segue com os atuais. Falta o ok do Léo em movimento. A página anterior está em `testar-antes-do-arqueiro.html`, só neste computador. No código, a volta é o commit `b20ff74`.
 
 **Corredores antigos** — Não ligar. O mapa contínuo vem no lugar deles: [resumo para quem vai fazer](docs/mapa-continuo-base.md).

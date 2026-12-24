@@ -5,8 +5,8 @@ const PORTA_LADOS={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]},PORTA_RAIO=1
 function pedraDestinos(i){
   const abre=(dest,trancada='')=>({dest,nome:pedraRooms[dest],trancada,run(){if(!esgotos&&i===2&&!X.saved)X.refused=true;pedraEnter(dest);}});
   if(esgotos){
-    if(i===ESG_FIM)return [geleira?{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
-    return salDestinos(i).map(d=>abre(d,d===ESG_FIM&&!X.key?geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
+    if(i===ESG_FIM)return [deserto?{dest:-1,nome:'Sair do Templo',lado:'norte',run:()=>endGame(true)}:geleira?desNova&&!lutaDireta?{dest:-1,nome:'Seguir para o Deserto',lado:'norte',run:()=>pedraMuda('deserto')}:{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+    return (deserto?desDestinos:salDestinos)(i).map(d=>abre(d,d===ESG_FIM&&!X.key?deserto?'Falta a chave da Galeria':geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
   }
   if(i===9)return [{dest:-1,nome:'Descer aos Esgotos',lado:'norte',run:pedraDesce}];
   // A fresta do Mercado é um segredo: antes da primeira visita continua sendo descoberta com uma tecla.
@@ -54,7 +54,7 @@ function portasPlaneja(i,volta){
 }
 function portasMonta(R,i){
   R.portas=[];if(pedraNoLab())return;
-  const cor=geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
+  const cor=deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
   for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){

@@ -49,10 +49,11 @@ window.__bot=(p,I)=>{
   return I;
 };
 // A Geleira usa o motor dos Esgotos: as duas ligam a mesma variável.
+globalThis.areia=()=>typeof deserto!=='undefined'&&deserto;
 globalThis.frio=()=>typeof geleira!=='undefined'&&geleira;
 // Próxima sala do roteiro, pelo caminho mais curto entre as portas.
 globalThis.rumo=()=>{
-  const metas=frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
+  const metas=areia()?(N.des??=[1,2,4,3,5]):frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
   while(metas.length&&X.cleared.has(metas[0]))metas.shift();
   const portas=portasDaSala();if(!metas.length)return portas.find(q=>q.dest===-1);
   const sai=esgotos?salDestinos:i=>pedraPlanta().saidas[i],de={[X.room]:-1},fila=[X.room];
@@ -63,7 +64,7 @@ globalThis.joga=(segundos,grupo)=>{
   const fim=S.time+segundos;
   for(let k=0;S.time<fim&&S.mode==='play';k++){
     tick(1/30);
-    const chave=(frio()?'g':esgotos?'e':'p')+X.room;
+    const chave=(areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
     if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
       if(grupo>1&&N.idas===4){pedraSai(players.at(-1));}
       if(grupo>1&&N.idas===5&&players.length<grupo)N.volta?.();
@@ -101,7 +102,7 @@ def noite(n, semente):
         print(n, 'jogadores, semente', semente, json.dumps(v, ensure_ascii=False), flush=True)
         assert not j.erros and not avisos, avisos[:3]
         assert j("pedraRig?.ctx.state==='running'"), 'O som precisa estar ligado'
-        return v.get('modo') == 'end' and v['salas'] == (22 if 'g0' in v['rota'].split() else 16)
+        return v.get('modo') == 'end' and v['salas'] == (28 if 'd0' in v['rota'].split() else 22 if 'g0' in v['rota'].split() else 16)
 
 if __name__ == '__main__':
     n, vezes, primeira = (int(sys.argv[i]) if len(sys.argv) > i else p for i, p in ((1, 4), (2, 1), (3, 1)))

@@ -340,7 +340,7 @@ function bonecoMarionete(b,med,base){
       for(let f=0;f<2;f++){
         const l=f?'B':'A',i=12+f*6,c=o['braco'+l];
         v.copy(c.position).applyQuaternion(qT).add(pT);
-        bonecoMembro(c,o['ante'+l],o['mao'+l],qT,v,C[i],C[i+1],C[i+2],...med.braco,-1,C[37+f],rot(qp,i+3));
+        bonecoMembro(c,o['ante'+l],o['mao'+l],qT,v,C[i],C[i+1],C[i+2],...(med['braco'+l]||med.braco),-1,C[37+f],rot(qp,i+3));
       }
       if(!med.perna)return;
       for(let f=0;f<2;f++){

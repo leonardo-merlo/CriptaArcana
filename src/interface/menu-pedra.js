@@ -231,7 +231,7 @@ function pedraMenuFecha(){
   if(pmEstado.tela==='escolha'){
     pedraLembra();
     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
-    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaSkarn)gelLutaSkarn();else pedraEnter(0);
+    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)(lutaDireta==='skarn'?gelLutaSkarn:desLutaSekhet)();else pedraEnter(0);
   }
   S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
   $('#pm').classList.add('hide');$('#hud').classList.remove('hide');

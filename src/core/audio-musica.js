@@ -137,6 +137,7 @@ function pedraEstadoMusical(){
   if(players.length&&players.every(p=>p.dead))return 'derrota';
   if((X.room===9||esgotos)&&X.boss?.dead&&limpo)return 'vitoria';
   if(S.mode==='end')return 'silencio';
+  if(deserto)return desMusica(limpo);
   if(geleira)return gelMusica(limpo);
   if(esgotos)return X.boss&&!X.boss.dead?'esg-vexa'+(X.boss.phase||1):limpo?'esg-calma':'esg-luta';
   if(X.room===9&&(X.boss?!X.boss.dead:!limpo))return 'chefe'+(X.boss?.phase||1);

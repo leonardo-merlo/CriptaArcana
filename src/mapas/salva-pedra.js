@@ -6,9 +6,9 @@
 const PEDRA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
 const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
 // O laboratório monta salas de estudo e nunca grava.
-// A entrada direta para o Skarn, só no testar.html, não lê, não grava e não apaga a partida guardada.
-const lutaSkarn=emTeste&&salaTeste&&new URLSearchParams(location.search).has('skarn');
-const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab()&&!lutaSkarn;
+// As entradas diretas para o Skarn e o Sekhet, só no testar.html, não leem, não gravam e não apagam a partida guardada.
+const lutaDireta=emTeste&&salaTeste&&['skarn','sekhet'].find(n=>new URLSearchParams(location.search).has(n));
+const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab()&&!lutaDireta;
 let pedraSalvoAntes='';
 function pedraSalva(calma){
   if(!pedraSalvaLigado()||!X||X.inicio||S.mode==='end')return;
@@ -32,7 +32,7 @@ function pedraSalvaTick(dt){
 }
 // Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
 function pedraLeSalvo(){
-  if(pedraNoLab()||lutaSkarn)return null;
+  if(pedraNoLab()||lutaDireta)return null;
   let texto=null;
   try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
   if(!texto)return null;
@@ -45,7 +45,7 @@ function pedraLeSalvo(){
   return null;
 }
 const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
-const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')?s.regiao:'prisao'][0];
+const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')?s.regiao:'prisao'][0];
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.

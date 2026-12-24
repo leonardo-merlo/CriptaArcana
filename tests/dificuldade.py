@@ -1,6 +1,6 @@
 """Mede a dificuldade com o jogo que o Léo descreveu: andar em volta dos inimigos e bater, sem nunca esquivar.
 
-    PYTHONUTF8=1 python tests/dificuldade.py [partidas] [prisao, esgotos ou geleira]
+    PYTHONUTF8=1 python tests/dificuldade.py [partidas] [prisao, esgotos, geleira ou deserto]
 
 Para cada nível e cada grupo de inimigos conta os golpes que saíram, os que acertaram, a vida perdida por minuto
 e quanto de uma vida inteira cada luta gasta. O segundo jogador, o atento, também lê o gesto e esquiva, com atraso e erro humanos. O herói não morre durante a medida: a vida perdida é somada e reposta.
@@ -26,6 +26,11 @@ CASOS = {
     'Estilhaços': ('geleira', [['estilhaco', -4, -3], ['estilhaco', 4, -3], ['estilhaco', 0, -5]]),
     'Yeti': ('geleira', [['yeti', 0, -5]]),
     'Skarn': ('geleira', [['skarn', 0, -1.4]]),
+    'Escaravelhos': ('deserto', [['escaravelho', -4, -3], ['escaravelho', 4, -3], ['escaravelho', 0, -5]]),
+    'Escorpião': ('deserto', [['escorpiao', 0, -5]]),
+    'Múmia e Sacerdote': ('deserto', [['mumia', -3, -3], ['sacerdote', 1, -5]]),
+    'Deserto misto': ('deserto', [['mumia', -4, -3], ['sacerdote', 0, -5], ['escaravelho', 4, -3]]),
+    'Sekhet': ('deserto', [['farao', 0, -4.4]]),
 }
 PREPARA = r"""
 globalThis.M={};
@@ -59,9 +64,9 @@ globalThis.mede=(nivel,longe,lista,limite,atento)=>{
   M.longe=longe;M.atento=atento;M.plano=new WeakMap();M.guarda=0;
   pedraAjustes.nivel=nivel;
   for(const e of enemies){clearTechnique(e);scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}enemies.length=0;
-  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(lista[0][0]==='skarn'?5:typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
+  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(lista[0][0]==='skarn'||lista[0][0]==='farao'?5:typeof deserto!=='undefined'&&deserto?4:typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
   const p=players[0];P=p;pedraVez(p,()=>equipWeapon(p,p.weapons[pedraTypes.indexOf(longe?'arco':'sword')]));p.pos.set(0,0,4);p.hp=p.maxHp;p.energy=100;M.lado=1;
-  for(const [t,x,z] of lista)nasce(t,x,z);if(lista[0][0]==='skarn')X.boss=enemies[0];
+  for(const [t,x,z] of lista)nasce(t,x,z);if(lista[0][0]==='skarn'||lista[0][0]==='farao')X.boss=enemies[0];
   // A luta fecha as passagens, como no jogo. Aberta, o herói saía da sala no meio da medida.
   const sala=X.room;X.cleared.delete(sala);X.wave=9;
   let t=0,perda=0,golpes=0,certo=0,junto=0;const antes=new Map();
@@ -74,7 +79,7 @@ globalThis.mede=(nivel,longe,lista,limite,atento)=>{
 };
 """
 
-def mede(partidas=4, regioes=('prisao', 'esgotos', 'geleira')):
+def mede(partidas=4, regioes=('prisao', 'esgotos', 'geleira', 'deserto')):
     saida = {}
     for regiao in regioes:
         with jogo(semente=5) as j:

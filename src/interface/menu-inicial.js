@@ -13,6 +13,10 @@
     $('#geleira').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira');
     $('#geleira').insertAdjacentHTML('afterend','<button class="btn" id="skarn"><b>Skarn</b><small>Em teste · direto na luta com o chefe</small></button>');
     $('#skarn').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira&skarn');
+    $('#skarn').insertAdjacentHTML('afterend','<button class="btn" id="deserto"><b>Templo no Deserto</b><small>Em teste · seis salas e o chefe Sekhet</small></button>');
+    $('#deserto').onclick=()=>location.assign(location.pathname+'?sala&expedicao&deserto');
+    $('#deserto').insertAdjacentHTML('afterend','<button class="btn" id="sekhet"><b>Sekhet</b><small>Em teste · direto na luta com o chefe</small></button>');
+    $('#sekhet').onclick=()=>location.assign(location.pathname+'?sala&expedicao&deserto&sekhet');
   }
 }
 // Quem volta pela seta do navegador encontra a página congelada, com o texto antigo.

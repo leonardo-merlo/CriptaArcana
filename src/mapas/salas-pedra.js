@@ -350,7 +350,7 @@ function pedraObra(g,semente){
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.computeVertexNormals();
-    const chao=part(g,geo,piso);chao.castShadow=false;chao.receiveShadow=true;chao.userData.unica=true;
+    const chao=part(g,geo,R.piso||piso);chao.castShadow=false;chao.receiveShadow=true;chao.userData.unica=true;
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(slate,0,0);
     c.setTransform(64,0,0,64,1024,640);
     if(R.tomPiso){c.globalCompositeOperation='multiply';c.fillStyle=R.tomPiso;c.fillRect(-16,-10,32,20);c.globalCompositeOperation='source-over';}
