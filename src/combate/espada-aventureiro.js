@@ -185,6 +185,7 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     const position=mesh.geometry.attributes.position;
     return {mesh,position,rest:position.array.slice(),size,pitch:0,yaw:0,vp:0,vy:0};
   });
+  const rabo=u.rabo&&braid.position.clone().sub(head.position);
   // Manto de um ombro só: a frente e as costas pendem para o chão quando o braço levanta.
   let manto=null;
   if(u.manto){
@@ -490,6 +491,7 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     legs(pl,v,dt,!!pl.dash||pl.dead||!!act?.preso,walking&&Math.hypot(dx,dz)>dt*.3,attacking||pl.shielding);
     ribbon(trail,act,act?.fase,false);ribbon(trailOff,act,act?.fase,true);
 
+    if(u.rabo)panos[1].mesh.position.copy(rabo).applyQuaternion(head.quaternion).add(head.position);
     // Lenço e trança apontam para trás do movimento.
     const speed=Math.min(1,Math.hypot(lvx,lvz)/7),behind=speed*clamp(Math.atan2(lvx,Math.abs(lvz)+.6),-1.1,1.1);
     const gust=.5+.5*Math.sin(S.clock*.9),down=pl.dead?smooth(est.down,.5,1):0;

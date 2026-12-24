@@ -10,7 +10,7 @@ addEventListener('resize',pmEscala);pmEscala();
 
 /* ---------- elenco ---------- */
 function pedraPersonagens(){
-  return [{id:'',nome:'Aventureira'},...Object.entries(pedraElenco.TRACOS).map(([id,t])=>({id,nome:t.nome}))];
+  return [{id:'',nome:emTeste?'Dara · em teste':'Dara'},...Object.entries(pedraElenco.TRACOS).map(([id,t])=>({id,nome:t.nome}))];
 }
 const pedraNomeCorpo=p=>(pedraPersonagens().find(c=>c.id===(p.corpo||''))||pedraPersonagens()[0]).nome;
 const pedraMonta=id=>pedraElenco.cria(id);

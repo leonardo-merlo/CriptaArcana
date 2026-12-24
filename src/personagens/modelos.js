@@ -150,6 +150,9 @@ function buildTravelerPreview() {
   hero.add(torso);
   for(const name of ['coat','head','braid','scarf','weaponArm','freeArm']) torso.attach(piece(name));
   const arm=piece('weaponArm'), free=piece('freeArm'), elbow=piece('swordElbow');
+  // Só a Dara nova tem ombreiras soltas do braço. O rabo de cavalo dela nasce no alto da cabeça e anda com ela.
+  hero.userData.ombreiras=[['ombreiraArma',arm],['ombreiraLivre',free]].filter(([n])=>piece(n)).map(([n,b])=>{torso.attach(piece(n));return [piece(n),b,.6];});
+  hero.userData.rabo=hero.userData.ombreiras.length>0;
   arm.attach(elbow);
   free.attach(piece('freeElbow'));
   hero.userData.grip=elbow;

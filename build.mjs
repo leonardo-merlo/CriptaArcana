@@ -14,7 +14,7 @@ const model = name => readFileSync(new URL('assets/modelos-low-poly/'+name+'.glb
 const game = order.map(file => read('src/' + file)).join('')
   .replace('__PEDRA_ICONES__', () => JSON.stringify(icones))
   .replace('__PRISON_KIT__', model('pedra-negra'))
-  .replace('__ADVENTURER__', model('aventureiro'))
+  .replace('__ADVENTURER__', model(testar ? 'dara' : 'aventureiro'))
   .replace('__GUARD__', model('guarda'))
   .replace('__ARCHER__', model('arqueiro'))
   .replace('__TORAN__', model('toran'))
