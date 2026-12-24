@@ -113,7 +113,7 @@ PEDRA_ATORES.skarn=()=>{
     root.visible=true;skLinha(alvo,[[0,P],[.55,ruge,C.solta],[1.35,ruge],[1.95,morre,C.cai],[3,morre]],t);if(t<1.35)alvo.cabY+=.09*Math.sin(t*38);
     aplica(1/60,16,t<1.6?'arco':'dentro',{rapida:3});b.mat.userData.luz.value=Math.max(.03,2.2*(1-bonecoSuave(t,1.2,2.5)));
     const {x,z}=root.position;
-    if(sons<1){sons=1;pedraSom('skarn-rugido',{x,z,tom:.78});}
+    if(sons<1){sons=1;pedraSom('skarn-agonia',{x,z});}
     if(sons<2&&t>1.86){sons=2;const f=root.rotation.y;pedraSom('skarn-esmaga',{x,z,tom:.8});gelLascas(x+Math.sin(f)*2.6,z+Math.cos(f)*2.6,3,.55);}
   };
   return root;
@@ -203,7 +203,7 @@ Object.assign(GIGANTE_GOLPES,{
   'sk-esmaga'(e){
     const face=e.face,dois=e.phase>1,[x,z]=giganteFrente(e,face,3.1),raios=(dois?[-.78,-.39,0,.39,.78]:[-.5,0,.5]).map(d=>face+d),fios=raios.map(f=>skFio(e,f,3.4,10.4,1.25));
     giganteAcao(e,'sk-esmaga',[
-      {aviso:1.2,forca:1.2,x,z,areas:[{inner:0,outer:2.45,width:TAU,angle:0}],bate(a){a.firme=true;gelLascas(x,z,2.4,.42);esgSom(e,'skarn-esmaga');}},
+      {aviso:1.2,forca:1.2,x,z,areas:[{inner:0,outer:2.45,width:TAU,angle:0}],bate(a){a.firme=true;gelLascas(x,z,2.4,.42);esgSom(e,'skarn-esmaga');esgSom(e,'skarn-brada',{tom:.94});}},
       {aviso:.55,forca:.8,x:e.pos.x,z:e.pos.z,areas:fios,antes(k){if(Math.random()<.7)for(const f of raios){const d=3.4+7*k,[a,b]=giganteFrente(e,f,d);emit(a,.1,b,0xaeeaff,1,{speed:.8,up:1.6,life:.3,size:.36,grav:-5});}},
         bate(){skEstacas(raios.flatMap(f=>Array.from({length:9},(_,i)=>{const [a,b]=giganteFrente(e,f,3.7+i*.8);return {x:a+rand(-.25,.25),z:b+rand(-.25,.25),k:rand(.75,1.25),de:i*.014,a:rand(-.25,.25),b:rand(-.25,.25)};})));esgSom(e,'skarn-racha');shake(.25);}}
     ],{recupera:1.15,folga:.45});
@@ -281,13 +281,13 @@ Object.assign(GIGANTE_GOLPES,{
     e.phase=2;e.golpes=0;e.hist=[];banner('II · Gelo Partido','Fique nas placas. A esquiva atravessa as fendas');
     giganteAcao(e,'sk-quebra',[{aviso:1.3,areas:[],bate(){shake(.3);}},{aviso:.9,areas:[],bate(){
       gelLascas(...giganteFrente(e,e.face,3),3,.6);esgSom(e,'skarn-esmaga');pedraSom('skarn-racha',{x:0,z:0,vol:1.2,tom:.7});for(const p of players)p.semGelo=1.5;skAbreFendas(e);
-    }}],{firme:true,recupera:1,folga:.4});esgSom(e,'skarn-rugido');
+    }}],{firme:true,recupera:1,folga:.4});esgSom(e,'skarn-desperta',{tom:1.08});
   }
 });
 function skSurge(e,r0){
   e.sob=false;e.r=r0;e.inv=0;const {x,z}=e.pos;e.mesh.visible=true;e.face=Math.atan2(P.pos.x-x,P.pos.z-z);e.mesh.rotation.y=e.face;if(e.acao)e.acao.face=e.face;
   gelLascas(x,z,3,.5);esgRespinga(x,z,3);giganteOnda(x,z,.8,SKARN.surge);
-  skEstacas(Array.from({length:12},(_,i)=>{const a=TAU*i/12;return {x:x+Math.cos(a)*2.5,z:z+Math.sin(a)*2.5,k:rand(.8,1.3),a:Math.sin(a)*.5,b:-Math.cos(a)*.5};}));esgSom(e,'skarn-rugido',{tom:1.1});
+  skEstacas(Array.from({length:12},(_,i)=>{const a=TAU*i/12;return {x:x+Math.cos(a)*2.5,z:z+Math.sin(a)*2.5,k:rand(.8,1.3),a:Math.sin(a)*.5,b:-Math.cos(a)*.5};}));esgSom(e,e.trincou&&!e.acordou?'skarn-desperta':'skarn-brada');e.acordou=true;
 }
 for(const n of ['sk-garra','sk-esmaga','sk-mordida','sk-sopro'])GIG_MIRA.add(n);
 for(const n of ['sk-chuva','sk-mergulho','sk-chega','sk-quebra'])GIG_FIRMES.add(n);
@@ -327,15 +327,19 @@ function skRonda(){
   X.ronda=skSombra(()=>{t+=1/60;return {x:7.6*Math.sin(t*.42),z:-.6+3.4*Math.sin(t*.84+.6)};},()=>X.room===5&&X.wave<2&&!X.cleared.has(5));
 }
 Object.assign(pedraReceitas,{
-  'skarn-rugido':[2.1,1,{v:2,pri:5,duck:.35,eco:.7},k=>{const s=k.sujo(2.4,2600);s.ton(196,1.8,.5,{ate:98,tipo:'sawtooth',at:.1,vib:.05,vibHz:17});s.ton(294,1.5,.26,{ate:150,tipo:'triangle',at:.14,vib:.05,vibHz:21});k.rui(1.8,.7,{de:1700,ate:500,q:.7,at:.1});k.modos(1700,'osso',.4,.16,{em:.3});}],
-  'skarn-rosna':[.95,.85,{v:2,pri:4,min:.2,eco:.4},k=>{const s=k.sujo(1.8,2200);s.ton(150,.8,.36,{ate:112,tipo:'sawtooth',at:.12,vib:.05,vibHz:19});k.rui(.8,.45,{de:500,ate:1200,q:1.4,at:.18});}],
+  // A voz: grave no peito, com grito por cima. Desperta e agonia são longas, brada é o urro curto do golpe forte.
+  'skarn-desperta':[3.4,.95,{v:2,pri:5,duck:.5,eco:.8},k=>{k.brado(3.3,1,{tons:[74,92,150,176,168,132,88,62],boca:[[300,760,2300],[420,980,2500],[760,1320,2700],[840,1420,2800],[760,1260,2700],[560,1020,2500],[380,820,2300]],forca:[0,.3,.85,1,.95,.8,.45,.16,0],aspero:.11,grito:.42,ar:.6,peito:.8});}],
+  'skarn-rugido':[2.5,.95,{v:3,pri:5,duck:.42,eco:.7},k=>{k.brado(2.4,1,{tons:[92,140,182,170,126,84,66],boca:[[360,860,2400],[720,1280,2700],[860,1460,2850],[720,1220,2650],[480,940,2400],[340,800,2200]],forca:[0,.75,1,.9,.6,.26,0],aspero:.11,grito:.42,ar:.55,peito:.7});}],
+  'skarn-brada':[1.25,.95,{v:3,pri:5,min:.25,duck:.3,eco:.55},k=>{k.brado(1.2,1,{tons:[118,188,170,108,78],boca:[[460,980,2500],[860,1440,2850],[700,1200,2650],[420,880,2300]],forca:[0,.95,1,.6,.22,0],aspero:.13,grito:.48,ar:.55,peito:.6});}],
+  'skarn-agonia':[3.3,.95,{v:1,pri:5,duck:.5,eco:.9},k=>{k.brado(1.75,1,{tons:[120,206,188,142,112],boca:[[460,1000,2500],[880,1500,2900],[780,1320,2750],[600,1080,2500]],forca:[0,.9,1,.85,.5,0],aspero:.14,grito:.55,ar:.55,peito:.6});k.brado(1.75,.6,{em:1.5,tons:[104,112,84,62,52],boca:[[480,940,2400],[420,860,2300],[340,760,2100],[290,700,2000]],forca:[0,.8,.6,.3,.12,0],aspero:.09,grito:.12,ar:.9,peito:.8});}],
+  'skarn-rosna':[1.05,1,{v:3,pri:4,min:.2,eco:.4},k=>{k.brado(1,.8,{tons:[84,96,118,138,120],boca:[[340,820,2300],[380,900,2400],[520,1080,2500],[600,1160,2600]],forca:[0,.6,.85,1,.55,0],aspero:.12,grito:.2,ar:.7,peito:.4});}],
   'skarn-puxa':[1.2,.8,{v:2,pri:4,min:.2,eco:.4},k=>{k.rui(1.1,.8,{de:300,ate:2400,q:1.1,at:.8});k.ton(130,1,.24,{ate:196,tipo:'triangle',at:.6});k.graos(7,.9,em=>k.modos(2100+900*k.sorte(),'osso',.05,.14,{em:.15+em}),1);}],
   'skarn-corta':[.6,.9,{v:2,pri:4,eco:.3},k=>{k.rui(.34,.95,{de:500,ate:1900,q:.9,at:.06});k.modos(1500,'osso',.16,.4,{em:.1});k.baque(110,.2,.7,{ate:44,em:.08});}],
   'skarn-morde':[.45,1,{v:2,pri:4,eco:.3},k=>{k.baque(120,.18,1,{ate:42});k.modos(760,'osso',.1,.6,{em:.01});k.rui(.07,.9,{de:2300,q:.8});}],
   'skarn-esmaga':[1.2,1,{v:2,pri:5,eco:.5},k=>{k.baque(96,.45,1.1,{ate:34});k.rui(.5,.8,{de:1500,ate:240,q:.7});k.graos(9,.5,em=>k.modos(1300+1500*k.sorte(),'osso',.08,.24,{em:.05+em}),1);}],
   'skarn-racha':[1,.9,{v:2,pri:4,eco:.5},k=>{k.graos(14,.55,em=>k.modos(1700+1700*k.sorte(),'osso',.09,.3,{em}),1);k.rui(.6,.7,{de:3800,ate:900,q:.8});k.baque(140,.2,.6,{ate:52,em:.03});}],
   'skarn-trinca':[.7,.9,{v:3,pri:5,min:.1,eco:.4},k=>{k.graos(6,.3,em=>k.modos(2400+800*k.sorte(),'osso',.07,.5,{em}),1);k.ton(88,.6,.35,{ate:120,tipo:'triangle',at:.1});}],
-  'skarn-sopro':[1.9,.9,{v:1,pri:5,eco:.5},k=>{k.rui(1.8,.95,{de:1200,ate:2600,q:.6,at:.12});k.rui(1.6,.5,{de:4200,ate:5600,q:1.2,at:.2});k.ton(174,1.5,.16,{ate:140,tipo:'triangle',at:.2});}],
+  'skarn-sopro':[1.9,.9,{v:1,pri:5,eco:.5},k=>{k.rui(1.8,.95,{de:1200,ate:2600,q:.6,at:.12});k.rui(1.6,.5,{de:4200,ate:5600,q:1.2,at:.2});k.brado(1.7,.42,{tons:[104,132,126,96],boca:[[520,1080,2500],[680,1260,2700],[620,1180,2600],[440,940,2400]],forca:[0,.8,1,.8,.4,0],aspero:.1,grito:.2,ar:.9,peito:.6});}],
   'skarn-mergulha':[1.1,.9,{v:1,pri:4,eco:.5},k=>{k.baque(110,.3,.9,{ate:40});k.rui(.9,.8,{de:2200,ate:300,q:.7,at:.03});k.graos(8,.8,em=>k.ton(260+300*k.sorte(),.06,.2,{ate:700,em:.2+em,at:.01}));}],
   'skarn-pingo':[.5,.7,{v:4,pri:3,min:.05,eco:.3},k=>{k.modos(1900+500*k.sorte(),'osso',.18,.5,{});k.baque(150,.12,.6,{ate:60});k.rui(.2,.5,{de:4200,ate:1500,q:.9});}]
 });

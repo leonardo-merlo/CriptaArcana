@@ -59,6 +59,8 @@
 
 **Aprovados por jogar, 24/12/2026** — Dara, Kael, Brasa e Nix, a Geleira e a dificuldade atual. Os quatro personagens já estão no `index.html`. O Grum versão 2 espera resposta do Léo. A Geleira vai junto com o Skarn, depois do ok dele.
 
+**Voz do Skarn, 24/12/2026** — O Léo jogou contra o Skarn, gostou e pediu som de dragão. A voz nova está no `testar.html` e espera o ok dele de ouvido. A página anterior está em `testar-antes-da-voz-do-skarn.html`, só neste computador. No código, a volta é o commit `bb001e6`.
+
 **Arqueiro e Guarda novos no testar.html, 24/12/2026** — Os modelos da versão 2 aparecem só no `testar.html`, em teste. O `index.html` segue com os atuais. Falta o ok do Léo em movimento. A página anterior está em `testar-antes-do-arqueiro.html`, só neste computador. No código, a volta é o commit `b20ff74`.
 
 **Corredores antigos** — Não ligar. O mapa contínuo vem no lugar deles: [resumo para quem vai fazer](docs/mapa-continuo-base.md).

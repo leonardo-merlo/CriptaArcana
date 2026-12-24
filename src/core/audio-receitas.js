@@ -114,6 +114,31 @@ function pedraMesa(ctx,saida,t0,tom=1,semente=1){
       g.gain.value=1-fundo/2;p.gain.value=fundo/2;o.type=tipo;o.frequency.value=freq;
       o.connect(p).connect(g.gain);o.start(t0);o.stop(t0+4);g.connect(destino);return mesa(g);
     },
+    // Garganta de fera grande. A altura segue `tons`, a boca abre e fecha pelas vogais de `boca` ([1º, 2º, 3º formante]).
+    // A aspereza vem de ruído, nunca de um tremor regular, que soa como ronco ou motor.
+    brado(dur,vol,{tons,boca,forca,aspero=.1,grito=.2,ar=.5,peito=.5,em=0}){
+      const t=t0+em,n=Math.ceil(dur*40),no=(v,d)=>{const g=ctx.createGain();g.gain.value=v;if(d)g.connect(d);return g;};
+      const le=(l,k)=>{const x=k*(l.length-1),i=Math.min(l.length-2,Math.floor(x)),u=x-i;return l[i]+(l[i+1]-l[i])*u*u*(3-2*u);};
+      const curva=(l,f=v=>v)=>Float32Array.from({length:n+1},(_,i)=>f(le(l,i/n)));
+      const chiado=(freq,q,d)=>{const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=ruido.branco;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;s.connect(f).connect(d);s.start(t,sorte()*1.8);s.stop(t+dur);};
+      const sai=no(0,destino),voz=no(1),corda=ctx.createWaveShaper(),treme=no(1);
+      sai.gain.setValueCurveAtTime(curva(forca,v=>v*vol),t,dur);
+      pedraCurvaSuja??=Float32Array.from({length:513},(_,i)=>Math.tanh((i-256)/256*3));corda.curve=pedraCurvaSuja;
+      voz.connect(corda);
+      let anda=0;const vaga=Float32Array.from({length:n+1},()=>(anda=anda*.82+(sorte()-.5)*.05));
+      chiado(75,.6,treme);
+      for(const [r,v,tipo] of [[1,.3,'sawtooth'],[1.013,.22,'sawtooth'],[.5,.3*peito,'sawtooth'],[1.5,.1,'triangle'],[4.03,.2*grito,'sawtooth'],[5.41,.13*grito,'sawtooth']]){
+        const o=ctx.createOscillator(),d=no(aspero*9*le(tons,.4)*r*tom);
+        o.type=tipo;o.frequency.setValueCurveAtTime(curva(tons,f=>f*r*tom).map((f,i)=>f*(1+vaga[i])),t,dur);
+        treme.connect(d).connect(o.frequency);o.connect(no(v,voz));o.start(t);o.stop(t+dur);
+      }
+      chiado(700,.5,no(ar*.4,voz));chiado(2300,.6,no(ar*.12,voz));
+      [[1,2.6],[.62,3.6],[.26,4.5]].forEach(([v,q],i)=>{
+        const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueCurveAtTime(curva(boca.map(b=>b[i]),hz),t,dur);
+        corda.connect(f).connect(no(v*1.5,sai));
+      });
+      const p=ctx.createBiquadFilter();p.type='lowpass';p.frequency.value=hz(300);corda.connect(p).connect(no(.95*peito,sai));
+    },
     sujo(ganho=3,corte=1600){
       const e=ctx.createGain(),w=ctx.createWaveShaper(),f=ctx.createBiquadFilter();
       pedraCurvaSuja??=Float32Array.from({length:513},(_,i)=>Math.tanh((i-256)/256*3));
