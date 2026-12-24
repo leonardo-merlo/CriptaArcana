@@ -62,7 +62,7 @@
 |---|---|---|
 | 4 | Guarda, arqueiro, esqueleto, corrompido, necromante e Executor. Grupo G, G, H verificado no Chrome | Revisão visual e de movimento. Colisões com elementos decorativos |
 | 5 | Cinco armas, cinco poderes por família e cinco efeitos lendários. Tab abre a pausa com poderes e lendários | Modelos exclusivos dos lendários e teste de equilíbrio das cinco armas |
-| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo. Ondas e eventos por semente, com retomada | Portas contínuas. Móveis que variam na Galeria e no Cofre |
+| 6 | Dez ambientes em planta fixa com desvios, ferreira, descanso, loja, chave e segredo. Ondas e eventos por semente, com retomada | Portas contínuas. Galeria sem móveis que variam, porque a ponte é estreita |
 | 7 | Correntes, investida, abertura de celas, perda da couraça, ondas de impacto, recompensa e saída | Aprovar o resultado em movimento e medir a luta em máquina modesta |
 | 8 | Interface, mapa, áudio sintetizado, ajuste de resolução, vitória, derrota e reinício | Duração e balanceamento manual, sons de superfície, cooperação e integração |
 
@@ -75,7 +75,7 @@
 | 1 | Semente própria da partida | Pronta em 23/12/2026 |
 | 2 | Salvar e continuar a expedição, em chave separada da campanha | Pronta em 23/12/2026 |
 | 3 | Menu do `index.html` com a Prisão de Pedra Negra em destaque e a campanha logo abaixo | Pronta em 23/12/2026 como primeiro passo. Escolha da coordenação, sem ok do Leo. Para desfazer, ver `src/interface/menu-inicial.js` |
-| 4 | Quatro plantas e móveis que mudam em cinco salas, sorteados pela semente, com as peças já aprovadas | Implementada em 23/12/2026 em `src/mapas/variacoes-pedra.js`. Sem avaliação do Leo |
+| 4 | Quatro plantas e móveis que mudam em seis salas, sorteados pela semente, com as peças já aprovadas | Implementada em 23/12/2026 em `src/mapas/variacoes-pedra.js`. Sem avaliação do Leo |
 | 5 | Prisão nova dentro da campanha, com cópia do salvamento `cripta-arcana-v2` antes de qualquer mudança nele | Não começada. Levantamento abaixo |
 
 **O que falta para a prisão nova entrar na campanha**

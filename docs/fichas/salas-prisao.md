@@ -10,7 +10,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 - **Elenco:** Esqueleto, Corrompido, Necromante, Guarda, Arqueiro, Executor e Carcereiro. [Inimigos](inimigos.md) · [chefes](chefes.md).
 - **Segredos e prêmios:** cinco selos com brilho dourado abrem a porta redonda do Cofre. Ela dá 100 de ouro, 20 de vida máxima e 10% de dano.
 - **Música:** exploração entre 46 e 76 batidas por minuto, combate entre 72 e 92, chefe em 80, 92 e 104. Refeita a pedido do Léo, falta ele ouvir.
-- **De uma partida para outra:** as opções separadas por "/" são sorteadas. O caminho mais curto até a Arena tem quatro salas de luta em todas as plantas. Quatro plantas mudam o caminho entre as salas. A posição dos móveis varia em cinco salas: 0, 2, 3, 4 e 8. **Plantas e móveis já estão no jogo, sem o ok do Léo.**
+- **De uma partida para outra:** as opções separadas por "/" são sorteadas. O caminho mais curto até a Arena tem quatro salas de luta em todas as plantas. Quatro plantas mudam o caminho entre as salas. A posição dos móveis varia em seis salas: 0, 2, 3, 4, 7 e 8. **Plantas e móveis já estão no jogo, sem o ok do Léo.**
 - **De um a quatro jogadores:** só a vida dos inimigos aumenta. A quantidade não. **Pendência.**
 - **Imagem, peças e situação:** [imagem das salas](../referencias/salas-v1.png). Cumpre na aparência.
 
@@ -103,7 +103,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 | 3 | Esqueleto, Executor e Esqueleto | Golpe pesado com cerco |
 
 - **Regra, segredo e prêmio:** Pacto da Viúva e 25 de vida máxima. Três baús de 20, 35 e 60 de ouro. Porta redonda dos cinco selos.
-- **O que muda:** só as ondas.
+- **O que muda:** as ondas e os móveis.
 - **Som ambiente:** fundo grave, moeda e goteira.
 
 ## 8 · Tribunal

@@ -44,7 +44,7 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 | Golpe | Gesto do aviso | Som do aviso | Aviso | Área | Impacto e som | Recuperação |
 |---|---|---|---|---|---|---|
-| Círculo | Ergue as mãos | `invocacao` | 1 s, ou 0,9 a 1,25 s fora do Fácil | Círculo de 2 m no alvo | **Nenhum** | 3 s |
+| Círculo | Ergue as mãos | `invocacao` | 1 s, ou 0,9 a 1,25 s fora do Fácil | Círculo de 2 m no alvo | `invoca-abre` | 3 s |
 
 - **Menor aviso no Difícil:** 0,70 s. Cumpre.
 - **Em grupo:** ergue no máximo quatro servos, e só com menos de cinco inimigos vivos. No Tribunal, protege o Executor pelo elo.

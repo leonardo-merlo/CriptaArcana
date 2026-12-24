@@ -45,7 +45,7 @@ A ordem segue o que o jogador mais sente. Ao corrigir, atualize a ficha da peça
 | Cajado sem combo | Os disparos são iguais | Luta mais parada que com as outras armas | Armas. **Decisão do Léo** |
 | Traço do Kael | Só serve com o cajado | Com outra arma, o traço não faz nada | Armas. **Decisão do Léo** |
 | Imagens que faltam | Dez poderes do Martelo e do Arco e cinco lendários | Efeitos sem direção aprovada | Referências |
-| Galeria e Cofre | Os móveis não mudam de lugar | Repetem mais que as outras salas | Principal |
+| ~~Cofre repetido~~ | **Feito em 24/12/2026.** Três arranjos novos. A Galeria fica fixa: na ponte estreita, um móvel fecharia a passagem | Muda entre partidas | Principal |
 
 ## 5. Produção que ainda vai acontecer
 

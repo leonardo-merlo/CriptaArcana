@@ -37,7 +37,7 @@ Prévia para um a quatro jogadores no mesmo computador. Requer conexão para car
 ## O que muda a cada partida
 
 - **Caminhos** — quatro plantas ligam as mesmas dez salas de formas diferentes. O mapa do canto mostra a planta da partida. O caminho mais curto até a Arena tem sempre quatro salas de luta. O Cofre continua atrás do Mercado, e a chave no Tribunal.
-- **Móveis** — Portaria, Celas, Ossário, Forja e Tribunal têm quatro arranjos cada, um deles igual ao de antes. O sorteio também vira o arranjo de lado. São caixotes, barris, bancos, fogaréus e pilares quebrados, feitos com as peças que as salas já usavam. Eles bloqueiam passagem e flechas.
+- **Móveis** — Portaria, Celas, Ossário, Forja, Cofre e Tribunal têm quatro arranjos cada, um deles igual ao de antes. O sorteio também vira o arranjo de lado. São caixotes, barris, bancos, fogaréus e pilares quebrados, feitos com as peças que as salas já usavam. Eles bloqueiam passagem e flechas.
 - **Retomada** — a partida guardada volta com a mesma planta e os mesmos móveis. Partidas guardadas antes desta mudança continuam na prisão fixa.
 - **Dificuldade** — com o mesmo jogador automático, sementes e armas, no Normal, a prisão fixa teve 3 vitórias em 12 e 6,0 salas em média. A variada teve 2 em 12 e 5,6 salas. Nenhuma partida travou. A amostra é pequena e foi feita antes de os inimigos aprenderem a contornar os móveis.
 - **Inimigos** — com um móvel no meio, seguem uma trilha até o jogador, calculada sobre o piso livre da sala (`pedraRumo`). Investidas continuam retas e param nos móveis.
