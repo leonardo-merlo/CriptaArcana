@@ -392,6 +392,27 @@ const pedraReceitas={
     k.baque(96,.3,.7,{ate:34,em:.27});k.modos(296,'placa',.42,.24,{em:.27});
     k.graos(12,.65,em=>k.rui(.035,.28,{de:500+1500*k.sorte(),q:3,em:.1+em}));k.rui(.95,.18,{de:1300,ate:420,q:.5,at:.2,em:.12});
   }],
+  // Grum: pé descalço e pesado, voz grave e curta. Tom liso, sem tremor.
+  'grum-passo':[.24,.15,{v:4,pri:0,min:.12,eco:.3},k=>{
+    k.baque(92+10*k.sorte(),.11,.8,{ate:42});k.rui(.07,.7,{de:760,ate:240,filtro:'lowpass',at:.004});
+    k.rui(.03,.22,{de:1500,q:1.2,em:.012});k.graos(3,.09,em=>k.rui(.012,.1,{de:1900+1500*k.sorte(),q:2.5,em:.03+em}));
+  }],
+  // As vogais vêm de sopros em curva de sino: a voz abre e fecha, sem virar batida.
+  'grum-esforco':[.5,.33,{v:3,pri:3,min:.5,eco:.3},k=>{
+    const f=.93+.14*k.sorte();
+    k.ton(148*f,.48,.42,{ate:92*f,at:.07,tipo:'sawtooth',grave:560});k.ton(74*f,.44,.26,{ate:50*f,at:.07});
+    k.sopro(.36,1.5,{de:700*f,ate:470*f,q:3,pico:.28});k.sopro(.3,.75,{de:1250*f,ate:880*f,q:3.2,pico:.28});k.sopro(.16,.2,{de:2600,ate:1700,q:1.2,pico:.25});
+  }],
+  'grum-dor':[.62,.3,{v:3,pri:5,min:.45,eco:.3},k=>{
+    const f=.94+.12*k.sorte();
+    k.ton(205*f,.6,.4,{ate:100*f,at:.05,tipo:'sawtooth',grave:720});k.ton(102*f,.5,.2,{ate:54*f,at:.05});
+    k.sopro(.46,1.5,{de:950*f,ate:450*f,q:2.8,pico:.2});k.sopro(.36,.8,{de:1700*f,ate:930*f,q:3,pico:.2});k.sopro(.14,.25,{de:3000,ate:1800,q:1.2,pico:.2});
+  }],
+  'grum-queda':[1.3,.3,{v:2,pri:4,min:.15,duck:.3,eco:.35},k=>{
+    k.rui(.2,.35,{de:560,ate:240,at:.05});k.baque(86,.32,1.1,{ate:32,em:.05});k.rui(.2,.9,{de:1100,ate:200,filtro:'lowpass',em:.05});
+    k.baque(104,.2,.6,{ate:40,em:.29});k.rui(.09,.4,{de:800,filtro:'lowpass',em:.29});
+    k.rui(.75,.5,{de:560,ate:300,q:2.4,at:.14,em:.42});k.ton(104,.6,.13,{ate:62,at:.12,em:.42,tipo:'triangle',grave:420});
+  }],
   // Mundo e recompensas
   'moeda':[.55,0.37,{v:3,pri:1,min:.06,eco:.2},k=>{
     k.modos(2640,'moeda',.3,.36);k.modos(3520,'moeda',.38,.27,{em:.065});k.rui(.006,.4,{de:7000});

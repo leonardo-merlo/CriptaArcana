@@ -16,7 +16,7 @@ from pele import sup, faixa, piramide, exporta
 
 OMBRO, CABECA, PERNA, QUADRIL = .5, 1.55, .215, .84
 PELE, PELE2, ESCURA = rgb(0x6C9434), rgb(0x8CB246), rgb(0x46621F)
-NARIZ, PINTURA, UNHA = rgb(0x94783A), 0xCC8016, 0x9C9A5C
+NARIZ, PINTURA, UNHA = rgb(0x94783A), 0xF2F2F2, 0x9C9A5C
 CRINA, CRINA2, OSSO, DENTE = 0x1A1719, 0x272226, 0xD8C8A4, 0xEADFC0
 FERRO, FERRO2, BRONZE, ESPINHO = 0x434A6C, 0x5A6288, 0xB07A3E, 0xA8A4A8
 COURO, COURO2, OURO, LATAO = 0x4A3028, 0x68452F, 0xB87C34, 0xDCA040
@@ -70,10 +70,12 @@ for s in (-1, 1):
 from math import atan
 for i, x in enumerate(np.linspace(-.074, .074, 6)): caixa(rgb(0xFFF6DC)*(1-.04*(i % 2)), (x, .044+x*x*4.6, .19-abs(x)**1.5*1.3), (.0152, .0165, .012), .2, (0, x*4, atan(9.2*x)*.8))
 for i, x in enumerate(np.linspace(-.06, .06, 5)): caixa(rgb(0xFFF6DC)*.88, (x, .0155+x*x*4.6, .19-abs(x)**1.5*1.3), (.0152, .012, .011), .2, (0, x*4, atan(9.2*x)*.8))
-# Pintura de guerra: três riscos em cada bochecha.
+# Pintura de guerra: três riscos em cada bochecha. Peças _cor são brancas aqui e o jogo dá a cor de cada jogador.
+peca('head_cor', (0, CABECA, .03))
 for s in (-1, 1):
     for i, (y0, y1, w) in enumerate(((.152, .108, .008), (.132, .078, .0095), (.108, .058, .007))):
         faixa(rosto, [((0, y, .02), (s*sin(a), 0, cos(a))) for a, y in ((.62+.05*i, y0), (.92+.04*i, (y0+y1)/2+.006), (1.2, y1))], [.002, w, .001], PINTURA, .005, 5)
+peca('head')
 # Argola de ouro na orelha direita dele.
 C = np.array([-.182, .058, -.022]); A = [tau*i/12 for i in range(12)]
 friso(LATAO, [C+np.array([.006*sin(a), .026*cos(a)-.024, .026*sin(a)]) for a in A], [(0, cos(a), sin(a)) for a in A], .011, .009)
@@ -168,6 +170,7 @@ def braco(s, nome, cotovelo):
     A.elipse((s*.075, -.045, .0), (.105, .13, .13), .03)
     A.malha((-.26, -.48, -.26), (.26, .22, .26), .0115, 380, lambda p: PELE+(PELE2-PELE)*np.clip(.35+p[1]*1.5+p[2], 0, .8))
     if s < 0:      # três rasgos de tinta no ombro direito dele
+        peca('freeArm_cor', (s*OMBRO, 1.426, 0))
         for i, (z0, z1, y0, y1, w) in enumerate(((.2, .12, .11, -.13, .022), (.115, .035, .17, -.12, .025), (.02, -.04, .19, -.08, .021))):
             faixa(A, [((0, 0, 0), (-1, y*7, z*7)) for z, y in ((z0, y0), ((z0+z1)/2+.012, (y0+y1)/2), (z1, y1))], [.003, w, .002], PINTURA, .0075, 8)
     if s > 0:
@@ -185,12 +188,21 @@ def braco(s, nome, cotovelo):
         c0 = concha(.285, .18, .262); folha_(c0, -.52, .5, 7, 2, lambda u, v: rgb(COURO)*(.85+.2*v), .03, .2)
         c1 = concha(.31, .2, .282)
         folha_(c1, -.32, .55, 7, 2, lambda u, v: rgb(COURO2)*(.8+.2*v), .024, .16)
-        c2 = concha(.325, .24, .3); g = folha_(c2, -.02, 1.3, 6, 3, lambda u, v: rgb(FERRO)*(1+.16*(int(u*10)+int(v*5)) % 2*.14+.12*v), .034, .3)
+        # Chapa de planos retos: aba da frente, quina, lado, quina e aba de trás. De baixo para cima, a gola sobe perto do pescoço.
+        lado_ = lambda L: L+[(x, y, -z) for x, y, z in reversed(L)]
+        G = np.array([lado_([(-.15, -.05, .3), (.13, -.135, .375), (.37, -.06, .15)]),
+                      lado_([(-.16, .1, .285), (.13, .075, .335), (.375, .09, .135)]),
+                      lado_([(-.165, .2, .22), (.08, .21, .235), (.25, .22, .1)]),
+                      lado_([(-.16, .275, .125), (-.07, .27, .135), (.02, .275, .06)])], float)
+        def g(u, v):
+            a, b = min(u*5, 4.9999), min(v*3, 2.9999); i, j = int(a), int(b); a -= i; b -= j
+            return (G[j, i]*(1-a)+G[j, i+1]*a)*(1-b)+(G[j+1, i]*(1-a)+G[j+1, i+1]*a)*b
+        lamina(g, 5, 3, lambda u, v: rgb(FERRO)*(1.12+.1*v+.06*(int(u*5) % 2)), .034)
         n_ = lambda u, v: np.array(g(u, v))-np.array([-.055, -.03, 0])
-        aro = [(u, 0) for u in np.linspace(0, 1, 13)]+[(1, v) for v in (.25, .5, .75)]+[(u, 1) for u in np.linspace(1, 0, 7)]+[(0, v) for v in (.75, .5, .25)]
-        friso(BRONZE, [np.array(g(u, v))+n_(u, v)/np.linalg.norm(n_(u, v))*.012 for u, v in aro], [n_(u, v) for u, v in aro], .046, .024)
+        aro = [(u, 0) for u in np.linspace(0, 1, 11)]+[(1, v) for v in (.33, .67)]+[(u, 1) for u in np.linspace(1, 0, 6)]+[(0, v) for v in (.67, .33)]
+        peca('ombreiraArma_cor', (s*OMBRO, 1.426, 0)); friso(PINTURA, [np.array(g(u, v))+n_(u, v)/np.linalg.norm(n_(u, v))*.012 for u, v in aro], [n_(u, v) for u, v in aro], .046, .024); peca('ombreiraArma', (s*OMBRO, 1.426, 0))
         # Costura de bronze que divide a chapa.
-        for (u, v, r, h) in ((.5, .3, .072, .22), (.5, .8, .066, .22), (.2, .42, .06, .18), (.8, .42, .06, .18)): q = n_(u, v); piramide(ESPINHO, np.array(g(u, v))+q/np.linalg.norm(q)*.012, q+np.array([.1, .05, 0]), r, h, 5, .3, FERRO2)
+        for (u, v, r, h) in ((.5, .36, .078, .2), (.5, .8, .07, .25), (.3, .5, .07, .2), (.7, .5, .07, .2)): q = n_(u, v); piramide(ESPINHO, np.array(g(u, v))+q/np.linalg.norm(q)*.012, q+np.array([.1, .05, 0]), r, h, 5, .3, FERRO2)
         for L in ([(.3, .14), (.34, .34), (.31, .52)], [(.66, .7), (.7, .5), (.67, .32)], [(.88, .2), (.93, .4)]):
             P = [np.array(g(*w))+n_(*w)/np.linalg.norm(n_(*w))*.0145 for w in L]; mecha(P, [.0015, .005, .001][:len(P)], [.002, .003, .001][:len(P)], n_(*L[1]), 0x20243A, 4, secao=[(-1, 0), (0, 1), (1, 0)])
         for u in (.06, .32, .68, .94): caixa(LATAO, np.array(g(u, .02))+n_(u, .02)/np.linalg.norm(n_(u, .02))*.036, (.012, .012, .012), .4)

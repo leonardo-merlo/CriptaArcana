@@ -121,7 +121,7 @@ function hurtPlayer(dmg, src) {
   P.hp -= dmg; P.invuln = 0.35; P.hurtV = 1; shake(0.28);
   const de = src?.pos || src;
   P.hurtFrom = de && Number.isFinite(de.x) && Number.isFinite(de.z) ? { x: de.x, z: de.z } : null;
-  if(expedicao)pedraSom('ferido',{x:P.pos.x,z:P.pos.z});
+  if(expedicao){pedraSom('ferido',{x:P.pos.x,z:P.pos.z});if(P.hp>0&&pedraElenco.voz(P))pedraSom(pedraElenco.voz(P,'dor'),{x:P.pos.x,z:P.pos.z});}
   if (S.protect && P.hp < 1) P.hp = 1;
   floatText(P.pos.x, 2.4, P.pos.z, '-' + dmg, '#ff6a5a');
   emit(P.pos.x, 1, P.pos.z, 0xff3a2a, 12, { speed: 3, up: 3, life: 0.4, size: 0.4 });

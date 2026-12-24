@@ -352,7 +352,7 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     });
   }
   function step(f,vol){
-    if(expedicao)pedraSom('passo-pedra',{x:f.x,z:f.z,vol,tom:.94+.12*Math.random()});
+    if(expedicao)pedraSom(u.voz?u.voz+'-passo':'passo-pedra',{x:f.x,z:f.z,vol,tom:.94+.12*Math.random()});
   }
 
   // Escolhe a ação do quadro. Devolve {chave, mistura, q, fase, rastro}.
@@ -413,7 +413,7 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
       pose=travCurva(u.gear?pedraQueda(pl):travQueda,est.down,alvo);
       if(!est.landed&&est.down>.88){
         est.landed=true;
-        if(expedicao)pedraSom('queda-corpo',{x,z});
+        if(expedicao)pedraSom(u.voz?u.voz+'-queda':'queda-corpo',{x,z});
         emit(x+.7*s,.12,z+.7*c,0x9a8f86,14,{speed:2.4,up:1,life:.5,size:.5,spread:.8});
       }
     }else{

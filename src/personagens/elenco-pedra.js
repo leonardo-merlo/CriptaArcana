@@ -187,9 +187,10 @@ const pedraElenco=(()=>{
     kael:{nome:'Kael',titulo:'Elementalista',vida:0,ritmo:1,mana:6}
   };
   // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
+  // Com final _cor, também acompanha a peça e recebe a cor do jogador em pedraTinge.
   // A Lira nova e o Grum esperam o ok do Léo e só aparecem no testar.html.
   const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel}:{})};
-  if(emTeste){TRACOS.lira.nome='Lira · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15};}
+  if(emTeste){TRACOS.lira.nome='Lira · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15,voz:'grum'};}
   let armadura,pano,brilho;
   function cria(id){
     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
@@ -207,15 +208,16 @@ const pedraElenco=(()=>{
     bindOrderLegs(g);
     // Mesma hierarquia de buildTravelerPreview.
     const peca=n=>g.getObjectByName(n),torso=new THREE.Group();torso.position.y=.8;g.add(torso);
-    for(const m of g.children.filter(m=>m.name.endsWith('_luz')))peca(m.name.slice(0,-4)).attach(m);
+    for(const m of g.children.filter(m=>/_(luz|cor)$/.test(m.name)))peca(m.name.slice(0,-4)).attach(m);
     for(const n of ['coat','head','braid','scarf','weaponArm','freeArm'])torso.attach(peca(n));
     peca('weaponArm').attach(peca('swordElbow'));peca('freeArm').attach(peca('freeElbow'));
     peca('head').attach(peca('braid'));if(!CORPOS[id].crina)torso.attach(peca('braid'));
-    const u=g.userData;
-    u.corpo=id;u.capaLonga=!!modelo;u.crina=!!CORPOS[id].crina;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
+    const u=g.userData;u.tintas=[];g.traverse(m=>{if(m.name.endsWith('_cor'))u.tintas.push(m);});
+    u.corpo=id;u.capaLonga=!!modelo;u.crina=!!CORPOS[id].crina;u.voz=TRACOS[id]?.voz;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
     // Ombreiras soltas do braço: ficam no tronco e acompanham só parte do movimento.
     u.ombreiras=[['ombreiraArma','weaponArm'],['ombreiraLivre','freeArm']].filter(([n])=>peca(n)).map(([n,b])=>{torso.attach(peca(n));return [peca(n),peca(b),id==='lira'&&b==='freeArm'?.8:.42];});
     if(id==='lira'&&modelo)u.manto=peca('ombreiraLivre');
+    if(u.tintas.length)pedraTinge(g,0);
     u.animateTraveler=travelerPose(g,torso,peca('weaponArm'),u.grip,peca('freeArm'),peca('freeElbow'),peca('head'),peca('scarf'),peca('braid'));
     return g;
   }
@@ -231,7 +233,15 @@ const pedraElenco=(()=>{
       if(t){p.maxHp+=t.vida;p.speed*=t.ritmo;}
       p.hp=cheio?p.maxHp:Math.min(p.hp,p.maxHp);
     },
+    // Personagem com voz própria: passo, esforço, dor e queda. Os outros usam o som comum.
+    voz:(p,tipo)=>p?.traco?.voz?p.traco.voz+'-'+tipo:null,
     tick(p,dt){
+      // Esforço nos poderes e no terceiro golpe da sequência.
+      if(p.traco?.voz){
+        const golpe=p.cut||p.obra,usos=p.pd.ready.reduce((a,b)=>a+b,0),forte=golpe!==p.ultimoGolpe&&golpe&&(golpe.heavy||golpe.passo===3);
+        if(!p.dead&&(forte||usos>p.usos))pedraSom(p.traco.voz+'-esforco',{x:p.pos.x,z:p.pos.z});
+        p.ultimoGolpe=golpe;p.usos=usos;
+      }
       if(p.traco?.firme)p.kb.multiplyScalar(Math.exp(-7*dt));
       if(p.traco?.mana&&!p.windup)p.mana=Math.min(100,p.mana+p.traco.mana*dt);
     },
