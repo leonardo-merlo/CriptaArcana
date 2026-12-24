@@ -87,6 +87,7 @@
   "core/audio-receitas.js",
   "core/audio-armas-novas.js",
   "core/audio-alvorada.js",
+  "core/audio-avisos.js",
   "core/audio-musica.js",
   "mapas/salas-pedra.js",
   "personagens/grupo-pedra.js",

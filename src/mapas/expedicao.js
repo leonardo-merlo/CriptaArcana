@@ -159,8 +159,11 @@ function pedraTraps(dt){
   if(X.room!==4||X.cleared.has(4)||(X.trap-=dt)>0)return;
   X.trap=2.6;
   const z=X.saved||X.north? -3:3;X.north=!X.north;
+  // Um som por fileira, no ponto mais perto do jogador.
+  const perto=clamp(players[0].pos.x,-5,5);pedraSom('grelha-aviso',{x:perto,z});let soou=false;
   for(const x of [-5,0,5])telegraph(x,z,1.65,.8,0xff7420,()=>{
     eachPlayer(p=>{if(d2(p.pos,{x,z})<2.73)hurtPlayer(13,null);});
+    if(!soou){soou=true;pedraSom('grelha-fogo',{x:perto,z});}
     ringFx(x,z,0xff7420,1.65);X.brasa={z,k:1,t:S.time};
   },k=>{X.brasa={z,k:Math.min(.99,k)};});
 }

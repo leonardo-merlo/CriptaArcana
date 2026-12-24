@@ -3748,7 +3748,7 @@ const AI = {
       e.face = swing.face;
       e.wind -= dt*c.slow;
       if (e.wind <= 0) {
-        ringFx(swing.x,swing.z,0xffaa55,1.15,.24);
+        ringFx(swing.x,swing.z,0xffaa55,1.15,.24);pedraCorta(e,.8);
         eachPlayer(pl => {
           if (d2(pl.pos,swing) < (1.15+pl.r)**2) hurtPlayer(Math.round(e.T.dmg*1.25),e);
         });
@@ -3758,7 +3758,7 @@ const AI = {
       return;
     }
     e.face = Math.atan2(c.ux, c.uz); e.atk -= dt * c.slow;
-    if (e.wind > 0) { e.wind -= dt * c.slow; if (e.wind <= 0) { meleeStrike(e, e.T.dmg, 0.9, c); e.atk = e.T.atkCd ?? 1.1; emit(e.pos.x + c.ux, 1, e.pos.z + c.uz, 0xd0d0d0, 6, { speed: 2, life: 0.25, size: 0.3, grav: 0 }); } return; }
+    if (e.wind > 0) { e.wind -= dt * c.slow; if (e.wind <= 0) { pedraCorta(e); meleeStrike(e, e.T.dmg, 0.9, c); e.atk = e.T.atkCd ?? 1.1; emit(e.pos.x + c.ux, 1, e.pos.z + c.uz, 0xd0d0d0, 6, { speed: 2, life: 0.25, size: 0.3, grav: 0 }); } return; }
     if (c.dist > e.r + P.r + 0.5) {
       if (e.T.fly) { const w = Math.sin(S.clock * 3 + e.wob) * 0.8; moveE(e, c.ux - c.uz * w, c.uz + c.ux * w, e.T.speed * c.slow, dt); }
       else moveE(e, c.ux, c.uz, e.T.speed * c.slow, dt);
@@ -3773,6 +3773,7 @@ const AI = {
         e.wind = .85;
         telegraph(x,z,1.15,e.wind/c.slow,0xff9944,()=>{});
       }
+      pedraAvisa(e,e.heavySwing?.8:1.1);
     }
   },
   ranged(e, dt, c) {
@@ -4087,9 +4088,10 @@ function updateTechnique(e,dt,c) {
     return true;
   }
   const stage=t.stages[t.index], origin=t.group.position;
+  if(t.avisou!==t.index){t.avisou=t.index;pedraAvisa(e,t.index?.88:1);}
   t.elapsed+=dt*c.slow;
   if (!t.struck && t.elapsed>=stage.warn) {
-    releaseTechnique(t,stage);
+    releaseTechnique(t,stage);pedraCorta(e,t.index?.85:.95);
     t.struck=true; t.mat.color.lerp(new THREE.Color(0xffffff),.45); t.mat.opacity=.65;
     eachPlayer(pl=>{
       if (stage.areas.some(a=>techniqueContains(a,pl.pos.x-origin.x,pl.pos.z-origin.z)) &&
@@ -17334,6 +17336,7 @@ function pedraFoe(e,dt,c){
   const r=mage?2:jump?2.6:range, target=jump||mage?p.pos:e.pos;
   const targetX=target.x,targetZ=target.z;
   if(mage)lacaioInvocaAviso(e,targetX,targetZ,r);
+  else pedraSom('corrompido-prepara',{x,z});
   telegraph(targetX,targetZ,r,pedraVaria(.9,1.25),orange,t=>{
     if(jump)e.mesh.children[0].position.y=.88;
     if(!finish())return;
@@ -17655,6 +17658,7 @@ const GIGANTE_GOLPES={
   investida(e,c){
     const face=e.face,ux=Math.sin(face),uz=Math.cos(face),livre=giganteLivre(e.pos.x,e.pos.z,ux,uz,13,e.r*.8),len=Math.min(livre,c.dist+2.6),parede=livre<c.dist+2.6;
     const f=giganteFaixa(face,0,len+.9,3),[x,z]=giganteFrente(e,face,f.meio);let resta=len,acertou=false,po=0;
+    giganteSom(e,'investida-prepara',{x:e.pos.x,z:e.pos.z});
     const a=giganteAcao(e,'investida',[{aviso:.98,x,z,areas:[f],forca:0,bate(a){a.correndo=true;e.rush={dx:ux,dz:uz,left:len};pedraSom('investida',{x:e.pos.x,z:e.pos.z});},
       durante(dt,a){
         if(!a.correndo)return true;
@@ -24733,9 +24737,10 @@ const pedraReceitas={
   'osso-ataque':[.42,0.769,{v:2,pri:2,min:.07},k=>{
     k.graos(6,.16,em=>k.modos(620+800*k.sorte(),'osso',.04,.38,{em}),1);k.rui(.2,.6,{de:700,ate:2500,q:1.5,at:.07,em:.08});
   }],
-  'corrompido-salto':[.6,0.149,{v:2,pri:2,min:.1},k=>{
-    const g=k.sujo(3.2,1300);g.ton(118,.42,.34,{ate:205,tipo:'sawtooth',at:.05,vib:.08,vibHz:31});g.rui(.36,.32,{de:700,ate:1250,q:3.5,at:.06});
-    k.rui(.3,.4,{de:400,ate:1300,at:.14,em:.12});
+  'corrompido-salto':[.6,.85,{v:2,pri:2,min:.1},k=>{
+    // Só ar e pedra. O tom grave e trêmulo que havia aqui lembrava ronco.
+    const f=.93+.14*k.sorte();
+    k.rui(.4,.8,{de:260*f,ate:980*f,q:1,at:.12});k.rui(.24,.3,{de:900*f,ate:2100*f,q:1.2,at:.09,em:.1});k.baque(96,.14,.22,{ate:58});
   }],
   'corrompido-impacto':[.75,0.312,{v:2,pri:3,min:.08,duck:.2},k=>{
     k.baque(125,.34,1.1,{ate:34});k.rui(.2,.9,{de:1500,ate:220,filtro:'lowpass'});k.rui(.19,1.1,{de:1450,ate:360,q:5,em:.018});
@@ -24757,9 +24762,10 @@ const pedraReceitas={
     k.baque(120,.3,1.1,{ate:38});k.rui(.12,.7,{de:2100,ate:420,q:.6});
     k.graos(15,.36,(em,f)=>k.modos(850+1500*k.sorte(),'placa',.13,.26*(1-.5*f),{em}));
   }],
-  'investida':[1.05,0.277,{pri:4,min:.3,duck:.35},k=>{
-    [0,.2,.37,.51,.63].forEach((em,i)=>{k.ton(88,.17,.6+.1*i,{ate:37,em});k.rui(.05,.35,{de:700,filtro:'lowpass',em});k.modos(700+90*i,'placa',.08,.09,{em});});
-    k.rui(.85,.55,{de:260,ate:1600,q:1.1,at:.6});k.sujo(3,700).ton(70,.8,.2,{ate:105,tipo:'sawtooth',at:.35,vib:.05,vibHz:24});
+  'investida':[1.05,.45,{v:2,pri:4,min:.3,duck:.35},k=>{
+    const f=.95+.1*k.sorte();
+    [0,.2,.37,.51,.63].forEach((em,i)=>{k.ton(88*f,.17,.6+.1*i,{ate:37,em});k.rui(.05,.35,{de:700,filtro:'lowpass',em});k.modos((700+90*i)*f,'placa',.08,.12,{em});});
+    k.rui(.95,.75,{de:260*f,ate:1600*f,q:.9,at:.6});
   }],
   'chaves':[.95,0.914,{v:2,pri:3,min:.2,eco:.35},k=>{
     k.graos(13,.6,em=>k.modos(1950+2100*k.sorte(),'moeda',.21,.17,{em}),1);k.rui(.4,.1,{de:6800,q:2,at:.08});
@@ -24769,10 +24775,11 @@ const pedraReceitas={
     k.pulsa(21,.7).rui(1.1,.4,{de:380,ate:520,q:1.2,at:.1});k.sujo(1.5,900).ton(73,1.05,.13,{ate:87,tipo:'sawtooth',at:.1});
     k.baque(105,.34,1,{ate:39,em:1.1});k.modos(196,'placa',.6,.4,{em:1.1});k.rui(.04,.7,{de:2300,em:1.1});
   }],
-  'rugido':[1.75,0.32,{pri:5,min:.6,duck:.6,eco:.4},k=>{
-    const g=k.sujo(4,1900);
-    g.ton(58,1.45,.4,{ate:47,tipo:'sawtooth',at:.16,vib:.1,vibHz:23});g.ton(87,1.3,.25,{ate:64,tipo:'sawtooth',at:.2,vib:.08,vibHz:29});
-    g.rui(1.35,.5,{de:560,ate:360,q:3,at:.18});k.rui(1.15,.7,{de:1250,ate:740,q:2.6,at:.25});
+  'rugido':[1.6,1.15,{v:2,pri:5,min:.6,duck:.6,eco:.4},k=>{
+    // Sopro de peito que abre e fecha como vogal. Tom liso, sem tremor nem distorção.
+    const f=.95+.1*k.sorte();
+    k.rui(1.4,1.1,{de:640*f,ate:330*f,q:2.2,at:.2});k.rui(1.15,.6,{de:1350*f,ate:760*f,q:2.4,at:.24});k.rui(.8,.2,{de:2700,ate:1500,q:1.4,at:.2});
+    k.ton(132*f,1.25,.12,{ate:78,at:.2,tipo:'triangle',grave:520});k.ton(66*f,1.3,.13,{ate:44,at:.18});
   }],
   'couraca-quebra':[1.75,0.32,{pri:5,min:.5,duck:.6,eco:.4},k=>{
     k.rui(.05,1.1,{de:3100,q:.4});k.modos(184,'placa',1.25,.45);k.modos(1370,'lamina',.45,.18);k.baque(92,.6,1.1,{ate:29});
@@ -24953,6 +24960,47 @@ Object.assign(pedraReceitas,{
       k.rui(.6,1.1,{de:480,ate:3400,q:1.1,at:.09});k.rui(.5,.4,{de:5200,ate:1200,q:2,em:.12,at:.05});k.modos(520,'lamina',.9,.2,{em:.05});k.ton(98,.7,.5,{ate:62,at:.06});}]
   });
 }
+// Avisos que faltavam: o som começa junto com o gesto e fica distante do som do contato.
+Object.assign(pedraReceitas,{
+  // Guarda: a couraça range e a lâmina raspa ao subir. No contato, o corte pesado passa.
+  'guarda-prepara':[.42,.8,{v:3,pri:4,min:.12,eco:.12},k=>{
+    const f=.94+.12*k.sorte();
+    k.rui(.3,.42,{de:1500*f,ate:3300*f,q:3.2,at:.16});k.modos(610*f,'placa',.13,.3,{at:.004});k.modos(820*f,'placa',.1,.17,{em:.07+.03*k.sorte(),at:.004});
+    k.modos(1750*f,'lamina',.26,.07,{em:.1,at:.05});
+  }],
+  'guarda-corta':[.4,.75,{v:2,pri:3,min:.1},k=>{
+    const f=.94+.12*k.sorte();
+    k.rui(.26,.9,{de:380*f,ate:1700*f,q:1.1,at:.07});k.rui(.14,.25,{de:1800,ate:3600,q:1,at:.05,em:.04});k.modos(1050*f,'lamina',.22,.06,{em:.08,at:.02});
+  }],
+  // Esqueleto: juntas secas que estalam uma atrás da outra enquanto a arma sobe.
+  'osso-prepara':[.36,.8,{v:3,pri:4,min:.09},k=>{
+    const f=.9+.2*k.sorte();
+    [0,.08,.15,.21].forEach((em,i)=>k.modos((430+120*i)*f,'osso',.05,.3+.05*i,{em:em+.015*k.sorte(),at:.002}));
+    k.rui(.24,.3,{de:600,ate:1500,q:1.6,at:.13});
+  }],
+  // Corrompido: a pedra do corpo racha ao encolher.
+  'corrompido-prepara':[.55,.75,{v:2,pri:4,min:.12},k=>{
+    const f=.92+.16*k.sorte();
+    k.graos(9,.4,em=>k.modos((260+260*k.sorte())*f,'osso',.06,.24,{em,at:.002}),1);k.rui(.44,.45,{de:300,ate:820,q:1.3,at:.24});
+  }],
+  // Carcereiro: a corrente é arrastada e o pé cava o chão antes da corrida.
+  'investida-prepara':[.9,.85,{v:2,pri:5,min:.4,duck:.2,eco:.12},k=>{
+    const f=.95+.1*k.sorte();
+    k.graos(17,.72,em=>k.modos((1000+1100*k.sorte())*f,'placa',.06,.17,{em}),.8);
+    for(const em of [.08,.46]){k.rui(.26,.75,{de:360*f,ate:900*f,q:1.1,at:.09,em});k.baque(105,.12,.35,{ate:60,em});}
+  }],
+  // Grelhas: a brasa chia e sobe. Depois a chama passa de uma vez.
+  'grelha-aviso':[.8,.6,{v:2,pri:4,min:.3},k=>{
+    k.rui(.74,.5,{de:1100,ate:3600,q:1.1,at:.6});k.graos(13,.68,em=>k.rui(.014,.42,{de:1900+2300*k.sorte(),q:2,em}),.7);
+  }],
+  'grelha-fogo':[.8,.8,{v:2,pri:4,min:.3,duck:.15},k=>{
+    k.rui(.62,1.1,{de:900,ate:260,q:.6,at:.05});k.rui(.36,.4,{de:2600,ate:900,q:.8,at:.03});k.baque(88,.22,.45,{ate:46});
+  }]
+});
+// Qual som abre o golpe de cada inimigo comum da expedição e qual acompanha o contato.
+const pedraAvisoDe={pr_guarda:'guarda-prepara',osso:'osso-prepara'};
+function pedraAvisa(e,tom=1){const s=expedicao&&pedraAvisoDe[e.type];if(s)pedraSom(s,{x:e.pos.x,z:e.pos.z,tom});}
+function pedraCorta(e,tom=1){if(expedicao&&e.type==='pr_guarda')pedraSom('guarda-corta',{x:e.pos.x,z:e.pos.z,tom});}
 // Regra da mistura: no máximo quatro vozes por vez. Um manto, um grave, um pulso e uma melodia com pausas.
 // Trilha adaptativa em lá menor. O motivo da cripta (lá, dó, si, fá, mi) atravessa todos os estados.
 // Cada estado escreve notas em semicolcheias: toca(passo, t, i). `i` são os instrumentos ligados à camada do estado.
@@ -26874,8 +26922,11 @@ function pedraTraps(dt){
   if(X.room!==4||X.cleared.has(4)||(X.trap-=dt)>0)return;
   X.trap=2.6;
   const z=X.saved||X.north? -3:3;X.north=!X.north;
+  // Um som por fileira, no ponto mais perto do jogador.
+  const perto=clamp(players[0].pos.x,-5,5);pedraSom('grelha-aviso',{x:perto,z});let soou=false;
   for(const x of [-5,0,5])telegraph(x,z,1.65,.8,0xff7420,()=>{
     eachPlayer(p=>{if(d2(p.pos,{x,z})<2.73)hurtPlayer(13,null);});
+    if(!soou){soou=true;pedraSom('grelha-fogo',{x:perto,z});}
     ringFx(x,z,0xff7420,1.65);X.brasa={z,k:1,t:S.time};
   },k=>{X.brasa={z,k:Math.min(.99,k)};});
 }

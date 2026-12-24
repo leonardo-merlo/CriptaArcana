@@ -39,7 +39,7 @@ Preenchidas em 23/12/2026 pela leitura da cópia de trabalho da frente de mapa, 
 
 - **Menor aviso no Difícil:** 0,45 s. Cumpre a proposta, que ainda espera o ok do Léo.
 - **Em grupo:** no máximo dois armam o bote ao mesmo tempo.
-- **Imagem:** [rato](../referencias/rato-da-peste-v1.png). Refeito no Blender, com 6.944 triângulos. Falta o ok do Léo em movimento.
+- **Imagem:** [rato](../referencias/rato-da-peste-v1.png). Refeito no Blender, na versão 2 (orelhas finas, para trás e rasgadas), com 7.200 triângulos. Falta o ok do Léo em movimento.
 
 ## Afogado
 - **Papel e identidade:** lento no seco, rápido na água. Puxa quem acerta.
@@ -52,7 +52,7 @@ Preenchidas em 23/12/2026 pela leitura da cópia de trabalho da frente de mapa, 
 
 - **Menor aviso no Difícil:** 0,58 s. Cumpre.
 - **Sons:** o `afogado-geme` parece sopro molhado com bolhas. Não pode parecer ronco. O antigo tinha o mesmo grave trêmulo da Vexa e foi trocado em 23/12/2026. Falta o Léo ouvir.
-- **Imagem:** [afogado](../referencias/o-afogado-v1.png). Refeito no Blender, com 10.972 triângulos. Falta o ok do Léo em movimento.
+- **Imagem:** [afogado](../referencias/o-afogado-v1.png). Refeito no Blender, na versão 2 (rosto de lamento, algas soltas, corpo mais alto e magro, rede com nós), com 13.034 triângulos. Falta o ok do Léo em movimento.
 
 ## Escafandrista
 - **Papel e identidade:** ameaça de longe que puxa o jogador para perto.
@@ -65,7 +65,7 @@ Preenchidas em 23/12/2026 pela leitura da cópia de trabalho da frente de mapa, 
 | Coronhada | Recua a arma | `aviso-leve` grave | 0,78 s | Leque de 2,7 m | `corte-pesado` | 0,9 s |
 
 - **Menor aviso no Difícil:** 0,55 s. Cumpre.
-- **Imagem:** [escafandrista](../referencias/o-escafandrista-v1.png). Ainda feito por código. Refazer no Blender.
+- **Imagem:** [escafandrista](../referencias/o-escafandrista-v1.png). Refeito no Blender, com 8.540 triângulos. Falta o ok do Léo em movimento.
 
 ## Vexa, a Mãe dos Ratos
 

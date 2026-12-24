@@ -37,13 +37,13 @@ Preenchidas em 23/12/2026 pela leitura de `src/inimigos/sentinelas.js`, sem part
 | I | Martelo | Corrente no alto | `corrente-gira` grave | 1,15 s | Faixa de 9 m. Os lados | 1,7 s |
 | II | Revés | Chaves ao lado | `chaves` baixo | 0,92 s | Leque de 4,7 m. Atrás dele | 0,95 s |
 | II | Leque | Chaves no alto | `chaves` | 1,12 s | Três faixas. Os dois corredores | 1,25 s |
-| II | Investida | Baixa o corpo | **Nenhum**. `investida` só na corrida | 0,98 s | Faixa. Os lados | 1,05 s, ou 2 s se bater na parede |
+| II | Investida | Baixa o corpo | `investida-prepara`, depois `investida` na corrida | 0,98 s | Faixa. Os lados | 1,05 s, ou 2 s se bater na parede |
 | II | Chamada | Balança as chaves | `chaves` subindo | 1,3 s | Sem dano | 0,8 s |
 | III | Ondas | Soca o chão | `rugido` | 1,0, 0,65 e 0,65 s | Três anéis, até 7 m. Entrar no anel que já bateu | 1,15 s |
 | III | Soco | Um punho, depois o outro | `aviso-pesado` | 0,86 e 0,64 s | Dois lados, 4,2 m | 1,0 s |
 | III | Salto | Agacha e salta | `rugido` | 1,2, 0,65 e 0,65 s | Três anéis no ponto de queda | 1,2 s |
 
-- **Pendência:** a investida é o único golpe dele sem som no aviso.
+- **Sons refeitos em 23/12/2026:** aviso da investida, corrida e `rugido`, sem o grave trêmulo. Aguardam o ouvido do Léo.
 - **Finta:** com `aviso-leve`. Só no Normal e no Difícil.
 - **Emendas:** até dois golpes na fase I e até três depois.
 - **Cansaço:** na fase III, 2,5 s depois de três golpes no Fácil ou de três a cinco nas outras.

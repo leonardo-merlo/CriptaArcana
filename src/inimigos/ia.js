@@ -156,7 +156,7 @@ const AI = {
       e.face = swing.face;
       e.wind -= dt*c.slow;
       if (e.wind <= 0) {
-        ringFx(swing.x,swing.z,0xffaa55,1.15,.24);
+        ringFx(swing.x,swing.z,0xffaa55,1.15,.24);pedraCorta(e,.8);
         eachPlayer(pl => {
           if (d2(pl.pos,swing) < (1.15+pl.r)**2) hurtPlayer(Math.round(e.T.dmg*1.25),e);
         });
@@ -166,7 +166,7 @@ const AI = {
       return;
     }
     e.face = Math.atan2(c.ux, c.uz); e.atk -= dt * c.slow;
-    if (e.wind > 0) { e.wind -= dt * c.slow; if (e.wind <= 0) { meleeStrike(e, e.T.dmg, 0.9, c); e.atk = e.T.atkCd ?? 1.1; emit(e.pos.x + c.ux, 1, e.pos.z + c.uz, 0xd0d0d0, 6, { speed: 2, life: 0.25, size: 0.3, grav: 0 }); } return; }
+    if (e.wind > 0) { e.wind -= dt * c.slow; if (e.wind <= 0) { pedraCorta(e); meleeStrike(e, e.T.dmg, 0.9, c); e.atk = e.T.atkCd ?? 1.1; emit(e.pos.x + c.ux, 1, e.pos.z + c.uz, 0xd0d0d0, 6, { speed: 2, life: 0.25, size: 0.3, grav: 0 }); } return; }
     if (c.dist > e.r + P.r + 0.5) {
       if (e.T.fly) { const w = Math.sin(S.clock * 3 + e.wob) * 0.8; moveE(e, c.ux - c.uz * w, c.uz + c.ux * w, e.T.speed * c.slow, dt); }
       else moveE(e, c.ux, c.uz, e.T.speed * c.slow, dt);
@@ -181,6 +181,7 @@ const AI = {
         e.wind = .85;
         telegraph(x,z,1.15,e.wind/c.slow,0xff9944,()=>{});
       }
+      pedraAvisa(e,e.heavySwing?.8:1.1);
     }
   },
   ranged(e, dt, c) {
@@ -495,9 +496,10 @@ function updateTechnique(e,dt,c) {
     return true;
   }
   const stage=t.stages[t.index], origin=t.group.position;
+  if(t.avisou!==t.index){t.avisou=t.index;pedraAvisa(e,t.index?.88:1);}
   t.elapsed+=dt*c.slow;
   if (!t.struck && t.elapsed>=stage.warn) {
-    releaseTechnique(t,stage);
+    releaseTechnique(t,stage);pedraCorta(e,t.index?.85:.95);
     t.struck=true; t.mat.color.lerp(new THREE.Color(0xffffff),.45); t.mat.opacity=.65;
     eachPlayer(pl=>{
       if (stage.areas.some(a=>techniqueContains(a,pl.pos.x-origin.x,pl.pos.z-origin.z)) &&

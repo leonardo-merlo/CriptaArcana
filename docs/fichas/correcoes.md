@@ -8,11 +8,11 @@ A ordem segue o que o jogador mais sente. Ao corrigir, atualize a ficha da peça
 
 | Item | O que não cumpre | O que o jogador percebe | Frente |
 |---|---|---|---|
-| Guarda sem som de aviso | Nenhum dos três golpes toca som no preparo | No Normal e no Difícil não há marca no chão, então o golpe chega sem aviso para ouvir | Principal |
-| Esqueleto sem som de aviso | O único som sai na hora do golpe | O mesmo, com o inimigo mais comum do jogo | Principal |
+| ~~Guarda sem som de aviso~~ | **Feito em 23/12/2026.** `guarda-prepara` e `guarda-corta` | Aguarda o ouvido do Léo | Principal |
+| ~~Esqueleto sem som de aviso~~ | **Feito em 23/12/2026.** `osso-prepara` | Aguarda o ouvido do Léo | Principal |
 | Avisos curtos demais no Difícil | Guarda 0,35 s, Esqueleto 0,39 s, Rato 0,41 s. A proposta é 0,45 s | Parece injusto, não difícil | Principal e mapa. O limite é provisório, ainda sem o ok do Léo |
-| Grelhas da Forja sem som | Aviso e fogo em silêncio | Dano que parece vir do nada | Principal |
-| Investida do Carcereiro sem som no aviso | O som só começa na corrida | O golpe mais rápido dele é o único mudo no preparo | Principal |
+| ~~Grelhas da Forja sem som~~ | **Feito em 23/12/2026.** `grelha-aviso` e `grelha-fogo` | Aguarda o ouvido do Léo | Principal |
+| ~~Investida do Carcereiro sem som no aviso~~ | **Feito em 23/12/2026.** `investida-prepara` | Aguarda o ouvido do Léo | Principal |
 
 ## 2. O Léo já pediu e falta fechar
 
@@ -20,7 +20,7 @@ A ordem segue o que o jogador mais sente. Ao corrigir, atualize a ficha da peça
 |---|---|---|---|
 | ~~Som da flecha~~ | **Fechado.** Só com ar, aceito pelo Léo em 23/12/2026 | Antes lembrava chicote | Principal |
 | Som da Vexa | Trocado por chiado e guincho, aguarda o ouvido do Léo | Antes lembrava ronco | Mapa |
-| Sons da mesma família do ronco | `rugido` do Carcereiro, `corrompido-salto`, `investida` e `afogado-geme` usam grave trêmulo e distorcido | Podem incomodar igual. **Só ouvindo para saber** | Principal e mapa |
+| Sons da mesma família do ronco | `rugido`, `corrompido-salto` e `investida` refeitos sem o grave trêmulo em 23/12/2026. Falta `afogado-geme` | Os três aguardam o ouvido do Léo | Mapa |
 | Lira e Kael | Corpo feito por código, com rosto parecido | Personagens com a mesma cara | Armas e personagens, com a imagem pronta |
 | Toran e Martelo | Prontos no Blender, fora do jogo. Arco, Lança e Foice entraram em 23/12/2026 | Ainda vê os modelos antigos | Aguardam o ok do Léo |
 
@@ -32,7 +32,7 @@ A ordem segue o que o jogador mais sente. Ao corrigir, atualize a ficha da peça
 | Quantidade de inimigos em grupo | Só a vida aumenta com mais jogadores | Com quatro, a sala fica vazia e os inimigos demoram a cair | Principal. Testar com quatro |
 | Duração da partida | De 7 a 9 minutos com jogador automático. A meta é de 15 a 20 | Acaba rápido | Principal |
 | Som do Arqueiro igual ao do jogador | Os dois usam `arco-solta` | Não sabe se o tiro é dele ou do inimigo | Principal |
-| Salto do Corrompido | O som toca na metade do aviso | Ouve tarde | Principal |
+| ~~Salto do Corrompido~~ | **Feito em 23/12/2026.** `corrompido-prepara` toca no começo | Aguarda o ouvido do Léo | Principal |
 | Círculo do Necromante | Explode sem som | Golpe sem peso | Principal |
 | Heróis repetidos no grupo | Toran, Lira e Kael não mudam de cor | Dois iguais só se distinguem pelo anel e pela luz | Armas e personagens |
 

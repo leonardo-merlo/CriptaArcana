@@ -77,7 +77,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 | 4 | Guarda, Necromante e Arqueiro | Três prioridades |
 
 - **Regra da sala:** três grelhas soltam fogo a cada 2,6 s, com aviso de 0,8 s, dano 13 e círculo de 1,65 m. As duas linhas se revezam. Depois de libertar a ferreira, só a linha do norte acende.
-- **Pendência:** as grelhas não têm som no aviso nem no fogo. No Difícil o aviso cai para 0,63 s, só com o brilho da brasa.
+- **Sons das grelhas:** `grelha-aviso` com a brasa subindo e `grelha-fogo` na chama, um por fileira. **Pendência:** no Difícil o aviso cai para 0,63 s.
 - **Segredo e prêmio:** têmpera de 12% de dano, duas vezes, por 30 e 60 de ouro. Sino da Alvorada. Quarto selo.
 - **Som ambiente:** forno, tocha, bigorna e corrente.
 

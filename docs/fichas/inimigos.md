@@ -14,10 +14,10 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 | Golpe | Gesto do aviso | Som do aviso | Aviso | Área | Impacto e som | Recuperação |
 |---|---|---|---|---|---|---|
-| Corte | Arma sobe e treme | **Nenhum** | 0,58 s | Leque à frente, 2,2 m | `osso-ataque` | 1,48 s |
+| Corte | Arma sobe e treme | `osso-prepara`, no começo | 0,58 s | Leque à frente, 2,2 m | `osso-ataque` | 1,48 s |
 
 - **Menor aviso no Difícil:** 0,39 s. **Abaixo da proposta.** No Normal, 0,44 s.
-- **Pendência:** o único som sai na hora do golpe. No Normal e no Difícil não há marca no chão, então o aviso depende só do gesto.
+- **Som do aviso:** desde 23/12/2026 as juntas estalam no começo do gesto. Aguarda o ouvido do Léo.
 - **Reações:** cai e se desmonta, com `queda-osso` ou `queda-metal`.
 - **Sons:** osso seco. Não pode parecer madeira nem estalo de chicote.
 - **Imagem, modelo e situação:** [imagem](../referencias/inimigos-v1.png). Feito por código. Léo jogou e gostou.
@@ -30,11 +30,10 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 | Golpe | Gesto do aviso | Som do aviso | Aviso | Área | Impacto e som | Recuperação |
 |---|---|---|---|---|---|---|
-| Salto | Encolhe e sai do chão aos 58% | `corrompido-salto`, só aos 56% | 1 s, ou 0,9 a 1,25 s fora do Fácil | Círculo de 2,6 m | `corrompido-impacto` | 1,48 s |
+| Salto | Encolhe e sai do chão aos 58% | `corrompido-prepara` no começo, `corrompido-salto` ao sair do chão | 1 s, ou 0,9 a 1,25 s fora do Fácil | Círculo de 2,6 m | `corrompido-impacto` | 1,48 s |
 
 - **Menor aviso no Difícil:** 0,70 s. Cumpre.
-- **Pendência:** o som sai na metade do aviso, e o padrão pede no começo.
-- **Sons:** esforço de um corpo pesado. Não pode parecer ronco. A receita usa grave trêmulo e distorcido, do tipo que incomodou na Vexa. **Ouvir sozinho.**
+- **Sons:** pedra que racha e ar de um corpo pesado. Não pode parecer ronco. O grave trêmulo e distorcido saiu em 23/12/2026. Aguarda o ouvido do Léo.
 - **Imagem, modelo e situação:** [imagem](../referencias/inimigos-v1.png). Feito por código.
 
 ## Necromante
@@ -60,13 +59,13 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 | Golpe | Gesto do aviso | Som do aviso | Aviso | Área | Impacto e som | Recuperação |
 |---|---|---|---|---|---|---|
-| Golpe comum | Braço recua | **Nenhum** | 0,45 s | Corpo a corpo | Nenhum no código | 1,2 s |
-| Golpe pesado, um a cada dois | Braço alto e anel | **Nenhum** | 0,85 s | Círculo de 1,15 m, dano × 1,25 | Nenhum no código | 1,2 s |
-| Técnica da lâmina, dois cortes | A lâmina aponta o lado livre | **Nenhum** | 0,72 e 0,87 s | Leques de 3,6 e 4 m, dano × 0,82 e × 1,15 | Nenhum no código | 1,05 s |
+| Golpe comum | Braço recua | `guarda-prepara` | 0,45 s | Corpo a corpo | `guarda-corta` | 1,2 s |
+| Golpe pesado, um a cada dois | Braço alto e anel | `guarda-prepara` grave | 0,85 s | Círculo de 1,15 m, dano × 1,25 | `guarda-corta` grave | 1,2 s |
+| Técnica da lâmina, dois cortes | A lâmina aponta o lado livre | `guarda-prepara` em cada corte | 0,72 e 0,87 s | Leques de 3,6 e 4 m, dano × 0,82 e × 1,15 | `guarda-corta` | 1,05 s |
 
 - **Menor aviso no Difícil:** 0,35 s no golpe comum. **O menor do jogo.** No Normal, 0,39 s.
 - **Em grupo:** só um guarda usa a técnica por vez, a cada 5,2 a 6,7 s. Escudo de 1 s a cada 4,5 a 6,5 s.
-- **Sons:** só `bloqueio`, quando o escudo é atingido. **Pendência principal da prisão:** no Normal e no Difícil não há marca no chão, então o aviso depende só do gesto.
+- **Sons:** couraça e lâmina no preparo, corte pesado no contato e `bloqueio` no escudo. Desde 23/12/2026, aguardam o ouvido do Léo.
 - **Imagem, modelo e situação:** cumpre na aparência. [Imagem](../referencias/elenco-v1.png), modelo do Blender.
 
 ## Arqueiro

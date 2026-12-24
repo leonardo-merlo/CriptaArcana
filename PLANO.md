@@ -47,6 +47,8 @@
 
 **Fichas de produção** — A pedido do Leo em 23/12/2026, toda peça tem [ficha de mecânica, combos, sons e ritmo](docs/fichas/README.md). As existentes foram preenchidas pela leitura do código, sem jogar nem ouvir. O que não cumpre está na [lista de correções](docs/fichas/correcoes.md), com a frente responsável. Nada foi corrigido ainda. O limite de 0,45 s para o aviso do inimigo comum é provisório, escolhido por nós, ainda sem o ok do Leo.
 
+**Sons de aviso** — Desde 23/12/2026, Guarda, Esqueleto, Corrompido, grelhas da Forja e investida do Carcereiro avisam com som no começo do gesto. `rugido`, `corrompido-salto` e `investida` perderam o grave trêmulo. Conferido por `python tests/avisos.py`. Falta o ouvido do Leo.
+
 **Próxima ação** — Leo experimenta o menu, o som e as manetes de verdade. Depois, nesta ordem:
 
 1. Corrigir o que Leo reprovar e registrar a decisão na ficha da rodada.

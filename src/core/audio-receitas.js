@@ -319,9 +319,10 @@ const pedraReceitas={
   'osso-ataque':[.42,0.769,{v:2,pri:2,min:.07},k=>{
     k.graos(6,.16,em=>k.modos(620+800*k.sorte(),'osso',.04,.38,{em}),1);k.rui(.2,.6,{de:700,ate:2500,q:1.5,at:.07,em:.08});
   }],
-  'corrompido-salto':[.6,0.149,{v:2,pri:2,min:.1},k=>{
-    const g=k.sujo(3.2,1300);g.ton(118,.42,.34,{ate:205,tipo:'sawtooth',at:.05,vib:.08,vibHz:31});g.rui(.36,.32,{de:700,ate:1250,q:3.5,at:.06});
-    k.rui(.3,.4,{de:400,ate:1300,at:.14,em:.12});
+  'corrompido-salto':[.6,.85,{v:2,pri:2,min:.1},k=>{
+    // Só ar e pedra. O tom grave e trêmulo que havia aqui lembrava ronco.
+    const f=.93+.14*k.sorte();
+    k.rui(.4,.8,{de:260*f,ate:980*f,q:1,at:.12});k.rui(.24,.3,{de:900*f,ate:2100*f,q:1.2,at:.09,em:.1});k.baque(96,.14,.22,{ate:58});
   }],
   'corrompido-impacto':[.75,0.312,{v:2,pri:3,min:.08,duck:.2},k=>{
     k.baque(125,.34,1.1,{ate:34});k.rui(.2,.9,{de:1500,ate:220,filtro:'lowpass'});k.rui(.19,1.1,{de:1450,ate:360,q:5,em:.018});
@@ -343,9 +344,10 @@ const pedraReceitas={
     k.baque(120,.3,1.1,{ate:38});k.rui(.12,.7,{de:2100,ate:420,q:.6});
     k.graos(15,.36,(em,f)=>k.modos(850+1500*k.sorte(),'placa',.13,.26*(1-.5*f),{em}));
   }],
-  'investida':[1.05,0.277,{pri:4,min:.3,duck:.35},k=>{
-    [0,.2,.37,.51,.63].forEach((em,i)=>{k.ton(88,.17,.6+.1*i,{ate:37,em});k.rui(.05,.35,{de:700,filtro:'lowpass',em});k.modos(700+90*i,'placa',.08,.09,{em});});
-    k.rui(.85,.55,{de:260,ate:1600,q:1.1,at:.6});k.sujo(3,700).ton(70,.8,.2,{ate:105,tipo:'sawtooth',at:.35,vib:.05,vibHz:24});
+  'investida':[1.05,.45,{v:2,pri:4,min:.3,duck:.35},k=>{
+    const f=.95+.1*k.sorte();
+    [0,.2,.37,.51,.63].forEach((em,i)=>{k.ton(88*f,.17,.6+.1*i,{ate:37,em});k.rui(.05,.35,{de:700,filtro:'lowpass',em});k.modos((700+90*i)*f,'placa',.08,.12,{em});});
+    k.rui(.95,.75,{de:260*f,ate:1600*f,q:.9,at:.6});
   }],
   'chaves':[.95,0.914,{v:2,pri:3,min:.2,eco:.35},k=>{
     k.graos(13,.6,em=>k.modos(1950+2100*k.sorte(),'moeda',.21,.17,{em}),1);k.rui(.4,.1,{de:6800,q:2,at:.08});
@@ -355,10 +357,11 @@ const pedraReceitas={
     k.pulsa(21,.7).rui(1.1,.4,{de:380,ate:520,q:1.2,at:.1});k.sujo(1.5,900).ton(73,1.05,.13,{ate:87,tipo:'sawtooth',at:.1});
     k.baque(105,.34,1,{ate:39,em:1.1});k.modos(196,'placa',.6,.4,{em:1.1});k.rui(.04,.7,{de:2300,em:1.1});
   }],
-  'rugido':[1.75,0.32,{pri:5,min:.6,duck:.6,eco:.4},k=>{
-    const g=k.sujo(4,1900);
-    g.ton(58,1.45,.4,{ate:47,tipo:'sawtooth',at:.16,vib:.1,vibHz:23});g.ton(87,1.3,.25,{ate:64,tipo:'sawtooth',at:.2,vib:.08,vibHz:29});
-    g.rui(1.35,.5,{de:560,ate:360,q:3,at:.18});k.rui(1.15,.7,{de:1250,ate:740,q:2.6,at:.25});
+  'rugido':[1.6,1.15,{v:2,pri:5,min:.6,duck:.6,eco:.4},k=>{
+    // Sopro de peito que abre e fecha como vogal. Tom liso, sem tremor nem distorção.
+    const f=.95+.1*k.sorte();
+    k.rui(1.4,1.1,{de:640*f,ate:330*f,q:2.2,at:.2});k.rui(1.15,.6,{de:1350*f,ate:760*f,q:2.4,at:.24});k.rui(.8,.2,{de:2700,ate:1500,q:1.4,at:.2});
+    k.ton(132*f,1.25,.12,{ate:78,at:.2,tipo:'triangle',grave:520});k.ton(66*f,1.3,.13,{ate:44,at:.18});
   }],
   'couraca-quebra':[1.75,0.32,{pri:5,min:.5,duck:.6,eco:.4},k=>{
     k.rui(.05,1.1,{de:3100,q:.4});k.modos(184,'placa',1.25,.45);k.modos(1370,'lamina',.45,.18);k.baque(92,.6,1.1,{ate:29});

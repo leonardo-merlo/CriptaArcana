@@ -42,6 +42,7 @@ function pedraFoe(e,dt,c){
   const r=mage?2:jump?2.6:range, target=jump||mage?p.pos:e.pos;
   const targetX=target.x,targetZ=target.z;
   if(mage)lacaioInvocaAviso(e,targetX,targetZ,r);
+  else pedraSom('corrompido-prepara',{x,z});
   telegraph(targetX,targetZ,r,pedraVaria(.9,1.25),orange,t=>{
     if(jump)e.mesh.children[0].position.y=.88;
     if(!finish())return;
@@ -363,6 +364,7 @@ const GIGANTE_GOLPES={
   investida(e,c){
     const face=e.face,ux=Math.sin(face),uz=Math.cos(face),livre=giganteLivre(e.pos.x,e.pos.z,ux,uz,13,e.r*.8),len=Math.min(livre,c.dist+2.6),parede=livre<c.dist+2.6;
     const f=giganteFaixa(face,0,len+.9,3),[x,z]=giganteFrente(e,face,f.meio);let resta=len,acertou=false,po=0;
+    giganteSom(e,'investida-prepara',{x:e.pos.x,z:e.pos.z});
     const a=giganteAcao(e,'investida',[{aviso:.98,x,z,areas:[f],forca:0,bate(a){a.correndo=true;e.rush={dx:ux,dz:uz,left:len};pedraSom('investida',{x:e.pos.x,z:e.pos.z});},
       durante(dt,a){
         if(!a.correndo)return true;
