@@ -135,7 +135,8 @@ const armasNovas=(()=>{
     arco:{1:{k:1,toque:.5},2:{k:1,toque:.5},3:{k:1.6,toque:.6},
       25:{dur:.72,toque:.47},26:{dur:.98,toque:.61},27:{dur:.56,toque:.45},28:{dur:.72,toque:.42,ar:true},29:{dur:.85,toque:.56}}
   };
-  const FONTES={martelo,arco},tabelas={};
+  // EXTRAS recebe as armas feitas em outros arquivos: {equipa(p,u), vida(p,dt,u,o)}.
+  const FONTES={martelo,arco},EXTRAS={},tabelas={};
   function tabela(p){
     const tipo=p.weapon.type;if(!FONTES[tipo])return null;
     const u=p.mesh.userData,ombro=u.ombro??=Math.abs(p.mesh.getObjectByName('weaponArm').position.x)||.302,chave=tipo+ombro.toFixed(3);
@@ -156,10 +157,12 @@ const armasNovas=(()=>{
     // A adaga da mão livre e o arco dividem o mesmo suporte, que já segue a mira do braço.
     if(u.arcoLunar)u.arcoLunar.visible=false;
     for(const o of g.left.children)if(o!==u.arcoLunar)o.visible=true;
+    for(const k in EXTRAS)EXTRAS[k].guarda?.(u);
     if(u.corda)u.corda.visible=false;
     if(!FONTES[tipo])return;
     fosca??=prisonFinish(.5);
     u.wpn.clear();u.wpn.scale.setScalar(1);
+    if(EXTRAS[tipo])return EXTRAS[tipo].equipa(p,u);
     if(tipo==='martelo'){
       if(!u.martelo){
         u.martelo=new THREE.Group();u.martelo.name='Martelo Rúnico';u.runa=pedraBrilho(1);
@@ -190,6 +193,7 @@ const armasNovas=(()=>{
   function vida(p,dt){
     const u=p.mesh.userData,tipo=p.weapon.type,o=p.obra,k=o?Math.min(1,o.fase/o.toque):0,armado=!!o&&!o.tocou;
     if(p.dead)p.obra=null;
+    if(EXTRAS[tipo])return EXTRAS[tipo].vida(p,dt,u,p.obra);
     if(tipo==='martelo'){
       u.martelo.visible=!longe(p);
       const alvo=p.dead?.25:armado?.9+1.1*k:o?1.25:.8+.12*Math.sin(S.clock*2.2);
@@ -220,9 +224,9 @@ const armasNovas=(()=>{
     const o=p.obra;if(!o)return null;
     const a=ACOES[o.tipo]?.[o.id<0?o.passo:o.id],t=tabela(p);
     if(!a||!t||o.tipo!==p.weapon.type)return null;
-    return {...a,chave:o,mistura:o.id<0?.07:.06,q:t[o.id<0?o.passo:o.id],fase:o.fase,preso:a.ar};
+    return {...a,chave:o,mistura:o.id<0?.07:.06,q:t[o.id<0?o.passo:o.id],fase:o.fase,preso:a.ar||!!a.gira,giro:a.gira?a.gira(o.fase):0};
   }
-  return {TIPOS:['martelo','arco'],ACOES,tabela,estilo:tabela,pose,equipa,vida,longe,
+  return {TIPOS:['martelo','arco'],ACOES,tabela,estilo:tabela,pose,equipa,vida,longe,FONTES,EXTRAS,HASTES,
     // Corpo da flecha solta, deitado no eixo de voo.
     flechaSolta(pai,tam=1){
       fosca??=prisonFinish(.5);

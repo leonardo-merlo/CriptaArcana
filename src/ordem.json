@@ -67,6 +67,7 @@
   "personagens/armas-pedra.js",
   "personagens/elenco-pedra.js",
   "personagens/armas-novas.js",
+  "personagens/armas-alvorada.js",
   "combate/efeitos-pedra.js",
   "combate/efeitos-lacaios.js",
   "combate/efeitos-laminas.js",
@@ -75,6 +76,8 @@
   "combate/poderes-grimorio.js",
   "combate/poderes-martelo.js",
   "combate/poderes-arco.js",
+  "combate/poderes-lanca.js",
+  "combate/poderes-foice.js",
   "itens/arsenal-pedra.js",
   "itens/reliquias-pedra.js",
   "interface/expedicao.js",
@@ -83,6 +86,7 @@
   "core/audio-pedra.js",
   "core/audio-receitas.js",
   "core/audio-armas-novas.js",
+  "core/audio-alvorada.js",
   "core/audio-musica.js",
   "mapas/salas-pedra.js",
   "personagens/grupo-pedra.js",
@@ -93,5 +97,6 @@
   "mapas/expedicao.js",
   "interface/menu-inicial.js",
   "itens/arsenal-novo.js",
+  "itens/arsenal-alvorada.js",
   "core/loop.js"
 ]

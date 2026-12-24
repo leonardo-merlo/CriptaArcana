@@ -2,7 +2,7 @@
 // Recarga, página de poderes e defesas são de cada jogador. Lendários, ouro e mapa são do grupo.
 const PEDRA_CORES=[0x5aa0ff,0xb585ff,0x6aff8a,0xffd04a],PEDRA_CSS=['#5aa0ff','#c39bff','#6aff8a','#ffd04a'];
 const PEDRA_PESSOAIS=['ready','page','lock','counter','copies','barrierUntil','wall'];
-const pedraEstado=()=>({ready:Array(30).fill(0),page:pedraTypes.map(()=>0),lock:0,counter:0,copies:0,barrierUntil:0,wall:null});
+const pedraEstado=()=>({ready:Array(40).fill(0),page:pedraTypes.map(()=>0),lock:0,counter:0,copies:0,barrierUntil:0,wall:null});
 // X.ready, X.page e os demais apontam para o jogador em ação. Assim cada poder lê e grava no dono certo.
 function pedraPessoal(x){
   for(const k of PEDRA_PESSOAIS)Object.defineProperty(x,k,{enumerable:true,

@@ -17,13 +17,17 @@ if(expedicao){
   ARSENAL.martelo={...base('Martelo Rúnico','Lento e pesado. O terceiro golpe racha o piso e congela.',{dmg:24,cd:.6,reach:2.75,crit:.05,critMult:1.8}),kind:'melee'};
   ARSENAL.arco={...base('Arco Lunar','Tiro, tiro duplo e tiro carregado, que atravessa.',{dmg:11,cd:.55,reach:12,crit:.1,critMult:1.7}),kind:'ranged'};
 }
+// Cada arma diz qual é o golpe comum, o som do preparo e até onde a mira alcança.
+const armaNovaTipos={martelo:{basico:mrtBasico,vento:'martelo-vento',mira:6},arco:{basico:arcBasico,vento:'arco-tensao',mira:8.5}};
+// Poderes que já agem no preparo, antes do contato.
+const armaNovaInicio={20:mrtQueda,28:arcSalto};
 // Começa um golpe ou poder das armas novas. O efeito nasce no contato da animação, em armaNovaTick.
 function armaNovaUsa(p,slot){
   if(p.obra&&!(p.obra.id>=0&&p.obra.fase>.8)&&!(slot!=='basic'&&p.obra.id<0))return;
   if(armasNovas.longe(p))return;
-  const tipo=p.weapon.type,id=slot==='basic'?-1:pedraIndex(p,slot);
+  const tipo=p.weapon.type,T=armaNovaTipos[tipo],id=slot==='basic'?-1:pedraIndex(p,slot);
   if(id>=0&&X.ready[id]>S.time)return;
-  const [dx,dz]=aimDir(),t=clampAim(tipo==='martelo'?6:8.5);
+  const [dx,dz]=aimDir(),t=clampAim(T.mira);
   let alvo,passo=0;
   if(id===27&&!(alvo=nearestEnemy(t.x,t.z,3.4)||nearestEnemy(p.pos.x,p.pos.z,8)))return;
   if(id<0)passo=S.time<(p.emenda||0)?p.combo%3+1:1;
@@ -33,13 +37,11 @@ function armaNovaUsa(p,slot){
   if(id<0){
     p.combo=passo;p.cd.basic=dur;p.emenda=S.time+dur+.42;
     // O tiro comum do arco só tem o som da flecha voando.
-    if(tipo!=='arco')pedraSom('martelo-vento',{x,z,tom:passo===3?.76:passo===2?1.1:1});return;
+    if(tipo!=='arco')pedraSom(a.vento||T.vento,{x,z,tom:passo===3?.76:passo===2?1.1:1});return;
   }
   p.combo=0;X.ready[id]=S.time+pedraCooldown[id];X.lock=S.time+Math.min(.42,dur*.6);
-  if(id===20)mrtQueda(p,o);
-  if(id===28)arcSalto(p,o);
-  if(tipo==='arco'){if(id!==28)pedraSom('arco-tensao',{x,z,tom:.7});}
-  else pedraSom('martelo-vento',{x,z,tom:.7});
+  armaNovaInicio[id]?.(p,o);
+  if(id!==28)pedraSom(a.vento||T.vento,{x,z,tom:.7});
 }
 const armaNovaToque={20:mrtQuedaToque,21:mrtRetorno,22:mrtBigorna,23:mrtFenda,24:mrtAvalanche,25:arcChuva,26:arcLua,27:arcLaco,28:arcLeque,29:arcEclipse};
 function armaNovaTick(p,dt){
@@ -49,13 +51,14 @@ function armaNovaTick(p,dt){
   if(p.dash||p.shielding){p.obra=null;return;}
   if((o.pausa-=dt)>0)return;
   o.tempo+=dt;o.fase=Math.min(1,o.tempo/o.dur);
-  if(o.id===22||o.a.ar)p.speedMul=.01;
+  if(o.a.ritmo)p.speedMul=o.a.ritmo;
+  else if(o.id===22||o.a.ar)p.speedMul=.01;
   else if(o.id===26||o.passo===3||o.id===23)p.speedMul=.45;
   else if(o.tipo==='martelo'&&o.id<0)p.speedMul=.82;
   if(!o.tocou&&o.fase>=o.toque){
     o.tocou=true;[o.dx,o.dz]=o.id===20||o.id===24?[o.dx,o.dz]:aimDir();
     if(o.id>=0)armaNovaToque[o.id](p,o);
-    else if((o.tipo==='martelo'?mrtBasico:arcBasico)(p,o))o.pausa=o.passo===3?.07:.045;
+    else if(armaNovaTipos[o.tipo].basico(p,o))o.pausa=o.passo===3?.07:.045;
   }
   if(o.fim&&o.fase>=.78){o.fim();o.fim=null;}
   if(o.fase>=1){p.obra=null;p.speedMul=1;}

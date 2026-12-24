@@ -22,7 +22,7 @@ A ordem segue o que o jogador mais sente. Ao corrigir, atualize a ficha da peça
 | Som da Vexa | Trocado por chiado e guincho, aguarda o ouvido do Léo | Antes lembrava ronco | Mapa |
 | Sons da mesma família do ronco | `rugido` do Carcereiro, `corrompido-salto`, `investida` e `afogado-geme` usam grave trêmulo e distorcido | Podem incomodar igual. **Só ouvindo para saber** | Principal e mapa |
 | Lira e Kael | Corpo feito por código, com rosto parecido | Personagens com a mesma cara | Armas e personagens, com a imagem pronta |
-| Toran, Martelo, Arco, Lança e Foice | Prontos no Blender, fora do jogo | Ainda vê os modelos antigos | Aguardam o ok do Léo |
+| Toran e Martelo | Prontos no Blender, fora do jogo. Arco, Lança e Foice entraram em 23/12/2026 | Ainda vê os modelos antigos | Aguardam o ok do Léo |
 
 ## 3. Enfraquece o jogo
 

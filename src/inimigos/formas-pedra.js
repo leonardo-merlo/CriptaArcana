@@ -120,7 +120,11 @@ function pedraEscultor(metais=[]){
 }
 // Peça esculpida, criada uma vez e compartilhada entre as cópias do personagem.
 function pedraEsculpida(parent,key,mat,sculpt,x=0,y=0,z=0,metais){
-  return part(parent,G('esc-'+key,()=>{const E=pedraEscultor(metais);sculpt(E);return E.finish();}),mat,x,y,z);
+  return part(parent,G('esc-'+key,()=>{const feita=armaDoBlender(key);if(feita)return feita;const E=pedraEscultor(metais);sculpt(E);return E.finish();}),mat,x,y,z);
+}
+// Forma feita no Blender com o mesmo nome da peça. O final _luz só avisa que ela emite luz.
+function armaDoBlender(key){
+  return armasModel&&(armasModel.getObjectByName(key)||armasModel.getObjectByName(key+'_luz'))?.geometry;
 }
 // Modelos esculpidos por tipo. Quem não estiver aqui usa pedraActor de modelos-pedra.js.
 const PEDRA_ATORES={};

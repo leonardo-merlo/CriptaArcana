@@ -1,4 +1,4 @@
-"""Mede o equilíbrio das cinco armas com um jogador automático que só usa comandos de jogador.
+"""Mede o equilíbrio das sete armas com um jogador automático que só usa comandos de jogador.
 
     PYTHONUTF8=1 python tests/equilibrio.py [amostras] [arma] [facil|normal|dificil] [direto|completo]
 
@@ -11,7 +11,7 @@ import json, sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from prova import jogo
 
-ARMAS = ['espada', 'adagas', 'cajado', 'martelo', 'arco']
+ARMAS = ['espada', 'adagas', 'cajado', 'martelo', 'arco', 'lanca', 'foice']
 NIVEL = sys.argv[3] if len(sys.argv) > 3 else 'normal'
 # direto segue até o chefe com poucas paradas. completo aceita as lutas opcionais, compra e descansa.
 CAMINHO = sys.argv[4] if len(sys.argv) > 4 else 'completo'
@@ -133,7 +133,7 @@ def amostra(par):
 
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-    armas = [ARMAS.index(sys.argv[2])] if len(sys.argv) > 2 and sys.argv[2] in ARMAS else [0, 1, 2, 3, 4]
+    armas = [ARMAS.index(sys.argv[2])] if len(sys.argv) > 2 and sys.argv[2] in ARMAS else list(range(len(ARMAS)))
     pares = [(a, 100+s) for s in range(n) for a in armas]
     with ThreadPoolExecutor(2) as fila:
         linhas = list(fila.map(amostra, pares))

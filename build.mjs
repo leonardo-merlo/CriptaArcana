@@ -7,7 +7,7 @@ const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const order = JSON.parse(read('src/ordem.json'));
 const css = read('src/interface/jogo.css') + read('src/interface/pedra.css');
 // O índice é o número do poder. 15 a 19 são os lendários, que aparecem em 3D.
-const icones = Array.from({length:30}, (_, i) => i>14 && i<20 ? '' : 'data:image/webp;base64,' + readFileSync(new URL('assets/icones/poder-'+i+'.webp', import.meta.url)).toString('base64'));
+const icones = Array.from({length:40}, (_, i) => i>14 && i<20 ? '' : 'data:image/webp;base64,' + readFileSync(new URL('assets/icones/poder-'+i+'.webp', import.meta.url)).toString('base64'));
 const model = name => readFileSync(new URL('assets/modelos-low-poly/'+name+'.glb', import.meta.url)).toString('base64');
 const game = order.map(file => read('src/' + file)).join('')
   .replace('__PEDRA_ICONES__', () => JSON.stringify(icones))
@@ -15,6 +15,7 @@ const game = order.map(file => read('src/' + file)).join('')
   .replace('__ADVENTURER__', model('aventureiro'))
   .replace('__GUARD__', model('guarda'))
   .replace('__ARCHER__', model('arqueiro'))
+  .replace('__ARMAS__', model('armas'))
   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
 // As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.
 const nomes = new Map();

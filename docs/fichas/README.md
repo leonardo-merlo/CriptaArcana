@@ -8,7 +8,7 @@ Toda peça tem uma ficha de mecânica, combos, sons e ritmo. Os modelos e as reg
 | [Inimigos](inimigos.md) | Esqueleto, Corrompido, Necromante, Guarda e Arqueiro | Preenchida |
 | [Chefes](chefes.md) | Executor e Carcereiro | Preenchida |
 | [Armas](armas.md) | Espada, Adagas, Cajado, Martelo e Arco | Preenchida |
-| [Lança e Foice](armas-alvorada.md) | Lança da Alvorada e Foice de Corrente | Escrita pela frente de armas. Fora do jogo |
+| [Lança e Foice](armas-alvorada.md) | Lança da Alvorada e Foice de Corrente | Escrita pela frente de armas. No jogo desde 23/12/2026 |
 | [Poderes](poderes.md) | 25 poderes e cinco lendários | Preenchida em tabela |
 | [Salas da prisão](salas-prisao.md) | As dez salas | Preenchida |
 | [Esgotos](esgotos.md) | Cisterna, três inimigos e a Vexa, que é o exemplo de chefe | Preenchida. Fora do jogo |

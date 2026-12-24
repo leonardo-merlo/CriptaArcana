@@ -1,6 +1,6 @@
-"""Pinta os desenhos dos poderes 20 a 29 (Martelo Rúnico e Arco Lunar) sobre o piso das pranchas aprovadas.
+"""Pinta os desenhos dos poderes 20 a 39 (Martelo, Arco, Lança e Foice) sobre o piso das pranchas aprovadas.
 
-Uso: python tools/pinta-poderes.py [pasta]    grava poder-20..29.webp (padrão: assets/icones)
+Uso: python tools/pinta-poderes.py [pasta]    grava poder-20..39.webp (padrão: assets/icones)
 """
 from pathlib import Path
 import base64, sys
@@ -139,6 +139,96 @@ async fontes=>{
   luz(72,72,52,'#ffc878',.7);g.fillStyle='#04040d';g.beginPath();g.arc(72,72,33,0,TAU);g.fill();fio(()=>g.arc(72,72,34,0,TAU),'#ffe2b0',1.6);
   estrela(95,47,17,'#ffe0a0');
   for(let i=0;i<3;i++){const a=.95+i*TAU/3;fio(()=>g.arc(72,72,58,a-.75,a),'#b7a4ff',1.4);const x=72+Math.cos(a)*58,y=72+Math.sin(a)*58;flecha(x+Math.sin(a)*10,y-Math.cos(a)*10,x,y,'#b7a4ff',1.05,0);}
+  saida.push(pronto());
+  // ---------- Lança da Alvorada e Foice de Corrente ----------
+  // Ponta para cima quando ang=0. (x,y) é a base da lâmina e cabo é o comprimento da haste.
+  const lanca=(x,y,ang,e=1,cabo=90,ouro=.4)=>{g.save();g.translate(x,y);g.rotate(ang);g.scale(e,e);g.shadowColor='#02061499';g.shadowBlur=4*K;
+    face([[-2.6,0],[2.6,0],[2.6,cabo],[-2.6,cabo]],'#7a3030');g.shadowColor='transparent';
+    const o=cabo*ouro;for(let i=0;i<3;i++){const a=o/3*i,b=o/3*(i+1),w=2.1+i*.45;face([[-w,a],[-w*.1,a],[-w*.1,b],[-w,b]],'#fff3b8','#f0b040');face([[-w*.1,a],[w,a],[w,b],[-w*.1,b]],'#d08c2c','#7f4a18');}
+    face([[-2.6,o],[-.3,o],[-.3,cabo],[-2.6,cabo]],'#b85a48','#7a3030');for(const y0 of [o,cabo-3])face([[-3.8,y0],[3.8,y0],[3.8,y0+3.4],[-3.8,y0+3.4]],'#fff0a8','#eaa53c','#8f5418');
+    for(const s of [-1,1])for(const [a,l] of [[.35,17],[.85,14],[1.4,11]]){const c1=Math.cos(a),q=Math.sin(a);face([[s*(4*q-1.6*c1),-3-4*c1-1.6*q],[s*l*q*1.15,-3-l*c1*1.15],[s*(4*q+1.6*c1),-3-4*c1+1.6*q]],s<0?'#fff2ac':'#ffd35a',s<0?'#f2b33c':'#a86820');}
+    face([[0,-4],[-8.5,-14],[-5.5,-27],[0,-46]],'#ffffff','#c8d3ea');face([[0,-4],[8.5,-14],[5.5,-27],[0,-46]],'#a3b0ce','#5f6c92');
+    g.strokeStyle='#ffffffdd';g.lineWidth=.6;caminho([[-8.5,-14],[-5.5,-27],[0,-46],[0,-4]],false);g.stroke();
+    face([[0,-9.5],[4.4,-4],[0,1.5],[-4.4,-4]],'#ffffff','#ffd24a');g.restore();luz(x,y,9*e,'#ffd45a',.5);};
+  // Corrente ao longo de uma curva: elos de frente e de lado, alternados.
+  const corrente=(f,n,e=1,cor='#ff5570')=>{const p=i=>f(i/n);for(let i=0;i<n;i++){const [x0,y0]=p(i),[x1,y1]=p(i+1),a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0)*.66;
+    g.save();g.translate((x0+x1)/2,(y0+y1)/2);g.rotate(a);const w=i%2?1.1*e:3.3*e;for(const [lw,k] of [[3.4*e,'#1a0a14'],[2.1*e,'#8c94ac'],[.9*e,'#f4f6ff']]){g.strokeStyle=k;g.lineWidth=lw;g.beginPath();g.ellipse(0,k==='#f4f6ff'?-.4*e:0,l,w,0,0,TAU);g.stroke();}g.restore();
+    if(i%3===0)luz((x0+x1)/2,(y0+y1)/2,6*e,cor,.35);}};
+  // Gancho de três farpas, ponta para cima quando ang=0.
+  const gancho=(x,y,ang,e=1)=>{g.save();g.translate(x,y);g.rotate(ang);g.scale(e,e);g.shadowColor='#020614aa';g.shadowBlur=4*K;
+    for(const s of [-1,1])face([[s*3,-6],[s*14,-3],[s*19,12],[s*11,5],[s*4,5]],s<0?'#ffffff':'#8f9cbc',s<0?'#aab7d4':'#475275');
+    face([[0,-30],[-7,-10],[-4.5,8],[0,8]],'#ffffff','#b9c5de');g.shadowColor='transparent';face([[0,-30],[7,-10],[4.5,8],[0,8]],'#8d9abc','#4c587c');
+    face([[-6,7],[6,7],[5,13],[-5,13]],'#fff0a8','#eaa53c','#8f5418');g.strokeStyle='#eaa53c';g.lineWidth=2.4;g.beginPath();g.arc(0,17,4.2,0,TAU);g.stroke();
+    face([[0,-15],[2.6,-8],[0,0],[-2.6,-8]],'#ffc0ca','#e01c44');g.restore();luz(x,y,15*e,'#ff3a5c',.45);};
+  // Foice: cabo para baixo e lâmina curvada para a direita quando ang=0.
+  const foice=(x,y,ang,e=1)=>{g.save();g.translate(x,y);g.rotate(ang);g.scale(e,e);g.shadowColor='#020614aa';g.shadowBlur=5*K;
+    face([[-3.2,-2],[3.2,-2],[3.2,52],[-3.2,52]],'#46222a');g.shadowColor='transparent';face([[-3.2,-2],[-.4,-2],[-.4,52],[-3.2,52]],'#8d4a4c','#55262c');
+    for(let i=0;i<5;i++)face([[-3.8,20+i*5],[3.8,22+i*5],[3.8,24.5+i*5],[-3.8,22.5+i*5]],i%2?'#8f2f3c':'#b5404c');for(const y0 of [-4,14,49])face([[-4.8,y0],[4.8,y0],[4.8,y0+4],[-4.8,y0+4]],'#fff0a8','#eaa53c','#8f5418');
+    const lam=(a,b,cs)=>{g.beginPath();g.moveTo(-4,-3);g.bezierCurveTo(0,-34+a,46,-44+a,66,2);g.bezierCurveTo(48,-20+b,24,-22+b,8,-3);g.closePath();g.fillStyle=grad(0,-34,40,0,...cs);g.fill();};
+    lam(0,0,['#ffffff','#cdd7ec','#6c7a9f']);lam(9,-3,['#ff9aa8','#ff2b4e','#8e1030']);g.strokeStyle='#ffffff';g.lineWidth=1;g.beginPath();g.moveTo(-4,-3);g.bezierCurveTo(0,-34,46,-44,66,2);g.stroke();
+    g.restore();};
+
+  // 30 Estandarte da Alvorada: lança cravada de pé, bandeira clara, coluna e coroa de luz.
+  novo(30,'#143a5c',.4);luz(72,118,76,'#ffc23a',.8,34);
+  for(const [w,k,a] of [[34,'#ffb52e',.35],[20,'#ffe08a',.45],[8,'#ffffff',.55]])soma(()=>{g.globalAlpha=a;g.filter='blur('+3*K+'px)';g.fillStyle=k;g.fillRect(72-w,-20,w*2,140);});
+  const coroa=(a0,a1)=>{for(let a=a0;a<a1;a+=.42){const x=72+Math.cos(a)*56,y=118+Math.sin(a)*18;face([[x-4,y],[x+Math.cos(a)*5,y-22],[x+4,y]],'#ffc53a','#fffbe0');}};
+  coroa(Math.PI+.1,TAU);fio(elipse(72,118,56,18),'#ffc23a',2.2,'#fff6cf');
+  face([[75,40],[122,48],[112,62],[126,78],[75,88]],'#ffffff','#f3e6c4','#c9a86c');face([[75,46],[104,51],[104,56],[75,53]],'#f0a52e');face([[75,76],[106,73],[106,78],[75,82]],'#f0a52e');
+  luz(94,65,11,'#ffb52e',.7);g.fillStyle='#ef9a1f';g.beginPath();g.arc(94,65,6.5,0,TAU);g.fill();
+  lanca(72,52,0,1.12,60,.2);coroa(.25,Math.PI);fagulhas(12,72,90,24,66,'#ffe08a',.6);saida.push(pronto());
+
+  // 31 Lança do Horizonte: a haste cruza o desenho deitada sobre um sol nascente.
+  novo(31,'#5a1c4a',.5);{g.save();g.beginPath();g.rect(0,0,144,82);g.clip();luz(56,82,84,'#ff7a3a',.95);for(let i=0;i<11;i++){const a=Math.PI+i/10*Math.PI;risco(56+Math.cos(a)*34,82+Math.sin(a)*34,56+Math.cos(a)*92,82+Math.sin(a)*92,3,'#ff8a3a','#ffd9a0',.7);}
+   g.fillStyle=grad(56,46,56,82,'#fff4c0','#ffb03a','#ff6a3a');g.beginPath();g.arc(56,82,33,0,TAU);g.fill();g.restore();}
+  for(let i=0;i<5;i++)fio([[56-46+i*7,92+i*10],[56+46-i*7,92+i*10]],'#ff7a4a',1.5-.15*i,'#ffd0a0',.75-.1*i);
+  risco(-30,82,150,82,8,'#ffb52e','#fff6cf',.8);lanca(96,82,Math.PI/2,1.12,130,.72);estrela(139,82,14,'#ffe08a');for(const s of [-1,1])risco(134,82+s*3,96,82+s*30,1.5,'#ffd36a');saida.push(pronto());
+
+  // 32 Salto da Aurora: arco verde-azul no céu e a queda em pé com a ponta no chão.
+  novo(32,'#063c3e',.45);luz(96,124,66,'#ffbe3a',.75,30);cracha(98,122,54,8,'#ffb52e',.42);
+  for(const [r,k,w] of [[74,'#23e0b0',4.4],[62,'#48c8ff',3],[84,'#a6ff7a',2]])fio(()=>g.ellipse(48,112,r*.68,r*1.22,0,-3.1,-.28),k,w,'#eafff6',.85);
+  for(let i=0;i<9;i++){const a=Math.PI*(1.02+i*.12);risco(98+Math.cos(a)*10,120+Math.sin(a)*8,98+Math.cos(a)*50,120+Math.sin(a)*42,1.8,'#ffc23a');}
+  lanca(98,78,Math.PI,1.2,66,.2);luz(98,122,22,'#fff0b0',.9,9);for(const s of [-1,1])for(let i=0;i<2;i++)pedra(98+s*(20+i*11),124+entre(-3,4),entre(4,7),'#ffdf9f','#1c3436');saida.push(pronto());
+
+  // 33 Roda Solar: disco laranja dentado com duas lanças em cruz.
+  novo(33,'#3a0f14',.5);luz(72,72,80,'#ff6a1a',.8);
+  for(let i=0;i<14;i++){const a=i/14*TAU,b=a+.42,p=(r,q)=>[72+Math.cos(q)*r,72+Math.sin(q)*r];face([p(48,a-.2),p(68,b),p(48,a+.24)],'#ff7a1e','#ffe08a');}
+  fio(()=>g.arc(72,72,49,0,TAU),'#ff7a1e',4.4,'#ffe6a0');g.save();g.globalAlpha=.75;g.fillStyle='#4a120e';g.beginPath();g.arc(72,72,43,0,TAU);g.fill();g.restore();
+  for(let i=0;i<4;i++)fio(()=>g.arc(72,72,35-i%2*8,i*TAU/4,i*TAU/4+1.1),'#ff9a2e',1.8,'#fff0b8',.8);
+  lanca(97,47,Math.PI/4,.92,76,.3);lanca(97,97,Math.PI*.75,.92,76,.3);luz(72,72,17,'#ffd86a',.9);saida.push(pronto());
+
+  // 34 Sete Estocadas: sete pontas abertas em leque, a do meio à frente.
+  novo(34,'#24185e',.5);luz(30,120,80,'#8f6aff',.7);
+  for(const i of [0,6,1,5,2,4,3]){const a=.785+(i-3)*.235,r=i===3?80:66-Math.abs(i-3)*3,x=16+Math.sin(a)*r,y=128-Math.cos(a)*r;risco(16+Math.sin(a)*10,128-Math.cos(a)*10,16+Math.sin(a)*(r+58),128-Math.cos(a)*(r+58),i===3?4.4:2.6,'#a48aff','#f2ecff',.75);lanca(x,y,a,i===3?1.12:.74,i===3?70:80,.25);}
+  estrela(110,34,13,'#d8caff');fagulhas(12,96,56,16,52,'#c9b8ff');saida.push(pronto());
+
+  // 35 Elo de Sangue: quatro correntes prendem uma gota de sangue no centro.
+  novo(35,'#3c0618',.55);luz(72,74,76,'#ff2148',.8);
+  for(const [x,y] of [[-4,2],[148,2],[-4,146],[148,146]])corrente(k=>[x+(72-x)*k*.72,y+(76-y)*k*.72],6,2.1);
+  fio(()=>g.arc(72,76,38,0,TAU),'#ff2b4e',2.6,'#ffc0cc');
+  {const gota=(e)=>{g.beginPath();g.moveTo(72,76-44*e);g.bezierCurveTo(77*1,76-24*e,72+25*e,76-8*e,72+25*e,76+8*e);g.arc(72,76+8*e,25*e,0,Math.PI);g.bezierCurveTo(72-25*e,76-8*e,67,76-24*e,72,76-44*e);g.closePath();};
+   g.save();g.shadowColor='#020614cc';g.shadowBlur=6*K;gota(1);g.fillStyle='#4a0618';g.fill();g.restore();gota(.92);g.fillStyle=grad(52,40,92,104,'#ff9cae','#f0204a','#8a0c2c','#5a0820');g.fill();
+   g.save();gota(.92);g.clip();g.globalAlpha=.55;face([[72,30],[60,64],[58,92],[72,76]],'#ffd6de','#ff5a7a');face([[84,72],[92,88],[78,104],[72,92]],'#ff4a6c','#b0183c');g.restore();
+   g.strokeStyle='#ffe0e6cc';g.lineWidth=1.1;g.beginPath();g.arc(72,84,18,2.3,3.5);g.stroke();}
+  estrela(62,72,8,'#ffd0d8');fagulhas(14,72,76,42,64,'#ff8fa4');saida.push(pronto());
+
+  // 36 Arpão: gancho de aço enorme em diagonal, com a corrente atrás.
+  novo(36,'#12304a',.5);luz(92,50,64,'#ff2b4e',.6);risco(-14,150,136,8,9,'#ff2b4e','#ff9aac',.55);
+  corrente(k=>[-6+k*74,146-k*66+Math.sin(k*5)*4],11,2);gancho(90,57,.82,1.55);estrela(124,26,12,'#ffd0d8');saida.push(pronto());
+
+  // 37 Ciranda Rubra: a corrente fecha um círculo com o gancho na ponta.
+  novo(37,'#34104a',.5);luz(72,72,72,'#d62bff',.4);for(let i=0;i<3;i++)fio(()=>g.arc(72,72,60-i*11,i*2.1,i*2.1+3.6),i%2?'#d94bff':'#ff2b6e',3.4-i*.7,'#ffd0ea',.8);
+  corrente(k=>[72+Math.cos(-2.2+k*5.1)*45,74+Math.sin(-2.2+k*5.1)*43],26,1.5,'#ff4b9a');gancho(41,40,.3,1.15);
+  luz(72,74,24,'#ff5aa0',.6);for(let i=0;i<3;i++){const a=i*TAU/3+.4,p=(r,q)=>[72+Math.cos(q)*r,74+Math.sin(q)*r];face([p(21,a),p(14,a+.7),p(4,a+1.6),p(9,a+.5)],'#ffffff','#ff5a9a');}saida.push(pronto());
+
+  // 38 Ceifa Carmesim: a foice inteira e a meia-lua que ela solta.
+  novo(38,'#2a0a12',.5);luz(92,52,78,'#ff1f3e',.7);
+  for(const [r,w,a] of [[74,9,.95],[60,4,.6],[88,3,.5]])soma(()=>{g.globalAlpha=a;fio(()=>g.arc(40,104,r,-1.75,.18),'#ff2036',w*.75,'#ffd9d0');});
+  foice(46,72,.12,1.32);fagulhas(16,92,48,16,56,'#ff6a5a');saida.push(pronto());
+
+  // 39 Balanço: o gancho no alto, a corrente esticada e a foice pendurada no arco.
+  novo(39,'#0d4454',.5);luz(114,28,44,'#ff3a5c',.65);luz(34,104,56,'#3fd0e8',.5);
+  for(const [r,w] of [[104,2.6],[92,1.6]])fio(()=>g.arc(116,20,r,1.75,2.75),'#48d8f0',w,'#e4fbff',.8);
+  pedra(122,14,24,'#9fc4d0','#122c38');pedra(136,30,15,'#7fa8b8','#122c38');corrente(k=>[96-k*52,46+k*48],9,1.6);gancho(103,39,.8,1.15);foice(42,92,2.5,.92);luz(46,92,12,'#ff5a76',.5);fagulhas(10,40,100,18,48,'#a8f0ff');
   saida.push(pronto());return saida;
 }
 """
@@ -148,8 +238,14 @@ def main(destino):
     fontes = {n: 'data:image/png;base64,' + base64.b64encode((RAIZ/f'docs/referencias/poderes-{n}-v2.png').read_bytes()).decode() for n in ('espada', 'grimorio')}
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome')
-        for i, d in enumerate(b.new_page().evaluate(PINTURA, fontes)):
-            (destino/f'poder-{20+i}.webp').write_bytes(base64.b64decode(d.split(',')[1]))
+        # Com a placa de vídeo ocupada, o navegador às vezes devolve um desenho todo preto (arquivo minúsculo). Pinta de novo.
+        for _ in range(4):
+            desenhos = [base64.b64decode(d.split(',')[1]) for d in b.new_page().evaluate(PINTURA, fontes)]
+            if min(map(len, desenhos)) > 2000: break
+        else:
+            raise SystemExit('Desenho vazio depois de quatro tentativas. Feche outros navegadores e rode de novo.')
+        for i, d in enumerate(desenhos):
+            (destino/f'poder-{20+i}.webp').write_bytes(d)
         b.close()
 
 if __name__ == '__main__':
