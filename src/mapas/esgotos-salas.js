@@ -204,14 +204,15 @@ const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
 ]};
 // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
 function pedraRegiao(nome){
-  esgotos=nome==='esgotos'&&salasNovas;
-  const novas=PEDRA_REGIOES[esgotos?'esgotos':'prisao'];
+  geleira=nome==='geleira'&&salasNovas;esgotos=geleira||nome==='esgotos'&&salasNovas;
+  const novas=PEDRA_REGIOES[pedraOnde()];
   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
 }
 // O grupo segue com armas, lendários, selos e ouro, e chega descansado. As salas recomeçam do zero.
-function pedraDesce(){
-  X.percorridas=S.rooms;S.rooms=0;
-  pedraRegiao('esgotos');
+function pedraDesce(){pedraMuda('esgotos');}
+function pedraMuda(nome){
+  X.percorridas=(X.percorridas||0)+S.rooms;S.rooms=0;
+  pedraRegiao(nome);
   Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null});
   for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
   pedraEnter(0);

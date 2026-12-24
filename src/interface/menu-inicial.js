@@ -7,6 +7,8 @@
   // No testar.html os Esgotos também abrem direto, sem passar pela prisão.
   if(emTeste){
     $('#prisao').insertAdjacentHTML('afterend','<button class="btn" id="esgotos"><b>Esgotos</b><small>Em teste · seis salas até a Vexa</small></button>');
+    $('#esgotos').insertAdjacentHTML('afterend','<button class="btn" id="geleira"><b>Geleira</b><small>Em teste · seis salas, ainda sem o chefe</small></button>');
+    $('#geleira').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira');
     $('#esgotos').onclick=()=>location.assign(location.pathname+'?sala&expedicao&esgotos');
   }
 }

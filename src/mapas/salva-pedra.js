@@ -14,7 +14,7 @@ function pedraSalva(calma){
     const p=players.find(q=>q.slot===i);
     return p?{corpo:p.corpo||'',arma:p.weapon.type,vida:p.dead?.35:p.hp/p.maxHp,mana:Math.round(p.mana),pagina:p.pd.page,tempera:p.pd.tempera||{}}:X.grupo?.[i]||null;
   });
-  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,regiao:esgotos?'esgotos':'prisao',percorridas:X.percorridas||0,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
+  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,regiao:pedraOnde(),percorridas:X.percorridas||0,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
   for(const k of PEDRA_CONJUNTOS)s[k]=[...X[k]];
   for(const k of PEDRA_CONTAS)s[k]=X[k];
   for(const k of PEDRA_MARCAS)s[k]=!!X[k];
@@ -43,7 +43,7 @@ function pedraLeSalvo(){
   return null;
 }
 const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
-const pedraSalasDe=s=>PEDRA_REGIOES[s.regiao==='esgotos'&&salasNovas?'esgotos':'prisao'][0];
+const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES?s.regiao:'prisao'][0];
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.

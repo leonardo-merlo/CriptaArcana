@@ -51,6 +51,8 @@
 
 **Dificuldade nova, 24/12/2026** — Pedido do Leo: andar em volta e bater de longe bastava, mesmo no Difícil. A causa era a direção do golpe, travada no começo do preparo. Agora os inimigos miram onde o jogador vai estar, corrigem durante o preparo, travam só no fim (0,32 s antes no Normal, 0,24 s no Difícil), cortam o caminho e chegam por lados diferentes. No máximo dois comuns golpeiam ao mesmo tempo, mais um por jogador extra. O Fácil não mudou. Números em `src/config/nivel-pedra.js`, comportamento em `src/inimigos/caca-pedra.js`, medida em `tests/dificuldade.py`. Falta o ok do Leo jogando e a medida com pessoas de verdade em grupo.
 
+**Novidades no testar.html, 24/12/2026** — Marcados "em teste", à espera do ok do Leo: Grum versão 2, Dara, Kael, Brasa, Nix e a Geleira (seis salas, sem o chefe Skarn; a Coroa termina com duas ondas). A porta da Vexa leva à Geleira. Partidas inteiras automáticas, da prisão à Coroa, com 1, 3 e 4 jogadores, e outras até a Vexa com cada corpo novo, chegaram ao fim. Com a Geleira o arquivo tem 70 MB, usa 7 a 12% mais memória que antes dos corpos novos e mantém a velocidade. Falta ouvir os sons novos, jogar com pessoas e medir o chefe da Geleira quando existir. A Lira e o Grum versão 1 têm o ok do Leo e ainda não entraram no index.html, assim como os inimigos e salas dos Esgotos.
+
 - Portas: a sala muda ao andar até a porta iluminada, com o grupo todo (`src/mapas/portas-pedra.js`). F deixou de trocar de sala.
 - Segundo jogador no mesmo teclado: ponto entra e ataca, setas andam, K L Ç são os poderes, vírgula esquiva.
 - Com três ou quatro jogadores entram um ou dois inimigos leves a mais por onda, fora das lutas de chefe. A dificuldade em grupo ainda não foi medida.

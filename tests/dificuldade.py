@@ -1,6 +1,6 @@
 """Mede a dificuldade com o jogo que o Léo descreveu: andar em volta dos inimigos e bater, sem nunca esquivar.
 
-    PYTHONUTF8=1 python tests/dificuldade.py [partidas] [prisao ou esgotos]
+    PYTHONUTF8=1 python tests/dificuldade.py [partidas] [prisao, esgotos ou geleira]
 
 Para cada nível e cada grupo de inimigos conta os golpes que saíram, os que acertaram, a vida perdida por minuto
 e quanto de uma vida inteira cada luta gasta. O segundo jogador, o atento, também lê o gesto e esquiva, com atraso e erro humanos. O herói não morre durante a medida: a vida perdida é somada e reposta.
@@ -21,6 +21,10 @@ CASOS = {
     'Ratos e Afogado': ('esgotos', [['rato', -4, -3], ['rato', 4, -3], ['afogado', 0, -4]]),
     'Escafandrista': ('esgotos', [['escafandro', 0, -5], ['rato', 4, -3]]),
     'Vexa': ('esgotos', [['vexa', 0, -5]]),
+    'Lobos': ('geleira', [['lobo', -4, -3], ['lobo', 4, -3], ['lobo', 0, -5]]),
+    'Espírito e Lobo': ('geleira', [['espirito', 0, -5], ['lobo', 4, -3]]),
+    'Estilhaços': ('geleira', [['estilhaco', -4, -3], ['estilhaco', 4, -3], ['estilhaco', 0, -5]]),
+    'Yeti': ('geleira', [['yeti', 0, -5]]),
 }
 PREPARA = r"""
 globalThis.M={};
@@ -54,7 +58,7 @@ globalThis.mede=(nivel,longe,lista,limite,atento)=>{
   M.longe=longe;M.atento=atento;M.plano=new WeakMap();M.guarda=0;
   pedraAjustes.nivel=nivel;
   for(const e of enemies){clearTechnique(e);scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}enemies.length=0;
-  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(2,true);X.lock=0;
+  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
   const p=players[0];P=p;pedraVez(p,()=>equipWeapon(p,p.weapons[pedraTypes.indexOf(longe?'arco':'sword')]));p.pos.set(0,0,4);p.hp=p.maxHp;p.energy=100;M.lado=1;
   for(const [t,x,z] of lista)nasce(t,x,z);
   let t=0,perda=0,golpes=0,certo=0,junto=0;const antes=new Map();
@@ -67,11 +71,11 @@ globalThis.mede=(nivel,longe,lista,limite,atento)=>{
 };
 """
 
-def mede(partidas=4, regioes=('prisao', 'esgotos')):
+def mede(partidas=4, regioes=('prisao', 'esgotos', 'geleira')):
     saida = {}
     for regiao in regioes:
         with jogo(semente=5) as j:
-            j(PREPARA); j(f"if('{regiao}'==='esgotos')pedraRegiao('esgotos')")
+            j(PREPARA); j(f"if('{regiao}'!=='prisao')pedraRegiao('{regiao}')")
             for caso, (r, lista) in CASOS.items():
                 if r != regiao: continue
                 for longe, atento in ((0, 0), (1, 0), (0, 1), (1, 1)):
@@ -85,4 +89,4 @@ def mede(partidas=4, regioes=('prisao', 'esgotos')):
     return saida
 
 if __name__ == '__main__':
-    mede(int(sys.argv[1]) if len(sys.argv) > 1 else 4, sys.argv[2:] or ('prisao', 'esgotos'))
+    mede(int(sys.argv[1]) if len(sys.argv) > 1 else 4, sys.argv[2:] or ('prisao', 'esgotos', 'geleira'))

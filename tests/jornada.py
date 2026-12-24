@@ -1,4 +1,4 @@
-"""A noite inteira em grupo, no testar.html: prisão e Esgotos seguidos, com 1 a 4 jogadores andando pelas portas.
+"""A noite inteira em grupo, no testar.html: prisão, Esgotos e Geleira seguidos, com 1 a 4 jogadores andando pelas portas.
 
     PYTHONUTF8=1 python tests/jornada.py [jogadores] [sementes] [primeira semente]
     NIVEL=dificil escolhe a dificuldade. Sem isso vale o Normal.
@@ -44,9 +44,11 @@ window.__bot=(p,I)=>{
   if(p===pedraVivos()[0]&&N.alvo)vai(p,I,'p',N.alvo.x,N.alvo.z);
   return I;
 };
+// A Geleira usa o motor dos Esgotos: as duas ligam a mesma variável.
+globalThis.frio=()=>typeof geleira!=='undefined'&&geleira;
 // Próxima sala do roteiro, pelo caminho mais curto entre as portas.
 globalThis.rumo=()=>{
-  const metas=esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
+  const metas=frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
   while(metas.length&&X.cleared.has(metas[0]))metas.shift();
   const portas=portasDaSala();if(!metas.length)return portas.find(q=>q.dest===-1);
   const sai=esgotos?salDestinos:i=>pedraPlanta().saidas[i],de={[X.room]:-1},fila=[X.room];
@@ -57,7 +59,7 @@ globalThis.joga=(segundos,grupo)=>{
   const fim=S.time+segundos;
   for(let k=0;S.time<fim&&S.mode==='play';k++){
     tick(1/30);
-    const chave=(esgotos?'e':'p')+X.room;
+    const chave=(frio()?'g':esgotos?'e':'p')+X.room;
     if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
       if(grupo>1&&N.idas===4){pedraSai(players.at(-1));}
       if(grupo>1&&N.idas===5&&players.length<grupo)N.volta?.();
@@ -72,7 +74,7 @@ globalThis.joga=(segundos,grupo)=>{
     if(k%15===0){
       const a=pedraActions().find(a=>!(N.feito??=new Set()).has(chave+a.label)&&!/Ouro insuf/.test(a.label));
       if(a){N.feito.add(chave+a.label);pedraAge(a);}
-      N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?{x:0,z:-1}:rumo()):null;
+      N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
     }
   }
   return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,pior:N.pior,rota:N.rota.join(' ')};
@@ -92,7 +94,7 @@ def noite(n, semente):
             if v.get('travou') or v['modo'] != 'play': break
         print(n, 'jogadores, semente', semente, json.dumps(v, ensure_ascii=False), flush=True)
         assert not j.erros
-        return v.get('modo') == 'end' and v['salas'] == 16
+        return v.get('modo') == 'end' and v['salas'] == (22 if 'g0' in v['rota'].split() else 16)
 
 if __name__ == '__main__':
     n, vezes, primeira = (int(sys.argv[i]) if len(sys.argv) > i else p for i, p in ((1, 4), (2, 1), (3, 1)))

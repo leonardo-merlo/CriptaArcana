@@ -6,8 +6,8 @@ const PORTA_LADOS={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]},PORTA_RAIO=1
 function pedraDestinos(i){
   const abre=(dest,trancada='')=>({dest,nome:pedraRooms[dest],trancada,run(){if(!esgotos&&i===2&&!X.saved)X.refused=true;pedraEnter(dest);}});
   if(esgotos){
-    if(i===ESG_FIM)return [{dest:-1,nome:'Sair dos esgotos',lado:'sul',run:()=>endGame(true)}];
-    return salDestinos(i).map(d=>abre(d,d===ESG_FIM&&!X.key?'Falta a chave do Ninho':''));
+    if(i===ESG_FIM)return [geleira?{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+    return salDestinos(i).map(d=>abre(d,d===ESG_FIM&&!X.key?geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
   }
   if(i===9)return [{dest:-1,nome:'Descer aos Esgotos',lado:'norte',run:pedraDesce}];
   // A fresta do Mercado é um segredo: antes da primeira visita continua sendo descoberta com uma tecla.
@@ -55,7 +55,7 @@ function portasPlaneja(i,volta){
 }
 function portasMonta(R,i){
   R.portas=[];if(!emTeste||pedraNoLab())return;
-  const cor=esgotos?0x54e8c4:0xffb45a;
+  const cor=geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
   for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
@@ -96,8 +96,8 @@ function portasTick(dt){
   if(X.passa){
     for(const p of players)p.invuln=Math.max(p.invuln,1);
     if((X.passa.t-=dt)>0)return true;
-    const {run,de}=X.passa,regiao=esgotos;X.passa=null;
-    try{run();if(S.mode==='play'&&regiao===esgotos)portaChega(de);}finally{requestAnimationFrame(()=>$('#fade').classList.remove('on'));}
+    const {run,de}=X.passa,regiao=pedraOnde();X.passa=null;
+    try{run();if(S.mode==='play'&&regiao===pedraOnde())portaChega(de);}finally{requestAnimationFrame(()=>$('#fade').classList.remove('on'));}
     return true;
   }
   const lista=portasDaSala(),vivos=pedraVivos(),perto=q=>vivos.some(p=>!p.leap&&d2(p.pos,q)<PORTA_RAIO**2);

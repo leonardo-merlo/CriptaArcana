@@ -2,6 +2,9 @@
 // Reaproveita o motor da expedição e troca sala, ondas, luz e chefe. Modelos em inimigos/esgotos-modelos.js.
 // Muda durante a partida: pedraRegiao, em esgotos-salas.js, troca as listas de salas.
 let esgotos=false;
+// A Geleira usa o mesmo motor: nela os dois ficam verdadeiros.
+let geleira=false;
+const pedraOnde=()=>geleira?'geleira':esgotos?'esgotos':'prisao';
 // Canais e bocas de queda, em [x0,z0,x1,z1]. A água cobre as pernas e atrasa quem atravessa.
 const ESG_CANAIS=cisNova?CIS_CANAIS:[-1,1].flatMap(s=>{const e=(a,b,c,d)=>s>0?[a,b,c,d]:[-c,b,-a,d];return [e(2.4,-3.6,9.4,-1.6),e(2.4,2.8,9.4,4.6),e(5.2,-9.2,8,-7.2)];});
 // Na sala nova o barco ocupa o canto, então os ratos saem um pouco mais perto da queda.
@@ -154,6 +157,7 @@ function esgMareTick(dt){
   for(const e of enemies)if(!e.dead&&e.spawnT<=0&&!(e.alto>0)&&!e.sob){move(e,e.type==='vexa'?'chefe':'lacaio',e.type==='rato'?.16:e.type==='vexa'?.3:.38);e.pos.y-=e.afunda;}
 }
 function esgTick(dt){
+  if(geleira)return gelTick(dt);
   // Cada partida começa na maré baixa.
   if(!X.mare)X.mare=esgMare={fase:'baixa',t:ESG_MARE.baixa,nivel:0};
   esgMareTick(dt);
@@ -180,10 +184,11 @@ function esgTick(dt){
   }
   S.gold+=100;esgMare.fase='cheia';esgMare.t=0;
   for(const p of players)if(p.dead)revive(p,.35);
-  banner('Vexa caiu','+100 ouro · Atravesse a porta para sair');pedraSom('vitoria');
+  banner('Vexa caiu','+100 ouro · A Geleira fica logo acima');pedraSom('vitoria');
 }
-const esgAcoes=()=>salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
+const esgAcoes=()=>geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
 const esgMapa=()=>{
+  if(geleira)return gelMapa();
   const plano=salasNovas?salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Cisterna':'')+'</span>':'';
   if(salasNovas&&X.room!==ESG_FIM)return '<b>Esgotos</b> '+S.rooms+' de 6'+plano;
   const {fase,t}=esgMare,cheia=fase==='cheia';
