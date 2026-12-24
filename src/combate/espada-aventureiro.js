@@ -496,7 +496,8 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     sway(panos[0],(.2+.07*breath*gust+.16*speed)*(1-down)+down*(-1.5),
       (.2+.14*Math.sin(S.clock*1.3)+behind)*(1-down)+down*.35,dt,(.05+.05*speed+.06*est.dash)*(1-down*.96),down,
       .85*v[4]*(1-down),.62*v[3]*(1-down),turned);
-    sway(panos[1],(.05+.03*breath+.34*speed)*(1-down)+down*(-1.35),
+    if(u.crina)sway(panos[1],-.03+.03*breath-.16*speed+.12*down,.05*Math.sin(S.clock*1.3+1)+.3*behind,dt,.012,0,0,0,turned*.3);
+    else sway(panos[1],(.05+.03*breath+.34*speed)*(1-down)+down*(-1.35),
       (-.18+.07*Math.sin(S.clock*1.3+1)+.7*behind)*(1-down)-down*.5,dt,.014*(1-down),down,
       .6*v[4]*(1-down),.35*v[3]*(1-down),turned*.6);
     if(gear)pedraGear(pl,est,v,dt);

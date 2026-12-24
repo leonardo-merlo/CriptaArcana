@@ -47,6 +47,14 @@
 
 **Fichas de produção** — A pedido do Leo em 23/12/2026, toda peça tem [ficha de mecânica, combos, sons e ritmo](docs/fichas/README.md). As existentes foram preenchidas pela leitura do código, sem jogar nem ouvir. O que não cumpre está na [lista de correções](docs/fichas/correcoes.md), com a frente responsável. Nada foi corrigido ainda. O limite de 0,45 s para o aviso do inimigo comum é provisório, escolhido por nós, ainda sem o ok do Leo.
 
+**testar.html, desde 24/12/2026** — Página única para o Leo experimentar, gerada por `node build.mjs --testar` e fora do git. Tem a prisão e os Esgotos na mesma partida, a Lira v2 e o Grum marcados "em teste" e tudo o que ainda espera o ok dele. O `index.html` segue só com o aprovado: `emTeste` separa os dois. A partida do teste é guardada em outra chave.
+
+- Portas: a sala muda ao andar até a porta iluminada, com o grupo todo (`src/mapas/portas-pedra.js`). F deixou de trocar de sala.
+- Segundo jogador no mesmo teclado: ponto entra e ataca, setas andam, K L Ç são os poderes, vírgula esquiva.
+- Com três ou quatro jogadores entram um ou dois inimigos leves a mais por onda, fora das lutas de chefe. A dificuldade em grupo ainda não foi medida.
+- Testes: `python tests/testar.py` e `python tests/jornada.py [jogadores] [vezes] [semente]`, que joga prisão e Esgotos inteiros pelas portas, com quedas, saídas e voltas. O jogador automático recebe vida extra, então prova que nada trava e não mede dificuldade.
+- Sem verificação: manetes físicas, pessoas jogando e som de ouvido.
+
 **Sons de aviso** — Desde 23/12/2026, Guarda, Esqueleto, Corrompido, grelhas da Forja e investida do Carcereiro avisam com som no começo do gesto. `rugido`, `corrompido-salto` e `investida` perderam o grave trêmulo. Conferido por `python tests/avisos.py`. Falta o ouvido do Leo.
 
 **Próxima ação** — Leo experimenta o menu, o som e as manetes de verdade. Depois, nesta ordem:

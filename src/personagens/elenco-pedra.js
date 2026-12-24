@@ -54,6 +54,8 @@ const pedraElenco=(()=>{
     const a=giro-2.15+4.3*i/8;return [x+r*Math.sin(a),y-r*Math.cos(a),z,Math.max(.003,grosso*Math.sin(Math.PI*i/8))];}),5,.7);
 
   const CORPOS={
+   // crina: o cabelo fica preso à cabeça e gira com ela, em vez de cair pelas costas.
+   ...(emTeste?{grum:{ombro:.5,crina:true}}:{}),
    toran:{ombro:.375,anel:0x7fe6ff,...(()=>{
     const azul=0x2C5FA8,fundo=0x1D3A6E,peloc=0x7A5340,cobre=0xC65A26,cobre2=0xE98142;
     const [wA,wE]=braco(1,.375,1.35,PELE,0x5A3524,LATAO,ombreira),[fA,fE]=braco(-1,.375,1.35,PELE,0x5A3524,LATAO,ombreira);
@@ -185,9 +187,9 @@ const pedraElenco=(()=>{
     kael:{nome:'Kael',titulo:'Elementalista',vida:0,ritmo:1,mana:6}
   };
   // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
-  // A Lira nova espera o ok do Léo e só aparece no testar.html.
-  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel}:{})};
-  if(emTeste)TRACOS.lira.nome='Lira · em teste';
+  // A Lira nova e o Grum esperam o ok do Léo e só aparecem no testar.html.
+  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel,grum:()=>grumModel}:{})};
+  if(emTeste){TRACOS.lira.nome='Lira · em teste';TRACOS.grum={nome:'Grum · em teste',titulo:'Quebra-Portões',vida:10,ritmo:1,furia:1.15};}
   let armadura,pano,brilho;
   function cria(id){
     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
@@ -208,9 +210,9 @@ const pedraElenco=(()=>{
     for(const m of g.children.filter(m=>m.name.endsWith('_luz')))peca(m.name.slice(0,-4)).attach(m);
     for(const n of ['coat','head','braid','scarf','weaponArm','freeArm'])torso.attach(peca(n));
     peca('weaponArm').attach(peca('swordElbow'));peca('freeArm').attach(peca('freeElbow'));
-    peca('head').attach(peca('braid'));torso.attach(peca('braid'));
+    peca('head').attach(peca('braid'));if(!CORPOS[id].crina)torso.attach(peca('braid'));
     const u=g.userData;
-    u.corpo=id;u.capaLonga=!!modelo;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
+    u.corpo=id;u.capaLonga=!!modelo;u.crina=!!CORPOS[id].crina;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
     // Ombreiras soltas do braço: ficam no tronco e acompanham só parte do movimento.
     u.ombreiras=[['ombreiraArma','weaponArm'],['ombreiraLivre','freeArm']].filter(([n])=>peca(n)).map(([n,b])=>{torso.attach(peca(n));return [peca(n),peca(b),id==='lira'&&b==='freeArm'?.8:.42];});
     if(id==='lira'&&modelo)u.manto=peca('ombreiraLivre');
@@ -233,6 +235,7 @@ const pedraElenco=(()=>{
       if(p.traco?.firme)p.kb.multiplyScalar(Math.exp(-7*dt));
       if(p.traco?.mana&&!p.windup)p.mana=Math.min(100,p.mana+p.traco.mana*dt);
     },
-    dano:(p,e)=>p.traco?.longe&&d2(p.pos,e.pos)>30?p.traco.longe:1
+    // furia: bate mais forte com menos da metade da vida.
+    dano:(p,e)=>p.traco?.longe&&d2(p.pos,e.pos)>30?p.traco.longe:p.traco?.furia&&p.hp<p.maxHp/2?p.traco.furia:1
   };
 })();
