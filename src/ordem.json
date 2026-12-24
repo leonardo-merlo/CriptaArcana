@@ -60,6 +60,7 @@
   "interface/menu.js",
   "interface/teclado-e-mouse.js",
   "inimigos/formas-pedra.js",
+  "inimigos/caca-pedra.js",
   "inimigos/sentinelas.js",
   "inimigos/modelos-pedra.js",
   "inimigos/gigantes-pedra.js",

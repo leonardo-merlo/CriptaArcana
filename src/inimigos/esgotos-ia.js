@@ -20,36 +20,39 @@ function esgFoe(e,dt,c){
     if(e.foge>0){e.foge-=dt;const s=e.lado||=Math.random()<.5?-1:1,x=-c.ux*.6+c.uz*s,z=-c.uz*.6-c.ux*s,l=Math.hypot(x,z);e.face=Math.atan2(x,z);moveE(e,x/l,z/l,vel*.9,dt);return;}
     if(c.dist>2.9||!techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist)){moveE(e,c.ux,c.uz,vel,dt);return;}
     // No máximo dois ratos armam o bote ao mesmo tempo.
-    if(e.atk>0||enemies.filter(o=>o.type==='rato'&&o.acao&&!o.acao.bateu).length>1){const s=e.lado||=Math.random()<.5?-1:1;moveE(e,c.uz*s,-c.ux*s,vel*.42,dt);return;}
-    const face=e.face,f=giganteFaixa(face,0,3.4,1.05),[x,z]=giganteFrente(e,face,1.7);let salta;
+    if(e.atk>0||!pedraVezDeBater(e)||enemies.filter(o=>o.type==='rato'&&o.acao&&!o.acao.bateu).length>pedraNivel().juntos){const s=e.lado||=Math.random()<.5?-1:1;moveE(e,c.uz*s,-c.ux*s,vel*.42,dt);return;}
+    const n=pedraNivel(),f=giganteFaixa(e.face,0,3.4,1.05),[x,z]=giganteFrente(e,e.face,1.7);let salta;
     esgSom(e,'rato-guincho');
-    esgAcao(e,'esg-bote',[{aviso:.61*pedraVaria(.95,1.3),x,z,areas:[f],bate(){salta=esgSalta(e,face,2.6,.24,.5);esgSom(e,'rato-morde');},durante:d=>salta(d)}],{recupera:.45,folga:rand(.9,1.7)});
-    e.lado=-(e.lado||1);e.foge=rand(.5,1);
+    esgAcao(e,'esg-bote',[{aviso:.61*pedraVaria(.95,1.3),x,z,areas:[f],bate(a){salta=esgSalta(e,a.face,2.6,.24,.5);esgSom(e,'rato-morde');},durante:d=>salta(d)}],{recupera:.45,folga:rand(.9,1.7)*n.pausa,segue:{meio:1.7,passo:.9}});
+    e.lado=-(e.lado||1);e.foge=rand(.5,1)*n.pausa;
   }else if(e.type==='afogado'){
     // Na água ele é quase tão rápido quanto o jogador.
     if(c.dist>2.35){moveE(e,c.ux,c.uz,vel*(e.naAgua?1.75:1),dt);return;}
-    if(e.atk>0)return;
-    const face=e.face,area=attackSector(0,2.85,face,1.15);let antes;
+    if(e.atk>0||!pedraVezDeBater(e))return;
+    const area=attackSector(0,2.85,e.face,1.15);let antes;
     esgSom(e,'afogado-geme');
-    esgAcao(e,'esg-croque',[{aviso:.82*pedraVaria(.9,1.3),areas:[area],antes(){antes=players.map(p=>p.hp);},bate(){
-      esgSom(e,'machado-impacto',{vol:.45,tom:1.5});const [x,z]=giganteFrente(e,face,1.9);emit(x,.2,z,0xbffff0,10,{speed:2,up:2.4,life:.4,size:.35,grav:-8});
+    esgAcao(e,'esg-croque',[{aviso:.82*pedraVaria(.9,1.3),areas:[area],antes(){antes=players.map(p=>p.hp);},bate(a){
+      esgSom(e,'machado-impacto',{vol:.45,tom:1.5});const [x,z]=giganteFrente(e,a.face,1.9);emit(x,.2,z,0xbffff0,10,{speed:2,up:2.4,life:.4,size:.35,grav:-8});
       // Quem é fisgado vem junto por um passo.
       players.forEach((p,i)=>{if(p.hp<antes[i]&&!p.dead){const l=Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z)||1;p.kb.x+=(e.pos.x-p.pos.x)/l*6;p.kb.z+=(e.pos.z-p.pos.z)/l*6;}});
-    }}],{recupera:1,folga:rand(.7,1.3)});
+    }}],{recupera:1,folga:rand(.7,1.3)*pedraNivel().pausa,segue:{passo:1.5}});
   }else if(e.type==='escafandro'){
     const ve=techniqueVisible(e.pos.x,e.pos.z,e.pos.x+c.ux*c.dist,e.pos.z+c.uz*c.dist);
     if(c.dist<2.3&&e.atk<=.4){
       const area=attackSector(0,2.7,e.face,2.2);
       esgSom(e,'aviso-leve',{tom:.75});
-      esgAcao(e,'esg-coronha',[{aviso:.78*pedraVaria(.9,1.25),forca:.8,areas:[area],bate(){giganteRastro(e,area,1);esgSom(e,'corte-pesado',{tom:.8});}}],{recupera:.9,folga:.8});return;
+      esgAcao(e,'esg-coronha',[{aviso:.78*pedraVaria(.9,1.25),forca:.8,areas:[area],bate(){giganteRastro(e,area,1);esgSom(e,'corte-pesado',{tom:.8});}}],{recupera:.9,folga:.8*pedraNivel().pausa,segue:{passo:1.2}});return;
     }
     if(c.dist>9||!ve){moveE(e,c.ux,c.uz,vel,dt);return;}
     if(e.atk>0){if(c.dist>6.5)moveE(e,c.ux,c.uz,vel*.6,dt);return;}
-    esgArpao(e,c);
+    if(pedraVezDeBater(e))esgArpao(e,c);
   }
 }
 function esgArpao(e,c){
-  const face=e.face,ux=Math.sin(face),uz=Math.cos(face),x0=e.pos.x,z0=e.pos.z,fim=giganteLivre(x0,z0,ux,uz,12,.05),f=giganteFaixa(face,.7,fim,.95),[x,z]=giganteFrente(e,face,f.meio);let antes;
+  const x0=e.pos.x,z0=e.pos.z,segue={meio:0};let face,ux,uz,fim,f,antes;
+  const aponta=g=>{face=g;ux=Math.sin(g);uz=Math.cos(g);fim=giganteLivre(x0,z0,ux,uz,12,.05);f=giganteFaixa(g,.7,fim,.95);segue.meio=f.meio;return f;};
+  aponta(e.face);segue.mede=(g,et)=>{et.areas=[aponta(g)];};
+  const [x,z]=giganteFrente(e,face,f.meio);
   esgSom(e,'arpao-arma');
   esgAcao(e,'esg-arpao',[{aviso:1.2*pedraVaria(.92,1.25),x,z,areas:[f],antes(k){
     antes=players.map(p=>p.hp);
@@ -71,7 +74,7 @@ function esgArpao(e,c){
     const ponta=pedraEsculpida(g,'esg-arpao-voo',pedraBase.peca,ESG_ARPAO);ponta.scale.setScalar(1.25);
     const corda=part(g,G('esg-corda',()=>new THREE.BoxGeometry(.05,.05,1)),pedraFixo('esg-corda',()=>new THREE.MeshBasicMaterial({color:0xc9b483})));corda.castShadow=false;
     if(!preso){const [ix,iz]=giganteFrente({pos:{x:x0,z:z0}},face,fim);emit(ix,1.2,iz,0xffd9a0,10,{speed:3,up:2,life:.3,size:.3});}
-  }}],{recupera:1.2,folga:rand(1.4,2.2)});
+  }}],{recupera:1.2,folga:rand(1.4,2.2)*pedraNivel().pausa,segue});
 }
 
 /* ---------- Vexa ---------- */
@@ -191,6 +194,7 @@ function vexaFoe(e,dt,c){
   let n=Math.random()*L.reduce((s,o)=>s+o[1],0),i=0;while(i<L.length-1&&(n-=L[i][1])>0)i++;
   const nome=L[i][0];e.hist.unshift(nome);e.hist.length=Math.min(e.hist.length,6);e.finta=null;
   if(nome!=='cansaco')e.golpes=(e.golpes||0)+1;
+  if(nome!=='cansaco'&&pedraNivel().antecipa)c=pedraAlvo(e);
   GIGANTE_GOLPES[nome](e,nome==='cansaco'?undefined:c);
 }
 

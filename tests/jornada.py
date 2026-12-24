@@ -1,6 +1,7 @@
 """A noite inteira em grupo, no testar.html: prisão e Esgotos seguidos, com 1 a 4 jogadores andando pelas portas.
 
     PYTHONUTF8=1 python tests/jornada.py [jogadores] [sementes] [primeira semente]
+    NIVEL=dificil escolhe a dificuldade. Sem isso vale o Normal.
 
 Cada jogador só anda, bate e usa poderes. A vida é reposta quando fica baixa, porque aqui se procura travamento e não equilíbrio.
 Em toda sala alguém cai e é socorrido. No meio do caminho um jogador sai e volta. Uma sala que passa de quatro minutos conta como travada.
@@ -33,10 +34,10 @@ window.__bot=(p,I)=>{
   if(p.dead)return I;
   const caido=players.find(q=>q.dead),socorro=caido&&players.find(q=>!q.dead);
   if(p===socorro){if(d2(p.pos,caido.pos)>1.5)vai(p,I,'s'+p.slot,caido.pos.x,caido.pos.z);return I;}
-  const vivos=enemies.filter(e=>!e.dead&&e.spawnT<=0).sort((a,b)=>d2(a.pos,p.pos)-d2(b.pos,p.pos)),e=vivos[0],selo=X.ev?.tipo==='selos'&&X.ev.selos.find(s=>!s.fechado);
+  const vivos=enemies.filter(e=>!e.dead&&e.spawnT<=0).sort((a,b)=>(a===X.ev?.alvo&&X.ev.tipo==='pacto')-(b===X.ev?.alvo&&X.ev.tipo==='pacto')||d2(a.pos,p.pos)-d2(b.pos,p.pos)),e=vivos[0],selo=X.ev?.tipo==='selos'&&X.ev.selos.find(s=>!s.fechado);
   if(selo&&p===pedraVivos()[0]){const x=selo.x-Math.sign(selo.x)*2;if(Math.hypot(p.pos.x-x,p.pos.z-selo.z)>.5)vai(p,I,'t',x,selo.z);return I;}
   if(e){
-    const longe=['cajado','arco'].includes(p.weapon.type),l=Math.sqrt(d2(e.pos,p.pos));p.aim.copy(e.pos);
+    const longe=['cajado','arco'].includes(p.weapon.type),l=Math.sqrt(d2(e.pos,p.pos))||.01;p.aim.copy(e.pos);
     if(l>(longe?6:1.7))vai(p,I,'e'+p.slot,e.pos.x,e.pos.z);else if(longe&&l<3){I.mx=(p.pos.x-e.pos.x)/l;I.mz=(p.pos.z-e.pos.z)/l;}
     I.fire=l<(longe?9:2.8);if(l<7&&Math.random()<.03)I['qer'[Math.random()*3|0]]=true;if(Math.random()<.01)I.dash=true;return I;
   }
@@ -81,6 +82,7 @@ globalThis.joga=(segundos,grupo)=>{
 def noite(n, semente):
     with jogo(semente=semente) as j:
         j(PREPARA)
+        j(f"pedraAjustes.nivel='{os.getenv('NIVEL', 'normal')}'")
         j("""window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;tick(1/60);""")
         j("pedraTrocaCorpo(players[0],'grum')")
         entra = f"while(players.length<{n}){{const i=[0,1,2].find(k=>!players.some(p=>p.input===k)),p=pedraEntra(i);pedraTrocaCorpo(p,{json.dumps(CORPOS)}[p.slot]);pedraArma(p,[0,3,2,5][p.slot]+{semente}%3);}}"

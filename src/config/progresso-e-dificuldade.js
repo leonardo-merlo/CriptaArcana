@@ -58,7 +58,7 @@ function diffRamp(k) { if (expedicao) return pedraNivel()[k] ?? 1; const v = DIF
 function enemyHpMul(T) {
   const n = NP() - 1;
   if (T.ai === 'boss') return diffRamp('hp') * diffMul('boss') * (1 + 0.6 * n) * routeMul();
-  return diffRamp('hp') * (1 + 0.12 * lvlOf()) * (1 + 0.3 * n) * routeMul();
+  return (expedicao && T.hp > 900 ? pedraNivel().chefe : diffRamp('hp')) * (1 + 0.12 * lvlOf()) * (1 + 0.3 * n) * routeMul();
 }
 const waveMul = () => (1 + 0.5 * (NP() - 1)) * diffRamp('count') * Math.min(1.10, 0.78 + 0.045 * lvlOf());
 /* com 3 ou mais jogadores o chefe ganha um ataque a mais em cada fase */

@@ -555,12 +555,17 @@
         if (e.prBell) return prisonRunToBell(e, dt, c);
         e.atk -= dt * c.slow; e.t += dt;
         if (e.wind > 0) {
-          e.wind -= dt * c.slow; e.face = Math.atan2(e.prAx, e.prAz);
+          e.wind -= dt * c.slow;
+          if (expedicao) {
+            const falta = e.wind / tempoNow(), d = pedraNivel().antecipa && falta > pedraNivel().trava ? pedraVolta(Math.atan2(e.prAx, e.prAz), (q => Math.atan2(q.x - e.pos.x, q.z - e.pos.z))(pedraPreve(P, falta + c.dist / 18))) : 0;
+            if (d) { const g = Math.atan2(e.prAx, e.prAz) + d; e.prAx = Math.sin(g); e.prAz = Math.cos(g); e.prVolley = e.prVolley.map(a => a + d); }
+          }
+          e.face = Math.atan2(e.prAx, e.prAz);
           if (e.wind <= 0) {
             for (const angle of e.prVolley) enemyShot(e,Math.sin(angle),Math.cos(angle),16,e.T.dmg,0xffb060,.26,{life:1.3});
             if(e.mesh.userData.archer) e.release=.32;
             if(expedicao)pedraSom('flecha-inimiga',{x:e.pos.x,z:e.pos.z});
-            e.atk = e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1);
+            e.atk = (e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1)) * (expedicao ? pedraNivel().pausa : 1);
           }
           return;
         }

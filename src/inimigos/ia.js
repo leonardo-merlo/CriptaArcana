@@ -141,7 +141,7 @@ function enemyShot(e, ux, uz, speed, dmg, color, size = 0.32, extra = {}) {
 const poisonEnd = p => { if (p.owner === 'e') addHazard(p.x, p.z, 1.7, 'poison', 4.5); };
 const webEnd = p => { if (p.owner === 'e') addHazard(p.x, p.z, 1.9, 'web', 7); };
 // reto: investidas não desviam, a parede e os móveis as param.
-function moveE(e, ux, uz, sp, dt, reto) { if (expedicao && !reto) [ux, uz] = pedraContorna(e, ux, uz); e.pos.x += ux * sp * dt; e.pos.z += uz * sp * dt; e.walk += sp * dt; }
+function moveE(e, ux, uz, sp, dt, reto) { if (expedicao && !reto) { sp *= pedraNivel().passo; [ux, uz] = pedraContorna(e, ...pedraCaca(e, ux, uz, sp * tempoNow())); } e.pos.x += ux * sp * dt; e.pos.z += uz * sp * dt; e.walk += sp * dt; }
 function meleeStrike(e, dmg, reach, c) {
   if (c.dist < e.r + P.r + reach) {
     const r = hurtPlayer(dmg, e);
@@ -497,6 +497,7 @@ function updateTechnique(e,dt,c) {
   }
   const stage=t.stages[t.index], origin=t.group.position;
   if(t.avisou!==t.index){t.avisou=t.index;pedraAvisa(e,t.index?.88:1);}
+  if(expedicao)pedraSegueCorte(e,t,dt*c.slow);
   t.elapsed+=dt*c.slow;
   if (!t.struck && t.elapsed>=stage.warn) {
     releaseTechnique(t,stage);pedraCorta(e,t.index?.85:.95);
@@ -529,6 +530,7 @@ function updateTechnique(e,dt,c) {
   return true;
 }
 function updEnemies(dt) {
+  if (expedicao) pedraRitmoJogadores(dt);
   for (const e of enemies) {
     if (e.dead) {
       e.dying -= dt;

@@ -23,26 +23,27 @@ function pedraFoe(e,dt,c){
   e.atk-=dt*c.slow;
   const range=mage?14:jump?6:2.2;
   if(c.dist>range*.85){moveE(e,c.ux,c.uz,e.T.speed*c.slow,dt);return;}
-  if(e.atk>0)return;
+  if(e.atk>0||!pedraVezDeBater(e)){if(!mage&&!pedraNivel().marca)pedraCerca(e,dt,c);return;}
   e.prep=true;
   const finish=()=>{
-    e.prep=false;e.atk=(mage?3:1.48)*pedraVaria();
+    e.prep=false;e.atk=(mage?3:1.48)*pedraVaria()*pedraNivel().pausa;
     return !e.dead&&e.st.stun<=0&&!p.dead;
   };
   // Mesma geometria para o aviso e a área que causa dano.
   if(!jump&&!mage){
     e.prep=false;
-    const stages=[{warn:(e.type==='osso'?.58:.88)*pedraVaria(.86,1.3),power:1,areas:[attackSector(0,range,e.face,1.86)]}];
+    const stages=[{warn:Math.max((e.type==='osso'?.58:.88)*pedraVaria(.86,1.3),pedraNivel().marca?0:pedraNivel().aviso*tempoNow()),power:1,areas:[attackSector(0,range,e.face,1.86)]}];
     const t={spec:techniques.blade,face:e.face,stages,index:0,group:new THREE.Group(),mat:fadeMat(orange,.26)};
     t.group.position.set(x,.075,z);
     if(e.type==='osso')t.corte=()=>lacaioCorte(e.pos.x,e.pos.z,e.face);
     e.technique=t;scene.add(t.group);showTechniqueStage(t);
     return;
   }
-  const r=mage?2:jump?2.6:range, target=jump||mage?p.pos:e.pos;
-  const targetX=target.x,targetZ=target.z;
+  const r=mage?2:jump?2.6:range, target=pedraPreve(p,.6);
+  let targetX=target.x,targetZ=target.z;
   if(mage)lacaioInvocaAviso(e,targetX,targetZ,r);
   else pedraSom('corrompido-prepara',{x,z});
+  let marca=null;
   telegraph(targetX,targetZ,r,pedraVaria(.9,1.25),orange,t=>{
     if(jump)e.mesh.children[0].position.y=.88;
     if(!finish())return;
@@ -55,12 +56,18 @@ function pedraFoe(e,dt,c){
     if(jump)shake(.21);
     e.mesh.children[0].position.y=.88;
   },k=>{
+    // Até sair do chão o corrompido ainda escolhe onde cair.
+    if(jump&&marca&&k<=.58&&!pedraNivel().marca&&!p.dead){
+      const q=pedraPreve(p,(1-k)*marca.dur),l=Math.hypot(q.x-x,q.z-z)||1,vai=Math.min(l,7.5);
+      marca.x=targetX=x+(q.x-x)/l*vai;marca.z=targetZ=z+(q.z-z)/l*vai;if(!e.dead&&!(e.st.stun>0))e.face=Math.atan2(q.x-x,q.z-z);
+    }
     if(jump&&!e.dead&&!(e.st.stun>0)&&k>.58){
       const f=(k-.58)/.42;
       e.pos.x=x+(targetX-x)*f;e.pos.z=z+(targetZ-z)*f;
       e.mesh.children[0].position.y=.88+Math.sin(f*Math.PI)*1.15;
     }
   });
+  marca=teles.at(-1);
 }
 
 /* ---------- gigantes: Executor e Carcereiro ---------- */
@@ -97,8 +104,8 @@ function giganteTick(e,a,g,dt){
   if(e.dead||e.acao!==a||!enemies.includes(e)){giganteApaga(a);return true;}
   if(e.st.stun>0&&!a.firme&&!(e.alto>0)){giganteApaga(a);giganteFim(e,.7);return true;}
   const et=a.etapa;
-  // Nenhum ritmo de dificuldade deixa o aviso abaixo de 0,55 s.
-  dt*=(e.st.chill>0?.5:1)*(a.bateu?tempoNow():Math.min(tempoNow(),et.aviso/.55));
+  // O preparo tem um mínimo por dificuldade, para sempre dar tempo de ler o gesto.
+  dt*=(e.st.chill>0?.5:1)*(a.bateu?tempoNow():Math.min(tempoNow(),et.aviso/pedraNivel().aviso));
   if(!a.marca)giganteMostra(e,a,g);
   if(!a.bateu){
     // A corrida do Carcereiro e os saltos já em voo não mudam de ideia.
@@ -109,6 +116,7 @@ function giganteTick(e,a,g,dt){
       if(a.finta){giganteApaga(a);giganteFinta(e,a);return true;}
       a.segura-=dt;return false;
     }
+    pedraSegueAcao(e,a,dt);
     a.t+=dt;const k=Math.min(1,a.t/et.aviso);
     if(a.desde>0)a.desde+=dt;
     e.prep=!!et.areas?.length&&et.aviso-a.t<.3;
@@ -244,13 +252,15 @@ function giganteEngana(e,a){
 // Refaz o golpe na direção nova enquanto ainda está armando. Depois do ponto de compromisso a direção não muda mais.
 function giganteMira(e,a){
   const n=pedraNivel(),et=a.etapa,p=P;
-  if(!n.mira||a.i||!GIG_MIRA.has(a.nome)||(a.miras||0)>1||p.dead)return false;
-  if(a.t<et.aviso*(a.miras?n.mira:n.mira*.5))return false;
-  a.miras=(a.miras||0)+1;
-  const dx=p.pos.x-e.pos.x,dz=p.pos.z-e.pos.z,falta=Math.atan2(Math.sin(Math.atan2(dx,dz)-a.face),Math.cos(Math.atan2(dx,dz)-a.face));
+  if(!n.mira||a.i||!GIG_MIRA.has(a.nome)||p.dead)return false;
+  // Quem segura o golpe no alto ajusta a direção uma última vez antes de soltar.
+  const solta=a.segura>0&&a.segura<.1&&!a.finta&&a.t>=et.aviso-.4;
+  if((a.miras||0)>(solta?2:1)||!solta&&a.t<et.aviso*(a.miras?n.mira:n.mira*.5))return false;
+  a.miras=solta?3:(a.miras||0)+1;
+  const q=pedraPreve(p,(et.aviso-a.t+(solta?0:Math.max(0,a.segura||0)))/tempoNow()),dx=q.x-e.pos.x,dz=q.z-e.pos.z,falta=Math.atan2(Math.sin(Math.atan2(dx,dz)-a.face),Math.cos(Math.atan2(dx,dz)-a.face));
   if(Math.abs(falta)<.12)return false;
   const {t,segura,finta,emenda,recupera,lado,miras,vida,ritmo}=a,h=Math.hypot(dx,dz)||1;
-  giganteApaga(a);e.face=a.face+clamp(falta,-.95,.95);e.refaz=true;
+  giganteApaga(a);e.face=a.face+clamp(falta,-1.3,1.3);e.refaz=true;
   // Os golpes laterais alternam de lado a cada chamada. Repor o lado mantém a mesma pose.
   if(lado)e.lado=-lado;
   const rachou=e.rachou;
@@ -534,5 +544,11 @@ function giganteFoe(e,dt,c){
   if(nome==='avanco'){e.avanco=1.5;pedraSom(boss?'rugido':'aviso-pesado',{x:e.pos.x,z:e.pos.z,vol:.4});return;}
   e.finta=null;
   if(nome!=='cansaco')e.golpes=(e.golpes||0)+1;
+  if(nome!=='cansaco'&&pedraNivel().antecipa)c=pedraAlvo(e);
   GIGANTE_GOLPES[nome](e,nome==='cansaco'?undefined:c);
+}
+// O golpe já nasce virado para onde o jogador vai estar.
+function pedraAlvo(e){
+  const q=pedraPreve(P,.6),dx=q.x-e.pos.x,dz=q.z-e.pos.z,l=Math.hypot(dx,dz)||1;
+  e.face=Math.atan2(dx,dz);return {dist:l,ux:dx/l,uz:dz/l};
 }

@@ -49,6 +49,8 @@
 
 **testar.html, desde 24/12/2026** — Página única para o Leo experimentar, gerada por `node build.mjs --testar` e fora do git. Tem a prisão e os Esgotos na mesma partida, a Lira v2 e o Grum marcados "em teste" e tudo o que ainda espera o ok dele. O `index.html` segue só com o aprovado: `emTeste` separa os dois. A partida do teste é guardada em outra chave.
 
+**Dificuldade nova, 24/12/2026** — Pedido do Leo: andar em volta e bater de longe bastava, mesmo no Difícil. A causa era a direção do golpe, travada no começo do preparo. Agora os inimigos miram onde o jogador vai estar, corrigem durante o preparo, travam só no fim (0,32 s antes no Normal, 0,24 s no Difícil), cortam o caminho e chegam por lados diferentes. No máximo dois comuns golpeiam ao mesmo tempo, mais um por jogador extra. O Fácil não mudou. Números em `src/config/nivel-pedra.js`, comportamento em `src/inimigos/caca-pedra.js`, medida em `tests/dificuldade.py`. Falta o ok do Leo jogando e a medida com pessoas de verdade em grupo.
+
 - Portas: a sala muda ao andar até a porta iluminada, com o grupo todo (`src/mapas/portas-pedra.js`). F deixou de trocar de sala.
 - Segundo jogador no mesmo teclado: ponto entra e ataca, setas andam, K L Ç são os poderes, vírgula esquiva.
 - Com três ou quatro jogadores entram um ou dois inimigos leves a mais por onda, fora das lutas de chefe. A dificuldade em grupo ainda não foi medida.

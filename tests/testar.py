@@ -46,7 +46,7 @@ with jogo(semente=5) as j:
     j("S.gold=140;X.relics.add(1);X.cleared=new Set([0,1,2,3,4,5,6,7,8]);S.rooms=9;pedraEnter(9);X.cleared.add(9);S.rooms=10;players.forEach(p=>p.invuln=0);pedraVez(players[2],()=>hurtPlayer(9999,null));players[0].pos.set(0,0,-7)")
     assert j('players[2].dead'); k.down('w'); j.passo(1.6); k.up('w'); j.passo(.5)
     assert j('[esgotos,X.room,players.length,S.gold,X.percorridas,X.relics.has(1)]') == [True, 0, 4, 140, 10, True] and not j('players.some(p=>p.dead)')
-    pg.reload(wait_until='commit'); pg.wait_for_function('window.__pronto===true', timeout=90000)
+    pg.reload(wait_until='commit', timeout=120000); pg.wait_for_function('window.__pronto===true', timeout=90000)
     assert j('[esgotos,X.room,S.gold,X.percorridas]') == [True, 0, 140, 10], 'Volta aos Esgotos, sem refazer a prisão'
     pg.evaluate(MANETES); pg.keyboard.press('Period'); assert j('[players[1].corpo,players[1].weapon.type]') == ['toran', 'dagger'], 'O segundo volta como era'
     # Derrota apaga a partida guardada do teste e não toca na do jogo aprovado.
