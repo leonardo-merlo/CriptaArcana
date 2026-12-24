@@ -23476,6 +23476,11 @@ function fcePuxa(p,e,{lado=0,dono,solta=true}={}){
     }
   });
 }
+// Distância até o trecho percorrido no quadro. Sem isso, com poucos quadros por segundo, o gancho pula o inimigo.
+function fceNoCaminho(q,fio,dx,dz,v){
+  const volta=clamp((fio.x-q.x)*dx+(fio.z-q.z)*dz,0,v);
+  return d2(q,{x:fio.x-dx*volta,z:fio.z-dz*volta});
+}
 // Arremessa o gancho em linha. bate(e) devolve true quando o gancho deve parar nesse inimigo.
 function fceArremessa(p,dx,dz,alcance,{vel=36,raio=.5,bate,chega}){
   const mao=fceNaMao(p),fio=p.fio={x:mao.x,y:mao.y,z:mao.z},foi=new Set();
@@ -23489,7 +23494,7 @@ function fceArremessa(p,dx,dz,alcance,{vel=36,raio=.5,bate,chega}){
     if(!volta){
       fio.x+=dx*v;fio.z+=dz*v;fio.y+=(1.1-fio.y)*Math.min(1,dt*14);andou+=v;
       emit(fio.x,fio.y,fio.z,0xff6a84,1,{speed:.5,up:.2,life:.25,size:.3,grav:0});
-      for(const e of enemies)if(!e.dead&&e.spawnT<=0&&!foi.has(e)&&d2(e.pos,fio)<(raio+e.r)**2){
+      for(const e of enemies)if(!e.dead&&e.spawnT<=0&&!foi.has(e)&&fceNoCaminho(e.pos,fio,dx,dz,v)<(raio+e.r)**2){
         foi.add(e);if(bate(e,fio)){preso=true;break;}
       }
       if(!preso&&(andou>=alcance||blocked(fio.x+dx*.3,fio.z+dz*.3,.1))){volta=true;chega?.(fio,[...foi]);}
