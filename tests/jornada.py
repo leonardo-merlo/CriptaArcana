@@ -83,7 +83,9 @@ globalThis.joga=(segundos,grupo)=>{
 
 def noite(n, semente):
     with jogo(semente=semente) as j:
-        j(PREPARA)
+        # Com um clique o som liga, como na partida de verdade: um som com defeito já travou o jogo.
+        avisos = []; j.page.on('console', lambda m: avisos.append(m.text) if 'Som ' in m.text else None)
+        j.page.mouse.click(640, 360); j(PREPARA)
         j(f"pedraAjustes.nivel='{os.getenv('NIVEL', 'normal')}'")
         j("""window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;tick(1/60);""")
         j(f"pedraTrocaCorpo(players[0],{json.dumps(CORPOS[0])})")
@@ -93,7 +95,8 @@ def noite(n, semente):
             v = j(f'joga(60,{n})')
             if v.get('travou') or v['modo'] != 'play': break
         print(n, 'jogadores, semente', semente, json.dumps(v, ensure_ascii=False), flush=True)
-        assert not j.erros
+        assert not j.erros and not avisos, avisos[:3]
+        assert j("pedraRig?.ctx.state==='running'"), 'O som precisa estar ligado'
         return v.get('modo') == 'end' and v['salas'] == (22 if 'g0' in v['rota'].split() else 16)
 
 if __name__ == '__main__':

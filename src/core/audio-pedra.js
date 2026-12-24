@@ -56,10 +56,10 @@ async function pedraGrava(rig){
   for(const nome in pedraReceitas){
     const [dur,,{v=1}]=pedraReceitas[nome],prontas=[];
     for(let i=0;i<v;i++){
-      try{prontas.push(await pedraRende(nome,i));}catch{return;}
+      try{prontas.push(await pedraRende(nome,i));}catch(e){console.warn('Som sem gravação',nome,e);break;}
       if(rig!==pedraRig)return;
     }
-    rig.cache[nome]=prontas;
+    if(prontas.length)rig.cache[nome]=prontas;
   }
 }
 function pedraRende(nome,variante=0){
@@ -108,7 +108,10 @@ function pedraSom(nome,{x,z,vol=1,tom=1}={}){
   const pan=ctx.createStereoPanner(),saida=ctx.createGain(),envio=ctx.createGain();
   pan.pan.value=lado;saida.gain.value=1;envio.gain.value=eco*(1+Math.min(1.4,longe/9));
   pan.connect(saida);saida.connect(rig.efeitos);saida.connect(envio).connect(rig.eco);
-  const [,fim]=pedraToca(rig,nome,pan,agora+.004*rig.sorte(),vol*(.9+.2*rig.sorte()),tom*(.955+.09*rig.sorte()));
+  // Um som com defeito fica mudo. A partida nunca para por causa dele.
+  let fim;
+  try{[,fim]=pedraToca(rig,nome,pan,agora+.004*rig.sorte(),vol*(.9+.2*rig.sorte()),tom*(.955+.09*rig.sorte()));}
+  catch(e){console.warn('Som com defeito',nome,e);saida.disconnect();return;}
   vozes.push({saida,fim,pri});
   if(duck*vol>.08)pedraCede(rig,duck*Math.min(1,vol),agora);
 }

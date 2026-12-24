@@ -62,7 +62,7 @@ PEDRA_ATORES.estilhaco=()=>{
     for(const p of placas){
       p.v.y-=13*h;p.pos.addScaledVector(p.v,h);
       if(p.v.lengthSq()>.3){p.j.rotation.x+=p.giro.x*h;p.j.rotation.z+=p.giro.z*h;}
-      if(p.pos.y<chao){p.pos.y=chao;if(p.v.y<-1.2&&som++<3)pedraSom('gelo-quebra',{x:root.position.x,z:root.position.z,vol:.3,tom:1.5});p.v.y*=-.25;p.v.x*=.5;p.v.z*=.5;}
+      if(p.pos.y<chao){p.pos.y=chao;if(p.v.y<-1.2&&som++<3)pedraSom('estilhaco-racha',{x:root.position.x,z:root.position.z,vol:.3,tom:1.5});p.v.y*=-.25;p.v.x*=.5;p.v.z*=.5;}
       p.j.position.copy(p.pos).multiplyScalar(1/q);p.j.scale.setScalar(fim/q);
     }
     o.nucleo.scale.setScalar(q);b.mat.userData.luz.value=forte?1.6:1-bonecoSuave(t,0,.4);salto.updateMatrixWorld(true);
@@ -89,7 +89,7 @@ function gelEstilhaco(e,dt,c){
   if(c.dist>GEL_ESTOURO.perto*.8)moveE(e,mx/l,mz/l,e.T.speed*c.slow,dt);
 }
 Object.assign(pedraReceitas,{
-  'gelo-quebra':[.35,.6,{v:3,pri:2,min:.05},k=>{k.modos(1900,'osso',.1,.4,{});k.rui(.16,.5,{de:4200,ate:2600,q:1.2});k.graos?.(.28,.3,{de:3200,q:2,n:6});}],
+  'estilhaco-racha':[.35,.6,{v:3,pri:2,min:.05},k=>{k.modos(1900,'osso',.1,.4,{});k.rui(.16,.5,{de:4200,ate:2600,q:1.2});k.graos(6,.28,em=>k.rui(.03,.3,{de:3200,q:2,em}));}],
   'estilhaco-carrega':[1.15,.55,{v:2,pri:3,min:.12},k=>{k.ton(420,1.05,.2,{ate:1250,tipo:'triangle',at:.25,vib:.03,vibHz:19});k.rui(.9,.2,{de:2600,ate:5200,q:2,at:.5});}],
   'estilhaco-explode':[.8,.8,{v:3,pri:3,min:.06,eco:.35},k=>{k.ton(150,.3,.6,{ate:52,tipo:'sine'});k.rui(.3,.8,{de:2400,ate:420,q:.7});k.rui(.5,.4,{de:5200,ate:3000,q:1.3,em:.04,at:.02});k.modos(1500,'osso',.16,.35,{em:.03});}]
 });
