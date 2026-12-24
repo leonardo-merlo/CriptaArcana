@@ -1142,6 +1142,6 @@ function pedraDecor(i){
   setLighting(pedraLuzes[i],true);
   const R=pedraObra(g,i+1);
   (pedraSalas[i]||pedraSalas[0])(R);
-  pedraArranja(R,i);
+  pedraArranja(R,i);portasMonta(R,i);
   R.fecha();pedraSala=R;
 }

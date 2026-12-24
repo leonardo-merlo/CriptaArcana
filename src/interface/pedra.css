@@ -87,7 +87,15 @@
 .title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
 .title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
 .title-menu nav .btn:hover{filter:brightness(1.18)}
-.title-menu #prisao{padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
-.title-menu #prisao b{display:block;font:800 21px/1.25 Cinzel,serif}
-.title-menu #prisao small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+.title-menu :is(#prisao,#esgotos){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+.title-menu :is(#prisao,#esgotos) b{display:block;font:800 21px/1.25 Cinzel,serif}
+.title-menu :is(#prisao,#esgotos) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
 #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
+
+/* ---------- portas ---------- */
+.expedicao #fade{transition-duration:.22s}
+#pedraPortas div{--t:0%;position:absolute;left:0;top:0;padding:5px 16px 6px;border-radius:12px;text-align:center;font:700 15px/1.3 Nunito,sans-serif;color:#f3e9dc;pointer-events:none;white-space:nowrap;
+  background:linear-gradient(90deg,rgba(190,130,45,.95) var(--t),rgba(10,17,34,.86) var(--t));border:1px solid #a6885d}
+#pedraPortas div[hidden]{display:none}#pedraPortas i{display:none}#pedraPortas b{display:block;color:#ffe2a0}
+#pedraPortas small{display:block;font-size:12px;color:#c9d2e6}#pedraPortas small:empty{display:none}
+#pedraPortas .trancada{border-color:#57627c}#pedraPortas .trancada b{color:#aab4ca}

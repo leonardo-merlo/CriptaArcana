@@ -135,8 +135,9 @@ function pedraInstrumentos(rig,g){
 function pedraEstadoMusical(){
   const limpo=X.cleared.has(X.room);
   if(players.length&&players.every(p=>p.dead))return 'derrota';
-  if(X.room===9&&X.boss?.dead&&limpo)return 'vitoria';
+  if((X.room===9||esgotos)&&X.boss?.dead&&limpo)return 'vitoria';
   if(S.mode==='end')return 'silencio';
+  if(esgotos)return X.boss&&!X.boss.dead?'esg-vexa'+(X.boss.phase||1):limpo?'esg-calma':'esg-luta';
   if(X.room===9&&(X.boss?!X.boss.dead:!limpo))return 'chefe'+(X.boss?.phase||1);
   if(X.room===5&&!enemies.length)return 'capela';
   return enemies.some(e=>!e.dead)||!limpo&&pedraWaves[X.room].length?'levada:'+pedraTrilhaSala[X.room]:'passeio:'+X.room;

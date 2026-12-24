@@ -36,7 +36,11 @@ function pedraTinge(mesh,vaga){
 // Quatro luzes juntas lavariam a cena: a soma fica perto da luz de um jogador só.
 function grupoLuzes(){for(const p of players)p.light.intensity=10/(.35+.65*players.length);}
 function pedraEntra(input){
-  if(!X||players.length>=4||players.some(p=>p.input===input))return null;
+  if(!X||players.some(p=>p.input===input))return null;
+  // Manete que caiu e voltou com outro número continua com o mesmo jogador.
+  const orfao=typeof input==='number'&&players.find(p=>typeof p.input==='number'&&!padState[p.input]);
+  if(orfao){orfao.input=input;floatText(orfao.pos.x,2.8,orfao.pos.z,'Jogador '+(orfao.slot+1),orfao.css,'big');return null;}
+  if(players.length>=4)return null;
   const slot=[0,1,2,3].find(i=>!players.some(p=>p.slot===i)),guia=pedraVivos()[0]||players[0];
   const p=makePlayer(slot,input,'kael');
   players.push(p);players.sort((a,b)=>a.slot-b.slot);

@@ -8,6 +8,8 @@ const order = JSON.parse(read('src/ordem.json'));
 const css = read('src/interface/jogo.css') + read('src/interface/pedra.css');
 // O índice é o número do poder. 15 a 19 são os lendários, que aparecem em 3D.
 const icones = Array.from({length:40}, (_, i) => i>14 && i<20 ? '' : 'data:image/webp;base64,' + readFileSync(new URL('assets/icones/poder-'+i+'.webp', import.meta.url)).toString('base64'));
+// --testar monta o testar.html, com tudo do jogo aprovado mais o que ainda espera o ok do Léo.
+const testar = process.argv.includes('--testar');
 const model = name => readFileSync(new URL('assets/modelos-low-poly/'+name+'.glb', import.meta.url)).toString('base64');
 const game = order.map(file => read('src/' + file)).join('')
   .replace('__PEDRA_ICONES__', () => JSON.stringify(icones))
@@ -16,6 +18,14 @@ const game = order.map(file => read('src/' + file)).join('')
   .replace('__GUARD__', model('guarda'))
   .replace('__ARCHER__', model('arqueiro'))
   .replace('__TORAN__', model('toran'))
+  .replace('__EM_TESTE__', String(testar))
+  .replace('__LIRA__', () => testar ? model('lira') : '')
+  .replace('__ESG_VEXA__', () => testar ? model('criaturas/vexa') : '')
+  .replace('__ESG_AFOGADO__', () => testar ? model('criaturas/afogado') : '')
+  .replace('__ESG_ESCAFANDRO__', () => testar ? model('criaturas/escafandrista') : '')
+  .replace('__ESG_RATO__', () => testar ? model('criaturas/rato') : '')
+  .replace('__ESG_SALAS__', () => testar ? model('cenario/esgotos-salas') : '')
+  .replace('__ESG_CISTERNA__', () => testar ? model('cenario/cisterna') : '')
   .replace('__ARMAS__', model('armas'))
   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
 // As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.
@@ -34,4 +44,4 @@ const html = template
 if(process.argv.includes('--lab')){
   const {buildLab}=await import('./src/laboratorio/montar.mjs');
   writeFileSync(new URL('laboratorio.html',import.meta.url),buildLab(html,read));
-}else writeFileSync(new URL('index.html', import.meta.url), html);
+}else writeFileSync(new URL(testar ? 'testar.html' : 'index.html', import.meta.url), testar ? html.replace(/<title>[^<]*/, '$& · em teste') : html);

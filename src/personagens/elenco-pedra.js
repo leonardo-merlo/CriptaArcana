@@ -185,7 +185,9 @@ const pedraElenco=(()=>{
     kael:{nome:'Kael',titulo:'Elementalista',vida:0,ritmo:1,mana:6}
   };
   // Corpos feitos no Blender. Um objeto com final _luz brilha e acompanha a peça de mesmo nome.
-  const ESCULPIDOS={toran:()=>toranModel};
+  // A Lira nova espera o ok do Léo e só aparece no testar.html.
+  const ESCULPIDOS={toran:()=>toranModel,...(emTeste?{lira:()=>liraModel}:{})};
+  if(emTeste)TRACOS.lira.nome='Lira · em teste';
   let armadura,pano,brilho;
   function cria(id){
     if(!CORPOS[id]||!travelerModel)return buildAdventurer();
@@ -210,7 +212,8 @@ const pedraElenco=(()=>{
     const u=g.userData;
     u.corpo=id;u.capaLonga=!!modelo;u.grip=peca('swordElbow');u.travelBlade=travelerModel.getObjectByName('travelBlade').clone();
     // Ombreiras soltas do braço: ficam no tronco e acompanham só parte do movimento.
-    u.ombreiras=[['ombreiraArma','weaponArm'],['ombreiraLivre','freeArm']].filter(([n])=>peca(n)).map(([n,b])=>{torso.attach(peca(n));return [peca(n),peca(b)];});
+    u.ombreiras=[['ombreiraArma','weaponArm'],['ombreiraLivre','freeArm']].filter(([n])=>peca(n)).map(([n,b])=>{torso.attach(peca(n));return [peca(n),peca(b),id==='lira'&&b==='freeArm'?.8:.42];});
+    if(id==='lira'&&modelo)u.manto=peca('ombreiraLivre');
     u.animateTraveler=travelerPose(g,torso,peca('weaponArm'),u.grip,peca('freeArm'),peca('freeElbow'),peca('head'),peca('scarf'),peca('braid'));
     return g;
   }

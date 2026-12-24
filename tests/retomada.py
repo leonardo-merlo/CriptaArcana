@@ -71,7 +71,7 @@ with jogo() as j:
     # Na abertura: Continuar vem primeiro, e começar outra pede dois toques.
     recarrega(); j("players[0].invuln=9999;vence();pedraEnter(1);X.inicio=true;X.retoma=pedraLeSalvo();S.mode='play';pedraMenuAbre('escolha')")
     botoes = lambda: pagina.locator('#pm nav button').all_inner_texts()
-    assert len(botoes()) == 2 and pagina.evaluate('document.activeElement.textContent') == 'Continuar · Galeria, 1 de 10', botoes()
+    assert len(botoes()) == 2 and pagina.evaluate('document.activeElement.textContent') == 'Continuar · Galeria, 1 sala vencida', botoes()
     pagina.click('#pm [data-a=nova]'); assert j('pmEstado.tela') == 'escolha' and 'Confirmar' in botoes()[0]
     pagina.click('#pm [data-c="1"][data-d="1"]'); assert 'Confirmar' not in botoes()[0], 'Mexer em outra coisa desiste'
     pagina.click('#pm [data-a=nova]'); pagina.click('#pm [data-a=nova]')

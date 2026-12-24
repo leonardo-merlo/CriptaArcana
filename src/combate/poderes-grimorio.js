@@ -90,7 +90,7 @@ function grimPrisao(p,t){
     if(!frozen&&k>.13){
       frozen=true;shake(.09);
       for(const e of enemies)if(d2(e.pos,t)<(2.2+e.r)**2){
-        hurtEnemy(e,22);e.st.stun=Math.max(e.st.stun||0,e.type==='chaves'?.42:2);
+        hurtEnemy(e,22);e.st.stun=Math.max(e.st.stun||0,e.type==='chaves'||e.type==='vexa'?.42:2);
         if(!e.dead)presos.push([e,peca(grimCepoGeo(),0,THREE.FrontSide,4)]);
       }
       emit(t.x,.4,t.z,0xb5f2ff,22,{speed:4.5,up:3,life:.5,size:.34,spread:1.6});
@@ -192,7 +192,7 @@ function grimSingularidade(p,t){
   const g=pedraFx(t,total,(m,k,dt)=>{
     const s=k*total,abre=1-(1-grimPulso(k,0,.16))**3,fecha=grimPulso(k,.86,1)**3;
     for(const e of enemies)if(!e.dead&&d2(e.pos,t)<25){
-      const f=Math.min(1,dt*(e.type==='chaves'?.4:2.5));
+      const f=Math.min(1,dt*(e.type==='chaves'||e.type==='vexa'?.4:2.5));
       e.pos.x+=(t.x-e.pos.x)*f;e.pos.z+=(t.z-e.pos.z)*f;collide(e.pos,e.r);
     }
     const d=disco.material.uniforms;d.uT.value=s*(1+.5*k);d.uFecha.value=abre*(1-.72*fecha);d.uForca.value=Math.min(1,k*9)*(1+.7*fecha);

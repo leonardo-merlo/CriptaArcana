@@ -34,10 +34,10 @@ function startPedra(){
   S.gold=0;
   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
-  for(const i of [0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
-  for(const i of [4,5]){pedraDecor(i);renderer.render(scene,camera);}
+  for(const i of esgotos?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
+  for(const i of esgotos?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
   // Sem nenhuma sala vencida não há o que continuar.
-  const salva=pedraLeSalvo();X.retoma=salva?.cleared.length?salva:null;
+  const salva=pedraLeSalvo();X.retoma=salva&&pedraVencidas(salva)?salva:null;
   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
 }
 // calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
@@ -55,11 +55,11 @@ function pedraEnter(i,calma=false){
   snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
   for(const r of [.5,.7,1])pedraRumo(p,r);
-  banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+  if(esgotos)banner(pedraRooms[i],salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
   pedraSalva(calma);
-  if(calma)X.ev=X.luta=null;else pedraEventoEntra(i);
+  if(calma)X.ev=X.luta=null;else if(!esgotos)pedraEventoEntra(i);
 }
 // Piso que se alcança andando desde a entrada. Vãos entre um móvel e a parede ficam de fora.
 const PEDRA_PASSO=.25;
@@ -116,7 +116,9 @@ function pedraReward(n){
 function pedraTick(dt){
   const i=X.room;
   if(players.every(p=>p.dead)){pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
+  if(portasTick(dt))return;
   pedraPowerTick(dt);pedraSalvaTick(dt);
+  if(esgotos)return esgTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
     if(enemies.length<4)spawnEnemy('osso',X.beat%2?8:-8,-7);
@@ -150,13 +152,13 @@ function pedraTick(dt){
     if(i===4)pedraReward(4);
     if(i===9){
       S.gold+=100;
-      banner('O Carcereiro caiu','+100 ouro · F para sair');
+      banner('O Carcereiro caiu',salasNovas?'+100 ouro · Os esgotos ficam logo abaixo':'+100 ouro · F para sair');
       pedraSom('vitoria');
     }
   }
 }
 function pedraTraps(dt){
-  if(X.room!==4||X.cleared.has(4)||(X.trap-=dt)>0)return;
+  if(esgotos||X.room!==4||X.cleared.has(4)||(X.trap-=dt)>0)return;
   X.trap=2.6;
   const z=X.saved||X.north? -3:3;X.north=!X.north;
   // Um som por fileira, no ponto mais perto do jogador.
@@ -168,10 +170,11 @@ function pedraTraps(dt){
   },k=>{X.brasa={z,k:Math.min(.99,k)};});
 }
 function pedraActions(){
+  if(esgotos)return esgAcoes();
   const i=X.room,actions=[];
-  if(!X.cleared.has(i)||X.luta||X.resto)return actions;
+  if(!X.cleared.has(i)||X.luta||X.resto||X.passa)return actions;
   const add=(key,label,run)=>actions.push({key,label,run});
-  if(i===9){add('F','Sair da prisão',()=>endGame(true));return actions;}
+  if(i===9){if(!emTeste)add('F','Sair da prisão',()=>endGame(true));return actions;}
   if(i===2&&!X.saved&&!X.refused)add('T','Libertar ferreira · alarme',()=>{
     X.saved=true;X.smith.visible=false;
     pedraLuta('Alarme','A fileira sul da Forja será desativada',['pr_guarda pr_besteiro'],()=>pedraAviso('Ferreira livre','Procure por ela na Forja'));
@@ -182,7 +185,7 @@ function pedraActions(){
   });
   pedraEventoAcoes(i,add);pedraSegredoAcoes(i,add);
   pedraPlanta().saidas[i].forEach((dest,j)=>{
-    if(dest===9&&!X.key)return;
+    if(dest===9&&!X.key||emTeste&&(dest!==7||X.seen.has(7)))return;
     add('FVBC'[j],dest===7&&!X.seen.has(7)?'Investigar fresta':(dest+1)+' '+pedraRooms[dest],()=>{
       if(i===2&&!X.saved)X.refused=true;
       pedraEnter(dest);
@@ -207,7 +210,11 @@ if(expedicao){
     if(p&&e.code==='KeyX')pedraViraPagina(p);
     if(e.code==='KeyM')pedraMusicaAlterna();
     if(e.code==='KeyN')X.mute=!X.mute;
-    if(e.code==='KeyL'){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
+    const q=players.find(v=>v.input==='kb2'&&!v.dead);
+    if(q&&['KeyO','Numpad7'].includes(e.code))pedraArma(q,1);
+    if(q&&['KeyI','Numpad8'].includes(e.code))pedraViraPagina(q);
+    if(emTeste&&e.code==='Period'&&!players.some(v=>v.input==='kb2')){const n=pedraEntra('kb2');if(n)pedraRelembra(n);}
+    if(e.code==='KeyL'&&!players.some(v=>v.input==='kb2')){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
     if(p)pedraAge(pedraActions().find(a=>e.code==='Key'+a.key));
   });
 }

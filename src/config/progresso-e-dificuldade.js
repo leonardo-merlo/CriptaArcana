@@ -1,6 +1,8 @@
 /* ---------- salvamento ---------- */
 const SAVE_KEY = 'cripta-arcana-v2';
 const salaTeste = new URLSearchParams(location.search).has('sala');
+// Verdadeiro só no testar.html, que mostra também o que ainda espera o ok do Léo.
+const emTeste = __EM_TESTE__;
 const META = (() => {
   const d = { crystals: 0, chap: 1, won: false, nightmareWon: false, prisonCleared: false, modeChapters: {}, up: {}, diff: 'normal' };
   if (salaTeste) return d;

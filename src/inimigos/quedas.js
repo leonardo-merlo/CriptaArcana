@@ -53,7 +53,7 @@ function quedaPoeira(x,z,forca=1){
   emit(x,.08,z,0x80694f,Math.round(4*forca),{speed:3.4,up:1.7,life:.36,size:.24,grav:-7,spread:.4});
 }
 function quedaChaoLivre(x,z,raio=.2){
-  return !blocked(x,z,raio)&&!(expedicao&&X?.room===1&&Math.abs(x)>3.85);
+  return !blocked(x,z,raio)&&!(expedicao&&!esgotos&&X?.room===1&&Math.abs(x)>3.85);
 }
 function quedaInicia(e){
   const root=e.mesh,ud=root.userData;
@@ -66,7 +66,7 @@ function quedaInicia(e){
   let ux=recente?imp.x:e.pos.x-from.x,uz=recente?imp.z:e.pos.z-from.z;
   const l=Math.hypot(ux,uz);
   if(l>.01){ux/=l;uz/=l;}else{ux=-Math.sin(root.rotation.y);uz=-Math.cos(root.rotation.y);}
-  const fica=isBoss(e)||e.type==='chaves'||e.type==='carrasco',s=root.scale.x||1;
+  const fica=isBoss(e)||e.type==='vexa'||e.type==='chaves'||e.type==='carrasco',s=root.scale.x||1;
   const forca=!recente||fica?0:Math.min(3.6,(1.5+.75*imp.k)*(e.T.ai==='brute'||e.type==='preso'?.6:1));
   const livre=(x,z,alcance)=>{
     for(let d=.45;d<alcance;d+=.35)if(!quedaChaoLivre(e.pos.x+x*d,e.pos.z+z*d))return false;
@@ -161,7 +161,7 @@ function quedasTick(dt){
       const novo=Math.max(0,v*Math.exp(-3.4*dt)-2.2*dt)/v,r=c.e.r*.85;
       c.vx*=novo;c.vz*=novo;
       const nx=root.position.x+c.vx*dt,nz=root.position.z+c.vz*dt;
-      if(quedaChaoLivre(nx,root.position.z,r)&&!(expedicao&&X.room===1&&Math.abs(nx)>3.65))root.position.x=nx;else c.vx=0;
+      if(quedaChaoLivre(nx,root.position.z,r)&&!(expedicao&&!esgotos&&X.room===1&&Math.abs(nx)>3.65))root.position.x=nx;else c.vx=0;
       if(quedaChaoLivre(root.position.x,nz,r))root.position.z=nz;else c.vz=0;
     }
     if(c.t-dt<c.dur){

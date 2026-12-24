@@ -148,22 +148,23 @@ function palcoDesenha(dt){
 
 /* ---------- páginas ---------- */
 const pmCor=p=>'--pc:'+PEDRA_CSS[p.slot];
-const pmControle=p=>p.input==='kb'?'Teclado e mouse':'Manete '+(p.input+1);
+const pmControle=p=>p.input==='kb'?'Teclado e mouse':p.input==='kb2'?'Teclado, setas':'Manete '+(p.input+1);
+const pmComoEntra=()=>'Aperte A na manete'+(emTeste&&!players.some(p=>p.input==='kb2')?' ou . no teclado':'');
 const pmFio=(a,rotulo,extra='')=>'<button data-a="'+a+'" '+extra+'>'+rotulo+'</button>';
-const pmTeclas=p=>p.input==='kb'?['Q','E','R']:['X','Y','B'];
+const pmTeclas=p=>p.input==='kb'?['Q','E','R']:p.input==='kb2'?['K','L','Ç']:['X','Y','B'];
 function pmPoderes(p){
-  const i=pedraTypes.indexOf(p.weapon.type),base=pedraPrimeiro(i),pag=p.pd.page[i],tecla=pmTeclas(p),gira=p.input==='kb'?'X':'▲',arma=ARSENAL[p.weapon.type].base;
+  const i=pedraTypes.indexOf(p.weapon.type),base=pedraPrimeiro(i),pag=p.pd.page[i],tecla=pmTeclas(p),gira=p.input==='kb'?'X':p.input==='kb2'?'I':'▲',arma=ARSENAL[p.weapon.type].base;
   return '<h2>'+arma.n+'</h2><p class="d">'+(arma.d||'')+'</p><ul>'+[0,1,2,3,4].map(j=>{
     const id=base+j,vez=(j-pag+5)%5;
     return '<li class="'+(vez<3?'':'fora')+'"><div class="mol"><img alt="" src="'+pedraIcones[id]+'"></div><div><b>'+pedraNames[id]+'</b><small>'+pedraInfo[id]+
       (id>=10&&id<15?' · '+arcaneCost[id-10]+' de mana':'')+'</small></div><kbd>'+(tecla[vez]||gira)+'</kbd></li>';
-  }).join('')+'</ul><p class="d troca-dica">'+(p.input==='kb'?'<kbd>Z</kbd> troca a arma · <kbd>X</kbd> gira os poderes':'<kbd>◄ ►</kbd> troca a arma · <kbd>▲</kbd> gira os poderes')+'</p>';
+  }).join('')+'</ul><p class="d troca-dica">'+(p.input==='kb'?'<kbd>Z</kbd> troca a arma · <kbd>X</kbd> gira os poderes':p.input==='kb2'?'<kbd>O</kbd> troca a arma · <kbd>I</kbd> gira os poderes':'<kbd>◄ ►</kbd> troca a arma · <kbd>▲</kbd> gira os poderes')+'</p>';
 }
 function pmLendarios(){
   return '<h2>Lendários</h2><div class="rel">'+pedraRelics.map((nome,i)=>{
     const tem=X.relics.has(i);
     return '<div class="'+(tem?'':'falta')+'"><span data-3d="rel:'+i+'"></span><b>'+(tem?nome:'Ainda perdido')+'</b><small>'+(tem?pedraInfo[15+i]:'')+'</small></div>';
-  }).join('')+'</div><div class="jor"><span>Salas <b>'+S.rooms+' de 10</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>';
+  }).join('')+'</div><div class="jor"><span>Salas <b>'+S.rooms+' de '+pedraRooms.length+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>';
 }
 const pmPorcento=v=>v?Math.round(v*100)+'%':'desligado';
 const pmNiveis=()=>'<div class="dif">'+Object.entries(PEDRA_NIVEIS).map(([id,n])=>pmFio('nivel',n.n,'data-v="'+id+'" class="'+(pedraNivel()===n?'ouro':'')+'"')).join('')+'</div>';
@@ -176,7 +177,7 @@ function pmAjustes(){
 function pmVagas(){
   return [0,1,2,3].map(i=>{
     const p=players.find(q=>q.slot===i);
-    if(!p)return '<div class="vaga" style="--pc:'+PEDRA_CSS[i]+'"><i>+</i><div><b>Jogador '+(i+1)+'</b><small>Aperte A na manete</small></div></div>';
+    if(!p)return '<div class="vaga" style="--pc:'+PEDRA_CSS[i]+'"><i>+</i><div><b>Jogador '+(i+1)+'</b><small>'+pmComoEntra()+'</small></div></div>';
     return '<button class="vaga on" data-a="escolha" style="'+pmCor(p)+'"><img alt="" src="'+palcoFoto('rosto',p.corpo||'',p.weapon.type,p.slot)+'"><div><b>Jogador '+(i+1)+(p.dead?' · caído':'')+'</b><small>'+pmControle(p)+'</small></div></button>';
   }).join('');
 }
@@ -193,7 +194,7 @@ function pmEscolha(){
     '<div><small>'+rotulo+'</small><b>'+valor+'</b></div>'+pmFio('passo','›','data-s="'+p.slot+'" data-c="'+campo+'" data-d="1" aria-label="Próximo: '+rotulo+'"')+'</div>';
   const cartas=[0,1,2,3].map(i=>{
     const p=players.find(q=>q.slot===i);
-    if(!p)return '<div class="cj livre" style="--pc:'+PEDRA_CSS[i]+'"><i>+</i><b>Jogador '+(i+1)+'</b><small>Aperte A na manete para entrar</small></div>';
+    if(!p)return '<div class="cj livre" style="--pc:'+PEDRA_CSS[i]+'"><i>+</i><b>Jogador '+(i+1)+'</b><small>'+pmComoEntra()+' para entrar</small></div>';
     const livre=Object.keys(padState).some(k=>!players.some(q=>q.input===+k));
     const botao=i?pmFio('tira','Sair','data-s="'+i+'"'):p.input!=='kb'?pmFio('controle','Usar teclado'):livre?pmFio('controle','Usar manete'):'';
     return '<div class="cj" style="'+pmCor(p)+'"><div class="foto"><span data-3d="carta:'+i+'"></span><b class="q">Jogador '+(i+1)+' · '+pmControle(p)+'</b>'+botao+'</div>'+
@@ -204,7 +205,7 @@ function pmEscolha(){
     '</div><div class="fila" style="top:482px"><h3>Elenco</h3><div class="itens">'+pedraPersonagens().map(c=>mini(palcoFoto('rosto',c.id,'sword'),c.nome,players.find(p=>(p.corpo||'')===c.id))).join('')+
     '</div></div><div class="fila" style="top:592px"><h3>Armas</h3><div class="itens">'+pedraTypes.map(t=>mini(palcoFoto('arma','',t),ARSENAL[t].base.n,players.find(p=>p.weapon.type===t))).join('')+
     '</div></div><div class="pm-nivel"><h3>Dificuldade</h3>'+pmNiveis()+'<p class="d">'+pedraNivel().d+'</p></div><nav class="fim">'+
-    (X.inicio&&X.retoma?pmFio('nova',(players[0].input==='kb'?'':'Y · ')+(X.descarta?'Confirmar e perder a anterior':'Nova expedição'))+pmFio('continua','Continuar · '+pedraRooms[X.retoma.sala]+', '+X.retoma.cleared.length+' de 10','class="ouro"'):
+    (X.inicio&&X.retoma?pmFio('nova',(players[0].input==='kb'?'':'Y · ')+(X.descarta?'Confirmar e perder a anterior':'Nova expedição'))+pmFio('continua','Continuar · '+pedraSalasDe(X.retoma)[X.retoma.sala]+', '+pedraVencidas(X.retoma)+(X.retoma.percorridas||pedraVencidas(X.retoma)>1?' salas vencidas':' sala vencida'),'class="ouro"'):
       pmFio('continua',X.inicio?'Começar':'Voltar','class="ouro"'))+'</nav>';
 }
 function pmPinta(){
@@ -308,12 +309,16 @@ addEventListener('keydown',e=>{
   e.stopImmediatePropagation();
   if(passo){
     e.preventDefault();
-    const p=pmEstado.tela==='escolha'&&players.find(q=>q.input==='kb');
+    // Com dois no teclado, as setas são do segundo e o primeiro usa W A S D.
+    const p=pmEstado.tela==='escolha'&&(players.find(q=>q.input==='kb2')||players.find(q=>q.input==='kb'));
     if(!p)return pmMove(...passo);
     if(passo[0])pmPasso(p,pmEstado.campo[p.slot],passo[0]);else pmEstado.campo[p.slot]^=1;
     return pmPinta();
   }
   if(e.repeat)return;
+  const dois=players.some(q=>q.input==='kb2'),letra={KeyA:[0,-1],KeyD:[0,1],KeyW:[1,0],KeyS:[1,0]}[e.code],um=players.find(q=>q.input==='kb');
+  if(pmEstado.tela==='escolha'&&dois&&letra&&um){if(letra[0])pmEstado.campo[um.slot]^=1;else pmPasso(um,pmEstado.campo[um.slot],letra[1]);return pmPinta();}
+  if(emTeste&&e.code==='Period'&&!dois){const n=pedraEntra('kb2');if(n)pedraRelembra(n);return pmPinta();}
   if(e.code==='Enter'&&pmEstado.tela==='escolha'){e.preventDefault();return pedraMenuFecha();}
   if(['Escape','KeyP','Tab'].includes(e.code)){e.preventDefault();pmVolta();}
   if(e.code==='KeyM'){pedraMusicaAlterna();pmPinta();}

@@ -2,8 +2,9 @@
 // Uma partida por navegador, em chave própria. O progresso da campanha fica em outra chave e não é lido nem gravado aqui.
 // Grava ao entrar em cada sala e, com a sala calma, quando algo muda. Quem sai no meio da luta volta à entrada da sala.
 // Cair ou escapar apaga a partida.
-const PEDRA_SALVO='cripta-arcana-expedicao',PEDRA_SALVO_VERSAO=1;
-const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest'];
+// O testar.html guarda em outra chave, para não misturar com a partida do jogo aprovado.
+const PEDRA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
+const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
 // O laboratório monta salas de estudo e nunca grava.
 const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab();
 let pedraSalvoAntes='';
@@ -13,7 +14,7 @@ function pedraSalva(calma){
     const p=players.find(q=>q.slot===i);
     return p?{corpo:p.corpo||'',arma:p.weapon.type,vida:p.dead?.35:p.hp/p.maxHp,mana:Math.round(p.mana),pagina:p.pd.page,tempera:p.pd.tempera||{}}:X.grupo?.[i]||null;
   });
-  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
+  const s={v:PEDRA_SALVO_VERSAO,semente:X.semente,molde:X.molde,regiao:esgotos?'esgotos':'prisao',percorridas:X.percorridas||0,sala:X.room,calma,ouro:S.gold,abates:S.kills,grupo};
   for(const k of PEDRA_CONJUNTOS)s[k]=[...X[k]];
   for(const k of PEDRA_CONTAS)s[k]=X[k];
   for(const k of PEDRA_MARCAS)s[k]=!!X[k];
@@ -35,14 +36,16 @@ function pedraLeSalvo(){
   if(!texto)return null;
   try{
     const s=JSON.parse(texto),num=v=>Number.isFinite(v)&&v>=0;
-    if(s.v===PEDRA_SALVO_VERSAO&&pedraRooms[s.sala]&&num(s.semente)&&num(s.ouro)&&num(s.abates)&&num(s.tempo)&&Array.isArray(s.grupo)&&s.grupo[0]
+    if(s.v===PEDRA_SALVO_VERSAO&&pedraSalasDe(s)[s.sala]&&num(s.semente)&&num(s.ouro)&&num(s.abates)&&num(s.tempo)&&Array.isArray(s.grupo)&&s.grupo[0]
       &&PEDRA_CONJUNTOS.every(k=>Array.isArray(s[k]))&&PEDRA_CONTAS.every(k=>num(s[k])))return s;
   }catch{/* texto quebrado: segue para a cópia */}
   try{localStorage.setItem(PEDRA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
   return null;
 }
+const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
+const pedraSalasDe=s=>PEDRA_REGIOES[s.regiao==='esgotos'&&salasNovas?'esgotos':'prisao'][0];
 function pedraRetoma(){
-  const s=X.retoma;X.retoma=null;
+  const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.
   X.molde=s.molde===PEDRA_MOLDE?PEDRA_MOLDE:0;
   X.semente=s.semente;X.ondas=pedraSorteiaOndas(s.semente);

@@ -185,8 +185,24 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     const position=mesh.geometry.attributes.position;
     return {mesh,position,rest:position.array.slice(),size,pitch:0,yaw:0,vp:0,vy:0};
   });
+  // Manto de um ombro só: a frente e as costas pendem para o chão quando o braço levanta.
+  let manto=null;
+  if(u.manto){
+    const mesh=u.manto;mesh.geometry=mesh.geometry.clone();
+    const position=mesh.geometry.attributes.position;manto={mesh,position,rest:position.array.slice()};
+  }
+  function pende(){
+    const a=manto.position.array,r=manto.rest;
+    dir.set(0,-1,0).applyQuaternion(wrist.copy(manto.mesh.quaternion).invert());
+    for(let i=0;i<a.length;i+=3){
+      const k=.8*Math.max(0,.03-r[i+1])*Math.min(1,Math.abs(r[i+2])/.17);
+      a[i]=r[i]+dir.x*k;a[i+1]=r[i+1]+(dir.y+1)*k;a[i+2]=r[i+2]+dir.z*k;
+    }
+    manto.position.needsUpdate=true;manto.mesh.geometry.computeVertexNormals();
+  }
   u.limpa=()=>{
     for(const c of panos)c.mesh.geometry.dispose();
+    manto?.mesh.geometry.dispose();
     trailOff.mesh.geometry.dispose();trailOff.mesh.material.dispose();
   };
   const read=(v,k,out)=>out.set(v[TRAV[k]],v[TRAV[k]+1],v[TRAV[k]+2]);
@@ -462,9 +478,10 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     head.rotation.set(v[34]-.72*look*v[3],v[35]-look*(.86*v[4]+.25*est.lag),-.6*look*v[5]);
     torso.updateMatrix();
     limb(arm,elbow,v,'m','cm');limb(free,offElbow,v,'o','co');
-    for(const [placa,braco] of u.ombreiras||[]){
+    for(const [placa,braco,segue] of u.ombreiras||[]){
       by.set(0,-1,0);turn.setFromUnitVectors(by,dir.set(0,-1,0).applyQuaternion(braco.quaternion));
-      placa.quaternion.identity().slerp(turn,.42);
+      placa.quaternion.identity().slerp(turn,segue);
+      if(placa===manto?.mesh)pende();
     }
     aimHeld(u.wpn,arm,elbow,v,'g','f');
     const gear=u.gear;

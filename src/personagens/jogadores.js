@@ -147,7 +147,8 @@ function updPlayers(dt) {
     if (d < m && d > 1e-3) { const p = (m - d) / 2; a.pos.x -= dx / d * p; a.pos.z -= dz / d * p; b.pos.x += dx / d * p; b.pos.z += dz / d * p; }
   }
   const alive = players.filter(p => !p.dead);
-  if (alive.length > 1) {
+  // Com as portas abertas ninguém é puxado de volta: quem fica parado longe não pode prender o grupo na sala.
+  if (alive.length > 1 && !(emTeste && X && portasLivres())) {
     const c = centroid(alive);
     for (const pl of alive) { const dx = pl.pos.x - c.x, dz = pl.pos.z - c.z, d = Math.hypot(dx, dz); if (d > 13) { pl.pos.x = c.x + dx / d * 13; pl.pos.z = c.z + dz / d * 13; collide(pl.pos, pl.r); } }
   }

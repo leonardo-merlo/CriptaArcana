@@ -46,7 +46,7 @@ const pedraArranjos={
   8:[[],[['pilar',-3.4,.2],['pilar',3.4,.2]],[['banco',-3.8,1.6],['banco',3.8,1.6],['pilar',0,1]],[['fogo',-6.6,1.2],['carga',3.4,-.4]]]
 };
 function pedraArranjo(i){
-  const lista=pedraArranjos[i];if(!X.molde||!lista)return [];
+  const lista=pedraArranjos[i];if(esgotos||!X.molde||!lista)return [];
   const dado=pedraDado(X.semente,'arranjo'+i),s=dado()<.5?-1:1;
   return pedraEscolhe(dado,lista).map(([nome,x,z])=>[nome,x*s,z,s]);
 }
