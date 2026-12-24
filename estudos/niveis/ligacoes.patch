@@ -1,0 +1,960 @@
+diff --git a/src/combate/cartas-efeitos.js b/src/combate/cartas-efeitos.js
+new file mode 100644
+index 0000000..61491de
+--- /dev/null
++++ b/src/combate/cartas-efeitos.js
+@@ -0,0 +1,164 @@
++/* ---------- o que cada carta faz na luta ---------- */
++// As funções do jogo são embrulhadas aqui, sem mudar os arquivos delas. Sem cartas, tudo passa direto.
++// crtAgora = poder em ação. Os efeitos guardam o deles, para o dano que chega depois contar para o poder certo.
++let crtAgora=-1,crtPeso=1;
++function crtCom(id,peso,faz){
++  const a=crtAgora,b=crtPeso;crtAgora=id;crtPeso=peso;
++  try{return faz();}finally{crtAgora=a;crtPeso=b;}
++}
++// Mira virada para trás durante uma chamada. Os poderes que miram de novo por conta própria também obedecem.
++function crtVira(p,faz){
++  const x=p.aim.x,z=p.aim.z,face=p.face;p.aim.x=2*p.pos.x-x;p.aim.z=2*p.pos.z-z;p.face=face+Math.PI;
++  try{return faz();}finally{p.aim.x=x;p.aim.z=z;p.face=face;}
++}
++// solta(vira) lança o poder uma vez. eco e atrás chamam de novo.
++function crtPoder(p,id,solta){
++  const n=projs.length;
++  crtCom(id,1,()=>solta(false));
++  if(!jorLigada())return;
++  if(crtTem(p,'atras:'+id))crtVira(p,()=>crtCom(id,CARTAS_FORCA.atras,()=>solta(true)));
++  // Flechas não passam por pedraFx: levam o dano extra ao sair.
++  if(crtTem(p,'forte:'+id))for(const q of projs.slice(n))q.dmg*=CARTAS_FORCA.forte;
++  if(crtTem(p,'eco:'+id)){
++    const sala=X.room;
++    pedraFx(p.pos,.75,(m,k)=>{
++      if(k<1||p.dead||X.room!==sala)return;
++      crtCom(id,CARTAS_FORCA.eco,()=>solta(false));pedraSom('poder-'+id,{x:p.pos.x,z:p.pos.z,vol:.6,tom:1.12});
++    });
++  }
++  if(crtTem(p,'cedo:'+id))p.pd.ready[id]=S.time+crtRecarga(p,id);
++}
++const crtRecarga=(p,id)=>pedraCooldown[id]*(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1);
++
++const crtGelo=0x9fe6ff,crtFogo=0xff7a2a;
++if(expedicao&&emTeste){
++  const fx=pedraFx;
++  pedraFx=function(origem,dura,anima){
++    if(crtAgora<0)return fx(origem,dura,anima);
++    const id=crtAgora,peso=crtPeso;
++    return fx(origem,dura,(...a)=>crtCom(id,peso,()=>anima(...a)));
++  };
++  const espada=pedraSwordPower,adaga=pedraKnifePower,magia=pedraMagic,meio=(p,t)=>({x:2*p.pos.x-t.x,y:t.y,z:2*p.pos.z-t.z});
++  pedraSwordPower=(p,id,dx,dz,t)=>crtPoder(p,id,v=>v?espada(p,id,-dx,-dz,meio(p,t)):espada(p,id,dx,dz,t));
++  pedraKnifePower=(p,id,t,alvo)=>crtPoder(p,id,()=>adaga(p,id,t,alvo));
++  pedraMagic=(p,id,t,dx,dz)=>crtPoder(p,id,v=>v?magia(p,id,meio(p,t),-dx,-dz):magia(p,id,t,dx,dz));
++  for(const id of Object.keys(armaNovaToque)){
++    const toque=armaNovaToque[id];
++    armaNovaToque[id]=(p,o)=>{
++      let primeira=true;
++      crtPoder(p,+id,v=>{
++        // A primeira usa o próprio gesto, porque alguns poderes param junto com ele.
++        if(primeira){primeira=false;toque(p,o);}else toque(p,v?{...o,dx:-o.dx,dz:-o.dz}:{...o});
++      });
++      if(o.fim){const fim=o.fim;o.fim=()=>crtCom(+id,1,fim);}
++    };
++  }
++  const fere=hurtEnemy;
++  hurtEnemy=function(e,dano,o={}){
++    if(!jorLigada()||o.ally||!players.includes(P)||e.dead)return fere(e,dano,o);
++    const id=crtAgora,p=P;
++    if(id>=0)dano*=crtPeso*(crtTem(p,'forte:'+id)?CARTAS_FORCA.forte:1);
++    fere(e,dano,o);
++    if(e.dead){
++      if(id>=0&&crtTem(p,'volta:'+id)&&p.pd.ready[id]>S.time+.4){p.pd.ready[id]=S.time+.4;floatText(p.pos.x,2.9,p.pos.z,'Pronto de novo!','#ffe2a0','big');}
++      if(crtTem(p,'colhe')&&!p.dead&&p.hp<p.maxHp){
++        p.hp=Math.min(p.maxHp,p.hp+CARTAS_FORCA.colhe);floatText(p.pos.x,2.6,p.pos.z,'+'+CARTAS_FORCA.colhe,'#9dffc8');
++        lamRisco([e.pos.x,1,e.pos.z],[p.pos.x,1.2,p.pos.z],0x7dffb0,.1,.34,[0,.6,0]);
++      }
++    }else if(id>=0&&crtTem(p,'gelo:'+id)&&e.spawnT<=0){
++      if(!(e.st.chill>0))lamEstouro(e.pos.x,.6,e.pos.z,crtGelo,1.2,.3,2);
++      applyStatus(e,'chill',CARTAS_FORCA.gelo);
++    }
++  };
++  const acerta=hitWithWeapon;
++  hitWithWeapon=(pl,e,dano,o)=>acerta(pl,e,dano*(1+CARTAS_FORCA.golpe*crtQuantas(pl,'golpe')),o);
++  const vidaInimiga=enemyHpMul;
++  enemyHpMul=T=>vidaInimiga(T)*jorInimigo('vida');
++  const apanha=hurtPlayer;
++  hurtPlayer=function(dano,de){
++    const p=P,guarda=p?.shielding&&!p.dead&&!(p.invuln>0),r=apanha(dano*jorInimigo('dano'),de);
++    if(guarda&&r&&de?.st&&!de.dead&&crtTem(p,'escudo')){
++      applyStatus(de,'chill',2.4);armaPrende(de,.8);lamEstouro(de.pos.x,1,de.pos.z,crtGelo,2,.36,0);
++      flashAt(de.pos.x,de.pos.z,crtGelo,24);pedraSom('gelo-cresce',{x:de.pos.x,z:de.pos.z,vol:.7});
++    }
++    return r;
++  };
++  const cai=playerDie;
++  playerDie=function(){
++    const p=P,chave=p.jor?.chave;cai();
++    if(!crtTem(p,'levanta')||(X.jorDePe||=new Set()).has(chave))return;
++    X.jorDePe.add(chave);S.loseT=-1;
++    pedraVez(p,()=>revive(p,CARTAS_FORCA.levanta));p.invuln=2.2;
++    lamOnda(p.pos.x,p.pos.z,crtFogo,3.4,.6);lamEstouro(p.pos.x,.5,p.pos.z,crtFogo,2.6,.45,1);flashAt(p.pos.x,p.pos.z,crtFogo,44);
++    for(const e of enemies)if(!e.dead&&d2(e.pos,p.pos)<12){const x=e.pos.x-p.pos.x,z=e.pos.z-p.pos.z,l=Math.hypot(x,z)||1;if(!isBoss(e)){e.kb.x+=x/l*14;e.kb.z+=z/l*14;}}
++  };
++  const esquiva=tryDash;
++  tryDash=function(){
++    const p=P,antes=p.dash;esquiva();
++    if(p.dash===antes||!p.dash)return;
++    if(crtTem(p,'rastro'))crtRastro(p);
++    // A primeira esquiva quase não espera. A segunda cobra a espera inteira.
++    if(crtTem(p,'dupla')&&S.clock>=(p.jor.duplaT||0)){p.cd.dash=.24;p.jor.duplaT=S.clock+p.dashCd;}
++  };
++  const lanca=pedraCast;
++  pedraCast=function(p,slot){
++    if(slot!=='basic'&&crtDois()&&crtFechado(p,pedraIndex(p,slot))){
++      if(p.lockT<=0){floatText(p.pos.x,2.4,p.pos.z,'Poder ainda fechado','#c9d2e6');p.lockT=1.15;}
++      return;
++    }
++    return lanca(p,slot);
++  };
++  // Com poderes fechados, os botões mostram primeiro os abertos.
++  const indice=pedraIndex,vira=pedraViraPagina;
++  pedraIndex=function(p,k){
++    if(!crtDois())return indice(p,k);
++    const a=crtAbertos(p),i=pedraTypes.indexOf(p.weapon.type),j=pedraSlots.indexOf(k);
++    if(j<a.length)return a[(p.pd.page[i]+j)%a.length];
++    const base=pedraPrimeiro(i);return [0,1,2,3,4].map(n=>base+n).filter(n=>!a.includes(n))[j-a.length];
++  };
++  pedraViraPagina=function(p){
++    if(!crtDois())return vira(p);
++    const j=pedraTypes.indexOf(p.weapon.type);p.pd.page[j]=(p.pd.page[j]+1)%crtAbertos(p).length;
++  };
++}
++// Fogo no caminho da esquiva: seis brasas que queimam por dois segundos.
++function crtRastro(p){
++  const total=2.2,brasas=[];let pulso=.25,ultimo=null;
++  const g=pedraFx({x:0,z:0},total,(m,k,dt)=>{
++    const s=k*total;
++    if(s<.2&&brasas.length<6&&(!ultimo||Math.hypot(p.pos.x-ultimo.x,p.pos.z-ultimo.z)>.85)){
++      ultimo={x:p.pos.x,z:p.pos.z};
++      const c=lamChao(m,'rachado',.95,{uAbre:0,uCalor:1,uAlfa:1},.065);c.position.x=ultimo.x;c.position.z=ultimo.z;c.rotation.y=brasas.length*2.1;
++      brasas.push({c,x:ultimo.x,z:ultimo.z,em:s,brilho:pedraGlow(m,crtFogo,1.7,ultimo.x,.35,ultimo.z)});
++    }
++    const some=1-lamSuave(k,.7,1);
++    for(const b of brasas){
++      b.c.material.uniforms.uAbre.value=lamSuave(s-b.em,0,.18);b.c.material.uniforms.uAlfa.value=some;b.brilho.material.opacity=(.4+.12*Math.sin(s*17+b.x*5))*some;
++      if(Math.random()<dt*15*some)emit(b.x+rand(-.5,.5),.12,b.z+rand(-.5,.5),Math.random()<.5?0xff7a2a:0xffc24a,1,{speed:.4,up:2.2,life:.5,size:.42,grav:1});
++    }
++    if(s>=pulso&&s<total-.2){
++      pulso+=.35;const foi=new Set();
++      for(const b of brasas)for(const e of enemies)if(!foi.has(e)&&!e.dead&&e.spawnT<=0&&d2(e.pos,b)<(.95+e.r)**2){foi.add(e);hurtEnemy(e,5,{color:'#ffb04a'});}
++    }
++  });
++  return g;
++}
++// Último golpe da sequência: a onda sai quando o golpe encosta, com ou sem alvo.
++function crtTrovao(p){
++  const g=p.cut?.heavy?p.cut:p.slice?.double?p.slice:p.obra?.passo===3?p.obra:null;
++  if(!g||g===p.jor.trovao||!(g.contact||g.hit||g.tocou))return;
++  p.jor.trovao=g;const {x,z}=p.pos;
++  aoe(x,z,3.1,6,{knock:2.6});lamOnda(x,z,0xffe08a,3.3,.42);lamEstouro(x,.35,z,0xffe08a,2.2,.3,1);
++  emit(x,.2,z,0xd8c39a,18,{speed:6,up:1.6,life:.4,size:.42,spread:.6});shake(.14);
++}
++function crtTick(dt){
++  if(!jorLigada())return;
++  for(const p of players){
++    // Quem chega ou troca de personagem com cartas a escolher recebe a tela na primeira calma.
++    if(p.jor?.corpo!==(p.corpo||'dara')&&crtLiga(p)&&crtFaltam(p)&&!(X.jorSobe>.5))X.jorSobe=.5;
++    if(!p.dead&&crtTem(p,'empurra'))pedraVez(p,()=>crtTrovao(p));
++  }
++  // A escolha abre com a sala calma, um instante depois do aviso de vitória, ou antes de a primeira onda entrar.
++  if(X.jorSobe>0&&(pedraCalma()||!X.wave&&!enemies.length&&!X.ev&&!X.luta&&!X.passa)&&(X.jorSobe-=dt)<=0)crtAbre();
++}
++const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead);
+diff --git a/src/config/jornada.js b/src/config/jornada.js
+new file mode 100644
+index 0000000..7d4db51
+--- /dev/null
++++ b/src/config/jornada.js
+@@ -0,0 +1,79 @@
++/* ---------- jornada: experiência e nível do grupo ---------- */
++// O nível é do grupo e as cartas são de cada personagem. Tudo fica em chave própria: a partida guardada não muda de formato.
++// Só existe no testar.html enquanto o Léo não aprova.
++const JORNADA_SALVO='cripta-arcana-jornada'+(emTeste?'-teste':''),JORNADA_VERSAO=1,JORNADA_TETO=20;
++// Cada mapa vale 300 pontos na primeira vez: 180 divididos entre as salas de luta e 120 no chefe. Sala repetida paga um quarto.
++const JORNADA_SALAS=180,JORNADA_CHEFE=120,JORNADA_REPETE=.25;
++// O segundo nível custa a metade, para a primeira carta chegar cedo.
++const jorCusto=n=>n===1?50:100;
++// A entrada direta para o Skarn não lê nem grava partida, então também fica sem níveis.
++const jorLigada=()=>expedicao&&emTeste&&!pedraNoLab()&&!lutaSkarn;
++const jorNova=()=>({v:JORNADA_VERSAO,semente:Math.floor(Math.random()*4294967296),xp:0,vencidas:{},forca:{},cartas:{},inicio:null});
++const jornada=(()=>{
++  let texto=null;
++  try{texto=localStorage.getItem(JORNADA_SALVO);}catch{return jorNova();}
++  if(!texto)return jorNova();
++  try{
++    const j=JSON.parse(texto),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
++    if(j.v===JORNADA_VERSAO&&Number.isFinite(j.xp)&&j.xp>=0&&obj(j.vencidas)&&obj(j.forca)&&obj(j.cartas)
++      &&Object.values(j.vencidas).every(Array.isArray)&&Object.values(j.cartas).every(Array.isArray))return Object.assign(jorNova(),j);
++  }catch{/* texto quebrado: segue para a cópia */}
++  try{localStorage.setItem(JORNADA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
++  return jorNova();
++})();
++function jorSalva(){if(jorLigada())try{localStorage.setItem(JORNADA_SALVO,JSON.stringify(jornada));}catch{/* sem armazenamento: vale só nesta partida */}}
++// Devolve [nível, pontos dentro do nível, custo do próximo].
++function jorConta(xp=jornada.xp){
++  let n=1;
++  while(n<JORNADA_TETO&&xp>=jorCusto(n)){xp-=jorCusto(n);n++;}
++  return [n,n<JORNADA_TETO?xp:0,jorCusto(n)];
++}
++const jorNivel=()=>jorLigada()?jorConta()[0]:1;
++
++/* ---------- sala vencida ---------- */
++// Chamada uma vez quando a última onda cai. Não depende de porta nem de troca de sala, então serve ao mapa contínuo.
++// lutas = quantas salas de luta o mapa tem, sem a do chefe.
++function jorVenceu(mapa,sala,lutas,chefe){
++  if(!jorLigada())return;
++  const feitas=jornada.vencidas[mapa]||=[],antes=jorNivel(),nova=!feitas.includes(sala);
++  jornada.forca[mapa]??=antes;
++  jornada.xp+=Math.round((chefe?JORNADA_CHEFE:JORNADA_SALAS/lutas)*(nova?1:JORNADA_REPETE));
++  if(nova)feitas.push(sala);
++  jorSalva();
++  if(jorNivel()>antes)X.jorSobe=1.8;
++}
++// Tradução das salas de hoje para a chamada acima. Sala sem onda não paga.
++function jorSalaVencida(i){
++  const fim=esgotos||geleira?ESG_FIM:9,ondas=geleira?GEL_ROTEIRO:esgotos?ESG_ROTEIRO:pedraWaves;
++  if(ondas[i]?.length)jorVenceu(pedraOnde(),i,ondas.filter((o,k)=>o.length&&k!==fim).length,i===fim);
++}
++
++/* ---------- inimigos ---------- */
++// Mapa novo: os inimigos valem o nível do grupo, e a dificuldade é a de sempre.
++// Da primeira sala vencida em diante a força do mapa fica presa naquele nível e só um terço do que o grupo subir é compensado.
++const JORNADA_INIMIGO={vida:.025,dano:.012,compensa:.33};
++function jorInimigo(tipo){
++  const n=jorNivel(),base=Math.min(n,jornada.forca[pedraOnde()]??n);
++  return 1+JORNADA_INIMIGO[tipo]*(base-1+JORNADA_INIMIGO.compensa*(n-base));
++}
++
++/* ---------- começo do mapa ---------- */
++// Cair devolve o grupo ao começo deste mapa com o que tinha ao entrar nele. Nível e cartas ficam.
++function jorComeco(){
++  if(!jorLigada()||X.inicio)return;
++  X.jorDePe=new Set();
++  try{jornada.inicio=JSON.parse(localStorage.getItem(PEDRA_SALVO));}catch{jornada.inicio=null;}
++  jorSalva();
++}
++function jorCaiu(){
++  if(!jorLigada())return false;
++  if(pedraSalvoAntes==='caiu')return true;
++  let s=jornada.inicio;
++  // Partida guardada antes de existir a jornada: o começo sai do que ela tem agora, com as salas do mapa zeradas.
++  if(s?.semente!==X.semente||s.regiao!==pedraOnde()){
++    s=pedraLeSalvo();if(!s)return false;
++    Object.assign(s,{sala:0,calma:false,cleared:[],seen:[],feitos:[]});
++    for(const k of ['key','saved','refused','rest','fresta','bauEsg'])s[k]=false;
++  }
++  try{localStorage.setItem(PEDRA_SALVO,JSON.stringify(s));pedraSalvoAntes='caiu';return true;}catch{return false;}
++}
+diff --git a/src/core/partida.js b/src/core/partida.js
+index 059f079..f47fb25 100644
+--- a/src/core/partida.js
++++ b/src/core/partida.js
+@@ -70,7 +70,7 @@ function startGame() {
+ }
+ function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+ function endGame(win) {
+-  S.mode = 'end'; mouseL = mouseR = false; if(expedicao)pedraApaga();
++  S.mode = 'end'; mouseL = mouseR = false; if(expedicao&&(win||!jorCaiu()))pedraApaga();
+   const names = players.map(p => CHARS[p.char].name), pl2 = names.length > 1;
+   const who = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
+   const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players), r = roomAt(c.x, c.z);
+@@ -82,7 +82,8 @@ function endGame(win) {
+   if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
+   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
+-  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent='Nova expedição';
++  $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent=!win&&jorLigada()?'Recomeçar o mapa':'Nova expedição';
++  if(!win&&jorLigada())$('#endP').textContent='O mapa recomeça do início. O nível e as cartas ficam com vocês.';
+   for (const pl of players) pl.aimRing.visible = false;
+ }
+ function toMenu() {
+diff --git a/src/interface/cartas.js b/src/interface/cartas.js
+new file mode 100644
+index 0000000..308ab98
+--- /dev/null
++++ b/src/interface/cartas.js
+@@ -0,0 +1,107 @@
++/* ---------- tela de cartas ---------- */
++// Usa a mesma janela da pausa. Cada jogador tem a sua coluna e todos escolhem ao mesmo tempo.
++const crtVagas={},crtTela={t:0,aviso:0};
++// Símbolos provisórios das cartas do personagem. As imagens definitivas esperam o Léo.
++const CARTAS_SIMBOLO={
++  rastro:'<path d="M50 12c4 16 22 22 22 44a22 22 0 0 1-44 0c0-12 7-17 10-27 5 5 7 9 7 14 5-8 7-18 5-31z"/><path d="M14 90h72" stroke-width="6"/>',
++  dupla:'<path d="M18 26l26 24-26 24M50 26l26 24-26 24" fill="none" stroke-width="11"/>',
++  empurra:'<circle cx="50" cy="50" r="11"/><path d="M50 27V9M50 73v18M27 50H9M73 50h18M34 34L21 21M66 34l13-13M34 66L21 79M66 66l13 13" stroke-width="8"/>',
++  escudo:'<path d="M50 10l32 11v25c0 22-14 36-32 44-18-8-32-22-32-44V21z" fill="none" stroke-width="7"/><path d="M50 30v40M33 40l34 20M67 40L33 60" stroke-width="6"/>',
++  colhe:'<path d="M50 84C20 62 14 46 20 33c6-12 23-12 30 2 7-14 24-14 30-2 6 13 0 29-30 51z"/><path d="M50 41v24M38 53h24" stroke="#16254a" stroke-width="7"/>',
++  levanta:'<path d="M50 88V34M28 54l22-24 22 24" fill="none" stroke-width="11"/><path d="M26 14l8 9M50 7v12M74 14l-8 9" stroke-width="6"/>',
++  vida:'<path d="M50 86C19 63 12 46 19 32c7-13 24-12 31 2 7-14 24-15 31-2 7 14 0 31-31 54z"/>',
++  golpe:'<path d="M74 10l14 4-3 15-40 40-13-13zM26 56l18 18M34 66L16 84" stroke-width="7"/>'
++};
++function crtImagem(c){
++  const {tipo,id}=crtParte(c);
++  return id<0?'<span class="simb"><svg viewBox="0 0 100 100">'+CARTAS_SIMBOLO[tipo]+'</svg></span>':'<img alt="" src="'+pedraIcones[id]+'">';
++}
++const crtVaga=p=>crtVagas[p.slot]||=(crtVagas[p.slot]={i:0,pronto:false,tomou:null});
++const crtFila=p=>crtOferta(p).concat(crtFaltam(p)>1?['tudo']:[],['depois']);
++function crtAbre(){
++  if(!jorLigada()||S.mode!=='play'||!players.some(crtFaltam))return;
++  for(const k in crtVagas)delete crtVagas[k];
++  // Quem estava batendo no botão não escolhe sem querer: meio segundo de espera.
++  crtTela.trava=performance.now()+650;
++  pedraMenuAbre('cartas');pedraSom('lendario');
++}
++function crtAcaba(){
++  if(!players.every(p=>crtVaga(p).pronto||!crtFaltam(p)))return pmPinta();
++  pedraMenuFecha();
++}
++function crtMove(p,d){const v=crtVaga(p),n=crtFila(p).length;if(v.pronto||!crtFaltam(p))return;v.i=(v.i+d+n)%n;pedraSom('interacao');pmPinta();}
++function crtPega(p,i=crtVaga(p).i){
++  const v=crtVaga(p);if(performance.now()<crtTela.trava||v.pronto||!crtFaltam(p))return;
++  const c=crtFila(p)[i];if(!c)return;
++  if(c==='depois')v.pronto=true;
++  else if(c==='tudo')while(crtFaltam(p)){const o=crtOferta(p);if(!o.length)break;v.tomou=o.find(crtMuda)||o[0];crtGanha(p,v.tomou);}
++  else{crtGanha(p,c);v.tomou=c;}
++  if(!crtOferta(p).length)v.pronto=true;
++  v.i=0;pedraSom('interacao');crtAcaba();
++}
++function crtPagina(){
++  const n=players.length,[nivel]=jorConta(),dica=p=>p.input==='kb'?(players.some(q=>q.input==='kb2')?'A, D e Espaço':'Setas e Enter, ou mouse'):p.input==='kb2'?'Setas e Enter':'Direcional e A';
++  return '<header><h1>Nível '+nivel+'</h1><p>'+(n>1?'Cada um escolhe uma carta.':'Escolha uma carta.')+'</p></header><div class="crt n'+n+'">'+players.map(p=>{
++    const v=crtVaga(p),falta=crtFaltam(p),fila=crtFila(p),cab='<div class="dono"><img alt="" src="'+palcoFoto('rosto',p.corpo||'',p.weapon.type,p.slot)+'"><div><b>'+(n>1?'Jogador '+(p.slot+1)+' · ':'')+pedraNomeCorpo(p).replace(' · em teste','')+'</b><small>'+
++      (falta>1?'Faltam '+falta+' · ':'')+dica(p)+'</small></div></div>';
++    if(v.pronto||!falta)return '<section class="feito" style="'+pmCor(p)+'">'+cab+'<div class="ok">'+(v.tomou&&!falta?crtCarta(v.tomou,'tomada',p):'')+'<b>'+(falta?'Fica para depois':'Pronto')+'</b><small>'+(falta?'As cartas esperam na pausa.':n>1?'Esperando o grupo.':'')+'</small></div></section>';
++    return '<section style="'+pmCor(p)+'">'+cab+'<div class="tres">'+fila.map((c,i)=>c==='tudo'||c==='depois'?'':'<button data-a="carta" data-s="'+p.slot+'" data-c="'+i+'" class="carta'+(v.i===i?' foco':'')+(crtMuda(c)?' muda':'')+'">'+crtMiolo(c,p)+'</button>').join('')+
++      '</div><div class="fim">'+fila.map((c,i)=>c==='tudo'||c==='depois'?'<button data-a="carta" data-s="'+p.slot+'" data-c="'+i+'" class="'+(v.i===i?'foco':'')+'">'+(c==='tudo'?'Escolher por mim':'Depois')+'</button>':'').join('')+'</div></section>';
++  }).join('')+'</div>'+(n<4?'<p class="entra">'+pmComoEntra()+' para entrar</p>':'');
++}
++// Carta de poder de outra arma diz de qual arma é.
++const crtMiolo=(c,p)=>{const {id}=crtParte(c),t=id<0?'':crtArma(id);
++  return '<i class="foto">'+crtImagem(c)+'</i><span>'+(t&&t!==p.weapon.type?'<em>'+ARSENAL[t].base.n+'</em>':'')+'<b>'+crtNome(c)+'</b><small>'+crtFrase(c)+'</small></span>';};
++const crtCarta=(c,classe,p)=>'<div class="carta '+classe+'">'+crtMiolo(c,p)+'</div>';
++function crtManetes(){
++  if(pmEstado.marca!==pmMarca()){pmPinta();}
++  for(const k in padState){
++    const st=padState[k],b=st.pressed,p=players.find(q=>q.input===+k);
++    if(!p){if(b.has(0)||b.has(9)){const n=pedraEntra(+k);if(n)pedraRelembra(n);b.clear();return pmPinta();}continue;}
++    const d=b.has(15)||b.has(13)||st.flickNew===1||st.flickYNew===1?1:b.has(14)||b.has(12)||st.flickNew===-1||st.flickYNew===-1?-1:0;
++    if(d)crtMove(p,d);
++    if(b.has(0)){b.clear();crtPega(p);}
++    if(pmEstado.tela!=='cartas')return;
++  }
++}
++// Com um só no teclado, setas, W A S D, Espaço e Enter são dele. Com dois, as setas e o Enter são do segundo.
++function crtTecla(e){
++  const c=e.code,um=players.find(q=>q.input==='kb'),dois=players.find(q=>q.input==='kb2');
++  const seta={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[c],letra={KeyA:-1,KeyW:-1,KeyD:1,KeyS:1}[c];
++  if(seta||letra||c==='Space'||c==='Enter'||c==='NumpadEnter')e.preventDefault();
++  if(seta&&(dois||um))return crtMove(dois||um,seta);
++  if(letra&&um)return crtMove(um,letra);
++  if(e.repeat)return;
++  if(c==='Space'&&um)return crtPega(um);
++  if((c==='Enter'||c==='NumpadEnter')&&(dois||um))return crtPega(dois||um);
++  if(c==='Period'&&!dois){const n=pedraEntra('kb2');if(n)pedraRelembra(n);return pmPinta();}
++  // Esc guarda para depois a escolha de todo mundo. Serve também se uma manete sumir.
++  if(c==='Escape'||c==='KeyP'){for(const p of players)crtVaga(p).pronto=true;crtAcaba();}
++}
++
++/* ---------- pausa e canto da tela ---------- */
++const crtBotaoPausa=()=>{const n=jorLigada()?players.reduce((s,p)=>s+crtFaltam(p),0):0;return n?pmFio('cartas','Escolher cartas · '+n,'class="ouro"'):'';};
++// O que o jogador já escolheu para cada poder, em palavras curtas.
++const CARTAS_CURTO={eco:'repete',atras:'vai para trás',gelo:'deixa lento',volta:'volta ao derrotar',forte:'mais forte',cedo:'pronto antes'};
++const crtSelos=(p,id)=>{const s=crtDe(p).map(crtParte).filter(c=>c.id===id&&CARTAS_CURTO[c.tipo]).map(c=>CARTAS_CURTO[c.tipo]);return s.length?'<em class="selo">'+s.join(' · ')+'</em>':'';};
++function crtPessoaisPausa(p){
++  const t=[...new Set(crtDe(p).filter(c=>c in CARTAS_PESSOAIS))];
++  return t.length?'<div class="pess">'+t.map(c=>'<i class="foto" title="'+crtNome(c)+': '+crtFrase(c)+'">'+crtImagem(c)+'</i>').join('')+'</div>':'';
++}
++const crtAjuste=()=>jorLigada()?'<h3>Em teste</h3><div class="dif">'+pmFio('dois','Começar com dois poderes: '+(crtDois()?'ligado':'desligado'),'class="'+(crtDois()?'ouro':'')+'"')+'</div>':'';
++function crtNivelHUD(){
++  if(!jorLigada())return '';
++  const [n,tem,custo]=jorConta(),falta=players.some(crtFaltam);
++  return '<div class="jor-n"><b>Nível '+n+'</b><i><u style="width:'+(n<JORNADA_TETO?Math.round(100*tem/custo):100)+'%"></u></i>'+(falta?'<small>Há cartas na pausa</small>':'')+'</div>';
++}
++// Devolve true quando o botão era da jornada.
++function crtFaz(b){
++  const {a,s,c}=b.dataset;
++  if(a==='carta'){const p=players.find(q=>q.slot===+s);if(p)crtPega(p,+c);return true;}
++  if(a==='cartas'){pedraMenuFecha();crtAbre();return true;}
++  if(a==='dois'){
++    pedraGuarda('doisPoderes',!pedraAjustes.doisPoderes);for(const p of players)p.pd.page.fill(0);
++    hudMarca='';pedraSom('interacao');pmPinta();return true;
++  }
++  return false;
++}
+diff --git a/src/interface/hud-pedra.js b/src/interface/hud-pedra.js
+index c737da6..029af80 100644
+--- a/src/interface/hud-pedra.js
++++ b/src/interface/hud-pedra.js
+@@ -27,7 +27,8 @@ function pedraHUD(){
+     pedraSlots.forEach((k,j)=>{
+       const id=pedraIndex(p,k),falta=p.pd.ready[id]-S.time,pod=h.pods[j];
+       poe('espera'+j,falta>0,x=>pod.classList.toggle('espera',x));
+-      if(falta>0)poe('p'+j,Math.round(100*(1-falta/pedraCooldown[id])),x=>pod.style.setProperty('--p',x+'%'));
++      if(falta>0)poe('p'+j,Math.round(100*(1-falta/crtRecarga(p,id))),x=>pod.style.setProperty('--p',x+'%'));
++      poe('fechado'+j,crtFechado(p,id),x=>pod.classList.toggle('fechado',x));
+       poe('seco'+j,id>=10&&id<15&&p.mana<arcaneCost[id-10],x=>pod.classList.toggle('seco',x));
+     });
+   });
+@@ -41,5 +42,5 @@ function pedraHUD(){
+     pedraObjetivo()||(X.cleared.has(i)?'Atravesse uma porta iluminada':(i===9||esgotos)&&b?(b.T.nome||'Carcereiro')+'　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
+   portasHUD();
+   write('#pedraMap',esgotos?esgMapa():'<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
+-    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>');
++    '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>'+crtNivelHUD());
+ }
+diff --git a/src/interface/menu-pedra.js b/src/interface/menu-pedra.js
+index 6baceaa..260f21f 100644
+--- a/src/interface/menu-pedra.js
++++ b/src/interface/menu-pedra.js
+@@ -157,14 +157,14 @@ function pmPoderes(p){
+   return '<h2>'+arma.n+'</h2><p class="d">'+(arma.d||'')+'</p><ul>'+[0,1,2,3,4].map(j=>{
+     const id=base+j,vez=(j-pag+5)%5;
+     return '<li class="'+(vez<3?'':'fora')+'"><div class="mol"><img alt="" src="'+pedraIcones[id]+'"></div><div><b>'+pedraNames[id]+'</b><small>'+pedraInfo[id]+
+-      (id>=10&&id<15?' · '+arcaneCost[id-10]+' de mana':'')+'</small></div><kbd>'+(tecla[vez]||gira)+'</kbd></li>';
++      (id>=10&&id<15?' · '+arcaneCost[id-10]+' de mana':'')+'</small>'+crtSelos(p,id)+'</div><kbd>'+(crtFechado(p,id)?'fechado':tecla[crtDois()?pedraSlots.findIndex(k=>pedraIndex(p,k)===id):vez]||gira)+'</kbd></li>';
+   }).join('')+'</ul><p class="d troca-dica">'+(p.input==='kb'?'<kbd>Z</kbd> troca a arma · <kbd>X</kbd> gira os poderes':p.input==='kb2'?'<kbd>O</kbd> troca a arma · <kbd>I</kbd> gira os poderes':'<kbd>◄ ►</kbd> troca a arma · <kbd>▲</kbd> gira os poderes')+'</p>';
+ }
+-function pmLendarios(){
++function pmLendarios(p){
+   return '<h2>Lendários</h2><div class="rel">'+pedraRelics.map((nome,i)=>{
+     const tem=X.relics.has(i);
+     return '<div class="'+(tem?'':'falta')+'"><span data-3d="rel:'+i+'"></span><b>'+(tem?nome:'Ainda perdido')+'</b><small>'+(tem?pedraInfo[15+i]:'')+'</small></div>';
+-  }).join('')+'</div><div class="jor"><span>Salas <b>'+S.rooms+' de '+pedraRooms.length+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>';
++  }).join('')+'</div><div class="jor"><span>Salas <b>'+S.rooms+' de '+pedraRooms.length+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
+ }
+ const pmPorcento=v=>v?Math.round(v*100)+'%':'desligado';
+ const pmNiveis=()=>'<div class="dif">'+Object.entries(PEDRA_NIVEIS).map(([id,n])=>pmFio('nivel',n.n,'data-v="'+id+'" class="'+(pedraNivel()===n?'ouro':'')+'"')).join('')+'</div>';
+@@ -172,7 +172,7 @@ function pmAjustes(){
+   return '<h2>Ajustes</h2>'+[['musica','Música'],['ambiente','Ambiente'],['efeitos','Efeitos']].map(([k,n])=>
+     '<label>'+n+'<input type="range" min="0" max="1" step="0.05" data-som="'+k+'" value="'+pedraAjustes[k]+'" style="--v:'+pedraAjustes[k]*100+'%"><em>'+pmPorcento(pedraAjustes[k])+'</em></label>').join('')+
+     '<h3>Dificuldade</h3>'+pmNiveis()+'<p class="d">'+pedraNivel().d+'</p>'+
+-    (X.inicio?'':'<p class="d">Vida e quantidade de inimigos mudam a partir da próxima onda.</p>');
++    (X.inicio?'':'<p class="d">Vida e quantidade de inimigos mudam a partir da próxima onda.</p>')+crtAjuste();
+ }
+ function pmVagas(){
+   return [0,1,2,3].map(i=>{
+@@ -186,8 +186,8 @@ function pmPausa(){
+   const fila=players.length<3?players:[2,0,1,3].map(i=>players[i]).filter(Boolean),foco=players.find(p=>p.slot===pmEstado.foco)||players[0];
+   return '<header><h1>Pausado</h1><p>Respire. A jornada espera.</p></header><aside class="esq">'+pmPoderes(foco)+
+     '</aside><div class="palco n'+players.length+'">'+fila.map(p=>'<div class="her" style="'+pmCor(p)+'"><span data-3d="'+(players.length>1?'grupo':'corpo')+':'+p.slot+'"></span></div>').join('')+
+-    '</div><aside class="dir">'+(pmEstado.aba==='ajustes'?pmAjustes():pmLendarios())+'</aside><footer>'+pmVagas()+'</footer><nav>'+
+-    pmFio('continua','Continuar','class="ouro"')+pmFio('aba',pmEstado.aba==='ajustes'?'Lendários':'Ajustes')+pmFio('sai','Sair para o menu')+'</nav>';
++    '</div><aside class="dir">'+(pmEstado.aba==='ajustes'?pmAjustes():pmLendarios(foco))+'</aside><footer>'+pmVagas()+'</footer><nav>'+
++    crtBotaoPausa()+pmFio('continua','Continuar','class="ouro"')+pmFio('aba',pmEstado.aba==='ajustes'?'Lendários':'Ajustes')+pmFio('sai','Sair para o menu')+'</nav>';
+ }
+ function pmEscolha(){
+   const linha=(p,campo,rotulo,valor)=>'<div class="troca'+(pmEstado.campo[p.slot]===campo?' foco':'')+'">'+pmFio('passo','‹','data-s="'+p.slot+'" data-c="'+campo+'" data-d="-1" aria-label="'+rotulo+' anterior"')+
+@@ -211,7 +211,7 @@ function pmEscolha(){
+ function pmPinta(){
+   if(!pmEstado.tela)return;
+   const caixa=$('#pm .pm-caixa'),antes=pmEstado.pintada===pmEstado.tela&&document.activeElement?.closest?.('#pm')?[...caixa.querySelectorAll('button,input')].indexOf(document.activeElement):-1;
+-  caixa.innerHTML=pmEstado.tela==='escolha'?pmEscolha():pmPausa();
++  caixa.innerHTML=pmEstado.tela==='cartas'?crtPagina():pmEstado.tela==='escolha'?pmEscolha():pmPausa();
+   palco.vistas=[...caixa.querySelectorAll('[data-3d]')];
+   const alvos=caixa.querySelectorAll('button,input');
+   (antes>=0&&alvos.length?alvos[Math.min(antes,alvos.length-1)]:caixa.querySelector('nav .ouro'))?.focus({preventScroll:true});
+@@ -231,7 +231,7 @@ function pedraMenuFecha(){
+   if(pmEstado.tela==='escolha'){
+     pedraLembra();
+     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
+-    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaSkarn)gelLutaSkarn();else pedraEnter(0);
++    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaSkarn)gelLutaSkarn();else{pedraEnter(0);jorComeco();}
+   }
+   S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
+   $('#pm').classList.add('hide');$('#hud').classList.remove('hide');
+@@ -243,6 +243,7 @@ function pmPasso(p,campo,d){
+   else{const l=pedraPersonagens(),i=l.findIndex(c=>c.id===(p.corpo||''));pedraTrocaCorpo(p,l[(i+d+l.length)%l.length].id);pedraSom('interacao');}
+ }
+ function pmFaz(b){
++  if(crtFaz(b))return;
+   const {a,v,s,c,d}=b.dataset,p=players.find(q=>q.slot===+s);
+   if(a==='continua')return pedraMenuFecha();
+   if(a==='sai')return toMenu();
+@@ -280,6 +281,7 @@ function pmVolta(){if(!(pmEstado.tela==='escolha'&&X.inicio))pedraMenuFecha();}
+ // Cada manete cuida da própria carta na escolha. Na pausa, qualquer uma navega.
+ function pedraMenuManetes(){
+   if(!pmEstado.tela)return;
++  if(pmEstado.tela==='cartas')return crtManetes();
+   if(pmEstado.marca!==pmMarca())pmPinta();
+   for(const k in padState){
+     const st=padState[k],b=st.pressed,p=players.find(q=>q.input===+k);
+@@ -307,6 +309,7 @@ addEventListener('keydown',e=>{
+   if(!pmEstado.tela)return;
+   const passo={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code];
+   e.stopImmediatePropagation();
++  if(pmEstado.tela==='cartas')return crtTecla(e);
+   if(passo){
+     e.preventDefault();
+     // Com dois no teclado, as setas são do segundo e o primeiro usa W A S D.
+diff --git a/src/interface/pedra.css b/src/interface/pedra.css
+index 457585b..bfaaa9f 100644
+--- a/src/interface/pedra.css
++++ b/src/interface/pedra.css
+@@ -99,3 +99,32 @@
+ #pedraPortas div[hidden]{display:none}#pedraPortas i{display:none}#pedraPortas b{display:block;color:#ffe2a0}
+ #pedraPortas small{display:block;font-size:12px;color:#c9d2e6}#pedraPortas small:empty{display:none}
+ #pedraPortas .trancada{border-color:#57627c}#pedraPortas .trancada b{color:#aab4ca}
++
++/* ---------- cartas da jornada ---------- */
++#pm .crt{position:absolute;left:36px;right:36px;top:112px;bottom:52px;display:flex;gap:16px;justify-content:center}
++#pm .crt section{flex:1;max-width:560px;min-width:0;display:flex;flex-direction:column;gap:10px;border:2px solid var(--pc);border-radius:16px;background:rgba(9,16,34,.84);padding:12px}
++#pm .crt .dono{display:flex;gap:12px;align-items:center;min-height:52px}#pm .crt .dono img{width:52px;height:52px;border-radius:50%;border:2px solid var(--pc)}
++#pm .crt .dono b{font-size:18px;line-height:1.2;color:var(--pc)}#pm .crt .dono small{font-size:14px}
++#pm .crt .tres{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
++#pm .carta{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid #4a6194;background:#16223f;color:#f3e9dc;min-height:0;transition:transform .12s}
++#pm .carta .foto,#pm .pess .foto{flex:none;display:block;width:88px;height:88px;border-radius:50%;overflow:hidden;border:2px solid #c9a24a;box-shadow:0 0 0 3px #0a1122}
++#pm .foto img{width:100%;height:100%;display:block}
++#pm .simb{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(circle at 50% 35%,#35549a,#101b38)}
++#pm .simb svg{width:62%;height:62%;fill:#ffd77a;stroke:#ffd77a;stroke-linecap:round;stroke-linejoin:round;stroke-width:0}
++#pm .carta b{display:block;font:800 21px/1.15 Cinzel,serif;color:#ffe2a0}#pm .carta small{font:700 18px/1.25 Nunito,sans-serif;color:#f3e9dc;margin-top:5px}
++#pm button.foco{border-color:#fff3c8;background:#2b4478;box-shadow:0 0 0 3px #ffd77a,0 0 26px rgba(255,205,110,.5);transform:scale(1.02)}
++#pm .crt button:focus-visible{outline:none}
++#pm .crt .fim{display:flex;gap:10px;justify-content:center}#pm .crt .fim button{padding:7px 16px;font-size:15px}
++#pm .crt .ok{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}#pm .crt .ok>b{font:800 24px Cinzel,serif;color:#ffe2a0}#pm .crt .ok .carta{flex:none}#pm .crt .feito{opacity:.86}
++#pm .entra{position:absolute;left:0;right:0;bottom:18px;margin:0;text-align:center;font-size:14px;color:#c9d2e6}
++/* Um jogador: três cartas em pé, grandes. */
++#pm .crt.n1 section{max-width:1040px}#pm .crt.n1 .tres{flex-direction:row;gap:18px}
++#pm .crt.n1 .carta{flex-direction:column;justify-content:center;text-align:center;gap:18px;padding:18px}
++#pm .crt.n1 .carta .foto{width:168px;height:168px}#pm .crt.n1 .carta b{font-size:26px}#pm .crt.n1 .carta small{font-size:21px;margin-top:10px}
++#pm .crt.n4{gap:12px;left:22px;right:22px}#pm .crt.n4 .carta{gap:11px;padding:8px 9px}#pm .crt.n4 .carta .foto{width:76px;height:76px}#pm .crt.n4 .carta b{font-size:18px}#pm .crt.n4 .carta small{font-size:17px}
++#pm .crt.n4 .dono b{font-size:16px}#pm .crt.n4 .fim button{padding:7px 11px;font-size:14px}
++#pm .selo{display:block;font-style:normal;font-weight:800;font-size:13px;color:#8fe6c0}
++#pm .pess{display:flex;gap:7px;margin-top:12px;justify-content:flex-end}#pm .pess .foto{width:32px;height:32px}
++#pm .carta em{display:block;font:800 15px Nunito,sans-serif;color:#8fd3ff;margin-bottom:2px}
++.jor-n{margin-top:8px}.jor-n i{display:block;height:7px;margin-top:3px;border-radius:5px;background:#0a1020;overflow:hidden}.jor-n u{display:block;height:100%;background:linear-gradient(90deg,#c9902e,#ffd77a)}
++.pod.fechado{border-color:#3b4766;box-shadow:0 0 0 3px #0a1122;animation:none}.pod.fechado .cheio{display:none}.pod.fechado::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(6,10,22,.55);z-index:1}
+diff --git a/src/itens/cartas.js b/src/itens/cartas.js
+new file mode 100644
+index 0000000..5a34dca
+--- /dev/null
++++ b/src/itens/cartas.js
+@@ -0,0 +1,95 @@
++/* ---------- cartas da jornada ---------- */
++// Uma carta é um texto: 'eco:0' melhora o poder 0, 'abre:32' libera o poder 32 e 'rastro' é do personagem.
++// muda = altera o jeito de jogar. Toda escolha tem pelo menos uma dessas e no máximo uma das simples.
++const CARTAS_PODER={
++  eco:{muda:true,d:'Este poder acontece duas vezes.',ids:[0,4,10,11,12,13,14,21,23,25,26,31,33,38]},
++  atras:{muda:true,d:'Este poder também sai para trás de você.',ids:[0,14,21,23,26,28,31,33,38]},
++  gelo:{muda:true,d:'Este poder deixa os inimigos lentos.',ids:[0,3,4,5,9,12,14,21,25,26,30,31,33,34,37,38,39]},
++  volta:{muda:true,d:'Derrotou alguém com este poder? Use de novo na hora.',ids:[3,4,5,6,8,20,22,24,32,34,35,36,38,39]},
++  forte:{d:'Este poder bate muito mais forte.',ids:[0,3,4,5,6,8,9,10,11,12,13,14,20,21,22,23,24,25,26,28,30,31,32,33,34,35,36,37,38,39]},
++  cedo:{d:'Este poder fica pronto bem mais cedo.',ids:[1,2,6,7,8,11,13,20,24,27,28,29,30,35,36]}
++};
++// vezes = quantas vezes a carta pode ser escolhida pelo mesmo personagem.
++const CARTAS_PESSOAIS={
++  rastro:{muda:true,n:'Rastro de Brasas',d:'Sua esquiva deixa fogo no chão.'},
++  dupla:{muda:true,n:'Pés Ligeiros',d:'Você pode esquivar duas vezes seguidas.'},
++  empurra:{muda:true,n:'Golpe do Trovão',d:'O último golpe da sequência empurra todos em volta.',serve:t=>t!=='cajado'},
++  escudo:{muda:true,n:'Guarda de Gelo',d:'Quem bate na sua defesa fica congelado.'},
++  colhe:{muda:true,n:'Fome de Batalha',d:'Cada inimigo que você derrota devolve vida.'},
++  levanta:{muda:true,n:'Última Chama',d:'Uma vez por mapa, você cai e se levanta sozinho.'},
++  vida:{n:'Coração de Ferro',d:'Você aguenta mais golpes.',vezes:3},
++  golpe:{n:'Mão Pesada',d:'Seu golpe comum bate mais forte.',vezes:3}
++};
++// Os números de cada carta ficam aqui. O jogador lê só a frase.
++const CARTAS_FORCA={eco:.55,atras:1,gelo:2.2,forte:1.4,cedo:.65,colhe:4,vida:14,golpe:.1,levanta:.4};
++const crtParte=c=>{const [tipo,id]=c.split(':');return {tipo,id:id===undefined?-1:+id};};
++const crtMuda=c=>{const {tipo}=crtParte(c);return tipo==='abre'||!!(CARTAS_PODER[tipo]||CARTAS_PESSOAIS[tipo]).muda;};
++const crtNome=c=>{const {tipo,id}=crtParte(c);return id<0?CARTAS_PESSOAIS[tipo].n:pedraNames[id];};
++const crtFrase=c=>{const {tipo,id}=crtParte(c);return id<0?CARTAS_PESSOAIS[tipo].d:tipo==='abre'?'Poder novo. '+pedraInfo[id]+'.':CARTAS_PODER[tipo].d;};
++
++/* ---------- de quem são ---------- */
++// A chave é do personagem. Dois jogadores com o mesmo personagem têm coleções separadas: toran e toran#2.
++function crtLiga(p){
++  const corpo=p.corpo||'dara';
++  if(p.jor?.corpo===corpo)return p.jor;
++  const usadas=players.filter(q=>q!==p).map(q=>q.jor?.chave);let chave=corpo;
++  for(let n=2;usadas.includes(chave);n++)chave=corpo+'#'+n;
++  p.jor={corpo,chave,duplaT:0,fogo:0};
++  crtAplica(p);return p.jor;
++}
++const crtDe=p=>jorLigada()?jornada.cartas[crtLiga(p).chave]||[]:[];
++const crtTem=(p,c)=>crtDe(p).includes(c);
++const crtQuantas=(p,c)=>crtDe(p).filter(x=>x===c).length;
++const crtFaltam=p=>Math.max(0,jorNivel()-1-crtDe(p).length);
++// Pode ser chamada de novo a qualquer hora: só acrescenta a diferença de vida.
++function crtAplica(p){
++  const vida=CARTAS_FORCA.vida*crtQuantas(p,'vida'),antes=p.jorVida||0;
++  if(vida!==antes){const k=p.hp/p.maxHp;p.maxHp+=vida-antes;p.jorVida=vida;p.hp=p.dead?0:k*p.maxHp;}
++}
++function crtGanha(p,c){
++  (jornada.cartas[crtLiga(p).chave]||=[]).push(c);
++  crtAplica(p);jorSalva();hudMarca='';
++}
++
++/* ---------- começar com dois poderes, em teste ---------- */
++// Desligada de início: nos ajustes da pausa. As cartas "Poder novo" liberam os outros três de cada arma.
++const crtDois=()=>jorLigada()&&!!pedraAjustes.doisPoderes;
++function crtAbertos(p,arma=p.weapon.type){
++  const base=pedraPrimeiro(pedraTypes.indexOf(arma)),todos=[0,1,2,3,4].map(i=>base+i);
++  return crtDois()?todos.filter((id,i)=>i<2||crtTem(p,'abre:'+id)):todos;
++}
++const crtFechado=(p,id)=>crtDois()&&!crtAbertos(p).includes(id);
++
++const crtArma=id=>pedraTypes[(id>19?id-5:id)/5|0];
++
++/* ---------- as três da vez ---------- */
++// O sorteio sai da jornada, do personagem, da arma e de quantas cartas ele já tem. Recarregar a página mostra as mesmas três.
++function crtOferta(p){
++  const tem=crtDe(p),arma=p.weapon.type,abertos=crtAbertos(p),dado=mkRng(pedraSemear(jornada.semente+crtLiga(p).chave+arma+tem.length));
++  dado();dado();
++  const base=pedraPrimeiro(pedraTypes.indexOf(arma)),pessoal=[],abre=[];
++  const dosPoderes=ids=>Object.entries(CARTAS_PODER).flatMap(([tipo,c])=>c.ids.filter(id=>ids.includes(id)&&!tem.includes(tipo+':'+id)).map(id=>tipo+':'+id)),poder=dosPoderes(abertos);
++  for(const [tipo,c] of Object.entries(CARTAS_PESSOAIS))if((c.serve?.(arma)??true)&&crtQuantas(p,tipo)<(c.vezes||1))pessoal.push(tipo);
++  for(let i=0;i<5;i++)if(!abertos.includes(base+i))abre.push('abre:'+(base+i));
++  // Quem usa sempre a mesma arma esgota as cartas que mudam o jogo perto do nível 12. Aí entram as das outras armas que ele carrega.
++  if([...poder,...pessoal].filter(crtMuda).length<2)for(const t of new Set(p.weapons.map(w=>w.type)))
++    if(t!==arma&&pedraTypes.includes(t))poder.push(...dosPoderes(crtAbertos(p,t)).filter(crtMuda));
++  const oferta=[],usa=(lista,serve=()=>true)=>{
++    // Nunca duas do mesmo poder nem duas com o mesmo efeito, enquanto houver outra.
++    const novas=lista.filter(c=>!oferta.includes(c)&&serve(c)),boas=novas.filter(c=>oferta.every(o=>{const a=crtParte(o),b=crtParte(c);return a.tipo!==b.tipo&&(a.id<0||a.id!==b.id);}));
++    const de=boas.length?boas:novas;if(de.length)oferta.push(de[Math.floor(dado()*de.length)]);
++  };
++  if(abre.length)usa(abre);
++  usa(poder,crtMuda);
++  if(oferta.length<2||dado()<.5)usa(pessoal,crtMuda);
++  const simples=()=>oferta.some(c=>!crtMuda(c));
++  while(oferta.length<3){
++    const antes=oferta.length;
++    usa(dado()<.5?poder:pessoal,c=>!simples()||crtMuda(c));
++    if(oferta.length===antes)usa([...poder,...pessoal],c=>!simples()||crtMuda(c));
++    if(oferta.length===antes)usa([...poder,...pessoal]);
++    if(oferta.length===antes)break;
++  }
++  return oferta;
++}
++function pedraSemear(texto){let h=2166136261;for(const c of texto)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
+diff --git a/src/mapas/esgotos-pedra.js b/src/mapas/esgotos-pedra.js
+index e580363..dc0fb1e 100644
+--- a/src/mapas/esgotos-pedra.js
++++ b/src/mapas/esgotos-pedra.js
+@@ -177,7 +177,7 @@ function esgTick(dt){
+     if(fim&&X.wave>1&&X.wave<4&&esgMare.fase==='baixa')esgMare.t=Math.min(esgMare.t,3);
+     X.wait=1.2;return;
+   }
+-  X.cleared.add(i);S.rooms=X.cleared.size;
++  X.cleared.add(i);S.rooms=X.cleared.size;jorSalaVencida(i);
+   if(!fim){
+     S.gold+=ESG_PREMIO[i];for(const p of players)if(p.dead)revive(p,.35);
+     pedraCura(pedraNivel().cura);banner(ESG_NOMES[i]+' livre','+'+ESG_PREMIO[i]+' ouro');pedraSom('grade',{x:0,z:0,vol:.6});return;
+diff --git a/src/mapas/esgotos-salas.js b/src/mapas/esgotos-salas.js
+index 30658e4..6139ea1 100644
+--- a/src/mapas/esgotos-salas.js
++++ b/src/mapas/esgotos-salas.js
+@@ -212,6 +212,6 @@ function pedraMuda(nome){
+   pedraRegiao(nome);
+   Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null});
+   for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
+-  pedraEnter(0);
++  pedraEnter(0);jorComeco();
+ }
+ if(salasNovas&&new URLSearchParams(location.search).has('esgotos'))pedraRegiao('esgotos');
+diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
+index bd25d06..9df0a2f 100644
+--- a/src/mapas/expedicao.js
++++ b/src/mapas/expedicao.js
+@@ -122,9 +122,9 @@ function pedraReward(n){
+ }
+ function pedraTick(dt){
+   const i=X.room;
+-  if(players.every(p=>p.dead)){pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
++  if(players.every(p=>p.dead)){if(!jorCaiu())pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
+   if(portasTick(dt))return;
+-  pedraPowerTick(dt);pedraSalvaTick(dt);
++  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);
+   if(esgotos)return esgTick(dt);
+   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
+     X.cellTimer=8;
+@@ -149,7 +149,7 @@ function pedraTick(dt){
+   const wave=X.ondas[i][X.wave++];
+   if(wave)pedraEventoOnda(i,X.wave,pedraOnda(wave));
+   else{
+-    X.cleared.add(i);S.rooms=X.cleared.size;
++    X.cleared.add(i);S.rooms=X.cleared.size;jorSalaVencida(i);
+     // Fôlego depois do combate. Recompensa quem segue sem apagar os erros da sala anterior.
+     for(const p of players)if(p.dead)revive(p,.35);
+     if(i!==9)pedraCura(pedraNivel().cura);
+diff --git a/src/mapas/geleira-salas.js b/src/mapas/geleira-salas.js
+index 34dbf94..80e1ec3 100644
+--- a/src/mapas/geleira-salas.js
++++ b/src/mapas/geleira-salas.js
+@@ -348,7 +348,7 @@ function gelTick(dt){
+     if(chefe){X.boss=enemies.at(-1);banner('Skarn','O Senhor do Gelo');}else pedraCompanhia(['lobo','estilhaco']);
+     X.wait=1.2;return;
+   }
+-  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=GEL_PREMIO[i];
++  X.cleared.add(i);S.rooms=X.cleared.size;S.gold+=GEL_PREMIO[i];jorSalaVencida(i);
+   for(const p of players)if(p.dead)revive(p,.35);
+   if(GEL_ROTEIRO[i].length){pedraCura(pedraNivel().cura);banner(GEL_NOMES[i]+(fim?' vencida':' livre'),'+'+GEL_PREMIO[i]+' ouro');pedraSom(fim?'vitoria':'grade',{x:0,z:0,vol:.6});}
+ }
+diff --git a/src/ordem.json b/src/ordem.json
+index ce50290..c3218b3 100644
+--- a/src/ordem.json
++++ b/src/ordem.json
+@@ -30,6 +30,7 @@
+   "mapas/campanha.js",
+   "config/progresso-e-dificuldade.js",
+   "config/nivel-pedra.js",
++  "config/jornada.js",
+   "itens/economia.js",
+   "interface/dialogos.js",
+   "personagens/companheiros.js",
+@@ -115,5 +116,8 @@
+   "interface/menu-inicial.js",
+   "itens/arsenal-novo.js",
+   "itens/arsenal-alvorada.js",
++  "itens/cartas.js",
++  "interface/cartas.js",
++  "combate/cartas-efeitos.js",
+   "core/loop.js"
+ ]
+diff --git a/tests/cartas.py b/tests/cartas.py
+new file mode 100644
+index 0000000..6133c51
+--- /dev/null
++++ b/tests/cartas.py
+@@ -0,0 +1,147 @@
++"""Níveis com cartas no testar.html: experiência, escolha de 1 a 4 jogadores, entrada tardia, queda, retomada e efeitos.
++
++    PYTHONUTF8=1 python tests/cartas.py [pasta-das-fotos]
++"""
++from pathlib import Path
++import os, sys
++os.environ['PAGINA'] = 'testar.html'
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
++from prova import jogo
++
++FOTOS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
++MANETES = """()=>{window.__m=[null,null,null,null];window.__liga=i=>{__m[i]={index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}};
++  navigator.getGamepads=()=>__m;window.__aperta=(i,b,v)=>{__m[i].buttons[b]={pressed:!!v,value:v?1:0};}}"""
++VENCE = """globalThis.vence=()=>{for(let k=0;k<60&&!X.cleared.has(X.room);k++){for(const e of enemies.slice())if(!e.dead)killEnemy(e);X.feitos.add('ronda').add('batida');for(let i=0;i<20&&S.mode==='play';i++)tick(.05);}}"""
++
++if not {"so-efeitos", "so-pessoais"} & set(sys.argv):
++  with jogo(semente=5) as j:
++      k, pg = j.page.keyboard, j.page
++      def foto(n):
++          if FOTOS: j.passo(1/60); j('palcoDesenha(.016)'); j.foto(str(FOTOS/(n+'.jpg')), interface=True)
++      def aperta(m, b):
++          for v in (1, 0): pg.evaluate(f'__aperta({m},{b},{v})'); j.passo(1/60)
++      def solta(): j('crtTela.trava=0')
++      pg.evaluate(MANETES); j(VENCE)
++      assert j('[jorNivel(),crtDe(players[0]).length,X.jorSobe||0]') == [1, 0, 0]
++      # Duas salas pagam o nível 2. A mesma sala não paga duas vezes na mesma visita.
++      j("pedraEnter(0);vence()"); um = j('jornada.xp'); assert um == 26 and j('jorNivel()') == 1, um
++      j("pedraEnter(1);vence()"); assert j('[jornada.xp,jorNivel()]') == [52, 2]
++      j.passo(3); assert j("[S.mode,pmEstado.tela]") == ['pause', 'cartas'], 'A tela abre sozinha com a sala calma'
++      of = j('crtOferta(players[0])'); assert len(of) == 3 and j('crtOferta(players[0]).filter(c=>!crtMuda(c)).length') <= 1, of
++      j('crtTela.trava=performance.now()+9e4'); k.press('Enter'); assert j('crtDe(players[0]).length') == 0, 'Quem estava apertando não escolhe sem querer'
++      foto('1-jogador'); solta(); k.press('ArrowRight'); k.press('Enter')
++      assert j('crtDe(players[0])') == [of[1]] and j('S.mode') == 'play', 'Setas e Enter escolhem'
++      # Recarregar: nível, cartas e a partida continuam.
++      pg.reload(wait_until='commit', timeout=120000); pg.wait_for_function('window.__pronto===true', timeout=90000); pg.evaluate(MANETES); j(VENCE); j.passo(.2)
++      assert j('[jorNivel(),crtDe(players[0])]') == [2, [of[1]]] and j('X.room') == 1
++      # Quatro jogadores: teclado, segundo teclado e duas manetes, cada um com a própria carta.
++      k.press('Period'); pg.evaluate('__liga(0);__liga(1)'); j.passo(1/60); aperta(0, 0); aperta(1, 0)
++      assert j('players.length') == 4
++      j("jornada.xp=60;pedraTrocaCorpo(players[1],'toran');pedraTrocaCorpo(players[2],'lira');pedraTrocaCorpo(players[3],'toran');X.jorSobe=0"); j.passo(1.2)
++      assert j("players.map(p=>p.jor.chave)") == ['dara', 'toran', 'lira', 'toran#2'] and j("pmEstado.tela") == 'cartas', 'Quem chega recebe a tela'
++      j("pedraMenuFecha();jornada.xp=260;X.jorSobe=.1"); j.passo(.4); assert j('jorNivel()') == 4
++      foto('4-jogadores'); solta()
++      k.press('d'); k.press('Space'); assert j('players.map(p=>crtDe(p).length)') == [2, 0, 0, 0], j('players.map(p=>crtDe(p))')
++      k.press('ArrowDown'); k.press('Enter'); aperta(0, 15); aperta(0, 0); assert j('players.map(p=>crtDe(p).length)') == [2, 1, 1, 0]
++      # Escolher por mim preenche tudo. Depois deixa para a pausa.
++      for _ in range(3): aperta(1, 13)
++      aperta(1, 0); assert j('crtFaltam(players[3])') == 0
++      foto('4-jogadores-meio')
++      k.press('Escape'); assert j('S.mode') == 'play' and j('players.map(crtFaltam)') == [1, 2, 2, 0]
++      j("pedraMenuAbre()"); assert 'Escolher cartas · 5' in pg.inner_text('#pm nav'); foto('pausa')
++      pg.click('#pm [data-a=cartas]'); solta(); pg.click('#pm section:nth-child(2) .carta'); assert j('crtDe(players[1]).length') == 2, 'O mouse escolhe'
++      k.press('Escape'); j('pedraSai(players[3])'); assert len(j("jornada.cartas['toran#2']")) == 3, 'Quem sai deixa as cartas guardadas'
++      aperta(1, 0); j("pedraTrocaCorpo(players[3],'toran')"); j.passo(.1); assert j('crtDe(players[3]).length') == 3, 'E encontra ao voltar'
++      if j("S.mode") != 'play': j('pedraMenuFecha()')
++      # Todos caem: volta ao começo do mapa, com nível, cartas e o que tinha ao entrar.
++      j("X.jorSobe=0;S.gold=90;pedraMuda('esgotos')"); assert j('jornada.inicio.ouro') == 90
++      j("S.gold=300;X.relics.add(2);vence()"); xp = j('jornada.xp'); assert xp > 260
++      if j("S.mode") != 'play': j('pedraMenuFecha()')
++      j("X.jorSobe=0;for(const p of players)pedraVez(p,()=>{X.jorDePe=new Set(players.map(q=>q.jor.chave));p.invuln=0;hurtPlayer(9999,null)})"); j.passo(2.4)
++      assert j('S.mode') == 'end'; foto('queda')
++      pg.reload(wait_until='commit', timeout=120000); pg.wait_for_function('window.__pronto===true', timeout=90000); j(VENCE); j.passo(.1)
++      assert j('[esgotos,X.room,S.gold,X.relics.has(2),X.cleared.size,X.percorridas>0]') == [True, 0, 90, False, 0, True], 'Volta ao começo dos Esgotos'
++      assert j('jornada.xp') == xp and j('crtDe(players[0]).length') == 2
++      j("X.jorSobe=0;vence()"); assert j('jornada.xp')-xp == 9, 'Sala repetida paga um quarto'
++
++# Efeito de cada carta de poder, medido contra o mesmo poder sem carta.
++with jogo(semente=9) as j:
++    j("jornada.xp=99999;globalThis.poe=(...c)=>{jornada.cartas={dara:c};hudMarca='';crtAplica(players[0]);}")
++    j("globalThis.prepara=(arma)=>{X.jorSobe=0;pedraVez(p,()=>equipWeapon(p,p.weapons.find(w=>w.type===arma)));p.pd.ready.fill(0);X.effects.forEach(pedraFxEnd);X.effects.length=0;projs.length=0;Object.assign(p,{obra:null,windup:null,slice:null,cut:null,gesture:null,mana:100,dash:null});X.lock=0;for(const e of enemies.slice()){scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}enemies.length=0;p.pos.set(0,0,2);p.aim.set(0,1,-3);p.face=Math.PI;}")
++    # solta o poder id contra um alvo e devolve o dano e a recarga que sobrou
++    j("""globalThis.usa=(id,x,z,hp=9999,t=4.6)=>{const g=(id>19?id-5:id)/5|0;prepara(pedraTypes[g]);X.jorSobe=0;p.pd.page[g]=(id%5);
++      const e=nasce('osso',x,z);e.hp=e.maxHp=hp;e.T={...e.T,speed:0};window.__bot=(pl,I)=>I;let mais=0;p.aim.set(0,1,-3);
++      const inicio=S.time;pedraVez(p,()=>pedraCast(p,'q'));
++      for(let i=0;i<t*60;i++){p.aim.set(0,1,-3);if(!e.dead){e.pos.x=x;e.pos.z=z;e.atk=9;e.kb.set(0,0,0);}tick(1/60);mais=Math.max(mais,e.st.chill||0);}
++      return {dano:hp-Math.max(0,e.hp),pronto:p.pd.ready[id]-inicio,gelo:mais,morto:e.dead};}""")
++    j.limpar(); erros = []
++    j("X.jorSobe=0")
++    poe = lambda *c: j(f'poe({",".join(repr(x) for x in c)})')
++    cartas = j("Object.entries(CARTAS_PODER).flatMap(([t,c])=>c.ids.map(id=>[t,id]))"); print('Partida OK.', len(cartas), 'cartas de poder', flush=True)
++    base = {}
++    for tipo, i in ([] if 'so-pessoais' in sys.argv else cartas):
++        # Atrás só vale de costas; o resto, de frente.
++        x, z = (0, 9 if i == 28 else 5) if tipo == 'atras' else (0, -1)
++        if (tipo == 'atras', i) not in base: poe(); base[tipo == 'atras', i] = j(f'usa({i},{x},{z})')
++        a = base[tipo == 'atras', i]; poe(f'{tipo}:{i}'); b = j(f'usa({i},{x},{z},{12 if tipo == "volta" else 9999})')
++        ok = dict(eco=b['dano'] > a['dano']*1.2, atras=b['dano'] > a['dano']+5, gelo=b['gelo'] > .3, volta=b['morto'] and b['pronto'] < a['pronto']-.3,
++                  forte=b['dano'] > a['dano']*1.15, cedo=b['pronto'] < a['pronto']*.85)[tipo]
++        if not ok: erros.append((tipo, i, a, b)); print('NÃO', erros[-1], flush=True)
++    assert not erros
++    # Cartas do personagem.
++    j("globalThis.alvoPerto=(x,z,hp=9999)=>{const e=nasce('osso',x,z);e.hp=e.maxHp=hp;e.T={...e.T,speed:0};e.atk=99;return e;}")
++    bot = "window.__faz={};window.__bot=(pl,I)=>{Object.assign(I,window.__faz);return I;}"
++    j(bot)
++    def esquiva(n):
++        j(f"prepara('sword');alvoPerto(0,.2);p.mx=0;p.mz=-1;p.cd.dash=0;p.jor.duplaT=0;__faz={{dash:true,mz:-1}};globalThis.n=0;globalThis.ult=null;for(let i=0;i<{n};i++){{tick(1/60);if(p.dash&&p.dash!==ult){{ult=p.dash;n++;}}}}__faz={{}}")
++        return j('n')
++    poe(); assert esquiva(40) == 1; j.passo(2); assert j('alvo.hp') == 9999, 'Esquivar não fere'
++    poe('dupla'); assert esquiva(40) == 2, 'Duas esquivas seguidas'
++    poe('rastro'); esquiva(12); j('for(let i=0;i<120;i++){alvo.pos.set(0,0,.6);alvo.kb.set(0,0,0);tick(1/60);}'); assert j('alvo.hp') < 9985, ('Rastro queima', j('alvo.hp'))
++    for arma in ('sword', 'dagger', 'martelo', 'arco', 'lanca', 'foice'):
++        j(f"globalThis.sequencia=()=>{{prepara('{arma}');alvoPerto(-2.4,3.4);p.pos.set(0,0,2);p.nextSlash=1;p.combo=0;p.emenda=0;__faz={{fire:true}};for(let i=0;i<180;i++){{p.aim.set(0,1,-3);tick(1/60);}}__faz={{}};return 9999-alvo.hp;}}")
++        poe(); a = j('sequencia()'); poe('empurra'); b = j('sequencia()'); assert b >= a+5, ('Empurra', arma, a, b)
++    poe('escudo'); j("prepara('sword');alvoPerto(0,.5);p.invuln=0;p.energy=100;__faz={shield:true};for(let i=0;i<6;i++)tick(1/60);p.invuln=0;pedraVez(p,()=>hurtPlayer(9,alvo));__faz={}"); assert j('alvo.st.stun>0&&alvo.st.chill>0'), 'Quem bate na defesa congela'
++    poe('colhe'); j("prepara('sword');p.hp=50;alvoPerto(0,0,3);pedraVez(p,()=>hurtEnemy(alvo,9))"); assert j('p.hp') == 54
++    poe('levanta'); j.passo(.1); j("prepara('sword');X.jorDePe=new Set();p.invuln=0;pedraVez(p,()=>hurtPlayer(9999,null))"); assert not j('p.dead') and j('p.hp') > 30
++    j.passo(3); assert j('S.mode') == 'play'; j("p.invuln=0;pedraVez(p,()=>hurtPlayer(9999,null))"); assert j('p.dead'), 'Só uma vez por mapa'
++    j("S.loseT=-1;revive(p,1)"); poe(); a = j('p.maxHp'); poe('vida', 'vida'); assert j('p.maxHp') == a+28; poe(); assert j('p.maxHp') == a
++    # Começar com dois poderes: só os dois primeiros saem, a carta libera o terceiro e a primeira opção é sempre um poder novo.
++    j("pedraAjustes.doisPoderes=true;prepara('lanca')"); poe()
++    assert j("pedraSlots.map(k=>crtFechado(p,pedraIndex(p,k)))") == [False, False, True] and j("crtOferta(p)[0]").startswith('abre:3')
++    j("pedraVez(p,()=>pedraCast(p,'r'));tick(1/60)"); assert not j('p.obra'), 'Poder fechado não sai'
++    poe('abre:33'); assert j("pedraSlots.map(k=>pedraIndex(p,k))") == [30, 31, 33]; j("pedraViraPagina(p)"); assert j("pedraSlots.map(k=>pedraIndex(p,k))") == [31, 33, 30]
++    j("p.pd.page.fill(0)"); j.passo(.05)
++    if FOTOS: poe('abre:33', 'eco:31', 'vida'); j("jornada.xp=460;pedraMenuAbre()"); foto2 = FOTOS/'dois-poderes.jpg'; j('palcoDesenha(.016)'); j.foto(str(foto2), interface=True); j("pedraMenuFecha()")
++    j("pedraAjustes.doisPoderes=false")
++    # Ofertas: em toda arma e em todo nível há três diferentes, uma que muda o jogo e no máximo uma simples.
++    for dois in ('false', 'true'):
++        j(f'pedraAjustes.doisPoderes={dois}')
++        ruins = j('''(()=>{const r=[];for(const arma of pedraTypes)for(let s=0;s<8;s++){jornada.semente=s;jornada.cartas={dara:[]};jornada.xp=99999;prepara(arma);
++          for(let n=0;n<19;n++){const o=crtOferta(p);if(new Set(o).size!==3||!o.some(crtMuda)||o.filter(c=>!crtMuda(c)).length>1)r.push([arma,s,n,o.join()].join(' '));jornada.cartas.dara.push(o[s%o.length]);}}return r;})()''')
++        assert not ruins, ruins[:6]
++    j('pedraAjustes.doisPoderes=false')
++    # Sem mais cartas da adaga que mudem o jogo, entram as de outra arma, com o nome dela.
++    j("jornada.xp=1300;prepara('dagger');jornada.cartas={dara:[...Object.entries(CARTAS_PODER).filter(([t,c])=>c.muda).flatMap(([t,c])=>c.ids.filter(id=>id>4&&id<10).map(id=>t+':'+id)),...Object.keys(CARTAS_PESSOAIS).filter(k=>CARTAS_PESSOAIS[k].muda)]}")
++    assert j("crtFaltam(p)>0&&crtOferta(p).some(c=>crtParte(c).id>9)")
++    if FOTOS: j('crtAbre()'); j('palcoDesenha(.016)'); j.foto(str(FOTOS/'outra-arma.jpg'), interface=True); j('pedraMenuFecha()'); j('pedraMenuAbre()'); j('palcoDesenha(.016)'); j.foto(str(FOTOS/'pausa-selos.jpg'), interface=True); j('pedraMenuFecha()')
++    # Inimigos: no mapa novo acompanham o nível, no mapa já vencido só um terço.
++    v = j('''(()=>{const r={};for(const xp of [0,260,860,1900]){jornada.xp=xp;jornada.forca={};const novo=jorInimigo('vida');jornada.forca={[pedraOnde()]:1};r[jorNivel()]=[novo,jorInimigo('vida')].map(x=>+x.toFixed(3));}return r;})()''')
++    print('vida dos inimigos por nível, mapa novo e mapa vencido no nível 1:', v); assert v['1'] == [1, 1] and all(b < a for k, (a, b) in v.items() if k != '1')
++# Partida guardada antes dos níveis, e uma jornada com texto quebrado: as duas abrem no nível 1, sem perder a partida.
++with jogo(semente=5) as j:
++    j(VENCE); j('pedraEnter(1);vence();S.gold=77;pedraSalva()')
++    for texto in (None, '{quebrado'):
++        j.page.evaluate("t=>{const k='cripta-arcana-jornada-teste';t===null?localStorage.removeItem(k):localStorage.setItem(k,t);window.__fica=1}", texto)
++        j.page.reload(wait_until='commit', timeout=120000); j.page.wait_for_function('window.__pronto===true', timeout=90000); j.passo(.1)
++        assert j('[X.room,S.gold,jorNivel()]') == [1, 77, 1], j('[X.room,S.gold,jorNivel()]')
++    assert j.page.evaluate("localStorage.getItem('cripta-arcana-jornada-teste-copia')") == '{quebrado'
++# Cada mapa novo paga 300 pontos, com o chefe valendo 120. Na entrada direta para o Skarn não há níveis.
++with jogo(semente=5) as j:
++    for mapa in ('prisao', 'esgotos', 'geleira'):
++        if mapa != 'prisao': j(f"X.jorSobe=0;pedraMuda('{mapa}')")
++        pago = j("(()=>{jornada.xp=0;jornada.vencidas={};const r=[];for(let i=0;i<pedraRooms.length;i++){const a=jornada.xp;jorSalaVencida(i);r.push(jornada.xp-a);}return r;})()")
++        print(mapa, pago); assert 296 <= sum(pago) <= 304 and pago[-1] == 120, (mapa, pago)
++with jogo('skarn') as j:
++    assert j('[jorLigada(),jorNivel(),crtNivelHUD()]') == [False, 1, '']
++print('Cartas OK')
+diff --git a/tests/geleira-portas.py b/tests/geleira-portas.py
+index d6fe7a4..a57ae68 100644
+--- a/tests/geleira-portas.py
++++ b/tests/geleira-portas.py
+@@ -18,7 +18,7 @@ ANDA = """globalThis.__anda=(para)=>{
+   const r=X.room,preso=players.some(q=>blocked(q.pos.x,q.pos.z,q.r*.8));
+   for(let i=0;i<60;i++)tick(1/30);
+   return X.room!==r?'voltou sozinho':preso?'preso':r;}
+-globalThis.__vence=()=>{for(let i=0;i<6000&&!X.cleared.has(X.room);i++){for(const p of players)p.invuln=9;if(i%30===0)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0)hurtEnemy(e,99999,{pl:players[0]});tick(1/30);}}"""
++globalThis.__vence=()=>{for(let i=0;i<6000&&!X.cleared.has(X.room);i++){for(const p of players)p.invuln=9;if(i%30===0)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0)hurtEnemy(e,99999,{pl:players[0]});tick(1/30);}for(let i=0;i<75;i++){tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();}}"""
+ def anda(j, a):
+     r = j(f'__anda({a})'); assert r == a, (j('X.room'), a, r); j('__vence()')
+ MANETES = "()=>{window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;}"
+diff --git a/tests/jornada.py b/tests/jornada.py
+index 7dd8c85..dd23f50 100644
+--- a/tests/jornada.py
++++ b/tests/jornada.py
+@@ -61,7 +61,13 @@ globalThis.rumo=()=>{
+ };
+ globalThis.joga=(segundos,grupo)=>{
+   const fim=S.time+segundos;
+-  for(let k=0;S.time<fim&&S.mode==='play';k++){
++  const cartas=()=>pmEstado.tela==='cartas';
++  for(let k=0;S.time<fim&&(S.mode==='play'||cartas());k++){
++    // Subiu de nível: cada um pega uma carta qualquer.
++    if(cartas()){
++      crtTela.trava=0;for(let n=0;n<90&&cartas();n++){const p=players.find(q=>crtFaltam(q)&&!crtVaga(q).pronto);if(!p)break;crtPega(p,Math.random()*3|0);}
++      N.telas=(N.telas||0)+1;if(cartas())pedraMenuFecha();continue;
++    }
+     tick(1/30);
+     const chave=(frio()?'g':esgotos?'e':'p')+X.room;
+     if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
+@@ -81,7 +87,7 @@ globalThis.joga=(segundos,grupo)=>{
+       N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
+     }
+   }
+-  return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
++  return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,nivel:typeof jorNivel==='function'?jorNivel():1,telas:N.telas||0,cartas:typeof crtDe==='function'?players.map(p=>crtDe(p).length):[],pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
+ };
+ """
+ 
+diff --git a/tests/niveis-forca.py b/tests/niveis-forca.py
+new file mode 100644
+index 0000000..9391814
+--- /dev/null
++++ b/tests/niveis-forca.py
+@@ -0,0 +1,27 @@
++"""Quanto cada nível fortalece o jogador, para calibrar JORNADA_INIMIGO. Dano em 20 s contra três alvos parados, com cartas escolhidas ao acaso.
++
++    PYTHONUTF8=1 python tests/niveis-forca.py
++"""
++from pathlib import Path
++import os, sys
++os.environ['PAGINA'] = 'testar.html'
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
++from prova import jogo
++with jogo(semente=3) as j:
++    j.limpar()
++    j("""globalThis.mede=(arma,nivel,semente)=>{
++      jornada.semente=semente;jornada.xp=99999;jornada.cartas={dara:[]};pedraVez(p,()=>equipWeapon(p,p.weapons.find(w=>w.type===arma)));
++      for(let n=1;n<nivel;n++){const o=crtOferta(p);crtGanha(p,o[(semente*7+n*3)%o.length]);}
++      X.jorSobe=0;p.pd.ready.fill(0);X.effects.forEach(pedraFxEnd);X.effects.length=0;projs.length=0;Object.assign(p,{obra:null,windup:null,slice:null,cut:null,mana:100,invuln:9999});X.lock=0;
++      for(const e of enemies.slice()){scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}enemies.length=0;
++      const L=[[0,-.2],[-1.3,.1],[.2,4.2]].map(([x,z])=>{const e=nasce('osso',x,z);e.hp=e.maxHp=1e6;e.T={...e.T,speed:0};return [e,x,z];});let t=0;
++      window.__bot=(pl,I)=>{I.fire=true;const k=Math.floor(t*3)%3;I[['q','e','r'][k]]=true;if(Math.floor(t*60)%95===0)pedraViraPagina(p);return I;};
++      for(let i=0;i<1200;i++){t+=1/60;p.pos.set(0,0,2);p.aim.set(0,1,-.4);for(const [e,x,z] of L){e.pos.x=x;e.pos.z=z;e.kb.set(0,0,0);e.atk=9;}tick(1/60);}
++      window.__bot=null;return L.reduce((s,[e])=>s+1e6-e.hp,0)/20;}""")
++    print('arma     ' + ''.join(f'{"n"+str(n):>8}' for n in (1, 4, 10, 20))); soma = {}
++    for arma in ('sword', 'dagger', 'cajado', 'martelo', 'arco', 'lanca', 'foice'):
++        linha = []
++        for n in (1, 4, 10, 20):
++            v = sum(j(f"mede('{arma}',{n},{s})") for s in (1, 2, 3))/3; linha.append(v); soma.setdefault(n, []).append(v/linha[0])
++        print(f'{arma:9}' + ''.join(f'{v:8.0f}' for v in linha), '  x', ' '.join(f'{v/linha[0]:.2f}' for v in linha), flush=True)
++    print('média', {n: round(sum(v)/len(v), 2) for n, v in soma.items()})
+diff --git a/tests/testar.py b/tests/testar.py
+index d009b6e..ccdc2e3 100644
+--- a/tests/testar.py
++++ b/tests/testar.py
+@@ -49,8 +49,8 @@ with jogo(semente=5) as j:
+     pg.reload(wait_until='commit', timeout=120000); pg.wait_for_function('window.__pronto===true', timeout=90000)
+     assert j('[esgotos,X.room,S.gold,X.percorridas]') == [True, 0, 140, 10], 'Volta aos Esgotos, sem refazer a prisão'
+     pg.evaluate(MANETES); pg.keyboard.press('Period'); assert j('[players[1].corpo,players[1].weapon.type]') == ['toran', 'dagger'], 'O segundo volta como era'
+-    # Derrota apaga a partida guardada do teste e não toca na do jogo aprovado.
++    # Derrota devolve o grupo ao começo do mapa, com o que tinha ao entrar, e não toca na partida do jogo aprovado.
+     pg.evaluate("localStorage.setItem('cripta-arcana-expedicao','x')")
+     j("for(const p of players)pedraVez(p,()=>{p.invuln=0;hurtPlayer(9999,null)})"); j.passo(2.4)
+-    assert j('S.mode') == 'end' and pg.evaluate("[localStorage.getItem('cripta-arcana-expedicao-teste'),localStorage.getItem('cripta-arcana-expedicao')]") == [None, 'x']
++    assert j('S.mode') == 'end' and pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('cripta-arcana-expedicao-teste'));return [s.regiao,s.sala,s.cleared.length,localStorage.getItem('cripta-arcana-expedicao')]})()") == ['esgotos', 0, 0, 'x']
+ print('Testar OK')
