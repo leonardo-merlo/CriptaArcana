@@ -121,6 +121,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Atributos de base:** vida 1.640, velocidade 2,4, dano 20.
 - **Antes da luta:** dorme no oco da árvore, de olhos fechados, enquanto uma onda de inimigos é enfrentada. Depois abre os olhos e vem até a clareira. Leva 4 s, sem golpe.
 - **Golpe · varrida do braço morto:** até 4,9 m, meia volta. Braço para trás por 1 s e 95% do dano. O braço cresce ao varrer. Pode voltar com a mão viva depois de 0,7 s, sempre na segunda fase.
+- **Gesto que cresce:** desde 25/12/2026, o braço que vai bater quase dobra de tamanho durante o preparo e a mão solta brilho, dourado na viva e magenta na morta. Com a câmera de jogo o braço fino sumia contra o corpo. Tempo, alcance e dano não mudaram.
 - **Golpe · palmas no chão:** círculo de 1,95 m, 3,1 m à frente. Ergue as duas mãos por 1 s, com 115% do dano.
 - **Golpe · linha de raízes:** ergue a mão viva por 1,2 s com a terra saltando em volta dela, crava no chão e uma linha corre até 12,5 m a 15 m por segundo, com 105% do dano. Fora do Fácil vem uma segunda linha, mirada de novo. Na segunda fase a primeira sai em leque de três.
 - **Golpe · raízes sob os pés:** três vezes (quatro na segunda fase), onde cada um vai estar. Ela baixa os braços e os joga para cima, grãos de terra saltam no ponto e a raiz estala por 0,86 s antes de subir, com 80% do dano.
@@ -145,8 +146,22 @@ Diferenças que ficaram:
 - **O barranco é mais baixo e arredondado** que os paredões das imagens. As pedras têm mais musgo e menos cinza.
 - **O chão é mais escuro** e tem menos manchas de sol.
 - **Santuário:** colunas e cervo são menores, para a câmera ver a luta.
-- **Sylvara parece menor e mais fina** na câmera de jogo, que olha de cima. O rosto é mais simples.
+- **Sylvara parece menor e mais fina** na câmera de jogo, que olha de cima. O rosto é mais simples. A câmera mais próxima da base nova não vale com chefe vivo: na luta ela volta à distância de antes.
 - As escadas são mais curtas, para o grupo não andar demais entre as salas.
+
+## Tamanho das salas
+Chão desenhado, em metros quadrados, medido em 25/12/2026. Entre parênteses, o que sobra fora dos obstáculos. O Léo pediu salas um pouco maiores nos próximos mapas. Só medido, nada mudou.
+
+| Função | Deserto | Floresta |
+|---|---|---|
+| Entrada | Vale das Dunas, 245 (181) | Boca da Gruta, 267 (221) |
+| Primeira luta grande | Mar de Dunas, 379 (316) | Bosque dos Javalis, 381 (343) |
+| Descanso | Pórtico do Sol, 295 (209) | Clareira do Druida, 335 (279) |
+| Lateral a oeste | Galeria das Lanças, 283 (233) | Charco dos Cogumelos, 344 (317) |
+| Lateral a leste | Câmara dos Sarcófagos, 304 (222) | Santuário Musgoso, 334 (272) |
+| Chefe | Santuário de Sekhet, 454 (383) | **Coração de Sylvara, 423 (348)** |
+
+Só o Coração é menor que a sala parecida do Deserto, 7% no desenho e 9% no espaço livre. O Bosque é mais largo e 2,5 m mais raso que o Mar de Dunas.
 
 ## Dificuldade medida
 Jogador simulado que anda em círculo de perto e bate, três partidas por caso, em 25/12/2026, na Boca da Gruta e no Coração. Vidas perdidas no Fácil, no Normal e no Difícil. É uma medida pequena: serve para comparar, não para cravar.

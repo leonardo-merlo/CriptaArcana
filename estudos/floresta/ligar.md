@@ -3,18 +3,18 @@
 **Situação:** pronta em cópia, feita sobre a base do mapa contínuo. Nada foi ligado ao `testar.html` nem ao `index.html`. Falta o ok do Léo em movimento.
 
 ## Do que depende
-- Do mapa contínuo no jogo, na versão do commit `11daeaf` (`estudos/mapa-continuo`). **A Floresta não tem portas do modelo antigo:** sem a base ela não abre.
-- O `ligacoes.patch` foi gerado sobre o commit `7327a9e` com a base já aplicada. Se o jogo mudou depois, confira os trechos que não encaixarem.
-
-- A base continua mudando depois do `11daeaf`, para receber a Prisão, os Esgotos e a Geleira. Ela mexe em `esgotos-cisterna.js` e `esgotos-salas.js`, que o meu patch também muda. Confira esses dois ao ligar.
+- Da base das salas ligadas do commit `7c722f9` (`estudos/mapa-continuo`), montada sobre o `27f6e76`, que já traz os golpes sem marca. **A Floresta não tem portas do modelo antigo:** sem a base ela não abre.
+- O `ligacoes.patch` foi gerado sobre o `27f6e76` com essa base aplicada. Ele põe `'floresta'` em `CT_LIGADOS`, no `continuo-base.js`. Com isso o entorno fica visível na luta e a câmera fica 15% mais perto.
+- **Se a base mudou depois, confira a linha do `CT_LIGADOS`:** cada mapa que entra mexe nela. Basta acrescentar `'floresta'` à lista.
+- O commit `e2602d9`, do acampamento, veio depois. Não testei a Floresta junto com ele.
 
 ## Para jogar antes de ligar
-`estudos/floresta/floresta.html` abre direto na Boca da Gruta, com dois cliques. Tem 123 MB e fica fora do git. Conferi que abre pelo arquivo, começa a luta e não dá erro.
+`estudos/floresta/floresta.html` abre direto na Boca da Gruta, com dois cliques. Tem 123 MB e fica fora do git. Conferi que abre pelo arquivo, começa a luta e não dá erro. Guarda a partida separada da do `testar.html`.
 
 ## Como ligar
-1. Ligar a base do mapa contínuo, como está em `estudos/mapa-continuo/ligar.md`. O `aplica-base.mjs` desta pasta mostra como fiz na cópia, mas aponta para uma pasta temporária.
+1. Ligar a base, como está em `estudos/mapa-continuo/ligar.md`. O `aplica-base.mjs` desta pasta mostra como fiz na cópia, mas aponta para uma pasta temporária.
 2. Copiar o conteúdo de `novos/` por cima do projeto. São só arquivos novos.
-3. Aplicar `ligacoes.patch`: 18 arquivos que já existem. Conferi que o pacote refaz a minha cópia, arquivo por arquivo.
+3. Aplicar `ligacoes.patch`: 19 arquivos que já existem. Conferi que o pacote refaz a minha cópia, arquivo por arquivo.
 4. Aplicar `jornada-continua.patch`, que ensina a chave e a trilha da Floresta ao robô de `estudos/mapa-continuo/jornada.py`.
 5. `node build.mjs --testar`.
 
@@ -25,7 +25,7 @@
 - O `testar.html` cresce 16 MB.
 
 ## Sem marca no chão
-Pedido do Léo em 25/12/2026. A cópia usa a solução da frente que mexe no `testar.html`: `pedraMarca` desliga o desenho, e a chave `marca` do Fácil continua valendo só como regra. Usei os arquivos dela como estavam às 15h57 de 25/12, ainda sem commit. **Eles precisam estar no projeto antes do `ligacoes.patch`**, que não os repete.
+Pedido do Léo em 25/12/2026. A cópia usa a solução da frente que mexe no `testar.html`: `pedraMarca` desliga o desenho, e a chave `marca` do Fácil continua valendo só como regra. Ela já está no `27f6e76`.
 
 Cinco avisos da Floresta não passavam por `pedraMarca` e saíram à parte:
 - **Flor do sono:** o círculo do Fácil e os grãos na borda. O pólen agora escapa do sino.
@@ -54,20 +54,16 @@ Para a frente que cuida do cenário em volta:
 - As paredes de raiz viva entram e saem da lista de obstáculos no meio da luta e descem antes de a sala ser marcada como vencida.
 
 ## Testes
-Rodados em cópia, em 24 e 25/12/2026:
-- `floresta-luta.py`: as seis salas, com um e com quatro jogadores.
-- `floresta-perigos.py`: raízes vivas e flor do sono nas três dificuldades.
-- `floresta-caminho.py`: todos os caminhos, a chave, a trilha escondida e a saída, com um e com quatro jogadores.
-- `estudos/mapa-continuo/jornada.py floresta`: partida inteira com um, dois e quatro jogadores (duas com quatro). A de quatro achou o defeito da Clareira, já corrigido.
-- `estudos/mapa-continuo/provar-mapa.py floresta grupo retoma`.
-- `sons.py` (568 receitas), `skarn.py 1 sylvara`, `manetes.py` e `menu.py`.
-- `dificuldade.py`: a medida está na ficha.
-- `testar.py` e `retomada.py`, que cuidam da partida salva: passaram depois de trocar neles o nome da chave. A base do mapa contínuo guarda a partida em `-continuo`, e os dois testes procuram `-teste`. **Do jeito que estão no projeto, falham com a base**, com ou sem a Floresta.
-- Saída do Deserto para a Floresta: abre na Boca da Gruta, sem erro. Acionei a saída direto, sem andar até ela.
+Rodados em cópia, sobre a base nova, em 25/12/2026:
+- **Com o gesto novo de Sylvara:** `floresta-luta.py` (seis salas, um e quatro jogadores), `floresta-caminho.py` (todos os caminhos, a chave, a trilha e a saída, um e quatro jogadores), `sons.py` e `retomada.py` com `PAGINA=testar.html`, e golpe por golpe nas três dificuldades: nenhum golpe sem som de aviso.
+- **Partida inteira com o gesto novo:** `jornada.py floresta 1 1` (pela trilha secreta) e `floresta 4 2`. **Antes dele, também na base nova:** `1 1`, `1 2`, `4 2` e `4 5` (pela trilha).
+- **Antes do gesto novo:** `floresta-perigos.py` e `ver-entorno.py floresta`: com quatro jogadores em luta, ninguém fora da tela, 28 a 33 ms por desenho.
+- `prende.py floresta`: não passou limpo. Sem erro de jogo e sem saltos. Na trilha do tronco oco, quem anda torto e força contra a borda da curva para no canto, nos dois sentidos. Dali conferi que sai virando para outro lado, e o robô que segue o caminho atravessa sempre. Vale o Léo reparar nisso ao jogar.
 
 **Não rodei:**
-- A partida inteira desde a Prisão, passando por todos os mapas até a Floresta.
-- Partida inteira, caminhos e medida de dificuldade depois de tirar as marcas do chão. Rodei de novo só as lutas com um e com quatro jogadores, os perigos e os sons, e passaram.
-- Os caminhos de novo depois de duas mudanças pequenas do fim: a Clareira já vencida e a cor da mata. As partidas inteiras rodaram com a primeira, e a de um jogador com as duas.
+- A partida inteira desde a Prisão, nem a saída do Deserto de novo na base nova. Na base anterior ela abria a Boca da Gruta, acionada direto.
+- A medida de dificuldade, desde que as marcas saíram do chão.
+- A velocidade comparada com o Deserto, na base nova.
+- A Floresta junto com o acampamento do `e2602d9`.
 
 **Ninguém ouviu** a música nem os sons.

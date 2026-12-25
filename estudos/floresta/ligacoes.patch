@@ -1,7 +1,7 @@
 diff --git a/build.mjs b/build.mjs
 --- a/build.mjs
 +++ b/build.mjs
-@@ -44,6 +44,12 @@
+@@ -49,6 +49,12 @@
    .replace('__DES_MUMIA__', () => testar ? model('criaturas/mumia') : '')
    .replace('__DES_SACERDOTE__', () => testar ? model('criaturas/sacerdote') : '')
    .replace('__DES_SEKHET__', () => testar ? model('criaturas/sekhet') : '')
@@ -82,6 +82,18 @@ diff --git a/src/interface/pedra.css b/src/interface/pedra.css
  #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
  
  /* ---------- portas ---------- */
+diff --git a/src/mapas/continuo-base.js b/src/mapas/continuo-base.js
+--- a/src/mapas/continuo-base.js
++++ b/src/mapas/continuo-base.js
+@@ -2,7 +2,7 @@
+ // A sala em que se luta fica sempre no ponto zero e na altura zero. Quem se desloca é o resto do mapa.
+ // Assim poderes, inimigos, eventos e chefes seguem com as coordenadas que já tinham.
+ // Mapas que já entraram no jogo com as salas ligadas. Os outros seguem como eram. Cada um entra depois do ok do Léo.
+-const CT_LIGADOS=['deserto'];
++const CT_LIGADOS=['deserto','floresta'];
+ const ctNoJogo=nome=>CT_LIGADOS.includes(nome);
+ const CT={ligado:false,mapa:null,base:{x:0,y:0,z:0},salas:new Map(),ligas:new Map(),guarda:new Map(),guardaLigas:new Map(),pinturas:new Map(),abertas:new Set(),aberto:false,montando:null,longe:null,desl:null,telas:[],espera:null,parado:new Map(),nObs:-1,chave:''};
+ // Câmera mais perto, como a do acampamento. Quando o grupo se afasta ela abre igual a antes, e com chefe vivo não chega perto.
 diff --git a/src/mapas/esgotos-cisterna.js b/src/mapas/esgotos-cisterna.js
 --- a/src/mapas/esgotos-cisterna.js
 +++ b/src/mapas/esgotos-cisterna.js
@@ -165,10 +177,10 @@ diff --git a/src/mapas/esgotos-salas.js b/src/mapas/esgotos-salas.js
 diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
 --- a/src/mapas/expedicao.js
 +++ b/src/mapas/expedicao.js
-@@ -57,7 +57,7 @@
+@@ -58,7 +58,7 @@
    X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);
    // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
-   for(const r of [.5,.7,1])pedraRumo(p,r);
+   ctSoPerto(()=>{for(const r of [.5,.7,1])pedraRumo(p,r);});
 -  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
 +  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],floresta?FLR_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
      X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
@@ -228,7 +240,7 @@ diff --git a/src/mapas/salva-pedra.js b/src/mapas/salva-pedra.js
 diff --git a/src/ordem.json b/src/ordem.json
 --- a/src/ordem.json
 +++ b/src/ordem.json
-@@ -110,6 +110,9 @@
+@@ -111,6 +111,9 @@
    "mapas/deserto-salas.js",
    "mapas/deserto-musica.js",
    "mapas/continuo-mapas.js",
@@ -237,8 +249,8 @@ diff --git a/src/ordem.json b/src/ordem.json
 +  "mapas/floresta-musica.js",
    "inimigos/esgotos-quadrupede.js",
    "inimigos/prisao-v2.js",
-   "inimigos/esgotos-modelos.js",
-@@ -124,6 +127,11 @@
+   "personagens/armas-tres.js",
+@@ -126,6 +129,11 @@
    "inimigos/deserto-mumia.js",
    "inimigos/deserto-sacerdote.js",
    "inimigos/deserto-sekhet.js",

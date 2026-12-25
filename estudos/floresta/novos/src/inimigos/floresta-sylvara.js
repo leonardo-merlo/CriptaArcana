@@ -17,6 +17,7 @@ function flrPontas(pts,dura=1.05){
   const mat=pedraFixo('flr-ponta',()=>std(0xffffff,{vertexColors:true,flatShading:true})),g=pedraFx({x:0,z:0},dura,(o,k)=>{const t=k*dura;o.children.forEach(m=>{const q=m.userData,h=clamp((t-q.de)/.1,0,1)*(1-bonecoSuave(t,dura-.34,dura));m.position.y=-1.5*q.k*(1-h);m.rotation.y=q.ry+.5*(1-h);m.visible=h>.01;});});
   for(const p of pts){const m=new THREE.Mesh(flrPonta(),mat);m.userData={de:p.de||0,k:p.k||1,ry:rand(0,TAU)};m.position.set(p.x,-1.5,p.z);m.scale.setScalar(p.k||1);m.castShadow=true;g.add(m);}
 }
+const flrMaoV=new THREE.Vector3();
 PEDRA_ATORES.driade=()=>{
   const b=esgBonecoGlb('sylvara',florGlbSylvara,.8),{root,salto,o}=b,C=BONECO_CURVA;root.scale.setScalar(SYLVARA.escala);b.mat.color.setScalar(.7);root.userData.reage=true;
   const base=bonecoPose(null,{quadril:[0,1.5,0],bacia:[0,0,0],torso:[.04,0,0],cabeca:[.02,0,0],maoA:[-.62,1.22,.3],giraA:[-.35,0,-.25],maoB:[.62,1.22,.26],giraB:[-.3,0,.25]}),pose=m=>bonecoPose(base,m);
@@ -78,8 +79,15 @@ PEDRA_ATORES.driade=()=>{
         default:alvo.set(base);
       }
     }else{bonecoMistura(alvo,base,anda,m.ritmo);alvo[6]+=.02*Math.sin(tempo*1.1);alvo[1]+=.012*Math.sin(tempo*1.3);alvo[13]+=.03*Math.sin(tempo*.9);alvo[19]+=.03*Math.sin(tempo*.9+1);alvo[8]+=.05*m.ritmo*Math.sin(m.anda*2.4);}
+    // Quem vai bater cresce e acende: vista de cima, o braço fino sumia contra o corpo. Mão viva dourada, mão morta magenta.
+    const usa=a&&a.nome!=='cansaco'?({'syl-varre':a.i%2?[1,0]:[0,1],'syl-gira':[0,1],'syl-palma':[1,1],'syl-raizes':[1,0],'syl-pes':[1,1],'syl-cerca':[1,1]})[a.nome]:null;
+    if(usa){
+      const k=Math.min(1,a.t/a.etapa.aviso),cresce=a.bateu?1-bonecoSuave(a.pos,.3,.75):bonecoSuave(k,.12,.5);
+      usa.forEach((u,i)=>{if(!u)return;longo[i]=Math.max(longo[i],cresce);
+        if(!a.bateu&&k>.15&&Math.random()<dt*(60+60*k)){const q=(i?o.maoB:o.maoA).getWorldPosition(flrMaoV);emit(q.x+rand(-.25,.25),q.y+rand(-.25,.25),q.z+rand(-.25,.25),i?0xff3a92:0xffd84a,1,{speed:.35,up:.25,life:.34,size:.45+.45*k,grav:0});}});
+    }
     brilho+=(luz-brilho)*(1-Math.exp(-12*dt));olho+=(fecha-olho)*(1-Math.exp(-(a?.nome==='syl-acorda'?9:26)*dt));
-    m.chega(alvo,dt,taxa);m.passos(e,dt);m.golpe(e,dt,.25);m.olha(e);m.aplica();['A','B'].forEach((l,i)=>{estica[i]+=(longo[i]-estica[i])*(1-Math.exp(-16*dt));o['braco'+l].scale.setScalar(1+.5*estica[i]);});saia(dt,m.ritmo,sobe);salto.rotation.y=volta;b.mat.userData.luz.value=brilho*.55;
+    m.chega(alvo,dt,taxa);m.passos(e,dt);m.golpe(e,dt,.25);m.olha(e);m.aplica();['A','B'].forEach((l,i)=>{estica[i]+=(longo[i]-estica[i])*(1-Math.exp(-16*dt));o['braco'+l].scale.setScalar(1+.95*estica[i]);});saia(dt,m.ritmo,sobe);salto.rotation.y=volta;b.mat.userData.luz.value=brilho*.55;
     const n=Math.floor(m.anda/.75);if(n!==passo){passo=n;if(m.ritmo>.5){esgSom(e,'syl-passo');flrTerra(e.pos.x+rand(-1.4,1.4),e.pos.z+rand(-1,1.4),3,.6);}}
   };
   m.P.set(dorme);m.C.set(dorme);m.aplica();saia(1/60,0);
