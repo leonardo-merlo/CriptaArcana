@@ -59,8 +59,6 @@ export const LIGACOES=[
     ["q.lado==='sul'?0:3.1,","q.liga?q.lado==='sul'?0:2.2:q.lado==='sul'?0:3.1,"]],
   ['mapas/eventos-pedra.js',['function pedraObjetivo(){\n','function pedraObjetivo(){\n  if(ctFrase())return ctFrase();\n']],
   ['interface/hud-pedra.js',["'Atravesse uma porta iluminada'","CT.ligado?portasDaSala().some(q=>q.liga)?'O caminho está aberto':'Atravesse a porta iluminada':'Atravesse uma porta iluminada'"]],
-  ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-continuo'"]],
-  ['config/jornada.js',["(emTeste?'-teste':'')","'-continuo'"]],
   ['mapas/expedicao.js',
     ['      if(i===2&&!X.saved)X.refused=true;\n      pedraEnter(dest);\n','      if(CT.ligado){X.seen.add(7);ctRemonta(i);shake(.3);pedraSom(\'grade\',{x:12,z:1});for(let k=0;k<14;k++)emit(12+rand(-.6,.6),rand(.2,2),1+rand(-1,1),0xbfae92,1,{speed:1.4,up:1.6,life:.8,size:.5,grav:4});return pedraAviso(\'Passagem achada\',\'A parede cede e mostra o caminho do Cofre\');}\n      if(i===2&&!X.saved)X.refused=true;\n      pedraEnter(dest);\n'],
     ['  for(const i of esgotos?[]:[0,4,5])','  for(const i of esgotos||CONTINUO.prisao?[]:[0,4,5])'],
@@ -106,4 +104,9 @@ export const LIGACOES=[
     ["  M.por('escada_soterrada',12.9,-.15,-1.2,-1.45,1.05);","  if(CT.montando){const m=desPoe(R,'escada_soterrada',[[12.9,-.15,-1.2,-1.45,1.05]]);R.fala(()=>{m.visible=!X.fresta;});}else M.por('escada_soterrada',12.9,-.15,-1.2,-1.45,1.05);"],
     ['const e=X.lancas?.[q.g];','const e=X.lancas?.sala===i?X.lancas[q.g]:null;'],
     ['X.fresta=true;pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));','X.fresta=true;if(CT.ligado)ctRefaz();else{pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));}']]
+];
+// Só para as cópias desta pasta: partida e cartas guardadas à parte. Ao ligar no jogo de verdade, fica de fora, e testar.py e retomada.py continuam valendo.
+export const SO_COPIA=[
+  ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-continuo'"]],
+  ['config/jornada.js',["(emTeste?'-teste':'')","'-continuo'"]]
 ];

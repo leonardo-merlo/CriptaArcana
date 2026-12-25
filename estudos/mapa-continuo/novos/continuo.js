@@ -279,9 +279,12 @@ function ctTick(dt){
   const falta=ctFalta(X.room);if(falta){falta();ctLuzes();ctGrade();return;}
   const vivos=pedraVivos();let alguem=false;
   if(!vivos.length||vivos.some(p=>p.leap))return;
+  // Entre salas sem luta, a troca segue quem está andando. Quem parou há mais de 2 segundos não segura os outros.
+  for(const p of vivos)p.ctQuieto=p.mx||p.mz?0:(p.ctQuieto||0)+dt;
+  const ativos=vivos.filter(p=>p.ctQuieto<2);
   for(const def of CT.abertas){
     const v=def.a===X.room?def.b:def.a,dentro=vivos.filter(p=>ctEntrou(def,v,p));if(!dentro.length)continue;
-    if(X.cleared.has(v)||CT.mapa.salas[v].calma){if(dentro.length*2>vivos.length){ctEntra(v);return;}continue;}
+    if(X.cleared.has(v)||CT.mapa.salas[v].calma){if(dentro.filter(p=>ativos.includes(p)).length*2>ativos.length){ctEntra(v);return;}continue;}
     // Sala com luta: espera o grupo por alguns segundos, depois chama quem ficou e fecha.
     alguem=true;
     if(CT.espera?.v!==v)CT.espera={v,t:CT_PRAZO};

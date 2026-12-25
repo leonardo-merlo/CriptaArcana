@@ -38,7 +38,8 @@ Acrescentado em 25/12/2026. Existe só na cópia `estudos/mapa-continuo/prisao.h
 
 - **Segredo:** investigar a fresta do Mercado derruba a parede e mostra o corredor do Cofre. Antes, a tecla levava direto à sala.
 - **Chave e saída:** a grade da Arena continua pedindo a chave. A saída para os Esgotos continua sendo a porta com marca no chão.
-- **Pendências:** os corredores e a grade que sobe não têm imagem de referência própria. O som da grade é o que o jogo já tinha, e ninguém ouviu nesta versão.
+- **Conferido em 25/12/2026:** todos os caminhos nas quatro plantas, partidas inteiras com 1, 2, 3 e 4 jogadores até os Esgotos, grupo separado e partida retomada.
+- **Pendências:** a Prisão ligada pesa mais que a de hoje, com medidas em `estudos/mapa-continuo/ligar.md`. Os corredores e a grade que sobe não têm imagem de referência própria. O som da grade é o que o jogo já tinha, e ninguém ouviu nesta versão.
 
 ## 0 · Portaria
 - **Função no ritmo:** apresentar o esqueleto, o guarda e o arqueiro, um de cada vez.

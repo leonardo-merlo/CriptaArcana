@@ -1,12 +1,13 @@
 // Monta uma cópia do jogo com o mapa contínuo. O código do jogo vem de um commit fixo, para o trabalho de outras frentes não entrar pela metade.
 //   node estudos/mapa-continuo/montar.mjs deserto     gera deserto.html, que abre direto nesse mapa
 //   BASE=<commit> escolhe outro ponto do jogo
+//   LIGADO=<arquivo> grava ali o testar.html como ficaria com a base ligada, para rodar os testes do projeto
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {LIGACOES,NOVOS} from './ligacoes.mjs';
+import {LIGACOES,NOVOS,SO_COPIA} from './ligacoes.mjs';
 const BASE=process.env.BASE||'7327a9e',mapa=process.argv[2]||'prisao',saida=mapa+'.html';
 const aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-continuo-'));
 try{
@@ -24,7 +25,7 @@ try{
     const i=ordem.indexOf(depois);if(i<0)throw Error('Não achei '+depois);ordem.splice(i+1,0,arquivo);
   }
   writeFileSync(join(tmp,'src/ordem.json'),JSON.stringify(ordem,null,2)+'\n');
-  for(const [arquivo,...pares] of LIGACOES){
+  for(const [arquivo,...pares] of [...LIGACOES,...process.env.LIGADO?[]:SO_COPIA]){
     const f=join(tmp,'src',arquivo);let t=readFileSync(f,'utf8').replace(/\r\n/g,'\n');
     for(const [de,para,vezes=1] of pares){
       const n=t.split(de).length-1;if(n!==vezes){console.error(`${arquivo}: esperava ${vezes} e achei ${n} de: ${de}`);process.exitCode=1;}
@@ -34,9 +35,12 @@ try{
   }
   if(process.exitCode)throw Error('O jogo mudou nesses trechos');
   execFileSync(process.execPath,['build.mjs','--testar'],{cwd:tmp,stdio:'inherit'});
+  if(process.env.LIGADO){writeFileSync(process.env.LIGADO,readFileSync(join(tmp,'testar.html')));console.log('ligado');}
+  else{
   const alvo='?sala&expedicao'+(mapa==='prisao'?'':'&'+mapa),html=readFileSync(join(tmp,'testar.html'),'utf8').replace(/<title>[^<]*/,'<title>Cripta Arcana · mapa contínuo · '+mapa)
     // Abrir o arquivo já entra no mapa.
     .replace('<head>',()=>"<head><script>if(!location.search)location.replace(location.pathname+'"+alvo+"')</script>");
   if(!html.includes("location.pathname+'"+alvo))throw Error('Sem entrada direta');
   writeFileSync(join(aqui,saida),html);console.log(saida,(html.length/1e6).toFixed(0)+' MB');
+  }
 }finally{rmSync(tmp,{recursive:true,force:true});}
