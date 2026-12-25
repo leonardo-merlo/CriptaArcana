@@ -139,12 +139,17 @@ function flrPoca(R,x,z,rx,rz){
     for(let i=0;i<9;i++){const a=R.rnd(0,TAU),d=R.rnd(.2,.85),px=rx*d*Math.cos(a),pz=rz*d*Math.sin(a),r=R.rnd(.16,.3);c.fillStyle=i%2?'#6f9a38':'#4f7c32';c.beginPath();c.moveTo(px,pz);c.arc(px,pz,r,a,a+5.6);c.closePath();c.fill();}c.restore();});
 }
 /* ---------- raízes vivas ---------- */
+// Chão rachado em volta da raiz que já subiu. Antes disso, quem avisa é a própria raiz: ela força a terra, treme e estala.
+const flrFenda=()=>pedraFixo('flr-fenda-mapa',()=>canvasTex(192,192,c=>{
+  c.translate(96,96);const q=c.createRadialGradient(0,0,4,0,0,94);q.addColorStop(0,'rgba(30,16,14,.85)');q.addColorStop(.55,'rgba(52,30,22,.5)');q.addColorStop(1,'rgba(52,30,22,0)');c.fillStyle=q;c.fillRect(-96,-96,192,192);c.lineCap='round';
+  for(let i=0;i<9;i++){let a=i*TAU/9+.2*Math.sin(i*5),r=6;for(const [w,cor] of [[7,'#1a0d10'],[2.4,'#e23a86']]){c.strokeStyle=cor;c.lineWidth=w;c.beginPath();c.moveTo(0,0);for(let k=1;k<6;k++){const b=a+.35*Math.sin(i*3+k*2),d=r+k*14;c.lineTo(d*Math.cos(b),d*Math.sin(b));}c.stroke();}}
+}));
 function flrVivas(R,i){
   const v=FLR_VIVAS[i];
   v.forEach(([x,z,ry],n)=>{
     const g=pedraJoint(R.g,x,-1.6,z);g.rotation.y=ry;part(g,flrPeca('raiz_viva'),pedraBase.peca).receiveShadow=true;part(g,flrPeca('raiz_viva_luz'),pedraBase.brilho).castShadow=false;
     const f=part(R.g,flatPlane(),pedraFixo('flr-fenda',()=>new THREE.MeshBasicMaterial({map:flrFenda(),transparent:true,depthWrite:false})),x,.03,z);f.scale.set(5.4,1,2);f.rotation.y=ry;f.castShadow=false;f.renderOrder=1;
-    R.fala(()=>{const q=X.vivas?.sala===i&&X.vivas.L[n];g.visible=!!q&&q.y>-1.55;f.visible=!!q&&q.fase!=='baixa';if(q){g.position.y=q.y;g.rotation.z=q.fase==='treme'?.025*Math.sin(S.clock*46):0;}});
+    R.fala(()=>{const q=X.vivas?.sala===i&&X.vivas.L[n];g.visible=!!q&&q.y>-1.55;f.visible=!!q&&(q.fase==='alta'||q.fase==='desce');if(q){g.position.y=q.y;g.rotation.z=q.fase==='treme'?.025*Math.sin(S.clock*46):0;}});
   });
 }
 const flrVivasDaSala=()=>{const v=FLR_VIVAS[X.room];if(!v)return null;return X.vivas?.sala===X.room?X.vivas:(X.vivas={sala:X.room,espera:4,vez:0,L:v.map(([x,z,ry])=>({x,z,ry,fase:'baixa',t:0,y:-1.6,obs:[]}))});};
@@ -174,7 +179,7 @@ function flrVivasTick(dt){
   if(i!==5&&luta&&X.wave>0&&V.L.every(q=>q.fase==='baixa')&&(V.espera-=dt)<=0){V.espera=rand(4,6);flrSobe(V.L[V.vez=(V.vez+1)%V.L.length]);}
   for(const q of V.L){
     if(!luta&&(q.fase==='alta'||q.fase==='treme'))flrDesce(q);
-    const alvo={baixa:-1.6,treme:-1.32,alta:0,desce:-1.6}[q.fase];q.y+=(alvo-q.y)*(1-Math.exp(-(q.fase==='alta'?16:q.fase==='treme'?5:6)*dt));
+    const alvo={baixa:-1.6,treme:-.95,alta:0,desce:-1.6}[q.fase];q.y+=(alvo-q.y)*(1-Math.exp(-(q.fase==='alta'?16:q.fase==='treme'?5:6)*dt));
     if(q.fase==='treme'&&Math.random()<dt*16){const u=rand(-2,2);flrTerra(q.x+u*Math.cos(q.ry),q.z-u*Math.sin(q.ry),2,.6);}
     if(q.fase==='baixa'||(q.t-=dt)>0)continue;
     if(q.fase==='desce'){q.fase='baixa';continue;}
@@ -198,9 +203,7 @@ function flrFlores(R,i){
     const g=pedraJoint(R.g,x,0,z);g.rotation.y=ry;g.scale.setScalar(1.12);part(g,flrPeca('flor_haste'),pedraBase.peca);
     const s=pedraJoint(g,.5,1.28,.06);part(s,flrPeca('flor_sino'),pedraFixo('flr-sino',()=>new THREE.MeshBasicMaterial({vertexColors:true,color:0xdfe6f4})));part(s,flrPeca('flor_sino_luz'),pedraBase.brilho).castShadow=false;
     const h=R.halo(x+.5*Math.cos(ry),1,z-.5*Math.sin(ry)+.3,2.4,0xcfe0ff,.12);R.obs(x,z,.42);R.sombra(x+.2,z+.15,.9,.6,.4);
-    const anel=part(R.g,flatPlane(),pedraFixo('flr-anel',()=>new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(128,128,c=>{const q=c.createRadialGradient(64,64,30,64,64,63);q.addColorStop(0,'rgba(190,210,255,.1)');q.addColorStop(.85,'rgba(190,210,255,.26)');q.addColorStop(.93,'rgba(235,242,255,.85)');q.addColorStop(1,'rgba(235,242,255,0)');c.fillStyle=q;c.fillRect(0,0,128,128);})})),x,.04,z);
-    anel.scale.set(FLR_FLOR.raio*2.1,1,FLR_FLOR.raio*2.1);anel.castShadow=false;anel.renderOrder=1;
-    R.fala(()=>{const q=X.flores?.sala===i&&X.flores.L[n],a=q?q.abre:0;s.scale.set(1+.55*a,1+.12*a,1+.55*a);s.rotation.z=.07*Math.sin(S.clock*1.4+x)+(q&&q.fase==='abre'?.12*Math.sin(S.clock*30)*a:0)+.5*a;h.k=.12+.75*a;h.tam=2.4+2.2*a;anel.visible=!!q&&q.fase==='abre'&&!!pedraNivel().marca;});
+    R.fala(()=>{const q=X.flores?.sala===i&&X.flores.L[n],a=q?q.abre:0;s.scale.set(1+.55*a,1+.12*a,1+.55*a);s.rotation.z=.07*Math.sin(S.clock*1.4+x)+(q&&q.fase==='abre'?.12*Math.sin(S.clock*30)*a:0)+.5*a;h.k=.12+.75*a;h.tam=2.4+2.2*a;});
   });
 }
 function flrAdormece(p){
@@ -231,8 +234,8 @@ function flrFloresTick(dt){
     const r=FLR_FLOR.raio;q.t-=dt;
     if(q.fase==='abre'){
       if(!luta){q.fase='fechada';continue;}
-      // Grãos claros giram na borda e mostram até onde o pólen vai, em qualquer dificuldade.
-      for(let k=0;k<2;k++)if(Math.random()<dt*34){const a=rand(0,TAU);emit(q.x+r*Math.cos(a),rand(.1,.7),q.z+r*Math.sin(a),0xe6eeff,1,{speed:.1,up:.5,life:.6,size:.17,grav:0});}
+      // O pólen escapa do sino que incha. O alcance não é desenhado no chão.
+      if(Math.random()<dt*30){const a=rand(0,TAU);emit(q.x+.5*Math.cos(a),rand(.9,1.6),q.z+.5*Math.sin(a),0xe6eeff,1,{speed:.35,up:.3,life:.6,size:.2,grav:0});}
       if(q.t<=0){q.fase='solta';q.t=FLR_FLOR.nuvem;pedraSom('flor-solta',{x:q.x,z:q.z});ringFx(q.x,q.z,0xdfe8ff,r,.35);for(let k=0;k<34;k++){const a=rand(0,TAU),d=r*Math.sqrt(Math.random());emit(q.x+d*Math.cos(a),rand(.2,1.3),q.z+d*Math.sin(a),k%3?0xdfe6ff:0xfff2b8,1,{speed:.4,up:.35,life:rand(.8,1.4),size:rand(.22,.5),grav:-.05});}}
       continue;
     }

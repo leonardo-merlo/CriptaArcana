@@ -47,9 +47,9 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Imagem:** [Coração, depois](../referencias/coracao-de-sylvara-depois-v1.png). Peça `raiz_viva` do cenário.
 - **Papel:** muda o caminho no meio da luta. Protege de golpes em linha e também atrapalha a fuga.
 - **Onde:** duas no Bosque e duas no Santuário, uma de cada vez, a cada 4 a 6 s, da primeira onda em diante. No Coração são cinco lugares e só Sylvara as chama: duas por vez, três no Difícil.
-- **Aviso:** a terra racha em magenta, treme e solta torrões por 1,15 s. Vale em todas as dificuldades.
+- **Aviso:** a própria raiz força a terra, que solta torrões, e estala por 1,15 s. A rachadura magenta só aparece com a raiz já de pé.
 - **Efeito:** sobe uma parede de 4,4 m por 6 s. Quem estava em cima é jogado para o lado livre e perde 14 de vida, antes da dificuldade.
-- **Como responder:** sair da rachadura. Fazer o Javali bater nela: ele fica tonto e a raiz quebra. A linha de Sylvara também quebra a raiz.
+- **Como responder:** sair de cima dos torrões. Fazer o Javali bater nela: ele fica tonto e a raiz quebra. A linha de Sylvara também quebra a raiz.
 - **Garantias testadas:** nunca sobe embaixo do chefe ou do Ent, desce no fim da luta e, mesmo com todas em pé, nenhum canto da sala fica fechado.
 - **Sons:** `raiz-treme`, `-sobe`, `-desce` e `-quebra`. São madeira e terra.
 
@@ -57,11 +57,11 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Imagem:** [Coração, antes](../referencias/coracao-de-sylvara-antes-v1.png). Peças `flor_haste` e `flor_sino`.
 - **Papel:** um lugar para não ficar, e uma arma para quem souber usar.
 - **Onde:** uma no Bosque, uma no Charco e três no Coração, estas só depois que Sylvara se levanta. Uma abre a cada 6 a 9 s, quase sempre a mais perto de alguém.
-- **Aviso:** o sino abre, brilha e toca quatro notas por 1,5 s. Grãos claros mostram até onde o pólen vai.
+- **Aviso:** o sino abre, brilha e toca quatro notas por 1,5 s. O pólen escapa do sino, sem desenhar o alcance no chão.
 - **Efeito:** pólen em 2,9 m por 1,3 s. O jogador dorme 1 s no Fácil, 1,5 s no Normal e 2 s no Difícil. Qualquer golpe acorda. Depois são 7 s de proteção.
 - **Nos inimigos:** os comuns dormem 2,6 s e acordam ao apanhar. Sylvara e o Ent que ainda dorme não sentem.
-- **Como responder:** sair do círculo, esquivar no momento em que solta ou levar os inimigos até ela.
-- **Dificuldades:** no Fácil o círculo aparece no chão e o aviso é um pouco maior.
+- **Como responder:** afastar-se da flor aberta, esquivar no momento em que solta ou levar os inimigos até ela.
+- **Dificuldades:** no Fácil o aviso é um pouco maior. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026.
 - **Sons:** `flor-abre`, `flor-solta` e `sono-cai`.
 
 ## Inimigo · Javali de Espinhos
@@ -73,7 +73,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Golpe · cabeçada:** até 2,4 m. Recua a cabeça por 0,6 a 0,75 s e joga as presas para cima, em leque à frente, com 70% do dano.
 - **Combo:** nenhum. Entre um golpe e outro ele anda em volta, medindo a distância.
 - **Como responder:** ficar de costas para um toco e sair da linha no fim do preparo.
-- **Dificuldades:** no Fácil a faixa aparece no chão e ele não corrige a direção. No Normal e no Difícil ele acompanha o alvo até a trava, e então a direção não muda mais.
+- **Dificuldades:** no Fácil ele não corrige a direção. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026. No Normal e no Difícil ele acompanha o alvo até a trava, e então a direção não muda mais.
 - **Sons:** `javali-raspa`, `-corre`, `-bate`, `-cabeca` e `-bufa`. O bufo é curto e soprado, sem parecer ronco.
 - **Queda:** dobra as patas da frente, escorrega e tomba de lado. A veia apaga.
 
@@ -85,7 +85,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Golpe · tapa:** até 2,9 m, em leque à frente. Torce o corpo por 0,85 a 1,1 s e bate com 105% do dano.
 - **Combo:** alterna os dois. Não repete o tapa.
 - **Como responder:** sair do anel antes da queda. Depois dela ele fica sentado por quase 1,9 s: **é a hora de bater nele**, por dentro do anel, onde não há nuvem, ou de longe.
-- **Dificuldades:** no Fácil o círculo e o leque aparecem no chão. Vida, dano, ritmo e pausa seguem a dificuldade.
+- **Dificuldades:** vida, dano, ritmo e pausa seguem a dificuldade. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026.
 - **Sons:** `cogumelo-passo`, `-geme`, `-incha`, `-senta`, `-sopra` e `-tapa`. O gemido é de resmungo cansado.
 - **Queda:** senta, o chapéu escorrega para a frente e ele tomba de costas, com um último sopro de esporos.
 
@@ -111,7 +111,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Golpe · pisão:** 2,7 m em volta. Ergue a perna da frente por 0,95 a 1,25 s e pisa, com 90% do dano.
 - **Combo:** depois da varrida prefere o pisão em quem ficou colado.
 - **Como responder:** entrar pelo lado do braço curto na varrida e sair de perto no pisão. **A hora de bater** é o 1 s depois de cada golpe.
-- **Dificuldades:** no Fácil a meia-lua e o círculo aparecem no chão. Vida, dano, ritmo e pausa seguem a dificuldade.
+- **Dificuldades:** vida, dano, ritmo e pausa seguem a dificuldade. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026.
 - **Sons:** `ent-passo`, `-acorda`, `-range`, `-varre`, `-pisa`, `-racha` e `-tomba`. São rangidos de madeira.
 - **Queda:** os olhos fecham, as pernas cedem e ele tomba de lado, como árvore cortada.
 
@@ -122,12 +122,13 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Antes da luta:** dorme no oco da árvore, de olhos fechados, enquanto uma onda de inimigos é enfrentada. Depois abre os olhos e vem até a clareira. Leva 4 s, sem golpe.
 - **Golpe · varrida do braço morto:** até 4,9 m, meia volta. Braço para trás por 1 s e 95% do dano. O braço cresce ao varrer. Pode voltar com a mão viva depois de 0,7 s, sempre na segunda fase.
 - **Golpe · palmas no chão:** círculo de 1,95 m, 3,1 m à frente. Ergue as duas mãos por 1 s, com 115% do dano.
-- **Golpe · linha de raízes:** abaixa, crava a mão viva no chão e uma linha corre até 12,5 m a 15 m por segundo, com 105% do dano. Fora do Fácil vem uma segunda linha, mirada de novo. Na segunda fase a primeira sai em leque de três.
-- **Golpe · raízes sob os pés:** três vezes (quatro na segunda fase), onde cada um vai estar. A terra racha e treme por 0,86 s, com 80% do dano.
+- **Golpe · linha de raízes:** ergue a mão viva por 1,2 s com a terra saltando em volta dela, crava no chão e uma linha corre até 12,5 m a 15 m por segundo, com 105% do dano. Fora do Fácil vem uma segunda linha, mirada de novo. Na segunda fase a primeira sai em leque de três.
+- **Golpe · raízes sob os pés:** três vezes (quatro na segunda fase), onde cada um vai estar. Ela baixa os braços e os joga para cima, grãos de terra saltam no ponto e a raiz estala por 0,86 s antes de subir, com 80% do dano.
 - **Golpe · giro da saia:** 4,1 m em volta. Só para quem fica nas costas dela.
 - **Segunda fase, com 55% da vida:** a terra racha em magenta, o toco da frente à esquerda quebra e as raízes vivas sobem duas a duas, a cada 14 s.
 - **Como responder:** os tocos, as paredes e as raízes vivas seguram a linha. Sair de lado na linha, andar sem parar nas raízes dos pés e entrar por baixo do braço na volta. **A hora de bater** é o cansaço, depois de 4 a 6 golpes: ela se curva e as veias apagam.
-- **Dificuldades:** no Fácil as áreas aparecem no chão, ela cansa a cada 4 golpes e não emenda a segunda linha. Vida, dano, ritmo e pausa seguem a dificuldade.
+- **Dificuldades:** no Fácil ela cansa a cada 4 golpes e não emenda a segunda linha. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026. Vida, dano, ritmo e pausa seguem a dificuldade.
+- **Golpes em sequência:** a volta da varrida, a segunda linha e a queda do toco têm rangido próprio.
 - **Sons:** `syl-acorda`, `-passo`, `-canto`, `-range`, `-varre`, `-bate`, `-raizes`, `-pes`, `-parte` e `-dorme`. São madeira, folhas e notas longas.
 - **Queda:** o lado doente pisca e apaga, a saia assenta, os olhos fecham e ela volta a dormir entre pétalas.
 

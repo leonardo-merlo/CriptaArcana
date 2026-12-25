@@ -17,11 +17,6 @@ function flrPontas(pts,dura=1.05){
   const mat=pedraFixo('flr-ponta',()=>std(0xffffff,{vertexColors:true,flatShading:true})),g=pedraFx({x:0,z:0},dura,(o,k)=>{const t=k*dura;o.children.forEach(m=>{const q=m.userData,h=clamp((t-q.de)/.1,0,1)*(1-bonecoSuave(t,dura-.34,dura));m.position.y=-1.5*q.k*(1-h);m.rotation.y=q.ry+.5*(1-h);m.visible=h>.01;});});
   for(const p of pts){const m=new THREE.Mesh(flrPonta(),mat);m.userData={de:p.de||0,k:p.k||1,ry:rand(0,TAU)};m.position.set(p.x,-1.5,p.z);m.scale.setScalar(p.k||1);m.castShadow=true;g.add(m);}
 }
-// Terra que treme antes de uma raiz subir. É o aviso de quem joga sem marca no chão.
-const flrFenda=()=>pedraFixo('flr-fenda-mapa',()=>canvasTex(192,192,c=>{
-  c.translate(96,96);const q=c.createRadialGradient(0,0,4,0,0,94);q.addColorStop(0,'rgba(30,16,14,.85)');q.addColorStop(.55,'rgba(52,30,22,.5)');q.addColorStop(1,'rgba(52,30,22,0)');c.fillStyle=q;c.fillRect(-96,-96,192,192);c.lineCap='round';
-  for(let i=0;i<9;i++){let a=i*TAU/9+.2*Math.sin(i*5),r=6;for(const [w,cor] of [[7,'#1a0d10'],[2.4,'#e23a86']]){c.strokeStyle=cor;c.lineWidth=w;c.beginPath();c.moveTo(0,0);for(let k=1;k<6;k++){const b=a+.35*Math.sin(i*3+k*2),d=r+k*14;c.lineTo(d*Math.cos(b),d*Math.sin(b));}c.stroke();}}
-}));
 PEDRA_ATORES.driade=()=>{
   const b=esgBonecoGlb('sylvara',florGlbSylvara,.8),{root,salto,o}=b,C=BONECO_CURVA;root.scale.setScalar(SYLVARA.escala);b.mat.color.setScalar(.7);root.userData.reage=true;
   const base=bonecoPose(null,{quadril:[0,1.5,0],bacia:[0,0,0],torso:[.04,0,0],cabeca:[.02,0,0],maoA:[-.62,1.22,.3],giraA:[-.35,0,-.25],maoB:[.62,1.22,.26],giraB:[-.3,0,.25]}),pose=m=>bonecoPose(base,m);
@@ -123,7 +118,7 @@ Object.assign(GIGANTE_GOLPES,{
   },
   'syl-varre'(e){
     const face=e.face,area=attackSector(0,SYLVARA.varre,face,2.6),et=[{aviso:1.02,forca:.95,areas:[area],pausa:.12,bate(){giganteRastro(e,area,-1,.28);esgSom(e,'syl-varre');flrFolhas(...giganteFrente(e,face,3),8,1.6);shake(.14);}}];
-    if(e.phase>1||!pedraNivel().marca&&Math.random()<.35)et.push({aviso:.72,forca:.85,areas:[area],bate(){giganteRastro(e,area,1,.28);esgSom(e,'syl-varre',{tom:1.14});shake(.14);}});
+    if(e.phase>1||!pedraNivel().marca&&Math.random()<.35)et.push({aviso:.72,forca:.85,areas:[area],som:['syl-range',{tom:1.35}],bate(){giganteRastro(e,area,1,.28);esgSom(e,'syl-varre',{tom:1.14});shake(.14);}});
     giganteAcao(e,'syl-varre',et,{recupera:.95,folga:.4});giganteSom(e,'syl-range',{x:e.pos.x,z:e.pos.z});
   },
   'syl-palma'(e){
@@ -141,14 +136,14 @@ Object.assign(GIGANTE_GOLPES,{
     const etapa=(aviso,fs)=>({aviso,fs,x:e.pos.x,z:e.pos.z,areas:faixas(fs),pausa:.06,
       antes(k,dt,a){
         if(k>=1||a.t>=a.etapa.aviso-.001)a.etapa.areas=[];
-        // A terra levanta ao longo da linha antes de rasgar, em qualquer dificuldade.
-        for(const f of this.fs)if(Math.random()<dt*30){const [x,z]=giganteFrente(e,f,rand(1.6,Math.max(2,flrLinhaFim(e,f))));emit(x+rand(-.4,.4),.1,z+rand(-.4,.4),k>.6?0xe23a86:0x9a6a40,1,{speed:.3,up:.7+1.3*k,life:.4,size:.16+.14*k,grav:-3});}
+        // A terra salta só em volta dela, onde a mão vai entrar. A linha não aparece antes de correr.
+        if(Math.random()<dt*(10+22*k)){const g=rand(0,TAU),d=rand(1,1.9);emit(e.pos.x+d*Math.sin(g),.1,e.pos.z+d*Math.cos(g),k>.6?0xe23a86:0x9a6a40,1,{speed:.4,up:1+1.6*k,life:.4,size:.18+.14*k,grav:-3});}
       },
       bate(a){a.firme=true;feridos.clear();a.linhas=this.fs.map(f=>flrLinha(e,f));esgSom(e,'syl-raizes');shake(.2);const [x,z]=giganteFrente(e,a.face,1.5);flrTerra(x,z,16,1.2);},
       durante(dt,a){if(!a.linhas)return true;if(flrCorreLinhas(e,a,dt,feridos))return false;a.linhas=null;a.firme=false;a.pos=0;return true;}});
     const et=[etapa(1.2,dois?[e.face-.42,e.face,e.face+.42]:[e.face])];
     // Uma segunda linha, mirada de novo, pega quem parou depois de desviar da primeira.
-    if(dois||!pedraNivel().marca){const s=etapa(.78,[e.face]);const bate=et[0].bate;et[0].bate=function(a){bate.call(this,a);const p=pedraAlvo(e),f=e.face+clamp(pedraVolta(e.face,Math.atan2(p.ux,p.uz)),-1,1);s.fs=[f];s.areas=faixas([f]);};et.push(s);}
+    if(dois||!pedraNivel().marca){const s=etapa(.78,[e.face]);s.som=['syl-range',{tom:1.1}];const bate=et[0].bate;et[0].bate=function(a){bate.call(this,a);const p=pedraAlvo(e),f=e.face+clamp(pedraVolta(e.face,Math.atan2(p.ux,p.uz)),-1,1);s.fs=[f];s.areas=faixas([f]);};et.push(s);}
     giganteAcao(e,'syl-raizes',et,{recupera:1.1,folga:.45});giganteSom(e,'syl-range',{x:e.pos.x,z:e.pos.z,tom:.75});
   },
   // Raízes nascem onde cada um vai estar.
@@ -158,11 +153,11 @@ Object.assign(GIGANTE_GOLPES,{
       const et=etapas[i];if(!et)return;const pts=players.filter(p=>!p.dead).map(p=>{const q=pedraPreve(p,et.aviso/tempoNow());return {x:q.x,z:q.z};});
       if(e.phase>1&&pts[0]&&pts.length<3){const a=rand(0,TAU),r=rand(2.6,3.4);pts.push({x:pts[0].x+r*Math.cos(a),z:pts[0].z+r*Math.sin(a)});}
       et.pts=pts;et.areas=pts.map(q=>({inner:0,outer:SYLVARA.pes,width:TAU,angle:0,dx:q.x,dz:q.z}));
-      const a=e.acao,mat=fadeMat(0xffffff,0);mat.map=flrFenda();
-      const g=pedraFx({x:0,z:0},9,(q,k,dt)=>{if(e.dead||e.acao!==a||a.i>i||a.i===i&&a.bateu){mat.dispose();return true;}const u=a.i<i?0:a.t/et.aviso;mat.opacity=.3+.65*u;for(const c of q.children){const s=SYLVARA.pes*(1.2+.9*u);c.scale.set(s,1,s);c.position.x=c.userData.x+.04*u*Math.sin(S.clock*60);}for(const p of pts)if(Math.random()<dt*22)emit(p.x+rand(-1,1),.1,p.z+rand(-1,1),0x9a6a40,1,{speed:.4,up:1+2*u,life:.4,size:.2,grav:-5});});
-      for(const q of pts){const c=new THREE.Mesh(flatPlane(),mat);c.position.set(q.x,.05,q.z);c.userData.x=q.x;c.rotation.y=rand(0,6);g.add(c);}
+      // Só grãos de terra se mexem no ponto, sem desenho no chão.
+      const a=e.acao;
+      pedraFx({x:0,z:0},9,(q,k,dt)=>{if(e.dead||e.acao!==a||a.i>i||a.i===i&&a.bateu)return true;const u=a.i<i?0:a.t/et.aviso;for(const p of pts)if(Math.random()<dt*22)emit(p.x+rand(-1,1),.1,p.z+rand(-1,1),0x9a6a40,1,{speed:.4,up:1+2*u,life:.4,size:.2,grav:-5});});
     };
-    for(let i=1;i<=n;i++)etapas.push({aviso:.86,forca:.8,x:0,z:0,areas:[],pausa:.04,bate(){for(const q of this.pts||[]){flrPontas([{...q,k:1.25},...Array.from({length:4},(_,j)=>({x:q.x+.85*Math.cos(j*TAU/4),z:q.z+.85*Math.sin(j*TAU/4),k:rand(.65,.9),de:.03}))],.7);flrTerra(q.x,q.z,16,1.5);pedraSom('syl-pes',{x:q.x,z:q.z});}shake(.12);mira(i+1);}});
+    for(let i=1;i<=n;i++)etapas.push({aviso:.86,som:['raiz-treme',{tom:1.25,vol:.8}],forca:.8,x:0,z:0,areas:[],pausa:.04,bate(){for(const q of this.pts||[]){flrPontas([{...q,k:1.25},...Array.from({length:4},(_,j)=>({x:q.x+.85*Math.cos(j*TAU/4),z:q.z+.85*Math.sin(j*TAU/4),k:rand(.65,.9),de:.03}))],.7);flrTerra(q.x,q.z,16,1.5);pedraSom('syl-pes',{x:q.x,z:q.z});}shake(.12);mira(i+1);}});
     giganteAcao(e,'syl-pes',etapas,{firme:true,recupera:.7,folga:.4});esgSom(e,'syl-canto');
   },
   // Só na segunda fase: duas raízes vivas sobem e cortam a clareira por alguns segundos.
@@ -172,7 +167,7 @@ Object.assign(GIGANTE_GOLPES,{
   'syl-parte'(e){
     e.phase=2;e.golpes=0;e.hist=[];X.coracao={...X.coracao};banner('II · A Floresta Ferida','As raízes viram parede. Os tocos seguram as linhas');
     giganteAcao(e,'syl-parte',[{aviso:1.5,areas:[],bate(){X.coracao.racha=true;giganteOnda(e.pos.x,e.pos.z,1,5);flrFolhas(e.pos.x,e.pos.z,30,3);pedraSom('syl-parte',{x:e.pos.x,z:e.pos.z});shake(.35);}},
-      {aviso:1,forca:.7,x:-9,z:4.4,areas:[{inner:0,outer:2.1,width:TAU,angle:0}],bate(){X.coracao.toco=true;giganteImpacto(-9,4.4,2,{pedras:16,cor:0xe23a86,forca:.45});flrTerra(-9,4.4,26,1.5);pedraSom('syl-bate',{x:-9,z:4.4});flrErgue(e);}}],{firme:true,recupera:1,folga:.4});
+      {aviso:1,forca:.7,som:['syl-range',{tom:.7}],x:-9,z:4.4,areas:[{inner:0,outer:2.1,width:TAU,angle:0}],bate(){X.coracao.toco=true;giganteImpacto(-9,4.4,2,{pedras:16,cor:0xe23a86,forca:.45});flrTerra(-9,4.4,26,1.5);pedraSom('syl-bate',{x:-9,z:4.4});flrErgue(e);}}],{firme:true,recupera:1,folga:.4});
     esgSom(e,'syl-acorda',{tom:.86});
   }
 });

@@ -2,6 +2,8 @@
 
 **Situação em 25/12/2026: pacote fechado, à espera de ligar ao `testar.html` e do ok do Léo em movimento.** Comece pelo [ligar.md](ligar.md). O que vem abaixo é o histórico.
 
+**Depois do teste do Léo, no mesmo dia:** ele achou a Floresta bem legal. Saíram todas as marcas no chão. A visão dos lados durante a luta e a câmera mais próxima vêm na base nova do mapa contínuo. O cenário em volta tem frente própria. Próximo passo: refazer a cópia quando a base nova chegar.
+
 ## Peças prontas
 - **Ficha** do mapa e do Javali em `docs/fichas/floresta.md`.
 - **Javali de Espinhos:** modelo, golpes, queda e sons. Arquivos em `novos/`, comparação em `comp-javali.jpg`. Visto em quadros parados do jogo, ainda não em movimento.
