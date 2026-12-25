@@ -40,3 +40,11 @@ A tela de cartas pausa a partida sozinha. Robô de teste que vence salas no `tes
 - As oito imagens de `pedido-imagens-cartas.md`. Hoje são símbolos provisórios em `CARTAS_SIMBOLO`.
 - Sons conferidos de ouvido.
 - Recarregar a página no meio do mapa devolve a Última Chama já usada.
+
+## Imagens das cartas, 24/12/2026
+**Situação:** pacote pronto, fora do `testar.html`.
+
+1. `git apply estudos/niveis/imagens-cartas.patch` e `node build.mjs --testar`.
+2. Sete imagens do Léo entram com 256 por 256, 67 KB no total. No `index.html` não entra nenhuma.
+3. Falta a da Mão Pesada, que segue com o símbolo provisório. Quando `carta-golpe-v1.png` chegar, reduza e salve como `assets/icones/carta-golpe.webp`. Não precisa mudar código:
+   `ffmpeg -i docs/referencias/carta-golpe-v1.png -vf scale=256:256:flags=lanczos -c:v libwebp -quality 82 assets/icones/carta-golpe.webp`
