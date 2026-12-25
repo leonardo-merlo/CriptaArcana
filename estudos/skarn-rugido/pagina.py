@@ -8,7 +8,7 @@ VERSOES = [
     ('atual', 'O de hoje', 'O rugido que está no jogo agora, para comparar.'),
     ('leao', '1. Leão gigante', 'Cheio e rouco, como um leão muito maior.'),
     ('cinema', '2. Dragão de cinema', 'Três vozes juntas: uma grave, uma rasgada e um grito por cima.'),
-    ('alado', '3. Dragão alado', 'Mais agudo, um grito cortante que corta o ar.'),
+    ('alado', '3. Dragão alado', 'Mais agudo, um grito cortante e rasgado.'),
     ('antigo', '4. Monstro antigo', 'Grave, longo e com muito ar, como se saísse de uma caverna.'),
 ]
 def forte(y):
