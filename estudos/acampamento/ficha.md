@@ -1,0 +1,88 @@
+# Fichas do acampamento e da ferreira
+
+Feitas em 24/12/2026. **Em teste, sem o ok do Léo.** Modelo e regras no [padrão de produção](../../docs/padrao-de-producao.md). Os números estão em `novos/src/config/acampamento.js`.
+
+## Mapa · Acampamento
+- **Identidade:** o lugar para onde o grupo volta entre um mapa e outro. Ruína no alto de um morro, à noite. O frio é azul e o quente é o fogo. Só aqui existem a mesa do mapa, o treino e a forja aberta.
+- **Regra própria:** não tem luta e ninguém perde vida. A mana volta em quatro segundos, para testar poderes sem esperar.
+- **Ritmo:** descanso. O grupo chega, lê um pedaço da história, gasta o ouro, testa os golpes, escolhe o destino e desce a escada. Quem tem pressa pode descer direto: a mesa já vem com o próximo mapa escolhido.
+- **Caminho entre os mapas:** Prisão, depois Esgotos. Com os dois vencidos, abrem Geleira, Deserto, Floresta e Lava, em qualquer ordem. Com as quatro chamas acesas, abre o Cume. Floresta, Lava e Cume aparecem fechados, porque ainda não existem.
+- **Chamas:** cada um dos quatro mapas acende um dos pedestais em volta da mesa. Azul para a Geleira, dourada para o Deserto, verde para a Floresta e vermelha para a Lava.
+- **Segredos:** nenhum por enquanto.
+- **Música:** `aca-calma`, a 58 batidas por minuto, com a melodia da feira, sem tambor. Usa instrumentos que o jogo já tem. **Ninguém ouviu ainda.**
+- **Imagem:** [acampamento-v1](../../docs/referencias/acampamento-v1.png) e [lado a lado](comparacao-acampamento.jpg).
+
+## Sala · Acampamento
+- **Função no ritmo:** descansar e premiar.
+- **Ondas:** nenhuma.
+
+| Lugar | O que faz | Como usa |
+|---|---|---|
+| Ferreira e bigorna | Abre a loja | Tecla T, ou o botão de ação da manete |
+| Mesa do mapa | Abre a escolha do destino | A mesma tecla |
+| Fogueira | Enche a vida do grupo, de graça | A mesma tecla, só quando alguém está ferido |
+| Treino | Dois bonecos de palha, um de aço e um alvo | Entrar pela abertura da corda, do lado da fogueira, e bater |
+| Escada, ao norte | Leva ao destino escolhido | Andar até ela, com o sistema de portas de sempre |
+
+- **Treino:** todo golpe e todo poder vale nos bonecos. Eles balançam para longe do golpe e nunca caem. Um segundo e meio depois do último golpe aparece a soma do dano e o tempo da sequência.
+- **O que muda de uma partida para outra:** as chamas acesas e o destino marcado na mesa.
+- **Som ambiente:** vento fraco, fogueira e forja. A batida do martelo usa o som de bigorna que o jogo já tem, a 30% do volume.
+- **Espaço:** o meio fica livre. A corda do treino tem uma abertura de cerca de 4 m do lado da fogueira. O vão que a imagem mostra no muro da frente foi fechado com pedras.
+- **Câmera:** 20% mais perto que nas salas de luta. Ela não acompanha o grupo até a beira.
+- **De um a quatro jogadores:** loja, mesa e fogueira valem para todos. Qualquer um abre e escolhe.
+- **Diferenças da imagem:** o telhado da forja cobre a boca do forno, porque a câmera do jogo olha mais de cima. As pedras são mais arroxeadas e o muro da frente é mais regular. O rio e a vila aparecem só quando o grupo está perto da mesa ou da escada.
+
+- **Peso, com 4 jogadores em 1920 por 1080:** o quadro do meio levou de 38 a 45 milésimos de segundo no acampamento e de 31 a 40 na primeira sala da Prisão, medidos em seguida, três vezes cada. O acampamento ainda é mais pesado que a sala. O computador estava ocupado com outros testes, então vale a comparação e não o número. São cerca de 327 mil triângulos, contra 208 mil na Prisão. **Falta medir com o computador livre.**
+
+## Loja da ferreira · proposta, em teste
+Cada compra vale para o grupo inteiro e fica guardada, mesmo depois de cair.
+
+| Melhoria | Nível 1 | Nível 2 | Nível 3 |
+|---|---|---|---|
+| Preço, em ouro | 80 | 140 | 200 |
+| Fio de aço | +8% de dano | +16% | +24% |
+| Couraça | +10 de vida máxima | +20 | +30 |
+| Luvas de foco | Poderes prontos 6% mais cedo | 12% | 18% |
+
+- Completar tudo custa 1.260 de ouro.
+- Os inimigos ainda **não** ficam mais fortes por causa da loja. Falta medir a dificuldade com tudo comprado.
+
+## Prêmios dos mapas · proposta, em teste
+A primeira vitória dá 100 de ouro e o prêmio. Repetir o mapa dá 50 de ouro. O prêmio vale para o grupo inteiro.
+
+| Mapa | Prêmio | Efeito | Situação |
+|---|---|---|---|
+| Prisão | Algema Partida | Esquiva pronta 10% mais cedo | Funciona |
+| Esgotos | Escama da Vexa | +10 de vida máxima | Funciona |
+| Geleira | Presa do Skarn | +5% de dano | Funciona |
+| Deserto | Olho de Sekhet | Poderes prontos 5% mais cedo | Funciona |
+| Floresta | Folha de Sylvara | Cada sala vencida devolve 10 de vida | Só no papel, o mapa não existe |
+| Lava | Brasa Eterna | Último golpe da sequência 10% mais forte | Só no papel, o mapa não existe |
+
+## História na volta
+Na primeira vitória de cada mapa a ferreira conta um trecho de duas frases curtas. São quatro trechos escritos: Prisão, Esgotos, Geleira e Deserto. Todos esperam a leitura do Léo.
+
+## Partida guardada
+- Loja, prêmios e mapas vencidos ficam junto com o nível do grupo. Cair não apaga.
+- O ouro continua na partida, como já era. Ao cair, o grupo volta ao começo do mapa com o ouro que tinha ao entrar.
+- Voltar à Prisão começa a Prisão de novo: a ferreira está presa outra vez nas Celas, os eventos voltam, e as bênçãos ganhas nela saem para não somarem sem fim.
+- Quem já tinha vencido um chefe antes de existir o acampamento entra com aquele mapa marcado como vencido.
+
+## Personagem · A ferreira
+- **Papel e identidade:** quem melhora o grupo e conta a história na volta. Foi presa e batia ferro para o Carcereiro.
+- **Reconhecer de cima:** coque ruivo alto, óculos na testa, avental escuro e o martelo subindo. Só ela trabalha parada em um lugar.
+- **Marcas:** algema partida no braço esquerdo e queimadura no direito, como na Prisão.
+- **Movimentos:** bate três vezes, descansa e recomeça. A tenaz segura o ferro quente na bigorna. Quando alguém chega perto, vira a cabeça para a pessoa.
+- **Na Prisão:** o mesmo corpo substitui o antigo nas Celas e na Forja, mas só com o acampamento ligado.
+- **Não luta e não leva dano.**
+- **Sons:** a batida na bigorna, com faísca no contato. Não tem voz.
+- **Imagem e modelo:** [ferreira-v1](../../docs/referencias/ferreira-v1.png) e `novos/assets/modelos-low-poly/ferreira.py`, com 18.420 triângulos. Feita no Blender 4.2.
+- **Comparação:** [lado a lado](comparacao-ferreira.jpg), com a imagem e com a aventureira.
+
+## Interface
+As três telas, loja, mapa e volta, usam a caixa da pausa. **Não têm imagem aprovada**, então estão fora do padrão nesse ponto. Os desenhos dentro dos círculos são provisórios.
+
+## Decisões provisórias, que são do Léo
+1. **A ferreira está sempre no acampamento**, mesmo que o grupo não a tenha salvado nas Celas. É uma escolha provisória nossa.
+2. Preços e números da loja e dos prêmios.
+3. Não existe jeito de desistir de um mapa no meio e voltar ao acampamento. Quem fica preso em um mapa difícil não consegue ir gastar o ouro. Sugestão: um botão na pausa.

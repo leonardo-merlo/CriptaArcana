@@ -1,0 +1,885 @@
+diff --git a/build.mjs b/build.mjs
+index 30c3195..33a0d03 100644
+--- a/build.mjs
++++ b/build.mjs
+@@ -45,6 +45,8 @@ const game = order.map(file => read('src/' + file)).join('')
+   .replace('__DES_SACERDOTE__', () => testar ? model('criaturas/sacerdote') : '')
+   .replace('__DES_SEKHET__', () => testar ? model('criaturas/sekhet') : '')
+   .replace('__DESERTO__', () => testar ? model('cenario/deserto') : '')
++  .replace('__ACAMPAMENTO__', () => testar ? model('cenario/acampamento') : '')
++  .replace('__FERREIRA__', () => testar ? model('ferreira') : '')
+   .replace('__ESG_SALAS__', () => model('cenario/esgotos-salas'))
+   .replace('__ESG_CISTERNA__', () => model('cenario/cisterna'))
+   .replace('__ARMAS__', model('armas'))
+diff --git a/src/combate/acampamento-efeitos.js b/src/combate/acampamento-efeitos.js
+new file mode 100644
+index 0000000..7252333
+--- /dev/null
++++ b/src/combate/acampamento-efeitos.js
+@@ -0,0 +1,15 @@
++/* ---------- o que a ferreira vende e o que os mapas dão, na luta ---------- */
++if(acaNova){
++  const fere=hurtEnemy;
++  hurtEnemy=function(e,dano,o={}){return fere(e,!o.ally&&players.includes(P)?dano*acaBonus().dano:dano,o);};
++}
++// Vida e esquiva entram pela diferença, como as cartas: trocar de personagem ou retomar a partida não soma duas vezes.
++function acaLigaBonus(){
++  if(!acaNova)return;
++  const b=acaBonus();
++  for(const p of players){
++    const v=p.acaVida||0,q=p.acaEsquiva||1;
++    if(v!==b.vida){const k=p.hp/p.maxHp;p.maxHp+=b.vida-v;p.acaVida=b.vida;p.hp=p.dead?0:k*p.maxHp;}
++    if(q!==b.esquiva){p.dashCd*=b.esquiva/q;p.acaEsquiva=b.esquiva;}
++  }
++}
+diff --git a/src/combate/cartas-efeitos.js b/src/combate/cartas-efeitos.js
+index 61491de..9428155 100644
+--- a/src/combate/cartas-efeitos.js
++++ b/src/combate/cartas-efeitos.js
+@@ -26,9 +26,9 @@ function crtPoder(p,id,solta){
+       crtCom(id,CARTAS_FORCA.eco,()=>solta(false));pedraSom('poder-'+id,{x:p.pos.x,z:p.pos.z,vol:.6,tom:1.12});
+     });
+   }
+-  if(crtTem(p,'cedo:'+id))p.pd.ready[id]=S.time+crtRecarga(p,id);
++  if(crtTem(p,'cedo:'+id)||acaBonus().poder<1)p.pd.ready[id]=S.time+crtRecarga(p,id);
+ }
+-const crtRecarga=(p,id)=>pedraCooldown[id]*(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1);
++const crtRecarga=(p,id)=>pedraCooldown[id]*(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1)*acaBonus().poder;
+ 
+ const crtGelo=0x9fe6ff,crtFogo=0xff7a2a;
+ if(expedicao&&emTeste){
+@@ -161,4 +161,4 @@ function crtTick(dt){
+   // A escolha abre com a sala calma, um instante depois do aviso de vitória, ou antes de a primeira onda entrar.
+   if(X.jorSobe>0&&(pedraCalma()||!X.wave&&!enemies.length&&!X.ev&&!X.luta&&!X.passa)&&(X.jorSobe-=dt)<=0)crtAbre();
+ }
+-const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead);
++const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead&&!e.treino);
+diff --git a/src/config/acampamento.js b/src/config/acampamento.js
+new file mode 100644
+index 0000000..c802936
+--- /dev/null
++++ b/src/config/acampamento.js
+@@ -0,0 +1,82 @@
++/* ---------- acampamento: mapas, loja e prêmios, em números ---------- */
++// Tudo aqui está em teste. Os números também estão na ficha do acampamento.
++// Enquanto o Léo não aprova, só existe com &acampamento no endereço do testar.html.
++const acaPede=n=>new URLSearchParams(location.search).has(n);
++const acaNova=emTeste&&expedicao&&gelNova&&!lutaDireta&&acaPede('acampamento');
++// Ferramentas da página de teste: ouro para gastar e botões que simulam a vitória.
++const acaProva=acaNova&&acaPede('prova');
++// fim = sala do chefe. depois = o que precisa estar vencido. lugar = onde o mapa fica na mesa de pedra.
++const ACA_MAPAS=[
++  {id:'prisao',nome:'Prisão de Pedra Negra',curto:'Prisão',fim:9,depois:[],lugar:[-1,.85],
++    premio:'Algema Partida',ganho:'Esquiva pronta 10% mais cedo',esquiva:.9,
++    conto:['O Carcereiro caiu e as celas estão abertas. Passei anos batendo ferro para ele, com esta algema no pulso.','Agora ela é de vocês. Nos esgotos, embaixo da prisão, corre a única estrada que sai daqui.']},
++  {id:'esgotos',nome:'Esgotos',curto:'Esgotos',fim:5,depois:['prisao'],lugar:[-.1,1.15],
++    premio:'Escama da Vexa',ganho:'+10 de vida máxima',vida:10,
++    conto:['Sem a Vexa, a água baixou e as estradas apareceram. Olhem os quatro pedestais em volta da mesa. Já tiveram fogo.','Alguém levou as quatro chamas, uma para cada canto do mundo. Escolham por onde começar.']},
++  {id:'geleira',nome:'Geleira',curto:'Geleira',fim:5,depois:['esgotos'],lugar:[-1.05,-.35],chama:0x5fd0ff,
++    premio:'Presa do Skarn',ganho:'+5% de dano',dano:.05,
++    conto:['Skarn dormia em cima da chama azul. Era ela que mantinha o lago vivo embaixo do gelo.','Vejam como ela arde aqui. A noite ficou um pouco menos escura.']},
++  {id:'deserto',nome:'Templo no Deserto',curto:'Deserto',fim:5,depois:['esgotos'],lugar:[1.05,.75],chama:0xffc43d,
++    premio:'Olho de Sekhet',ganho:'Poderes prontos 5% mais cedo',poder:.95,
++    conto:['O faraó roubou a chama dourada para acordar um sol partido. Ela não obedeceu a ele.','Guardei o olho de cobre que vocês trouxeram. Ele ainda aponta para o Cume.']},
++  {id:'floresta',nome:'Floresta',curto:'Floresta',fim:5,depois:['esgotos'],lugar:[1.12,-.3],chama:0x6fe08a,
++    premio:'Folha de Sylvara',ganho:'Cada sala vencida devolve 10 de vida',conto:['','']},
++  {id:'lava',nome:'Cavernas de Lava',curto:'Lava',fim:5,depois:['esgotos'],lugar:[.42,-1.2],chama:0xff5a3c,
++    premio:'Brasa Eterna',ganho:'Último golpe da sequência 10% mais forte',conto:['','']},
++  {id:'cume',nome:'Cume',curto:'Cume',fim:5,depois:['geleira','deserto','floresta','lava'],lugar:[0,.05],conto:['','']}
++];
++const acaMapaDe=id=>ACA_MAPAS.find(m=>m.id===id);
++const ACA_OURO={primeira:100,repete:50,prova:300};
++// Cada compra vale para o grupo inteiro, inclusive para quem chegar depois.
++const ACA_PRECO=[80,140,200];
++const ACA_LOJA=[
++  {id:'fio',nome:'Fio de aço',faz:n=>'+'+8*n+'% de dano',sem:'Dano normal'},
++  {id:'couraca',nome:'Couraça',faz:n=>'+'+10*n+' de vida máxima',sem:'Vida normal'},
++  {id:'luvas',nome:'Luvas de foco',faz:n=>'Poderes prontos '+6*n+'% mais cedo',sem:'Espera normal'}
++];
++// Mora na jornada, como os níveis: cair ou começar outra expedição não apaga.
++if(acaNova&&!jornada.voltas){
++  jornada.loja={};
++  // Quem já tinha vencido um chefe antes de existir acampamento entra com o mapa dado por vencido.
++  jornada.voltas=Object.fromEntries(ACA_MAPAS.filter(m=>jornada.vencidas[m.id]?.includes(m.fim)).map(m=>[m.id,1]));
++  jorSalva();
++}
++const acaVenceu=id=>!!jornada.voltas?.[id];
++const acaExiste=m=>m.id in PEDRA_REGIOES&&(m.id!=='deserto'||desNova);
++const acaAberto=m=>acaExiste(m)&&m.depois.every(acaVenceu);
++// O caminho sugerido: o primeiro aberto que ainda não foi vencido. Com tudo vencido, a Prisão.
++const acaSugere=()=>ACA_MAPAS.find(m=>acaAberto(m)&&!acaVenceu(m.id))||ACA_MAPAS[0];
++const acaDestino=()=>{const m=acaMapaDe(X?.acaDestino);return m&&acaAberto(m)?m:acaSugere();};
++const acaNivel=id=>acaNova?Math.min(ACA_PRECO.length,jornada.loja?.[id]|0):0;
++// Soma do que a loja e os prêmios dão. Refeita só quando algo muda.
++let acaSoma=null;
++function acaBonus(){
++  if(!acaNova)return {dano:1,vida:0,poder:1,esquiva:1};
++  if(acaSoma)return acaSoma;
++  const s={dano:1+.08*acaNivel('fio'),vida:10*acaNivel('couraca'),poder:1-.06*acaNivel('luvas'),esquiva:1};
++  for(const m of ACA_MAPAS)if(acaVenceu(m.id)){s.dano+=m.dano||0;s.vida+=m.vida||0;s.poder*=m.poder||1;s.esquiva*=m.esquiva||1;}
++  return acaSoma=s;
++}
++function acaCompra(id){
++  const n=acaNivel(id),preco=ACA_PRECO[n];
++  if(preco===undefined||S.gold<preco)return false;
++  S.gold-=preco;jornada.loja[id]=n+1;acaSoma=null;jorSalva();pedraSalva(true);
++  return true;
++}
++// O chefe caiu e o grupo atravessou a saída.
++function acaVolta(id){
++  const primeira=!acaVenceu(id),ouro=primeira?ACA_OURO.primeira:ACA_OURO.repete;
++  jornada.voltas[id]=(jornada.voltas[id]|0)+1;acaSoma=null;S.gold+=ouro;X.acaDestino=null;
++  jorSalva();pedraMuda('acampamento');
++  X.acaConta={id,primeira,ouro,t:1.3};
++}
++function acaParte(){
++  const m=acaDestino();X.acaDestino=null;
++  // A Prisão começa de novo inteira: ferreira presa, eventos por fazer. As bênçãos dela saem antes, para não somarem a cada volta.
++  if(m.id==='prisao'){
++    for(const p of players)p.maxHp-=X.vida;
++    X.vida=0;X.feitos.clear();X.selos.clear();Object.assign(X,{bencao:false,saved:false,refused:false,rest:false});
++  }
++  if(acaVenceu(m.id))X.semente=Math.floor(Math.random()*4294967296);
++  pedraMuda(m.id);
++}
+diff --git a/src/core/audio-musica.js b/src/core/audio-musica.js
+index 102c763..fad973b 100644
+--- a/src/core/audio-musica.js
++++ b/src/core/audio-musica.js
+@@ -137,6 +137,7 @@ function pedraEstadoMusical(){
+   if(players.length&&players.every(p=>p.dead))return 'derrota';
+   if((X.room===9||esgotos)&&X.boss?.dead&&limpo)return 'vitoria';
+   if(S.mode==='end')return 'silencio';
++  if(acampamento)return 'aca-calma';
+   if(deserto)return desMusica(limpo);
+   if(geleira)return gelMusica(limpo);
+   if(esgotos)return X.boss&&!X.boss.dead?'esg-vexa'+(X.boss.phase||1):limpo?'esg-calma':'esg-luta';
+diff --git a/src/core/loop.js b/src/core/loop.js
+index 87c4890..ae681c0 100644
+--- a/src/core/loop.js
++++ b/src/core/loop.js
+@@ -6,9 +6,9 @@ function updCamera(dt) {
+     const r = MAP.start, cx = r.x + r.w / 2, cz = r.z + r.h / 2, a = S.clock * 0.07;
+     camera.position.set(cx + Math.sin(a) * 18, 17, cz + Math.cos(a) * 16); camera.lookAt(cx, 0, cz - 2); camTarget.set(cx, 0, cz); sunFollow(); return;
+   }
+-  const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players);
++  const al = players.filter(p => !p.dead), c = acaFoco(centroid(al.length ? al : players));
+   let spread = 0; for (const p of players) spread = Math.max(spread, Math.hypot(p.pos.x - c.x, p.pos.z - c.z));
+-  const zk = clamp(1 + (spread - 5) / 14, 1, 1.6) + cameraDistanceOffset;
++  const zk = clamp(1 + (spread - 5) / 14, 1, 1.6) * acaZoom() + cameraDistanceOffset;
+   S.zoom = (S.zoom || 1) + (zk - (S.zoom || 1)) * (1 - Math.exp(-3 * dt));
+   camTarget.x += (c.x - camTarget.x) * (1 - Math.exp(-7 * dt));
+   camTarget.z += (c.z - camTarget.z) * (1 - Math.exp(-7 * dt));
+diff --git a/src/core/partida.js b/src/core/partida.js
+index 0294812..cded856 100644
+--- a/src/core/partida.js
++++ b/src/core/partida.js
+@@ -25,7 +25,7 @@ function resetHeroState(pl, full) {
+   Object.assign(pl, { storm: 0, charge: null, dash: null, leap: null, invuln: 1, slowT: 0 });
+   if (pl.mesh.userData.hammer) pl.mesh.userData.hammer.visible = true;
+ }
+-function snapCam() { const c = centroid(players); camTarget.set(c.x, 0, c.z); }
++function snapCam() { const c = acaFoco(centroid(players)); camTarget.set(c.x, 0, c.z); }
+ function loadBiome(b) {
+   clearWorld(); S.biome = b; S.step = (S.step || 0) + 1; buildBiome(b);
+   placePlayers();
+@@ -79,7 +79,7 @@ function endGame(win) {
+     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
+   if(expedicao) $('#endP').textContent=deserto&&win?'O sol partido se apagou e Sekhet voltou a dormir. O Templo no Deserto continua em teste.':geleira&&win?'Skarn voltou para o fundo do lago e a Coroa de Gelo está livre. A Geleira continua em teste.':esgotos&&win?'Vexa caiu e a passagem dos esgotos está livre.':win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
+   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
+-  if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
++  if(expedicao)st.splice(2,3,['Salas',acaNova?S.rooms+'/'+pedraRooms.length:(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
+   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
+   $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent=!win&&jorLigada()?'Recomeçar o mapa':'Nova expedição';
+diff --git a/src/interface/acampamento.js b/src/interface/acampamento.js
+new file mode 100644
+index 0000000..b8516f2
+--- /dev/null
++++ b/src/interface/acampamento.js
+@@ -0,0 +1,54 @@
++/* ---------- telas do acampamento: ferreira, mesa do mapa e volta ---------- */
++// Usam a caixa da pausa, com a mesma navegação: mouse, setas e Enter, ou direcional e A na manete.
++// Desenhos provisórios: a interface ainda não tem imagem aprovada.
++const ACA_SIMBOLO={
++  fio:'<path d="M74 10l14 4-3 15-40 40-13-13zM26 56l18 18M34 66L16 84" stroke-width="7"/>',
++  couraca:'<path d="M28 14l22 8 22-8 14 18-10 12v28L50 88 24 72V44L14 32z" fill="none" stroke-width="7"/><path d="M50 24v60M26 52h48" stroke-width="5"/>',
++  luvas:'<path d="M30 88V56L20 40l8-6 10 12V16h10v24h4V12h10v28h4V18h10v40L64 74v14z" fill="none" stroke-width="6"/>'
++};
++function acaAbre(tela){if(S.mode==='play'){for(const p of players)p.shielding=false;pedraMenuAbre(tela);}}
++const acaTopo=(t,s)=>'<i class="aca-fundo"></i><header><h1>'+t+'</h1><p>'+s+'</p></header>',acaOuro=()=>'<div class="aca-ouro">Ouro <b>'+S.gold+'</b></div>';
++function acaPaginaLoja(){
++  return acaTopo('Ferreira','Cada melhoria vale para o grupo inteiro.')+acaOuro()+'<div class="aca-loja">'+ACA_LOJA.map(l=>{
++    const n=acaNivel(l.id),preco=ACA_PRECO[n],fim=preco===undefined,pode=!fim&&S.gold>=preco;
++    return '<section><i class="foto"><svg viewBox="0 0 100 100">'+ACA_SIMBOLO[l.id]+'</svg></i><h2>'+l.nome+'</h2><div class="pinos">'+ACA_PRECO.map((_,i)=>'<u class="'+(i<n?'on':'')+'"></u>').join('')+'</div><p>'+(n?l.faz(n):l.sem)+'</p><p class="vem">'+(fim?'Não dá para melhorar mais':'Passa para: '+l.faz(n+1))+'</p>'+
++      pmFio('aca-compra',fim?'Completa':pode?'Comprar · '+preco+' ouro':'Faltam '+(preco-S.gold)+' de ouro','data-v="'+l.id+'" class="'+(pode?'ouro inicial':'seco')+'"')+'</section>';
++  }).join('')+'</div>'+acaPremios()+'<nav>'+pmFio('continua','Voltar')+'</nav>';
++}
++function acaPremios(){
++  const L=ACA_MAPAS.filter(m=>acaVenceu(m.id)&&m.premio);
++  return '<div class="aca-premios"><h3>Prêmios do grupo</h3>'+(L.length?L.map(m=>'<span><b>'+m.premio+'</b>'+m.ganho+'</span>').join(''):'<p>Cada mapa vencido deixa um prêmio aqui.</p>')+'</div>';
++}
++// O mapa repete o desenho da mesa de pedra: cada lugar no ponto em que está esculpido.
++function acaPaginaMapa(){
++  const alvo=acaDestino(),em=m=>[640+m.lugar[0]*330,340+m.lugar[1]*146],linha=ACA_MAPAS.flatMap(m=>m.depois.filter(d=>m.id!=='cume').map(d=>[em(acaMapaDe(d)),em(m)]));
++  return acaTopo('Para onde vamos?','Vencer a Geleira, o Deserto, a Floresta e a Lava abre o Cume.')+
++    '<svg class="aca-mar" viewBox="0 0 1280 720"><ellipse cx="640" cy="342" rx="560" ry="238"/><ellipse class="dentro" cx="640" cy="342" rx="538" ry="220"/>'+linha.map(([a,b])=>'<path d="M'+a+'Q'+((a[0]+b[0])/2+(b[1]<240&&b[0]>640?120:0))+' '+((a[1]+b[1])/2-26)+' '+b+'"/>').join('')+'</svg><div class="aca-lugares">'+ACA_MAPAS.map(m=>{
++      const [x,y]=em(m),aberto=acaAberto(m),venceu=acaVenceu(m.id),falta=m.depois.filter(d=>!acaVenceu(d));
++      const nota=!acaExiste(m)?'Ainda não existe':venceu?'Vencido':aberto?'Aberto':m.id==='cume'?'Faltam '+falta.length+' chamas':'Vença antes: '+falta.map(d=>acaMapaDe(d).curto).join(', ');
++      return '<button data-a="aca-vai" data-v="'+m.id+'" style="left:'+x+'px;top:'+y+'px;--c:#'+(m.chama||0xe8dcc4).toString(16).padStart(6,'0')+'" class="lugar'+(aberto?'':' fechado')+(venceu?' venceu':'')+(m===alvo?' escolhido inicial':'')+'"><b>'+m.curto+'</b><small>'+nota+'</small></button>';
++    }).join('')+'</div><div class="aca-alvo"><b>'+alvo.nome+'</b><span>'+(acaVenceu(alvo.id)?'Vencer de novo dá '+ACA_OURO.repete+' de ouro.':'Prêmio: '+ACA_OURO.primeira+' de ouro e '+alvo.premio+'. '+alvo.ganho+'.')+'</span></div><nav>'+pmFio('continua','Pronto','class="ouro"')+'</nav>'+
++    (acaProva?'<div class="aca-prova"><small>Só nesta página de teste. Simular a vitória em:</small>'+ACA_MAPAS.filter(acaExiste).map(m=>pmFio('aca-finge',m.curto,'data-v="'+m.id+'"')).join('')+'</div>':'');
++}
++function acaPaginaConto(){
++  const v=X.acaConta,m=acaMapaDe(v.id);
++  return acaTopo(m.nome,v.primeira?'Mapa vencido':'Vencido outra vez')+'<div class="aca-conto">'+(v.primeira?'<blockquote><cite>A ferreira</cite>'+m.conto.map(t=>'<p>'+t+'</p>').join('')+'</blockquote>':'<blockquote><cite>A ferreira</cite><p>De volta inteiros. Sentem perto do fogo.</p></blockquote>')+
++    '<div class="ganhos"><span><b>+'+v.ouro+' de ouro</b>Gaste na forja</span>'+(v.primeira?'<span><b>'+m.premio+'</b>'+m.ganho+', para o grupo inteiro</span>'+(m.chama?'<span style="--c:#'+m.chama.toString(16).padStart(6,'0')+'" class="chama"><b>Uma chama voltou</b>Ela arde ao lado da mesa</span>':''):'')+'</div></div><nav>'+pmFio('continua','Continuar','class="ouro"')+'</nav>';
++}
++const ACA_TELAS={'aca-loja':acaPaginaLoja,'aca-mapa':acaPaginaMapa,'aca-conto':acaPaginaConto};
++// Devolve true quando o botão era do acampamento.
++function acaFaz(b){
++  const {a,v}=b.dataset;
++  if(a==='aca-compra'){
++    if(acaCompra(v)){acaLigaBonus();pedraSom('moeda');pedraSom('machado-impacto',{x:ACA_BIGORNA.x,z:ACA_BIGORNA.z,vol:.4});}else pedraSom('interacao');
++    pmPinta();return true;
++  }
++  if(a==='aca-vai'){
++    const m=acaMapaDe(v);pedraSom('interacao');if(acaAberto(m)){X.acaDestino=v;pmEstado.pintada=null;}pmPinta();return true;
++  }
++  if(a==='aca-finge'&&acaProva){
++    const m=acaMapaDe(v),L=jornada.vencidas[v]||=[];if(!L.includes(m.fim))L.push(m.fim);
++    pedraMenuFecha();acaVolta(v);return true;
++  }
++  return false;
++}
+diff --git a/src/interface/hud-pedra.js b/src/interface/hud-pedra.js
+index 029af80..a8e97c0 100644
+--- a/src/interface/hud-pedra.js
++++ b/src/interface/hud-pedra.js
+@@ -38,7 +38,7 @@ function pedraHUD(){
+     $('#bossname').textContent=b.T.nome||'Carcereiro';
+     $('#bosshp').style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
+   }else $('#bossbox').classList.add('hide');
+-  write('#pedraRoute','<b>'+(i+1)+' · '+pedraRooms[i]+'</b><span>'+(a.length?a.map((v,j)=>(j&&'TGH'.includes(a[j-1].key)&&!'TGH'.includes(v.key)?'<br>':'')+'<em class="'+(manete&&j===vez?'vez':'')+'">'+v.key+' · '+v.label+'</em>').join('　')+(manete?'<small>▼ escolhe · Y confirma</small>':''):
++  write('#pedraRoute','<b>'+(acampamento?'':(i+1)+' · ')+pedraRooms[i]+'</b><span>'+(a.length?a.map((v,j)=>(j&&'TGH'.includes(a[j-1].key)&&!'TGH'.includes(v.key)?'<br>':'')+'<em class="'+(manete&&j===vez?'vez':'')+'">'+v.key+' · '+v.label+'</em>').join('　')+(manete?'<small>▼ escolhe · Y confirma</small>':''):
+     pedraObjetivo()||(X.cleared.has(i)?'Atravesse uma porta iluminada':(i===9||esgotos)&&b?(b.T.nome||'Carcereiro')+'　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
+   portasHUD();
+   write('#pedraMap',esgotos?esgMapa():'<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
+diff --git a/src/interface/menu-pedra.js b/src/interface/menu-pedra.js
+index 58a8717..5390616 100644
+--- a/src/interface/menu-pedra.js
++++ b/src/interface/menu-pedra.js
+@@ -164,7 +164,7 @@ function pmLendarios(p){
+   return '<h2>Lendários</h2><div class="rel">'+pedraRelics.map((nome,i)=>{
+     const tem=X.relics.has(i);
+     return '<div class="'+(tem?'':'falta')+'"><span data-3d="rel:'+i+'"></span><b>'+(tem?nome:'Ainda perdido')+'</b><small>'+(tem?pedraInfo[15+i]:'')+'</small></div>';
+-  }).join('')+'</div><div class="jor"><span>Salas <b>'+S.rooms+' de '+pedraRooms.length+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
++  }).join('')+'</div><div class="jor">'+(acampamento?'<span>Mapas vencidos <b>'+ACA_MAPAS.filter(m=>acaVenceu(m.id)).length+' de 7':'<span>Salas <b>'+S.rooms+' de '+pedraRooms.length)+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
+ }
+ const pmPorcento=v=>v?Math.round(v*100)+'%':'desligado';
+ const pmNiveis=()=>'<div class="dif">'+Object.entries(PEDRA_NIVEIS).map(([id,n])=>pmFio('nivel',n.n,'data-v="'+id+'" class="'+(pedraNivel()===n?'ouro':'')+'"')).join('')+'</div>';
+@@ -211,10 +211,10 @@ function pmEscolha(){
+ function pmPinta(){
+   if(!pmEstado.tela)return;
+   const caixa=$('#pm .pm-caixa'),antes=pmEstado.pintada===pmEstado.tela&&document.activeElement?.closest?.('#pm')?[...caixa.querySelectorAll('button,input')].indexOf(document.activeElement):-1;
+-  caixa.innerHTML=pmEstado.tela==='cartas'?crtPagina():pmEstado.tela==='escolha'?pmEscolha():pmPausa();
++  caixa.innerHTML=ACA_TELAS[pmEstado.tela]?ACA_TELAS[pmEstado.tela]():pmEstado.tela==='cartas'?crtPagina():pmEstado.tela==='escolha'?pmEscolha():pmPausa();
+   palco.vistas=[...caixa.querySelectorAll('[data-3d]')];
+   const alvos=caixa.querySelectorAll('button,input');
+-  (antes>=0&&alvos.length?alvos[Math.min(antes,alvos.length-1)]:caixa.querySelector('nav .ouro'))?.focus({preventScroll:true});
++  (antes>=0&&alvos.length?alvos[Math.min(antes,alvos.length-1)]:caixa.querySelector('.inicial')||caixa.querySelector('nav .ouro')||caixa.querySelector('nav button'))?.focus({preventScroll:true});
+   pmEstado.marca=pmMarca();pmEstado.pintada=pmEstado.tela;
+ }
+ // Muda quando alguém entra, sai ou conecta uma manete com o menu aberto.
+@@ -228,6 +228,7 @@ function pedraMenuAbre(tela='pausa'){
+ }
+ function pedraMenuFecha(){
+   if(!pmEstado.tela)return;
++  if(pmEstado.tela==='aca-conto')X.acaConta=null;
+   if(pmEstado.tela==='escolha'){
+     pedraLembra();
+     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
+@@ -243,7 +244,7 @@ function pmPasso(p,campo,d){
+   else{const l=pedraPersonagens(),i=l.findIndex(c=>c.id===(p.corpo||''));pedraTrocaCorpo(p,l[(i+d+l.length)%l.length].id);pedraSom('interacao');}
+ }
+ function pmFaz(b){
+-  if(crtFaz(b))return;
++  if(crtFaz(b)||acaFaz(b))return;
+   const {a,v,s,c,d}=b.dataset,p=players.find(q=>q.slot===+s);
+   if(a==='continua')return pedraMenuFecha();
+   if(a==='sai')return toMenu();
+diff --git a/src/interface/pedra.css b/src/interface/pedra.css
+index 3f9b073..b2f1c54 100644
+--- a/src/interface/pedra.css
++++ b/src/interface/pedra.css
+@@ -128,3 +128,32 @@
+ #pm .carta em{display:block;font:800 15px Nunito,sans-serif;color:#8fd3ff;margin-bottom:2px}
+ .jor-n{margin-top:8px}.jor-n i{display:block;height:7px;margin-top:3px;border-radius:5px;background:#0a1020;overflow:hidden}.jor-n u{display:block;height:100%;background:linear-gradient(90deg,#c9902e,#ffd77a)}
+ .pod.fechado{border-color:#3b4766;box-shadow:0 0 0 3px #0a1122;animation:none}.pod.fechado .cheio{display:none}.pod.fechado::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(6,10,22,.55);z-index:1}
++
++/* ---------- acampamento ---------- */
++#pm .aca-fundo{position:absolute;inset:0;background:rgba(7,11,28,.74);box-shadow:0 0 0 3000px rgba(7,11,28,.74)}#pm .aca-fundo~header,#pm .aca-fundo~nav{z-index:1}
++#pm .aca-ouro{position:absolute;right:44px;top:44px;font:700 22px Nunito,sans-serif;color:#f3e9dc}#pm .aca-ouro b{color:#ffd77a;font-size:28px}
++#pm .aca-loja{position:absolute;left:60px;right:60px;top:122px;height:392px;display:flex;gap:22px}
++#pm .aca-loja section{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;padding:18px;border:2px solid #4a6194;border-radius:16px;background:rgba(9,16,34,.86);text-align:center}
++#pm .aca-loja .foto{width:104px;height:104px;border-radius:50%;border:2px solid #c9a24a;background:#1b2a4e;box-shadow:0 0 0 3px #0a1122;display:grid;place-items:center}
++#pm .aca-loja svg{width:62px;height:62px;stroke:#ffe2a0;fill:none;stroke-linejoin:round;stroke-linecap:round}
++#pm .aca-loja h2{margin:0;font:800 25px/1.1 Cinzel,serif;color:#ffe2a0}
++#pm .aca-loja p{margin:0;font:700 19px/1.25 Nunito,sans-serif;color:#f3e9dc}#pm .aca-loja .vem{color:#9fd0ff;flex:1;font-size:18px}
++#pm .aca-loja .pinos{display:flex;gap:8px}#pm .aca-loja .pinos u{width:26px;height:8px;border-radius:4px;background:#2b3a62}#pm .aca-loja .pinos u.on{background:#ffb04a}
++#pm .aca-loja button{width:100%;font-size:18px}#pm button.seco{opacity:.62}
++#pm .aca-premios{position:absolute;left:60px;right:60px;top:530px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
++#pm .aca-premios h3{margin:0 8px 0 0;font:800 18px Cinzel,serif;color:#ffe2a0}#pm .aca-premios p{margin:0;font:600 17px Nunito,sans-serif;color:#d6cdc2}
++#pm .aca-premios span{padding:7px 13px;border-radius:10px;background:rgba(9,16,34,.86);border:1px solid #c9a24a;font:600 16px Nunito,sans-serif;color:#f3e9dc}#pm .aca-premios span b{display:block;color:#ffe2a0}
++#pm .aca-mar{position:absolute;inset:0;width:1280px;height:720px}#pm .aca-mar ellipse{fill:#6b6478;stroke:#2a2438;stroke-width:4}#pm .aca-mar .dentro{fill:#1d4a78;stroke:#c9963f;stroke-width:5}
++#pm .aca-mar path{fill:none;stroke:#ffe2a0;stroke-width:4;stroke-dasharray:3 13;stroke-linecap:round;opacity:.75}
++#pm .lugar{position:absolute;transform:translate(-50%,-50%);width:204px;padding:10px 8px;border-radius:16px;border:3px solid var(--c);background:#16223f;text-align:center;color:#f3e9dc}
++#pm .lugar b{display:block;font:800 22px/1.15 Cinzel,serif;color:#ffe2a0}#pm .lugar small{display:block;font:700 16px/1.2 Nunito,sans-serif;margin-top:3px;color:#f3e9dc}
++#pm .lugar.fechado{border-color:#58607a;background:#1b2036}#pm .lugar.fechado b,#pm .lugar.fechado small{color:#aeb4c6}
++#pm .lugar.escolhido{background:#7a4a1c;box-shadow:0 0 0 4px #ffe27a,0 0 26px #ffb04a}#pm .lugar.venceu small::before{content:'✓ '}
++#pm .lugar:focus-visible{outline:4px solid #fff;outline-offset:4px}
++#pm .aca-alvo{position:absolute;left:60px;top:612px;width:500px;font:600 18px/1.3 Nunito,sans-serif;color:#f3e9dc}#pm .aca-alvo b{display:block;font:800 23px Cinzel,serif;color:#ffe2a0}
++#pm .aca-prova{position:absolute;right:44px;top:28px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;width:330px}#pm .aca-prova small{font:600 14px Nunito,sans-serif;color:#c9d2e6;width:100%;text-align:right}#pm .aca-prova button{font-size:14px;padding:5px 9px}
++#pm .aca-conto{position:absolute;left:150px;right:150px;top:140px;display:flex;flex-direction:column;gap:22px}
++#pm .aca-conto blockquote{margin:0;padding:26px 34px;border:2px solid #c9a24a;border-radius:16px;background:rgba(9,16,34,.88)}
++#pm .aca-conto cite{font:800 21px Cinzel,serif;color:#ffb04a}#pm .aca-conto blockquote p{margin:10px 0 0;font:600 24px/1.4 Nunito,sans-serif;color:#f3e9dc}
++#pm .ganhos{display:flex;gap:14px}#pm .ganhos span{flex:1;padding:14px 18px;border-radius:12px;background:rgba(9,16,34,.86);border:1px solid #4a6194;font:600 18px/1.3 Nunito,sans-serif;color:#f3e9dc}#pm .ganhos b{display:block;font-size:21px;color:#ffd77a}#pm .ganhos .chama{border-color:var(--c)}#pm .ganhos .chama b{color:var(--c)}
++#pedraMap .aca-chamas{display:flex;gap:9px;justify-content:center;margin:7px 0}#pedraMap .aca-chamas i{width:20px;height:20px;border-radius:50%;border:2px solid #7d86a4;background:#1a2036}#pedraMap .aca-chamas i.acesa{background:var(--c);border-color:#fff;box-shadow:0 0 10px var(--c)}
+diff --git a/src/mapas/acampamento-musica.js b/src/mapas/acampamento-musica.js
+new file mode 100644
+index 0000000..0b31b3e
+--- /dev/null
++++ b/src/mapas/acampamento-musica.js
+@@ -0,0 +1,2 @@
++// Música do acampamento: lenta, sem tambor, com a melodia da feira perto do fogo. Usa os instrumentos que o jogo já tem.
++Object.assign(pedraEstados,{'aca-calma':gelTrilha({bpm:58,vol:.75,voz:'citara',canta:[0,1,4,5],motivos:['feira','resposta'],volume:.24,raizes:[0,0,-4,-4,-7,-7,-5,-5]})});
+diff --git a/src/mapas/acampamento.js b/src/mapas/acampamento.js
+new file mode 100644
+index 0000000..45b288f
+--- /dev/null
++++ b/src/mapas/acampamento.js
+@@ -0,0 +1,275 @@
++/* ---------- acampamento: o lugar entre um mapa e outro ---------- */
++// Pela imagem acampamento-v1. Uma região de uma sala só, sem luta, que nasce vencida. Usa o motor de região dos Esgotos, como a Geleira.
++// Tudo no nível do piso: o grupo entra e sai pela escada ao norte.
++const acaGlb=acaNova?await loadPreviewModel('__ACAMPAMENTO__'):null;
++// Geometria de uma peça do Blender, com chave própria para não trocar com a de outro mapa que tenha o mesmo nome.
++function cisPecaDe(prefixo,nome,glb,espelho=false){
++  return G(prefixo+nome+(espelho?'-e':''),()=>{
++    const o=glb.getObjectByName(nome),s=o.geometry.index?o.geometry.toNonIndexed():o.geometry,{position:p,normal:n,color:c}=s.attributes,g=new THREE.BufferGeometry(),P=[],N=[],C=[],x=espelho?-1:1;
++    for(let i=0;i<p.count;i+=3)for(const k of espelho?[0,2,1]:[0,1,2]){const j=i+k;P.push(x*p.getX(j),p.getY(j),p.getZ(j));N.push(x*n.getX(j),n.getY(j),n.getZ(j));C.push(c.getX(j),c.getY(j),c.getZ(j));}
++    for(const [a,l] of [['position',P],['normal',N],['color',C]])g.setAttribute(a,new THREE.Float32BufferAttribute(l,3));
++    return g;
++  });
++}
++const acaPeca=nome=>cisPecaDe('aca-',nome,acaGlb);
++const ACA_FOGO={x:0,z:3},ACA_MESA={x:0,z:-4.6},ACA_FORJA={x:-10.8,z:-2.7},ACA_BIGORNA={x:-7.7,z:.35},ACA_FERREIRA={x:-7.95,z:-.75,ry:.16},ACA_TREINO={x:9.6,z:.9,ry:-.72},ACA_ESCADA={x:0,z:-8.7};
++// Peças baixas: a sombra delas não aparece e custaria desenhar tudo outra vez.
++const ACA_RASO=new Set(['capim','flor_roxa','flor_branca','rocha_c','piso_mesa','corda','escada','murete_c']);
++const ACA_FORMA=[[0,0,14.8,8.5,2.5],[0,-7.5,3,2.3,4]];
++// Pedestais em volta da mesa, na ordem das quatro chamas.
++const ACA_PEDESTAIS=[['geleira',-3.05,-6],['deserto',3.05,-6],['floresta',-3.05,-3.1],['lava',3.05,-3.1]];
++const ACA_ALVOS=[['treino_palha',7.6,-.3,-.5],['treino_aco',10.5,-1.3,-.35],['treino_palha',10.3,2.5,-.6],['treino_alvo',12.6,.2,-1]];
++
++/* ---------- alvos do treino ---------- */
++// São inimigos para o combate, então todo golpe e todo poder vale neles. Não atacam, não andam e nunca caem.
++const ACA_ALVO_VIDA=1e6;
++if(acaNova){
++  const material=()=>pedraFixo('aca-treino',()=>Object.assign(prisonFinish(.66),{color:new THREE.Color(0xbcc6d6)}));
++  const monta=nome=>()=>{const g=new THREE.Group(),eixo=pedraJoint(g,0,.1,0);part(eixo,acaPeca(nome),material(),0,-.1,0);g.userData.eixo=eixo;return g;};
++  for(const [id,nome,r,h] of [['treino_palha','boneco_palha',.55,2.5],['treino_aco','boneco_aco',.55,2.5],['treino_alvo','alvo',.75,2.3]])
++    ETYPES[id]={ai:'treino',hp:ACA_ALVO_VIDA,speed:0,r,dmg:0,h,color:0xd9b06a,build:monta(nome),nome:'Treino'};
++  AI.treino=(e,dt)=>acaBalanca(e,dt);
++}
++// O boneco cede para longe do golpe e volta como mola. Parado o ataque, diz quanto foi o dano da sequência.
++function acaBalanca(e,dt){
++  const q=e.treino,levou=e.maxHp-e.hp;
++  if(levou>0){
++    e.hp=e.maxHp;q.soma+=levou;q.de??=S.time;q.ultimo=S.time;
++    const p=P&&!P.dead?P.pos:ACA_FOGO,x=e.pos.x-p.x,z=e.pos.z-p.z,l=Math.hypot(x,z)||1,f=Math.min(3.4,1.3+levou*.035);
++    q.vx+=z/l*f;q.vz-=x/l*f;
++    if(e.type!=='treino_aco')emit(e.pos.x,1.4,e.pos.z,0xe6c470,Math.min(10,3+Math.round(levou/8)),{speed:1.8,up:1.6,life:.6,size:.2,grav:-5});
++  }
++  if(q.soma&&S.time-q.ultimo>1.5){
++    const t=q.ultimo-q.de;floatText(e.pos.x,e.T.h+.7,e.pos.z,q.soma+' de dano'+(t>.4?' em '+t.toFixed(1).replace('.',',')+' s':''),'#ffe2a0','big');
++    q.soma=0;q.de=null;
++  }
++}
++function acaTreinoTick(dt){
++  for(const e of enemies)if(e.treino){
++    const q=e.treino,d=Math.min(dt,1/30);
++    q.vx+=(-90*q.x-7*q.vx)*d;q.vz+=(-90*q.z-7*q.vz)*d;q.x+=q.vx*d;q.z+=q.vz*d;
++    e.pos.set(q.casa[0],0,q.casa[1]);e.kb.set(0,0,0);e.face=q.casa[2];e.mesh.rotation.set(0,q.casa[2],0);
++    // A mola vive no espaço da sala. Aqui ela vira para o do boneco.
++    const c=Math.cos(q.casa[2]),s=Math.sin(q.casa[2]);e.mesh.userData.eixo.rotation.set(clamp(q.x*c-q.z*s,-.5,.5),0,clamp(q.x*s+q.z*c,-.5,.5));
++  }
++}
++function acaLimpa(){for(let i=enemies.length-1;i>=0;i--)if(enemies[i].treino){scene.remove(enemies[i].mesh);enemies[i].bar.remove();enemies.splice(i,1);}}
++
++/* ---------- paisagem ---------- */
++// Ruído suave de grade, igual em toda montagem.
++const acaRuido=(x,z)=>{const h=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);},a=Math.floor(x),b=Math.floor(z),u=x-a,v=z-b,s=u*u*(3-2*u),t=v*v*(3-2*v);return (h(a,b)*(1-s)+h(a+1,b)*s)*(1-t)+(h(a,b+1)*(1-s)+h(a+1,b+1)*s)*t;};
++// O rio, do pé da montanha até sumir atrás das árvores.
++const ACA_RIO=[[1,-36],[4,-30],[2.5,-25.5],[6.5,-22],[11,-20.5],[14,-17.5],[20,-16.5],[30,-16]];
++const acaRioLonge=(x,z)=>{let d=99;for(let i=1;i<ACA_RIO.length;i++){const [a,b]=ACA_RIO[i-1],[c,e]=ACA_RIO[i],t=clamp(((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2),0,1);d=Math.min(d,Math.hypot(x-a-(c-a)*t,z-b-(e-b)*t));}return d;};
++function acaAltura(pts,x,z){
++  const d=desFora(pts,[],x,z);if(d<-.4)return -1.6;
++  // Vala da escada, para os degraus aparecerem descendo.
++  if(Math.abs(x)<4&&z<-9.2&&z>-17)return Math.min(-1.2-(-9.2-z)*.62,-3.6);
++  const k=THREE.MathUtils.smoothstep(d,.2,20),copa=THREE.MathUtils.smoothstep(d,4,8)*THREE.MathUtils.smoothstep(acaRioLonge(x,z),.9,2.6);
++  let y=-.12-.5*THREE.MathUtils.smoothstep(d,0,2.5)-10.5*k+copa*(2.1*acaRuido(x*.62,z*.62)+.8*acaRuido(x*1.5+9,z*1.5));
++  // Montanha ao fundo, à direita.
++  const m=Math.hypot((x-25)*.8,z+45);if(m<24)y+=(24-m)*.75*(.78+.44*acaRuido(x*.28+3,z*.28));
++  return y;
++}
++function acaPaisagem(R,pts){
++  const X0=-48,Z0=-50,W=96,H=70,nx=128,nz=94,pos=[],cor=[],c=new THREE.Color(),P=[],D=[];
++  const relva=new THREE.Color(0x3c5236),mata=new THREE.Color(0x1f4142),copaCor=new THREE.Color(0x35605a),pedra=new THREE.Color(0x6a5c94),neve=new THREE.Color(0xa79fd0),longe=new THREE.Color(0x11163a);
++  for(let b=0;b<=nz;b++)for(let a=0;a<=nx;a++){const x=X0+a*W/nx+((b%2)-.5)*.3,z=Z0+b*H/nz;P.push([x,acaAltura(pts,x,z),z]);D.push(desFora(pts,[],x,z));}
++  // Faces chapadas com a luz da noite já pintada, para a placa de vídeo não refazer conta nenhuma.
++  const sol=new THREE.Vector3(-.45,.8,.4).normalize(),u=new THREE.Vector3(),v=new THREE.Vector3(),n=new THREE.Vector3();
++  for(let b=0;b<nz;b++)for(let a=0;a<nx;a++){
++    const q=b*(nx+1)+a;if(D[q]<-2.5&&D[q+nx+2]<-2.5)continue;
++    for(const t of [[q,q+nx+1,q+1],[q+1,q+nx+1,q+nx+2]]){
++      const [A,B,C]=t.map(i=>P[i]),d=(D[t[0]]+D[t[1]]+D[t[2]])/3,x=(A[0]+B[0]+C[0])/3,y=(A[1]+B[1]+C[1])/3,z=(A[2]+B[2]+C[2])/3;
++      u.set(B[0]-A[0],B[1]-A[1],B[2]-A[2]);v.set(C[0]-A[0],C[1]-A[1],C[2]-A[2]);n.crossVectors(u,v).normalize();
++      const luz=.42+.75*Math.max(0,n.dot(sol)),m=24-Math.hypot((x-25)*.8,z+45),g=acaRuido(x*1.7,z*1.7);
++      c.copy(mata).lerp(copaCor,clamp(acaRuido(x*.62,z*.62)*1.5-.45,0,1)*(.6+.4*g));
++      if(m>5)c.lerp(pedra,THREE.MathUtils.smoothstep(m,5,8)).lerp(neve,THREE.MathUtils.smoothstep(m,14,19)*(g>.45?.7:.15));
++      c.lerp(relva,1-THREE.MathUtils.smoothstep(d,.8,3.6));c.multiplyScalar(luz*(m>5?.42:.34));
++      c.lerp(longe,THREE.MathUtils.smoothstep(d,6,34)*.62);
++      // Brilho da fogueira que ainda alcança a beira.
++      const f=Math.max(0,1-Math.hypot(x,z-3)/19)*.1;c.r+=f*.35;c.g+=f*.2;c.b+=f*.05;
++      for(const p of [A,B,C])pos.push(...p),cor.push(c.r,c.g,c.b);
++    }
++  }
++  // Rio e luzes da vila no mesmo desenho.
++  const tira=(x0,z0,x1,z1,l0,l1,y,rgb)=>{const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz)||1,ox=-dz/L,oz=dx/L,Q=[[x0+ox*l0,y,z0+oz*l0],[x0-ox*l0,y,z0-oz*l0],[x1+ox*l1,y,z1+oz*l1],[x1-ox*l1,y,z1-oz*l1]];for(const i of [0,2,1,1,2,3])pos.push(...Q[i]),cor.push(...rgb);};
++  const fina=Array.from({length:(ACA_RIO.length-1)*5+1},(_,i)=>{const t=i/5,k=Math.min(ACA_RIO.length-2,Math.floor(t)),f=t-k,w=j=>ACA_RIO[clamp(j,0,ACA_RIO.length-1)],h=e=>{const [a,b,q,r]=[w(k-1)[e],w(k)[e],w(k+1)[e],w(k+2)[e]];return .5*(2*b+(q-a)*f+(2*a-5*b+4*q-r)*f*f+(3*b-a-3*q+r)*f**3);};return [h(0),h(1)];});
++  const alto=(x,z)=>Math.max(...[[0,0],[.8,0],[-.8,0],[0,.8],[0,-.8]].map(([a,b])=>acaAltura(pts,x+a,z+b)))+.12;
++  // Cada ponto do rio tem uma altura só e uma margem só, para os pedaços se encontrarem sem degrau.
++  const nivel=fina.map(([a,b])=>alto(a,b)),liso=nivel.map((_,i)=>Math.max(...nivel.slice(Math.max(0,i-2),i+3)));
++  const lado=fina.map((_,i)=>{const [a,b]=fina[Math.max(0,i-1)],[e,f]=fina[Math.min(fina.length-1,i+1)],l=Math.hypot(e-a,f-b)||1;return [-(f-b)/l,(e-a)/l];});
++  for(const [w,sobe,rgb] of [[.95,0,[.014,.04,.15]],[.55,.05,[.03,.11,.34]],[.16,.1,[.13,.32,.62]]])for(let i=1;i<fina.length;i++){
++    const Q=[i-1,i].flatMap(j=>[1,-1].map(s=>[fina[j][0]+s*w*lado[j][0],liso[j]+sobe,fina[j][1]+s*w*lado[j][1]]));
++    for(const q of [0,2,1,1,2,3])pos.push(...Q[q]),cor.push(...rgb);
++  }
++  for(const [x,z] of [[-.4,-23],[.3,-23.6],[-1.2,-22.6],[.5,-22.4],[9.5,-23.4],[10.3,-23.8],[-.6,-24.6]]){const y=alto(x,z)+.35;tira(x-.16,z,x+.16,z,.13,.13,y,[1,.62,.2]);}
++  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));
++  const m=part(R.g,g,pedraFixo('aca-longe',()=>new THREE.MeshBasicMaterial({vertexColors:true})));m.userData.unica=true;m.castShadow=m.receiveShadow=false;
++}
++
++/* ---------- piso ---------- */
++function acaPiso(R,pts){
++  const {rnd}=R,{x:tx,z:tz}=ACA_TREINO;
++  R.pinta(c=>{
++    c.lineJoin=c.lineCap='round';
++    const mancha=(x,z,a,b,cor,g=0)=>{c.fillStyle=cor;c.beginPath();c.ellipse(x,z,a,b,g,0,TAU);c.fill();};
++    c.fillStyle='#54683a';c.fillRect(-16,-10,32,20);
++    for(let i=0;i<420;i++)mancha(rnd(-16,16),rnd(-10,10),rnd(.2,1.1),rnd(.08,.4),['rgba(116,138,66,.35)','rgba(48,74,46,.4)','rgba(78,92,48,.4)'][i%3],rnd(-.5,.5));
++    // Terra batida: do fogo até a forja, a mesa, a escada e o treino.
++    const trilha=[[0,3,6.6,4.2],[0,-3.2,6,4.4],[0,-8.2,3.1,2.4],[-7.6,-.2,5.4,4.1],[5.4,2,4,2.6],[0,7,2.4,2]];
++    for(const [k,cor] of [[1.1,'rgba(98,84,56,.55)'],[1,'#8d6b4e']])for(const [x,z,a,b] of trilha){c.fillStyle=cor;c.beginPath();for(let i=0;i<=40;i++){const t=i*TAU/40,q=k*(1+.06*Math.sin(t*5+x)+.05*Math.sin(t*9+z));i?c.lineTo(x+a*q*Math.cos(t),z+b*q*Math.sin(t)):c.moveTo(x+a*q,z);}c.fill();}
++    for(let i=0;i<330;i++){const [x,z,a,b]=trilha[i%trilha.length],t=rnd(0,TAU),d=Math.sqrt(rnd());mancha(x+a*d*Math.cos(t),z+b*d*Math.sin(t),rnd(.15,.9),rnd(.07,.35),i%2?'rgba(172,136,96,.22)':'rgba(70,48,44,.2)',rnd(-.4,.4));}
++    // Areia do treino.
++    c.save();c.translate(tx,tz);c.rotate(-ACA_TREINO.ry);
++    c.fillStyle='#b08a5c';c.beginPath();c.ellipse(0,0,4.35,3.95,0,0,TAU);c.fill();c.strokeStyle='rgba(88,66,46,.6)';c.lineWidth=.16;c.stroke();
++    for(let i=0;i<150;i++){const t=rnd(0,TAU),d=Math.sqrt(rnd())*.94;mancha(4.2*d*Math.cos(t),3.8*d*Math.sin(t),rnd(.15,.9),rnd(.06,.3),i%2?'rgba(214,176,120,.3)':'rgba(110,76,56,.22)',rnd(-.5,.5));}
++    c.restore();
++    // Lajes soltas, gastas e com grama nas juntas.
++    const laje=(x,z,w,h,g,f)=>{c.save();c.translate(x,z);c.rotate(g);const v=Array.from({length:7},(_,i)=>{const t=i*TAU/7+rnd(-.2,.2),q=rnd(.86,1.05);return [w*q*Math.cos(t),h*q*Math.sin(t)];}),pinta=(k,dy,cor)=>{c.fillStyle=cor;c.beginPath();v.forEach(([a,b],i)=>i?c.lineTo(a*k,b*k+dy):c.moveTo(a*k,b*k+dy));c.closePath();c.fill();};
++      pinta(1.07,.05,'rgba(44,34,44,.6)');pinta(1,0,['#7c7488','#858094','#746b7e','#8e8898'][f%4]);pinta(.86,-.03,'rgba(172,166,184,.16)');c.restore();};
++    let f=0;const longe=[];
++    const poe=(x,z,k=1)=>{if(Math.hypot(x-ACA_FOGO.x,z-ACA_FOGO.z)<1.7||Math.hypot(x,z+4.6)<3.5||((x-tx)/4.8)**2+((z-tz)/4.7)**2<1||longe.some(([a,b])=>Math.hypot(a-x,b-z)<.95*k))return;longe.push([x,z]);laje(x,z,rnd(.5,.78)*k,rnd(.36,.52)*k,rnd(-.3,.3),f++);};
++    for(let i=0;i<60;i++)poe(rnd(-2.6,2.6),rnd(4.8,9.4));
++    for(let i=0;i<80;i++)poe(rnd(-12,-4.6),rnd(-1.4,3.4));
++    for(let i=0;i<60;i++){const t=rnd(0,TAU),d=rnd(3.7,5.4);poe(d*Math.cos(t)*1.12,-4.6+d*Math.sin(t)*.9);}
++    for(let i=0;i<34;i++)poe(rnd(3.4,6.4),rnd(2.2,6.6));for(let i=0;i<30;i++)poe(rnd(-2.8,2.8),rnd(-9.8,-7.6),1.1);for(let i=0;i<34;i++)poe(rnd(-12,12),rnd(-7,7.6),.85);
++    // A noite pesa nas beiras e o fogo aquece o meio.
++    const q=c.createRadialGradient(0,1.5,3,0,1,16);q.addColorStop(0,'rgba(24,20,66,0)');q.addColorStop(1,'rgba(20,20,70,.42)');c.fillStyle=q;c.fillRect(-16,-10,32,20);
++    for(const [x,z,r,a] of [[ACA_FOGO.x,ACA_FOGO.z,6.4,.5],[-10.4,-.6,3.6,.42],[-3.2,-9.2,2.4,.3],[3.2,-9.2,2.4,.3]]){const g=c.createRadialGradient(x,z,.3,x,z,r);g.addColorStop(0,'rgba(255,170,84,'+a+')');g.addColorStop(1,'rgba(240,130,70,0)');c.fillStyle=g;c.fillRect(x-r,z-r,2*r,2*r);}
++  });
++}
++
++/* ---------- chama colorida dos pedestais ---------- */
++const acaChamaGeo=()=>G('aca-chama',()=>new THREE.LatheGeometry([[0,0],[.2,.05],[.3,.22],[.27,.42],[.16,.68],[.07,.9],[0,1.12]].map(([x,y])=>new THREE.Vector2(x,y)),9));
++function acaChama(R,x,y,z,cor){
++  const g=pedraJoint(R.g,x,y,z),c=new THREE.Color(cor),nivel=[[1,c.clone().multiplyScalar(.75),.55],[.68,c.clone().lerp(new THREE.Color(0xffffff),.25),.8],[.38,c.clone().lerp(new THREE.Color(0xffffff),.8),1]].map(([k,q,a],i)=>{
++    const m=part(g,acaChamaGeo(),pedraFixo('aca-chama-'+cor+i,()=>new THREE.MeshBasicMaterial({color:q,transparent:true,opacity:a,depthWrite:false,toneMapped:false})),0,.02,i*.02);m.castShadow=false;m.renderOrder=3+i;m.scale.setScalar(k);return [m,k];});
++  R.halo(x,y+.5,z+.1,3.2,cor,.55);R.pinta(q=>{const s='#'+c.getHexString(),f=q.createRadialGradient(x,z+.5,.3,x,z+.5,2.3);f.addColorStop(0,s+'66');f.addColorStop(1,s+'00');q.fillStyle=f;q.fillRect(x-2.4,z-2,4.8,4.8);});
++  R.fala(dt=>{nivel.forEach(([m,k],i)=>{const t=S.clock*(7+i*2)+x;m.scale.set(k*(1+.08*Math.sin(t)),k*(1+.16*Math.sin(t*1.3+1)),k*(1+.08*Math.cos(t)));m.rotation.y+=dt*1.6;});
++    if(Math.random()<dt*7)emit(x+rand(-.15,.15),y+.5,z,cor,1,{speed:.3,up:1.7,life:.7,size:.2,grav:.4});});
++}
++
++/* ---------- a sala ---------- */
++function acaSala(R){
++  const pts=salCurva(ACA_FORMA),T=salTrilho(pts),{rnd}=R,m={},por=(nome,x,y,z,ry=0,k=1,rx=0)=>(m[nome]||=[]).push([x,y,z,ry,k,rx]);
++  const fecha=(lotes,op={})=>{for(const nome in lotes){
++    const L=lotes[nome],luz=nome.endsWith('_luz'),i=new THREE.InstancedMesh(acaPeca(nome),luz?pedraBase.brilho:op.mat||pedraBase.peca,L.length);
++    L.forEach(([x,y,z,ry,k,rx=0],n)=>{dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,0,'YXZ');dummy.scale.setScalar(k);dummy.updateMatrix();i.setMatrixAt(n,dummy.matrix);if(op.tom)i.setColorAt(n,new THREE.Color(op.tom));});
++    dummy.rotation.order='XYZ';i.castShadow=!luz&&op.sombra!==false&&!ACA_RASO.has(nome);i.receiveShadow=!luz;i.frustumCulled=false;R.g.add(i);}};
++  X.cleared.add(0);S.rooms=0;
++  R.tinta=0xd8d2e6;R.piso=pedraFixo('aca-piso',()=>{const q=pedraBase.piso.clone();q.color.set(0xf4eef2);q.bumpMap=null;return q;});
++  R.contorno([[0,-10],[16,-10],[16,10],[0,10]],{paredes:false,escada:false,mascara:(x,z)=>salDentroDe(pts,x,z)});
++  R.volta=pts;R.pisoPts=pts.map(([x,z])=>{const l=Math.hypot(x,z);return [x+x/l*.7,z+z/l*.7];});
++  acaPiso(R,pts);acaPaisagem(R,pts);
++
++  // Muros caídos em volta. Altos só no fundo. Na frente ninguém passa e nada cobre o piso.
++  const pula=(x,z)=>z<-7.6&&Math.abs(x)<3.9||z<-5.6&&(Math.abs(x+6.6)<2.4||Math.abs(x-8.2)<2.1)||x<-9&&z<-1&&z>-6;
++  for(let s=0,i=0;s<T.total-.6;i++){
++    const q=T.corda(s,1.9),ry=Math.atan2(-q.nx,-q.nz),fundo=q.z<-2.5,frente=q.z>4.6;s+=1.98;
++    if(pula(q.x,q.z))continue;
++    const x=q.x+q.nx*.35,z=q.z+q.nz*.35,v=i%5;
++    if(fundo)por(v===1?'muro_hera':v===3?'rocha_b':v%2?'murete_a':'murete_b',x,-.04,z,ry+(v===3?rnd(0,6):0),v===3?1.25:1);
++    else if(frente)por(v===0||v===3?'murete_c':v===2?'rocha_a':'murete_a',x,v===1||v===4?-.16:-.05,z,ry+(v===2?rnd(0,6):0),v===2?1.15:1);
++    else por(v===0?'rocha_b':v===2?'murete_b':v===4?'rocha_b':'murete_a',x,-.05,z,v&&v<4?ry:rnd(0,6),v&&v<4?1:1.2);
++    if(rnd()<.8)por('rocha_'+(rnd()<.4?'a':'c'),x+q.nx*rnd(.6,1.4)+rnd(-.5,.5),-.28,z+q.nz*rnd(.6,1.4),rnd(0,6),rnd(.8,1.5));
++    if(rnd()<.45)por('rocha_c',q.x-q.nx*rnd(.5,.9),0,q.z-q.nz*rnd(.5,.9),rnd(0,6),rnd(.5,.9));
++    if(rnd()<.75)por('capim',q.x-q.nx*rnd(.4,1.3),0,q.z-q.nz*rnd(.4,1.3),rnd(0,6),rnd(.7,1.1));
++  }
++  for(let a=0;a<T.total;a+=.7){const q=T.corda(a,.7);if(!(q.z<-7.8&&Math.abs(q.x)<2.5))R.obs(q.x+q.nx*.25,q.z+q.nz*.25,.6);}
++  // O vão que a imagem deixou no muro da frente fica fechado por estas pedras.
++  for(const [n,x,z,ry,k] of [['rocha_b',-.9,8.75,.4,1],['rocha_a',.7,8.85,2,1.1],['rocha_c',1.8,8.6,1,1.2],['rocha_a',-2.3,8.7,4,.95]])por(n,x,-.12,z,ry,k);
++
++  // Fundo: arcos, escada larga e lanternas.
++  por('arco_grande',-6.6,-.05,-8,.2,1);por('arco_pequeno',8.2,-.05,-7.7,-.24,1);for(const x of [-8.3,-4.9])R.obs(x,-7.8,.9);for(const x of [6.7,9.6])R.obs(x,-7.6,.8);
++  por('escada',0,.02,-9.6,0,1);for(const s of [-1,1]){por('pilar',s*3.25,0,-9.05,0,1);por('pilar_luz',s*3.25,0,-9.05,0,1);desObs(R,s*3.25,-9,.75);R.halo(s*3.25,3.3,-8.9,2.8,0xffb04a,.6);R.luz(s*3.1,3,-8,13,0xffa850,false);}
++
++  // Mesa do mapa e os quatro pedestais.
++  const {x:mx,z:mz}=ACA_MESA;por('piso_mesa',mx,.01,mz,0,1.12);por('mesa',mx,0,mz,0,1);R.obs(mx,mz,2.15);R.sombra(mx,mz+.5,3.1,2.6,.5);
++  for(const [id,x,z] of ACA_PEDESTAIS){por('pedestal',x,0,z,0,1.05);desObs(R,x,z,.62);if(acaVenceu(id))acaChama(R,x,1,z,acaMapaDe(id).chama);}
++  // Um brilho pequeno em cima do destino escolhido, no desenho da mesa.
++  const marca=pedraJoint(R.g,mx,1.05,mz),pino=part(marca,G('aca-pino',()=>new THREE.ConeGeometry(.16,.42,6).rotateX(Math.PI)),pedraFixo('aca-pino',()=>new THREE.MeshBasicMaterial({color:0xffe27a,toneMapped:false})));pino.castShadow=false;
++  R.fala(()=>{const [x,z]=acaDestino().lugar;marca.position.set(mx+x,1.5+.09*Math.sin(S.clock*3),mz+z);pino.rotation.y=S.clock*1.4;});
++
++  // Fogueira e troncos.
++  const {x:fx,z:fz}=ACA_FOGO;por('fogueira',fx,0,fz,.3,1.08);por('caldo_luz',fx,0,fz,.3,1.08);R.obs(fx,fz,1.1);R.sombra(fx,fz,1.9,1.5,.4);
++  R.chama(fx,.5,fz+.45,1.35,.9);R.luz(fx,1.7,fz+.4,42,0xff9340,false);
++  for(const [a,d] of [[.72,2.95],[2.42,2.95],[3.86,2.75],[5.56,2.75]]){const x=fx+d*Math.cos(a),z=fz+d*Math.sin(a)*.92,ry=Math.PI/2-a;por('tronco',x,0,z,ry,1);R.sombra(x,z+.1,1.1,.7,.45);for(const e of [-.45,.45])R.obs(x+e*Math.cos(ry),z-e*Math.sin(ry),.38);}
++  R.fala(dt=>{if(Math.random()<dt*5)emit(fx+rand(-.4,.4),1,fz,0xffb45a,1,{speed:.5,up:3,life:1.5,size:.13,grav:.5});});
++
++  // Forja.
++  const {x:ox,z:oz}=ACA_FORJA;por('forja',ox,0,oz,.12,1.04);por('forja_luz',ox,0,oz,.12,1.04);R.sombra(ox,oz,3.2,2.3,.55);for(const [a,b,r] of [[-1.7,-.6,1.4],[-.2,-1,1.5],[1.5,-1.1,1.2],[-2.4,1.5,.5],[2.6,1.5,.4]])R.obs(ox+a,oz+b,r);
++  R.luz(ox+.1,1.7,oz+1.2,34,0xff8636,false);R.halo(ox-.1,1.1,oz+.2,2.8,0xff8a30,.55);
++  R.fala(dt=>{if(Math.random()<dt*3.4)emit(ox-.5+rand(-.15,.15),4.7,oz-1.1,0x8d86a6,1,{speed:.25,up:1.1,life:2.6,size:.9,grav:.1});});
++  const {x:bx,z:bz}=ACA_BIGORNA;por('bigorna',bx,0,bz,.16,1.05);desObs(R,bx,bz,.62);
++  for(const [n,x,z,ry,k,r] of [['tina',-10.7,2.7,0,1.1,.85],['armas',-5.6,-3.3,.12,1,.75],['barril',-12.9,.9,0,1.05,.55],['barril',-12.4,1.9,1,.9,.5],['barril',-4.7,-7.5,.3,.95,.5],['caixote',6.1,-6.9,.4,1,.6],['caixote',-13,-.2,.2,.8,.5]]){por(n,x,0,z,ry,k);desObs(R,x,z,r);}
++  por('tina_luz',-10.7,0,2.7,0,1.1);por('corda',-9.3,0,3.5,.5,1);
++  R.obs(-6.2,-3.3,.5);R.obs(-5,-3.3,.5);
++
++  // Treino: a corda abre do lado da fogueira.
++  const {x:tx,z:tz,ry:tr}=ACA_TREINO,co=Math.cos(tr),se=Math.sin(tr);por('cerca',tx,0,tz,tr,1);
++  for(let a=-1.5;a<3.52;a+=.17){const x=4.1*Math.cos(a),z=-3.7*Math.sin(a);R.obs(tx+x*co+z*se,tz-x*se+z*co,.32);}
++  por('flechas',13.2,0,2.2,0,1);desObs(R,13.2,2.2,.45);
++  acaLimpa();
++  for(const [tipo,x,z,ry] of ACA_ALVOS){const e=spawnEnemy(tipo,x,z);e.spawnT=0;e.mesh.scale.setScalar(e.baseScale);e.hp=e.maxHp=ACA_ALVO_VIDA;e.bar.style.display='none';e.face=ry;e.treino={casa:[x,z,ry],x:0,z:0,vx:0,vz:0,soma:0,de:null,ultimo:0};R.obs(x,z,.3);R.sombra(x+.1,z+.1,.95,.7,.5);}
++
++  // Árvores e plantas. As grandes ficam no fundo, onde não cobrem ninguém.
++  for(const [x,z,ry,k] of [[-14.2,-7.2,.4,1.5],[14.6,-5.6,2,1.4]])por('arvore',x,-.3,z,ry,k);
++  for(const [x,z,k] of [[-15.6,5.4,1.6],[-13.4,8.4,1.7],[-10.6,9.7,1.4],[11.4,9.4,1.4],[14.2,7.4,1.7],[16,4.2,1.5],[-11.4,-8.3,1.4],[4.8,-9,1],[11.6,-7.6,1.2],[-15.8,-1.5,1.4],[15.9,-1,1.4]])por('arbusto',x,-.35,z,rnd(0,6),k);
++  for(const [x,z,k] of [[-13.1,4.6,1],[-13.5,5.3,.8],[-5.4,8,1],[-6,7.7,.8],[5.2,-7.6,.9],[13.9,-3.6,1],[6.4,7.6,.8]])por('flor_roxa',x,0,z,x,k);
++  for(const [x,z,k] of [[-6.8,7.4,1.2],[-3.7,8,1],[4.4,7.7,1.2],[8.6,7,1],[-12.4,3.6,1]])por('flor_branca',x,0,z,x,k);
++  fecha(m);
++  const mata={},feitas=[];
++  for(let t=0;t<240&&feitas.length<13;t++){const x=rnd(-30,30),z=rnd(-24,13),d=desFora(pts,[],x,z);if(d<4.5||d>14||z<-8&&(Math.abs(x)<6.5||x>0&&x<21)||acaRioLonge(x,z)<3||z>-4&&Math.abs(x)<19||feitas.some(([a,b])=>Math.hypot(a-x,b-z)<4))continue;feitas.push([x,z]);(mata.arvore||=[]).push([x,acaAltura(pts,x,z)-1.6,z,rnd(0,6),rnd(1.1,1.7)]);}
++  // Ao longe a árvore é só um vulto: sem conta de luz, desenha bem mais rápido.
++  fecha(mata,{mat:pedraFixo('aca-mata',()=>new THREE.MeshBasicMaterial({vertexColors:true})),tom:0x2a3a55,sombra:false});
++
++  acaFerreira(R);
++  (R.portasFixas||=[]).push({dest:-1,lado:'norte',ux:0,uz:-1,x:ACA_ESCADA.x,z:ACA_ESCADA.z,pronta:true});
++}
++// Ela bate três vezes, olha o ferro e recomeça. Quando alguém chega perto, para e olha para a pessoa.
++function acaFerreira(R){
++  const {x,z,ry}=ACA_FERREIRA,f=ferreiraMonta(R,x,z,ry),k=1.18;f.g.scale.setScalar(k);desObs(R,x,z,.6);
++  const mao=part(f.martelo,acaPeca('martelo'),pedraBase.peca);mao.rotation.set(Math.PI/2,0,0);mao.position.set(0,0,.1);
++  // A tenaz fica apoiada na bigorna: assim o ferro quente nunca atravessa a peça enquanto o corpo respira.
++  const pinca=pedraJoint(R.g,ACA_BIGORNA.x+.44,1.13,ACA_BIGORNA.z-.62);for(const n of ['tenaz','tenaz_luz']){const q=part(pinca,acaPeca(n),n==='tenaz'?pedraBase.peca:pedraFixo('aca-ferro',()=>{const m=pedraBase.brilho.clone();m.color.set(0xff9250);return m;}));q.castShadow=false;}
++  pinca.rotation.set(0,-.62,0);
++  let t=0,olha=0,sobe=0,pausa=0;const {x:bx,z:bz}=ACA_BIGORNA;
++  R.fala(dt=>{
++    const p=players.filter(q=>!q.dead).sort((a,b)=>d2(a.pos,ACA_FERREIRA)-d2(b.pos,ACA_FERREIRA))[0],perto=p&&d2(p.pos,ACA_FERREIRA)<9.5;
++    let alvo=0;if(perto){alvo=Math.atan2(p.pos.x-x,p.pos.z-z)-ry;alvo=Math.atan2(Math.sin(alvo),Math.cos(alvo));}
++    olha+=(clamp(alvo,-1.1,1.1)-olha)*(1-Math.exp(-6*dt));
++    if(pausa>0)pausa-=dt;
++    const batendo=!(perto&&t%1<.05)&&pausa<=0;
++    if(batendo){
++      const antes=t;t+=dt*.8;
++      if(antes%1<.62&&t%1>=.62){emit(bx,1.16,bz,0xffc45a,10,{speed:2.4,up:2.6,life:.45,size:.17,grav:-7});pedraSom('amb-bigorna',{x:bx,z:bz,vol:.3,tom:.96+.08*Math.random()});}
++      if(Math.floor(antes)<Math.floor(t)&&Math.floor(t)%3===0)pausa=2.6;
++    }
++    const q=batendo?ferreiraCurva(t%1):0;sobe+=(q-sobe)*(1-Math.exp(-30*dt));
++    ferreiraPose(f,sobe,perto?olha||.01:0);
++  });
++}
++
++/* ---------- regras ---------- */
++// A câmera chega mais perto e não acompanha o grupo até a beira, para o acampamento ficar sempre no quadro.
++const acaFoco=c=>acampamento?{x:clamp(c.x,-6.5,6.5),z:clamp(c.z,-3.4,.6)}:c,acaZoom=()=>acampamento?.8:1;
++const ACA_FRASES=['O fogo está aceso'];
++if(acaNova)PEDRA_REGIOES.acampamento=[['Acampamento'],[[]],[acaSala],[[0xa6b4e6,0x4a4450,1.5,0xb9c4ff,1.5,0x11163a]],[{vento:.14,forno:.22,tocha:.55,agua:0,fundo:.05,ev:[]}],['ponte']];
++function acaTick(dt){
++  for(const p of players){pedraSegura(p);p.mana=Math.min(100,p.mana+25*dt);}
++  acaTreinoTick(dt);
++  if(X.acaConta&&!X.passa&&(X.acaConta.t-=dt)<=0)acaAbre('aca-conto');
++}
++function acaAcoes(){
++  const L=[];
++  if(pedraPertoDe(ACA_BIGORNA,2.9))L.push({key:'T',label:'Falar com a ferreira',run:()=>acaAbre('aca-loja')});
++  if(pedraPertoDe(ACA_MESA,4.4))L.push({key:'T',label:'Escolher o destino',run:()=>acaAbre('aca-mapa')});
++  if(pedraPertoDe(ACA_FOGO,2.9)&&players.some(p=>!p.dead&&p.hp<p.maxHp-.5))L.push({key:'T',label:'Descansar',run(){for(const p of players)if(!p.dead)p.hp=p.maxHp;pedraSom('fonte',{...ACA_FOGO,vol:.6});ringFx(ACA_FOGO.x,ACA_FOGO.z,0xffb45a,4);}});
++  return L.slice(0,1);
++}
++const acaObjetivo=()=>'Escolha o destino na mesa e desça a escada';
++const acaSaidas=()=>[{dest:-1,nome:acaDestino().nome,lado:'norte',run:acaParte}];
++const acaChamasHUD=()=>'<div class="aca-chamas">'+ACA_PEDESTAIS.map(([id])=>'<i title="'+acaMapaDe(id).nome+'" class="'+(acaVenceu(id)?'acesa':'')+'" style="--c:#'+acaMapaDe(id).chama.toString(16).padStart(6,'0')+'"></i>').join('')+'</div>';
++const acaMapaHUD=()=>'<b>Acampamento</b>'+acaChamasHUD()+'<span>Ouro '+S.gold+'</span>'+crtNivelHUD();
++if(acaNova&&!['esgotos','geleira','deserto'].some(acaPede))pedraRegiao('acampamento');
+diff --git a/src/mapas/esgotos-pedra.js b/src/mapas/esgotos-pedra.js
+index 180504d..e3b59a4 100644
+--- a/src/mapas/esgotos-pedra.js
++++ b/src/mapas/esgotos-pedra.js
+@@ -6,7 +6,9 @@ let esgotos=false;
+ let geleira=false;
+ // E o Templo no Deserto também: nele geleira fica falso.
+ let deserto=false;
+-const pedraOnde=()=>deserto?'deserto':geleira?'geleira':esgotos?'esgotos':'prisao';
++// E o acampamento: nele geleira e deserto ficam falsos.
++let acampamento=false;
++const pedraOnde=()=>acampamento?'acampamento':deserto?'deserto':geleira?'geleira':esgotos?'esgotos':'prisao';
+ // Canais e bocas de queda, em [x0,z0,x1,z1]. A água cobre as pernas e atrasa quem atravessa.
+ const ESG_CANAIS=cisNova?CIS_CANAIS:[-1,1].flatMap(s=>{const e=(a,b,c,d)=>s>0?[a,b,c,d]:[-c,b,-a,d];return [e(2.4,-3.6,9.4,-1.6),e(2.4,2.8,9.4,4.6),e(5.2,-9.2,8,-7.2)];});
+ // Na sala nova o barco ocupa o canto, então os ratos saem um pouco mais perto da queda.
+@@ -159,6 +161,7 @@ function esgMareTick(dt){
+   for(const e of enemies)if(!e.dead&&e.spawnT<=0&&!(e.alto>0)&&!e.sob){move(e,e.type==='vexa'?'chefe':'lacaio',e.type==='rato'?.16:e.type==='vexa'?.3:.38);e.pos.y-=e.afunda;}
+ }
+ function esgTick(dt){
++  if(acampamento)return acaTick(dt);
+   if(deserto)return desTick(dt);
+   if(geleira)return gelTick(dt);
+   // Cada partida começa na maré baixa.
+@@ -189,8 +192,9 @@ function esgTick(dt){
+   for(const p of players)if(p.dead)revive(p,.35);
+   banner('Vexa caiu','+100 ouro · A Geleira fica logo acima');pedraSom('vitoria');
+ }
+-const esgAcoes=()=>deserto?desAcoes():geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
++const esgAcoes=()=>acampamento?acaAcoes():deserto?desAcoes():geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
+ const esgMapa=()=>{
++  if(acampamento)return acaMapaHUD();
+   if(deserto)return desMapa();
+   if(geleira)return gelMapa();
+   const plano=salasNovas?salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Cisterna':'')+'</span>':'';
+diff --git a/src/mapas/esgotos-salas.js b/src/mapas/esgotos-salas.js
+index e9acbfe..11cb345 100644
+--- a/src/mapas/esgotos-salas.js
++++ b/src/mapas/esgotos-salas.js
+@@ -201,7 +201,7 @@ const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
+ ]};
+ // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
+ function pedraRegiao(nome){
+-  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;esgotos=geleira||deserto||nome==='esgotos'&&salasNovas;
++  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;acampamento=nome==='acampamento'&&acaNova;esgotos=acampamento||geleira||deserto||nome==='esgotos'&&salasNovas;
+   const novas=PEDRA_REGIOES[pedraOnde()];
+   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
+ }
+diff --git a/src/mapas/eventos-pedra.js b/src/mapas/eventos-pedra.js
+index 7263538..04c510c 100644
+--- a/src/mapas/eventos-pedra.js
++++ b/src/mapas/eventos-pedra.js
+@@ -113,6 +113,7 @@ function pedraEventoTick(dt){
+   }
+ }
+ function pedraObjetivo(){
++  if(acampamento)return acaObjetivo();
+   const v=X.ev;
+   if(v?.tipo==='vigia')return 'Derrube o vigia · '+Math.ceil(v.falta)+' s';
+   if(v?.tipo==='selos')return 'Sele os túmulos · '+v.selos.filter(s=>s.fechado).length+' de '+v.selos.length;
+diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
+index 4971b64..794f084 100644
+--- a/src/mapas/expedicao.js
++++ b/src/mapas/expedicao.js
+@@ -31,18 +31,18 @@ function startPedra(){
+   document.body.classList.add('expedicao');
+   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
+   pedraPrepara(p);pedraVeste(p);X.inicio=true;
+-  S.gold=0;
++  S.gold=acaProva?ACA_OURO.prova:0;
+   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
+   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
+   for(const i of esgotos?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
+   for(const i of esgotos?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
+   // Sem nenhuma sala vencida não há o que continuar.
+-  const salva=pedraLeSalvo();X.retoma=salva&&pedraVencidas(salva)?salva:null;
++  const salva=pedraLeSalvo();X.retoma=salva&&(acaNova||pedraVencidas(salva))?salva:null;
+   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
+ }
+ // calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
+ function pedraEnter(i,calma=false){
+-  quedasLimpar();
++  quedasLimpar();acaLimpa();
+   for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
+   teles.length=0;
+   for(const a of [projs,drops]){for(const o of a)scene.remove(o.m);a.length=0;}
+@@ -55,7 +55,7 @@ function pedraEnter(i,calma=false){
+   snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
+   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
+   for(const r of [.5,.7,1])pedraRumo(p,r);
+-  if(esgotos)banner(pedraRooms[i],deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
++  if(esgotos)banner(pedraRooms[i],acampamento?ACA_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
+     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
+   pedraSalva(calma);
+@@ -124,7 +124,7 @@ function pedraTick(dt){
+   const i=X.room;
+   if(players.every(p=>p.dead)){if(!jorCaiu())pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
+   if(portasTick(dt))return;
+-  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);
++  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);acaLigaBonus();
+   if(esgotos)return esgTick(dt);
+   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
+     X.cellTimer=8;
+@@ -159,7 +159,7 @@ function pedraTick(dt){
+     if(i===4)pedraReward(4);
+     if(i===9){
+       S.gold+=100;
+-      banner('O Carcereiro caiu',salasNovas?'+100 ouro · Os esgotos ficam logo abaixo':'+100 ouro · F para sair');
++      banner('O Carcereiro caiu',acaNova?'+100 ouro · O acampamento espera':salasNovas?'+100 ouro · Os esgotos ficam logo abaixo':'+100 ouro · F para sair');
+       pedraSom('vitoria');
+     }
+   }
+diff --git a/src/mapas/portas-pedra.js b/src/mapas/portas-pedra.js
+index a88c74c..15bcc42 100644
+--- a/src/mapas/portas-pedra.js
++++ b/src/mapas/portas-pedra.js
+@@ -4,6 +4,9 @@ const PORTA_LADOS={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]},PORTA_RAIO=1
+ // Para onde a sala leva agora. A Vexa e a Arena também têm a porta de saída da região.
+ function pedraDestinos(i){
+   const abre=(dest,trancada='')=>({dest,nome:pedraRooms[dest],trancada,run(){if(!esgotos&&i===2&&!X.saved)X.refused=true;pedraEnter(dest);}});
++  if(acampamento)return acaSaidas();
++  // Com o acampamento, vencer um mapa sempre traz o grupo de volta.
++  if(acaNova&&i===(esgotos?ESG_FIM:9)){const mapa=pedraOnde();return [{dest:-1,nome:'Voltar ao acampamento',lado:mapa==='esgotos'?'sul':'norte',run:()=>acaVolta(mapa)}];}
+   if(esgotos){
+     if(i===ESG_FIM)return [deserto?{dest:-1,nome:'Sair do Templo',lado:'norte',run:()=>endGame(true)}:geleira?desNova&&!lutaDireta?{dest:-1,nome:'Seguir para o Deserto',lado:'norte',run:()=>pedraMuda('deserto')}:{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+     return (deserto?desDestinos:salDestinos)(i).map(d=>abre(d,d===ESG_FIM&&!X.key?deserto?'Falta a chave da Galeria':geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
+@@ -54,7 +57,7 @@ function portasPlaneja(i,volta){
+ }
+ function portasMonta(R,i){
+   R.portas=[];if(pedraNoLab())return;
+-  const cor=deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
++  const cor=acampamento?0xffb45a:deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
+   for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
+     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
+     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
+diff --git a/src/mapas/salas-pedra.js b/src/mapas/salas-pedra.js
+index 9f692cc..b7c2ad8 100644
+--- a/src/mapas/salas-pedra.js
++++ b/src/mapas/salas-pedra.js
+@@ -476,6 +476,7 @@ function pedraMadeirame(R,x,z,ry,s,fn){pedraEm(R.E,x,0,z,ry,s,fn);R.sombra(x,z,1
+ 
+ /* ---------- gente da prisão ---------- */
+ function pedraFerreira(R,x,z,ry){
++  if(ferreiraGlb)return ferreiraDaPrisao(R,x,z,ry);
+   const pele=0xe39a6c,camisa=0xb8763c,saia=0x3a3044,avental=0x6d432c,cabelo=0xa83a1c,cacho=0xc9532a,luva=0x3d2a2c;
+   const g=pedraJoint(R.g,x,0,z);g.rotation.y=ry;
+   pedraEsculpida(g,'ferreira',pedraBase.peca,E=>{
+@@ -650,7 +651,7 @@ R=>{
+   R.chama(0,2.85,-8.95,.85,1.1);R.luz(0,2.8,-8.4,30,0xffa040);
+   if(!X.saved){
+     const f=pedraFerreira(R,-7.71,-11,0);X.smith=f.g;f.g.scale.setScalar(1.18);
+-    f.bracos[1].children[0].geometry=f.bracos[0].children[0].geometry;
++    if(!ferreiraGlb)f.bracos[1].children[0].geometry=f.bracos[0].children[0].geometry;
+     R.fala(()=>{
+       const t=S.clock,som=X.cleared.has(2)?1:.25;
+       f.g.rotation.y=.12*Math.sin(t*.9);f.g.position.y=.012*Math.sin(t*2.2);
+diff --git a/src/mapas/salva-pedra.js b/src/mapas/salva-pedra.js
+index 3d9c9b0..a8c69c0 100644
+--- a/src/mapas/salva-pedra.js
++++ b/src/mapas/salva-pedra.js
+@@ -28,7 +28,7 @@ function pedraApaga(){pedraSalvoAntes='';if(pedraSalvaLigado())try{localStorage.
+ function pedraSalvaTick(dt){
+   if((X.salvaT=(X.salvaT??1)-dt)>0)return;
+   X.salvaT=1;
+-  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead))pedraSalva(true);
++  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead&&!e.treino))pedraSalva(true);
+ }
+ // Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
+ function pedraLeSalvo(){
+@@ -44,8 +44,9 @@ function pedraLeSalvo(){
+   try{localStorage.setItem(PEDRA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
+   return null;
+ }
+-const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
+-const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')?s.regiao:'prisao'][0];
++// O acampamento nasce vencido e não conta como sala.
++const pedraVencidas=s=>(s.regiao==='acampamento'?0:s.cleared.length)+(s.percorridas||0);
++const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')&&(acaNova||s.regiao!=='acampamento')?s.regiao:'prisao'][0];
+ function pedraRetoma(){
+   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
+   // Partida guardada antes de as salas mudarem continua na prisão em que começou.
+diff --git a/src/ordem.json b/src/ordem.json
+index b8c9322..4b9915e 100644
+--- a/src/ordem.json
++++ b/src/ordem.json
+@@ -102,11 +102,15 @@
+   "mapas/esgotos-cisterna.js",
+   "mapas/esgotos-pedra.js",
+   "mapas/esgotos-salas.js",
++  "config/acampamento.js",
+   "mapas/esgotos-salas-v2.js",
+   "mapas/geleira-salas.js",
+   "mapas/geleira-musica.js",
+   "mapas/deserto-salas.js",
+   "mapas/deserto-musica.js",
++  "personagens/ferreira.js",
++  "mapas/acampamento.js",
++  "mapas/acampamento-musica.js",
+   "inimigos/esgotos-quadrupede.js",
+   "inimigos/prisao-v2.js",
+   "inimigos/esgotos-modelos.js",
+@@ -126,6 +130,8 @@
+   "itens/arsenal-alvorada.js",
+   "itens/cartas.js",
+   "interface/cartas.js",
++  "interface/acampamento.js",
+   "combate/cartas-efeitos.js",
++  "combate/acampamento-efeitos.js",
+   "core/loop.js"
+ ]
+diff --git a/src/personagens/ferreira.js b/src/personagens/ferreira.js
+new file mode 100644
+index 0000000..48939b8
+--- /dev/null
++++ b/src/personagens/ferreira.js
+@@ -0,0 +1,33 @@
++/* ---------- a ferreira, pela imagem ferreira-v1 ---------- */
++// Peças em ferreira.glb. A mão do martelo é a direita dela, do lado -x. A outra segura a tenaz.
++const ferreiraGlb=acaNova?await loadPreviewModel('__FERREIRA__'):null;
++const FERREIRA_PERNA=.235;
++function ferreiraMonta(R,x,z,ry){
++  const g=pedraJoint(R.g,x,0,z),mat=pedraBase.peca;g.rotation.y=ry;
++  const peca=(pai,nome,espelho)=>{const m=part(pai,cisPecaDe('ferreira-',nome,ferreiraGlb,espelho),mat);m.receiveShadow=true;return m;};
++  const no=(pai,[a,b,c],[u,v,w]=[0,0,0])=>pedraJoint(pai,a-u,b-v,c-w);
++  for(const s of [1,-1])for(const [nome,y] of [['leg',.4775],['knee',.4775],['boot',.115]])peca(no(g,[s*FERREIRA_PERNA,y,0]),nome,s<0);
++  // O tronco gira na cintura. Tudo acima dela vai junto.
++  const eixo=[0,.86,0],tronco=no(g,eixo);peca(no(tronco,[0,0,0],eixo),'coat');
++  const cabeca=no(tronco,[0,1.5,0],eixo);peca(cabeca,'head');const tranca=no(cabeca,[0,1.6,-.155],[0,1.5,0]);peca(tranca,'braid');
++  const lado=(s,ombro,cotovelo)=>{const o=no(tronco,[s*.375,1.36,0],eixo),c=pedraJoint(o,0,-.31,0);peca(o,ombro);peca(c,cotovelo);o.rotation.z=s*.2;return [o,c];};
++  const [tenazO,tenazC]=lado(1,'weaponArm','swordElbow'),[marteloO,marteloC]=lado(-1,'freeArm','freeElbow');
++  const martelo=pedraJoint(marteloC,-.03,-.33,.03);
++  return {g,tronco,cabeca,tranca,marteloO,marteloC,tenazO,tenazC,martelo,bracos:[tenazO,marteloO]};
++}
++// Uma batida: sobe devagar, desce rápido e descansa em cima do ferro. k vai de 0 a 1.
++const ferreiraCurva=k=>k<.52?lamSuave(k,0,.52):k<.62?1-((k-.52)/.1)**2:0;
++function ferreiraPose(f,sobe,olha=0,t=S.clock){
++  const r=.012*Math.sin(t*2.1);
++  f.g.position.y=0;f.tronco.rotation.set(.2-.16*sobe+r,.16-.22*sobe,0);
++  f.cabeca.rotation.set(.16-.05*sobe-.2*Math.abs(olha>9?0:olha?1:0),olha>9?0:clamp(olha,-.9,.9),0);f.tranca.rotation.x=.08*Math.sin(t*1.7)-.12*sobe;
++  f.marteloO.rotation.set(-.62-1.35*sobe,0,-.24-.1*sobe);f.marteloC.rotation.set(-.75-.75*sobe,0,.1);
++  f.tenazO.rotation.set(-.5+r,0,.14);f.tenazC.rotation.set(-1.02,-.1,0);
++}
++// Nas Celas e na Forja da Prisão quem mexe os braços é a própria sala. Aqui só entram o corpo novo e o martelo na mão.
++function ferreiraDaPrisao(R,x,z,ry){
++  const f=ferreiraMonta(R,x,z,ry);ferreiraPose(f,0);f.tronco.rotation.set(0,0,0);f.cabeca.rotation.set(0,0,0);
++  if(X.saved){const m=part(f.martelo,acaPeca('martelo'),pedraBase.peca);m.rotation.set(Math.PI/2,0,0);m.position.set(0,0,.1);}
++  f.g.children.unshift(f.g.children.splice(f.g.children.indexOf(f.tronco),1)[0]);
++  return f;
++}
