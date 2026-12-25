@@ -9,7 +9,8 @@ const esgGlbAfogado=cisNova?await loadPreviewModel('__ESG_AFOGADO__'):null;
 const esgGlbEscafandro=cisNova?await loadPreviewModel('__ESG_ESCAFANDRO__'):null;
 const ESG_PERNAS=[['fA','gA','pA',0],['fB','gB','pB',1],['tA','jA','kA',1],['tB','jB','kB',0]];
 // Lê malha e juntas do glb e devolve no formato de pedraBoneco, com todas as juntas sem rotação no repouso.
-function esgBonecoGlb(chave,cena,rugosidade){
+// brilhoDe(r,g,b): luz própria de uma cor do corpo, para quem acende sem ter peça de luz.
+function esgBonecoGlb(chave,cena,rugosidade,brilhoDe){
   const dados=G('glb-'+chave,()=>{
     cena.updateMatrixWorld(true);const malhas=[];cena.traverse(o=>{if(o.isSkinnedMesh)malhas.push(o);});
     const v=new THREE.Vector3(),ossos={},nomes=malhas[0].skeleton.bones.map(j=>j.name),g=new THREE.BufferGeometry(),junto={position:[],normal:[],color:[],brilho:[],skinWeight:[],skinIndex:[]};
@@ -19,7 +20,7 @@ function esgBonecoGlb(chave,cena,rugosidade){
       const s=m.geometry.index?m.geometry.toNonIndexed():m.geometry,at=s.attributes,luz=/_luz/.test(m.name)?1.1:0,meus=m.skeleton.bones.map(j=>nomes.indexOf(j.name));
       for(let i=0;i<at.position.count;i++){
         junto.position.push(at.position.getX(i),at.position.getY(i),at.position.getZ(i));junto.normal.push(at.normal.getX(i),at.normal.getY(i),at.normal.getZ(i));
-        const c=[at.color.getX(i),at.color.getY(i),at.color.getZ(i)];junto.color.push(...c);junto.brilho.push(...c.map(x=>x*luz));
+        const c=[at.color.getX(i),at.color.getY(i),at.color.getZ(i)];junto.color.push(...c);const k=luz||brilhoDe?.(...c)||0;junto.brilho.push(...c.map(x=>x*k));
         for(let k=0;k<4;k++){junto.skinWeight.push(at.skinWeight.getComponent(i,k));junto.skinIndex.push(meus[at.skinIndex.getComponent(i,k)]);}
       }
     }

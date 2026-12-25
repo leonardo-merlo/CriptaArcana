@@ -504,7 +504,7 @@ function pedraEscultOsso(peca){
   });
 }
 PEDRA_ATORES.osso=()=>{
-  const b=pedraBoneco('osso',PEDRA_OSSO.ossos,pedraEscultOsso,.62),{root,o}=b;
+  const b=prisaoBoneco('osso',.68,()=>pedraBoneco('osso',PEDRA_OSSO.ossos,pedraEscultOsso,.62)),{root,o}=b;
   const base=bonecoPose(null,{quadril:[0,.76,-.03],bacia:[.16,.3,0],torso:[.24,-.12,.03],cabeca:[-.36,-.18,-.04],
     maoA:[-.47,.82,.2],giraA:[.42,-.42,.5],maoB:[.42,.9,.24],giraB:[-.75,.1,-.3],
     peA:[-.2,0,.2],rotA:[0,-.2,0],peB:[.2,0,-.26],rotB:[.12,.65,0],extra:[.05,-.45,.5]});
@@ -786,7 +786,7 @@ function pedraEscultPreso(peca){
   peca('elo2',E=>{for(let i=0;i<3;i++)elo(E,-.07-i*.082,!(i%2));});
 }
 PEDRA_ATORES.preso=()=>{
-  const b=pedraBoneco('preso',PEDRA_PRESO.ossos,pedraEscultPreso,.66),{root,salto,o}=b;
+  const b=prisaoBoneco('preso',.72,()=>pedraBoneco('preso',PEDRA_PRESO.ossos,pedraEscultPreso,.66)),{root,salto,o}=b;
   root.scale.setScalar(1.12);
   const base=bonecoPose(null,{quadril:[.04,.68,-.12],bacia:[.3,.16,-.03],torso:[.42,-.1,-.1],cabeca:[-.62,-.05,.1],
     maoA:[-.56,.62,.34],giraA:[-.12,.15,-.08],maoB:[.52,.62,.36],giraB:[-.35,.1,.12],
@@ -885,8 +885,8 @@ const PEDRA_MAGO={
     estola1:['bacia',0,1.2,.2],estola2:['estola1',0,.86,.3],fumo:['bacia',0,.4,0]},
   med:{braco:[.29,.29]}
 };
-function pedraEscultMago(peca){
-  const roxo=0x6E3472,roxoL=0x8F4A8C,roxoE=0x44203F,forro=0x24122B,vinho=0x74233C,ouro=0xEAAF58,ouroE=0xB9772F;
+function pedraEscultMago(peca,tons={}){
+  const {roxo=0x6E3472,roxoL=0x8F4A8C,roxoE=0x44203F}=tons,forro=0x24122B,vinho=0x74233C,ouro=0xEAAF58,ouroE=0xB9772F;
   const couro=0x674137,osso=0xCDBB9C,claro=0xE9DBBC,sombra=0x8A7462,fundo=0x1C1020,negro=0x33203F;
   bonecoCaveira(peca,'cabeca','queixo',{osso,claro,sombra,fundo},0xB43CFF,.94);
   peca('cabeca',E=>{
@@ -1005,8 +1005,52 @@ function pedraEscultMago(peca){
     [[0,.42,1,.44],[1.1,.3,-1,.38],[2.2,.5,1,.46],[3.3,.36,-1,.42],[4.3,.46,1,.4],[5.3,.3,-1,.45]].forEach(([a,o,g,d],i)=>{fita(a,o,g,d,.062);if(i%2)fita(a+.12,o,g,d-.02,.028);});
   },{nevoa:true});
 }
+// Retoque da página de teste: braço de osso dentro das mangas e costas com capa bordada, pregas e estola.
+function pedraEscultMagoRetoque(peca){
+  // Roxo mais fechado, perto da imagem aprovada.
+  const tons={roxo:0x4F2648,roxoL:0x653457,roxoE:0x331829};pedraEscultMago(peca,tons);
+  const {roxo,roxoL,roxoE}=tons,forro=0x24122B,vinho=0x74233C,ouro=0xEAAF58,ouroE=0xB9772F,osso=0xCDBB9C,claro=0xE9DBBC,sombra=0x8A7462;
+  const costas=(E,fn)=>{const m=E.mark();fn();E.transform(m,(x,y,z)=>[-x,y,-z]);};
+  for(const l of ['A','B'])peca('ante'+l,E=>{
+    // Forro fechado no fundo da manga, dois ossos e punho enfaixado.
+    E.loft(forro,[[0,-.12,0,.1,.108],[0,-.07,0,.09,.098],[0,.01,0,.074,.08]],10);
+    for(const [x,z,r,cor] of [[-.021,.006,.021,claro],[.022,-.008,.018,osso]])E.tube(cor,[[x*1.1,-.06,z,r*1.2],[x,-.16,z,r*.86],[x*1.15,-.262,z,r*1.15]],6);
+    E.oval(claro,0,-.272,0,.042,.026,.038,7);E.oval(sombra,.03,-.255,-.014,.018,.02,.018,5);
+    for(const [y,r,inc] of [[-.19,.046,.008],[-.215,.047,-.009],[-.238,.045,.007]])E.tube(vinho,Array.from({length:9},(_,i)=>{const a=i/8*TAU;return [Math.sin(a)*r,y+inc*Math.sin(a),Math.cos(a)*r*.86,.0125];}),4);
+    E.tube(vinho,[[.03,-.2,-.036,.012],[.045,-.25,-.06,.013],[.034,-.31,-.066,.004]],4);
+  });
+  peca('torso',E=>{
+    // Capa de trás: fechadura bordada, friso em volta e pontos de ouro.
+    const capa=(a,w,g)=>{const r=.13+.2*w,p=Math.max(0,Math.cos(4*a))**2;return [Math.sin(a)*(r*1.12+g),.545-.05*w-.13*w*w-.12*p*w*w+g*.9,Math.cos(a)*(r*.9+g)];};
+    costas(E,()=>{const [,y,z]=capa(0,.62,.05);E.keyhole(0,y,z,.42,ouro);});
+    for(const s of [-1,1]){
+      E.tube(ouro,[.1,.35,.6,.82].map(w=>[...capa(Math.PI+s*(.8+.12*w),w,.026),.009]),4);
+      E.tube(roxoE,[.08,.35,.65,.94].map((w,i)=>[...capa(Math.PI+s*(1.12+.1*w),w,.02),[.006,.018,.02,.006][i]]),5);
+      E.tube(roxoE,[.08,.35,.65,.94].map((w,i)=>[...capa(Math.PI+s*(1.55-.1*w),w,.018),[.006,.016,.018,.006][i]]),5);
+      for(const w of [.4,.72])E.oval(ouro,...capa(Math.PI+s*.62,w,.034),.014,.014,.012,5);
+    }
+    // Pregas que juntam o pano das costas na cintura.
+    for(let i=-3;i<=3;i++){
+      const a=Math.PI+i*.3,q=(y,rx,rz,g)=>[Math.sin(a)*(rx+.008),y,Math.cos(a)*(rz+.008),g];
+      E.tube(i%2?roxoL:roxoE,[q(.36,.24,.18,.008),q(.2,.21,.162,.024),q(.06,.17,.14,.019),q(-.08,.184,.152,.012)],5);
+    }
+    costas(E,()=>{E.tube(ouro,[[0,.32,.196,.008],[0,.18,.176,.011],[0,.02,.156,.009]],4);for(const y of [.1,.18,.26])E.oval(ouro,0,y,.158+.12*(y-.04),.017,.017,.013,6);});
+  });
+  peca('bacia',E=>costas(E,()=>{
+    E.clasp(0,.022,.17,.05,.045,ouro,vinho);
+    for(const s of [-1,1])E.clasp(s*.12,.022,.122,.02,.028,ouro,forro);
+  }));
+  // Estola de trás, em três camadas, acompanha o manto.
+  peca('manto1',E=>{
+    const r=v=>.24+.37*v**1.25,pano=(cor,k,g,v1)=>bonecoPano(E,cor,4,8,(u,v)=>{const t=v*v1,x=(u-.5)*(.13+.14*t)*k;
+      return [x,.05-.8*t-(v>.99?.09*k*(1-Math.abs(2*u-1)):0),-(r(t)+.035+g+.012*Math.cos((u-.5)*12))*.9];},.018);
+    pano(ouro,1.12,0,.72);pano(vinho,.86,.017,.7);
+    costas(E,()=>{E.keyhole(0,-.46,r(.64)*.9+.075,.3,ouro);});
+    for(const s of [-1,1])for(const [a,c,cor] of [[.55,.82,roxoL],[1.0,.7,roxo]])E.tube(cor,[.05,.3,.55,.8].map((t,i)=>{const b=Math.PI+s*(a+.12*t);return [Math.sin(b)*(r(t*c)+.02),.05-.8*t*c,Math.cos(b)*(r(t*c)+.02)*.9,[.008,.022,.026,.004][i]];}),5);
+  },{peso:(x,y)=>y>.86?['manto1',bonecoSuave(y,.84,1.14),'manto2']:['manto2',bonecoSuave(y,.5,.88),'manto3']});
+}
 PEDRA_ATORES.mago=()=>{
-  const b=pedraBoneco('mago',PEDRA_MAGO.ossos,pedraEscultMago,.68,0x7a35e0),{root,salto,o}=b;
+  const b=pedraBoneco('mago',PEDRA_MAGO.ossos,emTeste&&expedicao?pedraEscultMagoRetoque:pedraEscultMago,.68,0x7a35e0),{root,salto,o}=b;
   const base=bonecoPose(null,{quadril:[0,1.2,0],bacia:[.04,.12,0],torso:[.05,-.06,0],cabeca:[-.1,-.04,0],
     maoA:[-.55,1.5,.28],giraA:[-.9,-.4,0],maoB:[.5,1.52,.34],giraB:[-2.3,.35,.25],extra:[.03,-.6,.7]});
   const vai=bonecoPose(base,{bacia:[.22,.05,0],torso:[.12,0,0],cabeca:[-.3,0,0],maoA:[-.52,1.46,.2],maoB:[.46,1.42,.36],giraB:[-1.5,.2,.2]});
