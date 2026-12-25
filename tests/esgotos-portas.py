@@ -18,7 +18,7 @@ ANDA = """globalThis.__anda=(para)=>{
   const r=X.room,preso=players.some(q=>blocked(q.pos.x,q.pos.z,q.r*.8));
   for(let i=0;i<60;i++)tick(1/30);
   return X.room!==r?'voltou sozinho':preso?'preso':r;}
-globalThis.__vence=()=>{for(let i=0;i<6000&&!X.cleared.has(X.room);i++){for(const p of players)p.invuln=9;if(i%30===0)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0)hurtEnemy(e,99999,{pl:players[0]});tick(1/30);}}"""
+globalThis.__vence=()=>{for(let i=0;i<6000&&!X.cleared.has(X.room);i++){for(const p of players)p.invuln=9;if(i%30===0)for(const e of enemies.slice())if(!e.dead&&e.spawnT<=0)hurtEnemy(e,99999,{pl:players[0]});tick(1/30);}for(let i=0;i<75;i++){tick(1/30);if(pmEstado.tela==='cartas')pedraMenuFecha();}}"""
 def anda(j, a):
     r = j(f'__anda({a})'); assert r == a, (j('X.room'), a, r); j('__vence()')
 with jogo('esgotos', semente=3) as j:

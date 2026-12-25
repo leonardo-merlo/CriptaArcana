@@ -1,6 +1,6 @@
 # Níveis com cartas
 
-**Situação:** no `testar.html`, em teste, à espera do Léo jogar. Fora do `index.html`. As imagens das oito cartas do personagem são símbolos provisórios.
+**Situação:** no `testar.html`, em teste, à espera do Léo jogar. Fora do `index.html`. Sete das oito cartas do personagem já têm imagem. A Mão Pesada usa um símbolo provisório.
 
 ## Identidade
 - **O que é:** o grupo ganha experiência, sobe de nível e cada jogador escolhe uma entre três cartas.
@@ -86,6 +86,7 @@ Usa só sons que o jogo já tem: interação, gelo e os dos próprios poderes. N
 - [x] Partida guardada antes dos níveis continua abrindo
 - [x] Telas vistas em tamanho real, com um e com quatro jogadores
 - [x] Partida guardada na página anterior abre nos quatro mapas
-- [ ] Imagens das oito cartas do personagem
+- [x] Imagens de sete cartas do personagem
+- [ ] Imagem da Mão Pesada
 - [ ] Sons ouvidos
 - [ ] Ok do Léo em movimento

@@ -1,7 +1,8 @@
 /* ---------- tela de cartas ---------- */
 // Usa a mesma janela da pausa. Cada jogador tem a sua coluna e todos escolhem ao mesmo tempo.
 const crtVagas={},crtTela={t:0,aviso:0};
-// Símbolos provisórios das cartas do personagem. As imagens definitivas esperam o Léo.
+// Imagens das cartas do personagem, de assets/icones/carta-<nome>.webp. A que faltar usa o símbolo provisório.
+const CARTAS_ICONES=__CARTAS_ICONES__;
 const CARTAS_SIMBOLO={
   rastro:'<path d="M50 12c4 16 22 22 22 44a22 22 0 0 1-44 0c0-12 7-17 10-27 5 5 7 9 7 14 5-8 7-18 5-31z"/><path d="M14 90h72" stroke-width="6"/>',
   dupla:'<path d="M18 26l26 24-26 24M50 26l26 24-26 24" fill="none" stroke-width="11"/>',
@@ -14,7 +15,8 @@ const CARTAS_SIMBOLO={
 };
 function crtImagem(c){
   const {tipo,id}=crtParte(c);
-  return id<0?'<span class="simb"><svg viewBox="0 0 100 100">'+CARTAS_SIMBOLO[tipo]+'</svg></span>':'<img alt="" src="'+pedraIcones[id]+'">';
+  const foto=id<0?CARTAS_ICONES[tipo]:pedraIcones[id];
+  return foto?'<img alt="" src="'+foto+'">':'<span class="simb"><svg viewBox="0 0 100 100">'+CARTAS_SIMBOLO[tipo]+'</svg></span>';
 }
 const crtVaga=p=>crtVagas[p.slot]||=(crtVagas[p.slot]={i:0,pronto:false,tomou:null});
 const crtFila=p=>crtOferta(p).concat(crtFaltam(p)>1?['tudo']:[],['depois']);

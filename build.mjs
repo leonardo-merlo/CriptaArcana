@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 import {packMonsters} from './pack-monsters.mjs';
 import {packCourtyard} from './pack-courtyard.mjs';
@@ -10,9 +10,14 @@ const css = read('src/interface/jogo.css') + read('src/interface/pedra.css');
 const icones = Array.from({length:40}, (_, i) => i>14 && i<20 ? '' : 'data:image/webp;base64,' + readFileSync(new URL('assets/icones/poder-'+i+'.webp', import.meta.url)).toString('base64'));
 // --testar monta o testar.html, com tudo do jogo aprovado mais o que ainda espera o ok do Léo.
 const testar = process.argv.includes('--testar');
+// Cartas do personagem: a que ainda não tem carta-<nome>.webp usa o símbolo provisório. Fora do testar.html nenhuma entra.
+const cartas = Object.fromEntries((testar ? ['rastro','dupla','empurra','escudo','colhe','levanta','vida','golpe'] : [])
+  .map(nome => [nome, new URL('assets/icones/carta-'+nome+'.webp', import.meta.url)]).filter(([, url]) => existsSync(url))
+  .map(([nome, url]) => [nome, 'data:image/webp;base64,' + readFileSync(url).toString('base64')]));
 const model = name => readFileSync(new URL('assets/modelos-low-poly/'+name+'.glb', import.meta.url)).toString('base64');
 const game = order.map(file => read('src/' + file)).join('')
   .replace('__PEDRA_ICONES__', () => JSON.stringify(icones))
+  .replace('__CARTAS_ICONES__', () => JSON.stringify(cartas))
   .replace('__PRISON_KIT__', model('pedra-negra'))
   .replace('__ADVENTURER__', model('dara'))
   .replace('__GUARD__', model(testar ? 'guarda-v2' : 'guarda'))

@@ -42,7 +42,7 @@ A tela de cartas pausa a partida sozinha. Robô de teste que vence salas no `tes
 - Recarregar a página no meio do mapa devolve a Última Chama já usada.
 
 ## Imagens das cartas, 24/12/2026
-**Situação:** pacote pronto, fora do `testar.html`.
+**Situação:** no `testar.html` desde 25/12/2026. A página anterior é `testar-antes-das-cartas.html`.
 
 1. `git apply estudos/niveis/imagens-cartas.patch` e `node build.mjs --testar`.
 2. Sete imagens do Léo entram com 256 por 256, 67 KB no total. No `index.html` não entra nenhuma.
