@@ -10,6 +10,8 @@ export const LIGACOES=[
   ['core/loop.js',
     ['sun.position.set(camTarget.x + 8, 22, camTarget.z + 10); sun.target.position.set(camTarget.x, 0, camTarget.z);','sun.position.set(camTarget.x + 8, camTarget.y + 22, camTarget.z + 10); sun.target.position.copy(camTarget);'],
     ['  const s = S.shake;\n','  const vivos = al.length ? al : players, alto = CT.ligado ? vivos.reduce((t, p) => t + (p.alt || 0), 0) / vivos.length : 0;\n  camTarget.y += (alto - camTarget.y) * (1 - Math.exp(-5 * dt));\n  const s = S.shake;\n'],
+    // Só o limite de perto muda. O resto da linha pode já ter sido trocado pelo acampamento.
+    ['(spread - 5) / 14, 1, 1.6)','(spread - 5) / 14, ctPerto(), 1.6)'],
     ['CAM_OFF.y * S.zoom + (Math.random()','camTarget.y + CAM_OFF.y * S.zoom + (Math.random()'],
     ['camera.lookAt(camTarget.x, 0, camTarget.z);\n','camera.lookAt(camTarget);\n'],
     ['s.y + 0.05, s.z + (s.lz || 0) * 0.45','s.y + 0.05 - chaoY(s.x, s.z), s.z + (s.lz || 0) * 0.45'],
@@ -48,7 +50,9 @@ export const LIGACOES=[
     ['    if(escada)R.escada(0,10.35,1);','    if(escada&&(!CT.montando||CT.montando.i===0))R.escada(0,10.35,1);'],
     ['    if(y<0){const f=Math.exp(y*.24);','    const yf=y-(R.fundo||0);if(yf<0){const f=Math.exp(yf*.24);'],
     ["  R.fecha=()=>{\n    const {tela,slate,piso}=pedraBase,c=tela.image.getContext('2d');\n","  R.fecha=()=>{\n    if(!R.semPiso){\n    const {tela,slate,piso}=pedraBase,c=tela.image.getContext('2d');\n"],
-    ["    tela.needsUpdate=true;\n    for(const [chave,mat,sombra]","    tela.needsUpdate=true;\n    }\n    for(const [chave,mat,sombra]"]],
+    // A pintura do piso é o que mais demora. A sala montada de novo aproveita a que já tem.
+    ["    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;","    if(!CT.montando?.pintado){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;"],
+    ["    tela.needsUpdate=true;\n    for(const [chave,mat,sombra]","    tela.needsUpdate=true;}\n    }\n    for(const [chave,mat,sombra]"]],
   ['mapas/portas-pedra.js',
     // As saídas para outro mapa continuam sendo portas com marca. As passagens entre salas são só o nome na boca do caminho.
     ['  for(const p of R.portasFixas||portasPlaneja(i,R.volta)){\n','  for(const p of CT.ligado?R.portasFixas?R.portasFixas.filter(q=>q.dest<0):pedraDestinos(i).some(d=>d.dest<0)?portasPlaneja(i,R.volta):[]:R.portasFixas||portasPlaneja(i,R.volta)){\n'],
@@ -61,12 +65,13 @@ export const LIGACOES=[
   ['interface/hud-pedra.js',["'Atravesse uma porta iluminada'","CT.ligado?portasDaSala().some(q=>q.liga)?'O caminho está aberto':'Atravesse a porta iluminada':'Atravesse uma porta iluminada'"]],
   ['mapas/expedicao.js',
     ['      if(i===2&&!X.saved)X.refused=true;\n      pedraEnter(dest);\n','      if(CT.ligado){X.seen.add(7);ctRemonta(i);shake(.3);pedraSom(\'grade\',{x:12,z:1});for(let k=0;k<14;k++)emit(12+rand(-.6,.6),rand(.2,2),1+rand(-1,1),0xbfae92,1,{speed:1.4,up:1.6,life:.8,size:.5,grav:4});return pedraAviso(\'Passagem achada\',\'A parede cede e mostra o caminho do Cofre\');}\n      if(i===2&&!X.saved)X.refused=true;\n      pedraEnter(dest);\n'],
-    ['  for(const i of esgotos?[]:[0,4,5])','  for(const i of esgotos||CONTINUO.prisao?[]:[0,4,5])'],
-    ['  for(const i of esgotos?[]:[4,5])','  for(const i of esgotos||CONTINUO.prisao?[]:[4,5])'],
+    ['  for(const i of esgotos?[]:[0,4,5])','  for(const i of esgotos||ctNoJogo(\'prisao\')?[]:[0,4,5])'],
+    ['  for(const i of esgotos?[]:[4,5])','  for(const i of esgotos||ctNoJogo(\'prisao\')?[]:[4,5])'],
     ['function pedraEnter(i,calma=false){\n','// andando: o grupo chegou pela passagem e continua onde está.\nfunction pedraEnter(i,calma=false,andando=false){\n'],
     ['  players.forEach((q,j)=>{q.pos.set(','  if(!andando)players.forEach((q,j)=>{q.pos.set('],
     ['  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);\n','  if(andando)ctTroca(i);else{snapCam();pedraDecor(i);if(CT.ligado)camTarget.y=0;}\n  X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);\n'],
     ['  if(esgotos)banner(pedraRooms[i],','  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],'],
+    ['  for(const r of [.5,.7,1])pedraRumo(p,r);\n','  ctSoPerto(()=>{for(const r of [.5,.7,1])pedraRumo(p,r);});\n'],
     ['  let dentro=false;\n','  let dentro=CT.ligado&&ctVale(a.pos.x,a.pos.z);\n'],
     ['  for(let i=-1;i<2&&!dentro;i++)','  if(!CT.ligado)for(let i=-1;i<2&&!dentro;i++)'],
     ['  if(portasTick(dt))return;\n','  if(portasTick(dt))return;\n  if(CT.ligado)ctTick(dt);\n'],
@@ -105,8 +110,9 @@ export const LIGACOES=[
     ['const e=X.lancas?.[q.g];','const e=X.lancas?.sala===i?X.lancas[q.g]:null;'],
     ['X.fresta=true;pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));','X.fresta=true;if(CT.ligado)ctRefaz();else{pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));}']]
 ];
-// Só para as cópias desta pasta: partida e cartas guardadas à parte. Ao ligar no jogo de verdade, fica de fora, e testar.py e retomada.py continuam valendo.
+// Só para as cópias desta pasta: todos os mapas com as salas ligadas e partida guardada à parte. Ao ligar no jogo de verdade, fica de fora, e testar.py e retomada.py continuam valendo.
 export const SO_COPIA=[
+  ['mapas/continuo-base.js',['CT_LIGADOS.includes(nome)','true']],
   ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-continuo'"]],
   ['config/jornada.js',["(emTeste?'-teste':'')","'-continuo'"]]
 ];

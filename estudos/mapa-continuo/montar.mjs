@@ -1,14 +1,15 @@
 // Monta uma cópia do jogo com o mapa contínuo. O código do jogo vem de um commit fixo, para o trabalho de outras frentes não entrar pela metade.
 //   node estudos/mapa-continuo/montar.mjs deserto     gera deserto.html, que abre direto nesse mapa
 //   BASE=<commit> escolhe outro ponto do jogo
+//   RASCUNHO=1 grava em rascunho/, sem tocar na página que o Léo joga. Com a mesma variável, os testes leem de lá
 //   LIGADO=<arquivo> grava ali o testar.html como ficaria com a base ligada, para rodar os testes do projeto
-import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LIGACOES,NOVOS,SO_COPIA} from './ligacoes.mjs';
-const BASE=process.env.BASE||'7327a9e',mapa=process.argv[2]||'prisao',saida=mapa+'.html';
+const BASE=process.env.BASE||'27f6e76',mapa=process.argv[2]||'prisao',saida=(process.env.RASCUNHO?'rascunho/':'')+mapa+'.html';
 const aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-continuo-'));
 try{
   writeFileSync(join(tmp,'jogo.tar'),execFileSync('git',['archive',BASE,'src','build.mjs'],{cwd:raiz,maxBuffer:1e9}));
@@ -41,6 +42,6 @@ try{
     // Abrir o arquivo já entra no mapa.
     .replace('<head>',()=>"<head><script>if(!location.search)location.replace(location.pathname+'"+alvo+"')</script>");
   if(!html.includes("location.pathname+'"+alvo))throw Error('Sem entrada direta');
-  writeFileSync(join(aqui,saida),html);console.log(saida,(html.length/1e6).toFixed(0)+' MB');
+  mkdirSync(dirname(join(aqui,saida)),{recursive:true});writeFileSync(join(aqui,saida),html);console.log(saida,(html.length/1e6).toFixed(0)+' MB');
   }
 }finally{rmSync(tmp,{recursive:true,force:true});}

@@ -9,7 +9,7 @@ _t, _n = re.subn(r"\('testar\.html' if modo in \([^)]*\) else os\.getenv\('PAGIN
 assert _n == 1, 'prova.py mudou'
 exec(compile(_t, prova.__file__, 'exec'), prova.__dict__)
 def jogo(mapa='deserto', pagina=None, **op):
-    os.environ['PAGINA'] = pagina or f'estudos/mapa-continuo/{mapa}.html'
+    os.environ['PAGINA'] = pagina or os.getenv('LIGADA') or f"estudos/mapa-continuo/{'rascunho/' if os.getenv('RASCUNHO') else ''}{mapa}.html"
     return prova.jogo('expedicao' if mapa == 'prisao' else mapa, **op)
 # Na Prisão, PLANTA=0 a 3 escolhe a planta. São sementes que caem em cada uma.
 def planta(j):

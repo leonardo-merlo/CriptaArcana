@@ -337,13 +337,16 @@ function gelCaminho(R,def){
     if(nz>0){M.por(rnd()<.5?'beiraA':'beiraB',x,y-rnd(.2,.4),z+.75,rnd(-.4,.4),rnd(.65,.85));M.por('beiraA',x,y-1.5,z+1,rnd(0,6),.95);continue;}
     const k=nz?rnd(.7,.95):rnd(.5,.66);
     M.por(['rochaA','rochaB','rochaC','rochaD'][Math.floor(rnd(0,nz?4:3))],x+nx*(.55+.45*k),y-.2,z+nz*(.55+.45*k),rnd(0,6),k);
-    M.por('beiraA',x+nx*1.5,y-1,z+nz*1.5,rnd(0,6),1);
+    // Ao norte, o barranco fica atrás das pedras e a câmera nunca o vê.
+    if(!nz)M.por('beiraA',x+nx*1.5,y-1,z,rnd(0,6),1);
     if(nz&&rnd()<.16)M.por('cristalB',x,y,z-2.2,rnd(-.6,.6),rnd(.9,1.2));
     if(nz&&rnd()<.14)M.por('pinheiro',x,y,z-2.6,rnd(0,6),rnd(.8,1));
   }
   // O gelo aceso mostra as curvas do caminho.
   ctQuinas(def,(x,z,y)=>{M.por('cristalA',x,y-.1,z,rnd(-.5,.5),1.1);M.por('cristalB',x+.5,y-.1,z-.5,rnd(0,6),.8);R.halo(x,y+1,z,3.4,0x62d4ff,.34);R.luz(x,y+1.7,z,18,0x7fd8ff);});
   M.fecha();K.fecha();
+  // Barranco abaixo do piso e pedrinhas não fazem sombra que apareça.
+  for(const o of R.g.children)if(o.isInstancedMesh&&['beiraA','beiraB','pedrinhas'].some(n=>o.geometry===cisPeca(n,false,gelGlb)))o.castShadow=false;
   // Pontas de gelo fecham a passagem.
   ctPortoes(R,def,(g,largo)=>{
     const n=Math.round(largo/.8),L=Array.from({length:n},(_,k)=>{const m=part(g,cisPeca('cristalB',false,gelGlb),pedraBase.peca,(k-(n-1)/2)*largo/n,0,0);m.rotation.y=k*1.7;m.scale.setScalar(.8);return m;});
