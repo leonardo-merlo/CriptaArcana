@@ -126,4 +126,5 @@ def comparar():
             for(const m in T){T[m].sort((a,b)=>a-b);sai[nome+' '+m]=[+T[m][T[m].length>>1].toFixed(1),+T[m][T[m].length*.95|0].toFixed(1)];}};
           mede('Portaria');for(const e of enemies)scene.remove(e.mesh),e.bar.remove();enemies.length=0;X.cleared.add(0);X.resto=null;tick(1/60);pedraEnter(1,false,true);mede('Galeria');return sai})()""")
         for k, v in r.items(): print(k, v)
-for parte in sys.argv[1:] or ['andar', 'grupo', 'poderes', 'retoma', 'medir']: globals()[parte]()
+if __name__ == '__main__':
+  for parte in sys.argv[1:] or ['andar', 'grupo', 'poderes', 'retoma', 'medir']: globals()[parte]()

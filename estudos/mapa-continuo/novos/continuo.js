@@ -1,82 +1,177 @@
 /* ---------- mapa contínuo: salas vizinhas, passagens e troca de sala andando ---------- */
-// Cada mapa diz onde fica cada sala e o caminho entre elas, nas coordenadas do mapa.
-// Os passos x e z das salas são inteiros, porque o piso é uma grade de 1 em 1. As caixas de 32 por 20 não podem se sobrepor.
-// liga: retângulo por onde se anda, altura do piso em cada ponto, e quem desenha (a sala `a`, no próprio sistema dela).
-const CT_ESCADA={pe:-12.15,degrau:.5,sobe:.24,n:13};
-const CONTINUO={prisao:{
-  salas:{0:{x:0,y:0,z:0},1:{x:0,y:3.12,z:-29,limite:3.65}},
-  ligas:[{a:0,b:1,x0:-3,x1:3,z0:-19,z1:-10,ladoA:'norte',
-    altura:(x,z)=>{const i=Math.floor((CT_ESCADA.pe-z)/CT_ESCADA.degrau);return i<0?0:i>=CT_ESCADA.n?3.12:.105+i*CT_ESCADA.sobe;},
-    monta:ctEscadaPrisao}]
-}};
-const CT_OPOSTO={norte:'sul',sul:'norte',leste:'oeste',oeste:'leste'};
+// Os mapas ficam em continuo-mapas.js. Cada um diz onde fica cada sala e os trechos do caminho entre elas, nas coordenadas do mapa.
+// Os x e z são inteiros, porque o piso é uma grade de 1 em 1. As caixas de 32 por 20 das salas não podem se sobrepor.
+const CT_OPOSTO={norte:'sul',sul:'norte',leste:'oeste',oeste:'leste'},CT_GUARDA=3;
 const ctAgora=()=>CT.salas.get(X.room);
-const ctVizinhas=i=>CT.mapa.ligas.filter(l=>l.a===i||l.b===i).map(l=>l.a===i?l.b:l.a);
-function ctPrepara(){CT.mapa=CONTINUO[pedraOnde()]||null;CT.ligado=!!CT.mapa&&!pedraNoLab();}
+const ctVale1=l=>!l.se||l.se();
+const ctDe=i=>CT.mapa.ligas.filter(l=>(l.a===i||l.b===i)&&ctVale1(l));
+const ctVizinhas=i=>ctDe(i).map(l=>l.a===i?l.b:l.a);
+const ctLado=(def,v)=>v===def.a?def.ladoA:def.ladoB;
+const ctPonta=(def,v)=>v===def.a?def.trechos[0]:def.trechos.at(-1);
+function ctLimpa(){
+  for(const s of [...CT.salas.values(),...CT.guarda.values()]){ctJoga(s.g);CT.telas.push(s.pintura);}
+  for(const l of CT.ligas.values())ctJoga(l.g);
+  if(CT.longe){ctJoga(CT.longe.g);CT.longe=null;}
+  CT.salas.clear();CT.guarda.clear();CT.ligas.clear();CT.abertas.clear();CT.aberto=false;CT.espera=null;CT.parado.clear();CT.nObs=-1;CT.chave='';
+}
+// Chamado antes de montar a primeira sala de um mapa.
+function ctPrepara(){
+  const mapa=pedraNoLab()?null:CONTINUO[pedraOnde()]||null;
+  if(mapa===CT.mapa)return;
+  ctLimpa();CT.pisoFixo??=MAP.g;
+  CT.mapa=mapa;CT.ligado=!!mapa;
+  if(mapa)mapa.prepara?.();
+  else{MAP.g=CT.pisoFixo;MAP.spots=[];obstacles=[];X.decor=new THREE.Group();scene.add(X.decor);for(const p of players)p.alt=0;}
+}
 
-/* montar e soltar salas */
-// Cada sala tem piso, obstáculos, luzes, grades e pintura do chão próprios. Os nomes globais apontam para ela só enquanto é montada.
-function ctConstroi(i){
-  const def=CT.mapa.salas[i],s={i,def,g:new THREE.Group(),obs:[],spots:[],x:0,y:0,z:0};
+/* montar e soltar */
+function ctJoga(g){
+  g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.unica)o.geometry.dispose();});g.removeFromParent();
+}
+// Troca os nomes globais que as salas usam enquanto fn monta uma peça do mapa.
+function ctDentro(s,fn){
   const antes={g:MAP.g,spots:MAP.spots,obs:obstacles,decor:X.decor,gates:X.gates,smith:X.smith,tela:pedraBase.tela,piso:pedraBase.piso};
-  s.pintura=CT.telas.pop()||(()=>{const t=canvasTex(2048,1280,()=>{});return {tela:t,piso:std(0xa8c7ce,{map:t,bumpMap:t,bumpScale:.052})};})();
-  s.cel={x0:-16,z0:-10,w:32,h:20,c:new Uint8Array(640)};
   try{
     CT.montando=s;MAP.g=s.cel;MAP.spots=s.spots;obstacles=s.obs;X.decor=s.g;X.gates=[];X.smith=null;
-    Object.assign(pedraBase,s.pintura);
-    const R=pedraObra(s.g,i+1);
-    pedraSalas[i](R);pedraArranja(R,i);portasMonta(R,i);
-    for(const l of CT.mapa.ligas)if(l.a===i)l.monta(R,l);
-    R.fecha();s.R=R;s.gates=X.gates;s.smith=X.smith;
-    s.livre=pedraAlcance({pos:{x:0,z:5},r:.55});
+    if(s.pintura){pedraBase.tela=s.pintura.tela;pedraBase.piso=s.pintura.piso;}
+    fn();s.gates=X.gates;s.smith=X.smith;
   }finally{
     CT.montando=null;MAP.g=antes.g;MAP.spots=antes.spots;obstacles=antes.obs;X.decor=antes.decor;X.gates=antes.gates;X.smith=antes.smith;
     pedraBase.tela=antes.tela;pedraBase.piso=antes.piso;
   }
-  scene.add(s.g);CT.salas.set(i,s);return s;
 }
-function ctSolta(s){
-  s.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.unica)o.geometry.dispose();});
-  s.g.removeFromParent();CT.telas.push(s.pintura);CT.salas.delete(s.i);
+const ctCelas=()=>({x0:-16,z0:-10,w:32,h:20,c:new Uint8Array(640)});
+// Cada sala tem piso, obstáculos, luzes, grades e pintura do chão próprios.
+function ctConstroi(i){
+  let s=CT.guarda.get(i);
+  if(s)CT.guarda.delete(i);
+  else{
+    s={i,def:CT.mapa.salas[i],g:new THREE.Group(),obs:[],spots:[],x:0,y:0,z:0,cel:ctCelas()};
+    s.pintura=CT.telas.pop()||(()=>{const t=canvasTex(2048,1280,()=>{});return {tela:t,piso:std(0xa8c7ce,{map:t,bumpMap:t,bumpScale:.052}),pisos:{}};})();
+    ctDentro(s,()=>{
+      const R=s.R=pedraObra(s.g,i+1);
+      pedraSalas[i](R);pedraArranja(R,i);portasMonta(R,i);CT.mapa.emVolta?.(R,i);R.fecha();
+    });
+    ctLivre(s);
+  }
+  scene.add(s.g);CT.salas.set(i,s);ctPoe(s);return s;
 }
-function ctPoe(s,x,y,z){
+// Piso que se alcança andando dentro da sala, com os obstáculos que ela tem agora.
+function ctLivre(s){
+  const antes=MAP.g,obs=obstacles;MAP.g=s.cel;obstacles=ctObs(s);
+  try{s.livre=pedraAlcance({pos:{x:0,z:5},r:.55});}finally{MAP.g=antes;obstacles=obs;}
+}
+const ctObs=s=>s.obs.filter(o=>!o.se||o.se());
+// Junta as peças paradas de um grupo em uma malha só, para a placa de vídeo receber um pedido em vez de dezenas.
+function ctJunta(g,sombra=true){
+  const pecas=g.children.filter(o=>o.isInstancedMesh&&o.material===pedraBase.peca);if(pecas.length<2)return;
+  const n=pecas.reduce((a,o)=>a+o.count*(o.geometry.index||o.geometry.attributes.position).count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3(),c=new THREE.Color();let k=0;
+  for(const o of pecas){
+    const {position:p,normal:q,color:t}=o.geometry.attributes,ix=o.geometry.index;
+    for(let i=0;i<o.count;i++){
+      o.getMatrixAt(i,m);nm.getNormalMatrix(m);if(o.instanceColor)o.getColorAt(i,c);else c.set(1,1,1);
+      for(let e=0,f=(ix||p).count;e<f;e++,k+=3){
+        const j=ix?ix.getX(e):e;
+        v.fromBufferAttribute(p,j).applyMatrix4(m).toArray(P,k);v.fromBufferAttribute(q,j).applyMatrix3(nm).normalize().toArray(N,k);
+        C[k]=c.r*(t?t.getX(j):1);C[k+1]=c.g*(t?t.getY(j):1);C[k+2]=c.b*(t?t.getZ(j):1);
+      }
+    }
+    o.removeFromParent();o.dispose();
+  }
+  const b=new THREE.BufferGeometry();for(const [a,l] of [['position',P],['normal',N],['color',C]])b.setAttribute(a,new THREE.BufferAttribute(l,3));
+  const u=new THREE.Mesh(b,pedraBase.peca);u.userData.unica=true;u.castShadow=sombra;u.receiveShadow=true;g.add(u);
+}
+// Uma passagem é uma peça à parte, desenhada nas coordenadas do mapa.
+function ctMonta(def){
+  const l={def,g:new THREE.Group(),obs:[],spots:[],cel:ctCelas(),grades:[],x:0,y:0,z:0};
+  ctDentro(l,()=>{const R=l.R=pedraObra(l.g,50+CT.mapa.ligas.indexOf(def));R.semPiso=true;CT.mapa.caminho(R,def,l);R.fecha();});
+  ctJunta(l.g);
+  scene.add(l.g);CT.ligas.set(def,l);ctPoe(l);return l;
+}
+// Paisagem opcional do mapa inteiro, montada uma vez só, nas coordenadas do mapa.
+function ctPaisagem(){
+  if(!CT.mapa.longe||CT.longe)return;
+  const l=CT.longe={def:{trechos:[]},g:new THREE.Group(),obs:[],spots:[],cel:ctCelas(),x:0,y:0,z:0};
+  ctDentro(l,()=>{const R=l.R=pedraObra(l.g,99);R.semPiso=true;CT.mapa.longe(R);R.fecha();});scene.add(l.g);
+}
+// Leva a peça ao lugar dela para a base atual.
+function ctPoe(s){
+  const o=s.def.trechos?{x:0,y:0,z:0}:s.def,x=o.x-CT.base.x,y=o.y-CT.base.y,z=o.z-CT.base.z;
   for(const q of s.spots){q.x+=x-s.x;q.y+=y-s.y;q.z+=z-s.z;}
   Object.assign(s,{x,y,z});s.g.position.set(x,y,z);
 }
-// Põe a sala i no zero, junta as vizinhas em volta e solta as que ficaram longe.
+// Próxima peça que falta em volta da sala i: primeiro as salas vizinhas, depois os caminhos que saem delas.
+function ctFalta(i){
+  const perto=[i,...ctVizinhas(i)],v=perto.find(k=>!CT.salas.has(k));
+  if(v!==undefined)return ()=>ctConstroi(v);
+  const l=CT.mapa.ligas.find(d=>ctVale1(d)&&!CT.ligas.has(d)&&(perto.includes(d.a)||perto.includes(d.b)));
+  return l&&(()=>ctMonta(l));
+}
+// Põe a sala i no zero e solta o que ficou longe. As últimas salas soltas ficam guardadas, para voltar sem espera.
 function ctArruma(i){
-  const base=CT.mapa.salas[i],perto=[i,...ctVizinhas(i)];
-  for(const s of [...CT.salas.values()])if(!perto.includes(s.i))ctSolta(s);
-  for(const [k,s] of CT.salas){const d=CT.mapa.salas[k];ctPoe(s,d.x-base.x,d.y-base.y,d.z-base.z);}
-  CT.ligas=CT.mapa.ligas.filter(l=>CT.salas.has(l.a)&&CT.salas.has(l.b)).map(def=>({def,x:-base.x,y:-base.y,z:-base.z}));
-  MAP.spots=[...CT.salas.values()].flatMap(s=>s.spots);spotT=0;
-  const s=CT.salas.get(i);X.decor=s.g;X.gates=s.gates;X.smith=s.smith;pedraSala=s.R;
+  CT.base=CT.mapa.salas[i];
+  const perto=[i,...ctVizinhas(i)];
+  for(const s of [...CT.salas.values()])if(!perto.includes(s.i)){
+    s.g.removeFromParent();CT.salas.delete(s.i);CT.guarda.set(s.i,s);
+    if(CT.guarda.size>CT_GUARDA){const [k,velha]=CT.guarda.entries().next().value;CT.guarda.delete(k);ctJoga(velha.g);CT.telas.push(velha.pintura);}
+  }
+  for(const [def,l] of [...CT.ligas])if(!perto.includes(def.a)&&!perto.includes(def.b)){ctJoga(l.g);CT.ligas.delete(def);}
+  for(const s of [...CT.salas.values(),...CT.ligas.values(),...(CT.longe?[CT.longe]:[])])ctPoe(s);
+  ctLuzes();
+  const s=CT.salas.get(i);X.decor=s.g;X.gates=s.gates;X.smith=s.smith;pedraSala=s.R;X.livre=s.livre;
+}
+function ctLuzes(){MAP.spots=[...CT.salas.values(),...CT.ligas.values()].flatMap(s=>s.spots);spotT=0;}
+// Passagens que saem da sala atual e podem ser atravessadas agora.
+const ctCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.resto&&!X.ev&&!X.passa;
+function ctPodem(){
+  if(!ctCalma())return [];
+  const destinos=pedraDestinos(X.room);
+  return ctDe(X.room).filter(def=>{
+    const v=def.a===X.room?def.b:def.a;
+    return CT.salas.has(v)&&CT.ligas.has(def)&&!destinos.find(d=>d.dest===v)?.trancada;
+  });
+}
+// Obstáculo criado durante a luta, como a coluna que cai, passa a ser da sala.
+function ctColhe(){
+  if(CT.nObs>=0&&obstacles.length>CT.nObs){const s=CT.salas.get(CT.sala);s?.obs.push(...obstacles.slice(CT.nObs));}
+  CT.nObs=-1;
 }
 // Piso e obstáculos de tudo o que está montado, em uma grade só. Passagem fechada não é piso.
-function ctGrade(aberto){
-  CT.aberto=aberto;
-  const lista=[...CT.salas.values()];
-  const x0=Math.min(...lista.map(s=>s.x-16))-3,z0=Math.min(...lista.map(s=>s.z-10))-3,
-    x1=Math.max(...lista.map(s=>s.x+16))+3,z1=Math.max(...lista.map(s=>s.z+10))+3;
+function ctGrade(){
+  ctColhe();
+  const podem=ctPodem();CT.abertas=new Set(podem);CT.aberto=podem.length>0;CT.chave=ctChave(podem);CT.sala=X.room;
+  const lista=[...CT.salas.values()],B=CT.base,T=podem.flatMap(d=>d.trechos);
+  const x0=Math.min(...lista.map(s=>s.x-16),...T.map(t=>t.x0-B.x))-3,z0=Math.min(...lista.map(s=>s.z-10),...T.map(t=>t.z0-B.z))-3,
+    x1=Math.max(...lista.map(s=>s.x+16),...T.map(t=>t.x1-B.x))+3,z1=Math.max(...lista.map(s=>s.z+10),...T.map(t=>t.z1-B.z))+3;
   MAP.g={x0,z0,w:x1-x0,h:z1-z0,c:new Uint8Array((x1-x0)*(z1-z0))};
   for(const s of lista)for(let b=0;b<20;b++)for(let a=0;a<32;a++)if(s.cel.c[b*32+a]===1)setCell(a-16+s.x,b-10+s.z,1);
-  if(aberto)for(const l of CT.ligas)for(let i=l.def.x0;i<l.def.x1;i++)for(let j=l.def.z0;j<l.def.z1;j++)setCell(i+l.x,j+l.z,1);
-  obstacles=lista.flatMap(s=>s.x||s.z?s.obs.map(o=>({...o,x:o.x+s.x,z:o.z+s.z})):s.obs);
+  for(const t of T)for(let i=t.x0;i<t.x1;i++)for(let j=t.z0;j<t.z1;j++)setCell(i-B.x,j-B.z,1);
+  const longe=s=>ctObs(s).map(o=>({...o,x:o.x+s.x,z:o.z+s.z}));
+  // Os da sala atual ficam por último, para achar os que nascerem depois.
+  obstacles=[...lista.filter(s=>s.i!==X.room),...podem.map(d=>CT.ligas.get(d))].flatMap(longe).concat(ctObs(ctAgora()));
+  CT.nObs=obstacles.length;
 }
-// Entrada direta em uma sala: começo da partida e retomada.
+const ctChave=podem=>podem.map(d=>CT.mapa.ligas.indexOf(d)).join();
+// Entrada direta em uma sala: começo da partida, retomada e troca de mapa.
 function ctDecor(i){
-  for(const s of [...CT.salas.values()])ctSolta(s);
+  ctPrepara();ctLimpa();
   for(const t of torches)t.spot=null;
   setLighting(pedraLuzes[i],true);
-  ctConstroi(i);for(const v of ctVizinhas(i))ctConstroi(v);
-  ctArruma(i);ctGrade(false);CT.espera=null;
+  CT.base=CT.mapa.salas[i];
+  ctPaisagem();
+  for(let f;f=ctFalta(i);)f();
+  ctArruma(i);ctGrade();
   for(const p of players)p.alt=0;
 }
+// Um segredo descoberto muda o caminho da sala atual.
+function ctRefaz(){const s=ctAgora();ctLivre(s);X.livre=s.livre;ctGrade();}
 // Troca a sala atual sem ninguém sair do lugar na tela: tudo anda junto.
 function ctTroca(i){
-  const s=CT.salas.get(i),{x,y,z}=s;
+  ctColhe();
+  const {x,y,z}=CT.salas.get(i);
   for(const p of players){
     p.pos.x-=x;p.pos.z-=z;p.alt=(p.alt||0)-y;p.aim.x-=x;p.aim.z-=z;p.bom=null;
+    if(p.agX!==undefined){p.agX-=x;p.agZ-=z;}
     p.mesh.position.x-=x;p.mesh.position.y-=y;p.mesh.position.z-=z;
   }
   for(const q of parts){q.x-=x;q.y-=y;q.z-=z;q.ch-=y;}
@@ -85,10 +180,7 @@ function ctTroca(i){
   for(const l of flashes){l.position.x-=x;l.position.y-=y;l.position.z-=z;}
   for(const t of torches){t.l.position.x-=x;t.l.position.y-=y;t.l.position.z-=z;}
   camTarget.x-=x;camTarget.y-=y;camTarget.z-=z;
-  ctArruma(i);
-  // Só falta algo quando o mapa tem mais salas adiante. Uma por vez, em ctTick.
-  CT.fila=ctVizinhas(i).filter(v=>!CT.salas.has(v));
-  setLighting(pedraLuzes[i]);ctGrade(false);CT.espera=null;
+  ctArruma(i);setLighting(pedraLuzes[i]);ctGrade();CT.espera=null;
 }
 // Um ponto vale quando está no piso alcançável da sala dele ou em uma passagem aberta.
 function ctVale(x,z){
@@ -97,39 +189,50 @@ function ctVale(x,z){
     const a=Math.round((x-s.x)/PEDRA_PASSO),b=Math.round((z-s.z)/PEDRA_PASSO);
     for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(s.livre[pedraNo(a+i,b+j)])return true;
   }
-  return CT.aberto&&CT.ligas.some(l=>ctNaLiga(l,x,z,.9));
+  for(const d of CT.abertas)if(ctTrecho(d,x+CT.base.x,z+CT.base.z,.9))return true;
+  return false;
 }
-// Salas com piso mais estreito que a grade, como a ponte da Galeria.
+// Salas com piso mais estreito que a grade, como a ponte da Galeria. Quem está em uma passagem lateral não é puxado.
 function ctLimita(){
   for(const s of CT.salas.values())if(s.def.limite)for(const a of s.i===X.room?[...players,...enemies]:players)
-    if(Math.abs(a.pos.z-s.z)<10)a.mesh.position.x=a.pos.x=s.x+clamp(a.pos.x-s.x,-s.def.limite,s.def.limite);
+    if(Math.abs(a.pos.z-s.z)<10&&Math.abs(a.pos.x-s.x)<16&&![...CT.abertas].some(d=>ctTrecho(d,a.pos.x+CT.base.x,a.pos.z+CT.base.z)))a.mesh.position.x=a.pos.x=s.x+clamp(a.pos.x-s.x,-s.def.limite,s.def.limite);
 }
 function ctAnima(dt){
   if(!CT.ligado||!CT.salas.size)return false;
-  for(const s of CT.salas.values()){
+  for(const s of [...CT.salas.values(),...CT.ligas.values()]){
     // As falas da vizinha escrevem nas coordenadas dela. Faíscas e sons são levados para o lugar certo.
-    CT.desl=s.x||s.z?s:null;
+    CT.desl=s.x||s.z||s.y?s:null;
     try{s.R.tick(dt);}finally{CT.desl=null;}
   }
   return true;
 }
 
+// Blocos de pedra na cor pedida, sem a textura azulada da prisão. tom clareia ou escurece um bloco.
+function ctBlocos(R,cor){
+  const lista=[],c=new THREE.Color();
+  return {bloco:(x,y,z,w,h,d,ry=0,tom=1)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,ry,0);dummy.scale.set(w,h,d);dummy.updateMatrix();lista.push([dummy.matrix.clone(),c.set(cor).multiplyScalar(tom*R.rnd(.86,1.08)).clone()]);},
+    fecha(){
+      if(!lista.length)return;
+      const g=G('ct-bloco',()=>{const q=prisonKit.getObjectByName('ashlar1').geometry.clone();q.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position.count*3).fill(1),3));return q;});
+      const m=new THREE.InstancedMesh(g,pedraBase.peca,lista.length);lista.forEach(([a,b],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,b);});m.castShadow=m.receiveShadow=true;R.g.add(m);
+    }};
+}
+
 /* andar entre as salas */
 const CT_DENTRO=1.7,CT_PRAZO=5;
-// Quantos passos para dentro da sala, contados da boca da passagem.
-function ctFundo(l,v,p){
-  const lado=l.def.a===v?l.def.ladoA:CT_OPOSTO[l.def.ladoA],s=CT.salas.get(v),x=p.pos.x-s.x,z=p.pos.z-s.z;
-  if(!ctCaixa(s,p.pos.x,p.pos.z))return -1;
-  return lado==='norte'?z+10:lado==='sul'?10-z:lado==='oeste'?x+16:16-x;
+// Quantos passos para dentro da sala, contados do fim do trecho que entra nela.
+function ctFundo(def,v,p){
+  if(!ctCaixa(CT.salas.get(v),p.pos.x,p.pos.z))return -1;
+  const lado=ctLado(def,v),t=ctPonta(def,v),x=p.pos.x+CT.base.x,z=p.pos.z+CT.base.z;
+  return lado==='norte'?z-t.z1:lado==='sul'?t.z0-z:lado==='oeste'?x-t.x1:t.x0-x;
 }
-const ctLigaDe=v=>CT.ligas.find(l=>l.def.a===v&&l.def.b===X.room||l.def.b===v&&l.def.a===X.room);
-const ctEntrou=(l,v,p)=>ctFundo(l,v,p)>=CT_DENTRO;
-// Traz um jogador para um ponto livre perto de (x, z), na sala v.
+const ctEntrou=(def,v,p)=>ctFundo(def,v,p)>=CT_DENTRO;
+// Traz um jogador para um ponto livre perto de (x, z). Com v, só dentro da sala v.
 function ctTraz(p,x,z,v){
-  const s=CT.salas.get(v);let melhor=null,custo=1e9;
-  for(let i=-6;i<7;i++)for(let j=-6;j<7;j++){
+  const s=v===undefined?null:CT.salas.get(v);let melhor=null,custo=1e9;
+  for(let i=-7;i<8;i++)for(let j=-7;j<8;j++){
     const a=x+i*.6,b=z+j*.6,c=Math.hypot(i,j);
-    if(c>=custo||s.def.limite&&Math.abs(a-s.x)>s.def.limite||!ctCaixa(s,a,b,.6)||!ctVale(a,b)||blocked(a,b,p.r)||players.some(q=>q!==p&&Math.hypot(q.pos.x-a,q.pos.z-b)<1.15))continue;
+    if(c>=custo||s&&(s.def.limite&&Math.abs(a-s.x)>s.def.limite||!ctCaixa(s,a,b,.6))||!ctVale(a,b)||blocked(a,b,p.r)||players.some(q=>q!==p&&Math.hypot(q.pos.x-a,q.pos.z-b)<1.15))continue;
     custo=c;melhor=[a,b];
   }
   if(!melhor)return false;
@@ -139,43 +242,46 @@ function ctTraz(p,x,z,v){
   ringFx(p.pos.x,p.pos.z,p.color,2.2);emit(p.pos.x,.4,p.pos.z,p.color,22,{speed:2,up:3.5,life:.7,size:.4,grav:-1,spread:.8});
   return true;
 }
-// Ponto onde se chega na sala v vindo pela passagem.
-function ctBoca(l,v){
-  const s=CT.salas.get(v),lado=l.def.a===v?l.def.ladoA:CT_OPOSTO[l.def.ladoA],k=2.6;
-  const cx=l.x+(l.def.x0+l.def.x1)/2,cz=l.z+(l.def.z0+l.def.z1)/2;
-  return lado==='norte'?[cx,s.z-10+k]:lado==='sul'?[cx,s.z+10-k]:lado==='oeste'?[s.x-16+k,cz]:[s.x+16-k,cz];
+// Ponto onde se chega na sala v vindo pela passagem, em relação à sala atual.
+function ctBoca(def,v){
+  const t=ctPonta(def,v),lado=ctLado(def,v),k=2.2,x=(t.x0+t.x1)/2-CT.base.x,z=(t.z0+t.z1)/2-CT.base.z;
+  return lado==='norte'?[x,t.z1-CT.base.z+k]:lado==='sul'?[x,t.z0-CT.base.z-k]:lado==='oeste'?[t.x1-CT.base.x+k,z]:[t.x0-CT.base.x-k,z];
 }
-const ctCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.resto&&!X.ev;
 function ctTick(dt){
   ctLimita();
-  const calma=ctCalma();
-  if(calma!==CT.aberto){
+  if(ctChave(ctPodem())!==CT.chave){
     // Uma luta nova na sala atual chama de volta quem estava na passagem ou na vizinha.
-    if(!calma)for(const p of players)if(!ctCaixa(ctAgora(),p.pos.x,p.pos.z)){
-      const l=[...CT.ligas].sort((a,b)=>ctLonge(a,p)-ctLonge(b,p))[0];ctTraz(p,...ctBoca(l,X.room),X.room);
+    if(!ctCalma())for(const p of players)if(!ctCaixa(ctAgora(),p.pos.x,p.pos.z)){
+      const d=ctDe(X.room).sort((a,b)=>ctLonge(a,p)-ctLonge(b,p))[0];ctTraz(p,...ctBoca(d,X.room),X.room);
     }
-    ctGrade(calma);
+    ctGrade();
   }
-  if(!calma){CT.espera=null;return;}
-  if(CT.fila?.length){ctConstroi(CT.fila.shift());ctArruma(X.room);ctGrade(true);return;}
+  if(!ctCalma()){CT.espera=null;return;}
+  // Com a sala calma, monta o que falta em volta, uma peça por quadro.
+  const falta=ctFalta(X.room);if(falta){falta();ctLuzes();ctGrade();return;}
   const vivos=pedraVivos();let alguem=false;
   if(!vivos.length||vivos.some(p=>p.leap))return;
-  for(const v of ctVizinhas(X.room)){
-    const l=ctLigaDe(v);if(!l)continue;
-    const dentro=vivos.filter(p=>ctEntrou(l,v,p));if(!dentro.length)continue;
-    if(X.cleared.has(v)){if(dentro.length*2>vivos.length){pedraEnter(v,false,true);return;}continue;}
+  for(const def of CT.abertas){
+    const v=def.a===X.room?def.b:def.a,dentro=vivos.filter(p=>ctEntrou(def,v,p));if(!dentro.length)continue;
+    if(X.cleared.has(v)||CT.mapa.salas[v].calma){if(dentro.length*2>vivos.length){ctEntra(v);return;}continue;}
     // Sala com luta: espera o grupo por alguns segundos, depois chama quem ficou e fecha.
     alguem=true;
     if(CT.espera?.v!==v)CT.espera={v,t:CT_PRAZO};
     CT.espera.t-=dt;
     if(dentro.length===vivos.length||CT.espera.t<=0){
-      for(const p of vivos)if(!dentro.includes(p))ctTraz(p,...ctBoca(l,v),v);
-      pedraEnter(v,false,true);pedraSom('grade',{x:0,z:9});return;
+      for(const p of vivos)if(!dentro.includes(p))ctTraz(p,...ctBoca(def,v),v);
+      ctEntra(v);pedraSom('grade',{x:0,z:9});return;
     }
   }
   if(!alguem)CT.espera=null;
 }
-const ctLonge=(l,p)=>Math.hypot(l.x+(l.def.x0+l.def.x1)/2-p.pos.x,l.z+(l.def.z0+l.def.z1)/2-p.pos.z);
+function ctEntra(v){
+  const d=pedraDestinos(X.room).find(q=>q.dest===v);
+  // A troca segue as regras da saída da sala, como a ferreira que fica para trás.
+  if(!esgotos&&X.room===2&&!X.saved&&d)X.refused=true;
+  pedraEnter(v,false,true);
+}
+const ctLonge=(def,p)=>Math.min(...def.trechos.map(t=>{const x=p.pos.x+CT.base.x,z=p.pos.z+CT.base.z;return Math.hypot(x-clamp(x,t.x0,t.x1),z-clamp(z,t.z0,t.z1));}));
 // Com as passagens abertas, quem anda não sai do alcance da câmera, e quem está parado longe é trazido para perto.
 function ctGrupo(dt,vivos){
   const c=centroid(vivos),longe=p=>Math.hypot(p.pos.x-c.x,p.pos.z-c.z),anda=p=>p.mx||p.mz;
@@ -193,45 +299,34 @@ function ctGrupo(dt,vivos){
     if(t<1.5)continue;
     CT.parado.delete(p);
     const guia=preso||vivos.filter(q=>q!==p).sort((a,b)=>d2(b.pos,p.pos)-d2(a.pos,p.pos))[0];
-    const v=[...CT.salas.values()].find(s=>ctCaixa(s,guia.pos.x,guia.pos.z));
-    if(v)ctTraz(p,guia.pos.x,guia.pos.z,v.i);
-    // O guia está na escada: quem ficou aparece no pé da passagem, já perto dele.
-    else{const l=[...CT.ligas].sort((a,b)=>ctLonge(a,guia)-ctLonge(b,guia))[0];if(l)ctTraz(p,...ctBoca(l,X.room),X.room);}
+    const v=[...CT.salas.values()].find(s=>ctCaixa(s,guia.pos.x,guia.pos.z)&&!ctTrecho2(guia));
+    ctTraz(p,guia.pos.x,guia.pos.z,v?.i);
   }
 }
-function ctFrase(){
-  if(!CT.ligado)return '';
-  if(CT.espera)return pedraRooms[CT.espera.v]+': a passagem fecha em '+Math.max(1,Math.ceil(CT.espera.t));
-  if(ctCalma()&&Object.keys(CT.mapa.salas).every(i=>X.cleared.has(+i)))return 'Fim da prova · ande à vontade entre as duas salas';
-  return '';
-}
-// O nome da sala vizinha aparece na boca da passagem, como nas portas de hoje.
+const ctTrecho2=p=>[...CT.abertas].some(d=>ctTrecho(d,p.pos.x+CT.base.x,p.pos.z+CT.base.z));
+const ctFrase=()=>CT.ligado&&CT.espera?pedraRooms[CT.espera.v]+': a passagem fecha em '+Math.max(1,Math.ceil(CT.espera.t)):'';
+// O nome da sala vizinha aparece na boca da passagem, como nas portas de hoje. x e z são da sala i.
 function ctPortas(i){
   return CT.mapa.ligas.filter(l=>l.a===i||l.b===i).map(l=>{
-    const lado=l.a===i?l.ladoA:CT_OPOSTO[l.ladoA],[ux,uz]=PORTA_LADOS[lado],s=CT.mapa.salas[i],cx=(l.x0+l.x1)/2-s.x,cz=(l.z0+l.z1)/2-s.z;
-    return {dest:l.a===i?l.b:l.a,lado,ux,uz,x:ux?ux*16:cx,z:uz?uz*10:cz,bx:cx,bz:cz,abre:0};
+    const lado=ctLado(l,i),[ux,uz]=PORTA_LADOS[lado],t=ctPonta(l,i),s=CT.mapa.salas[i],cx=(t.x0+t.x1)/2-s.x,cz=(t.z0+t.z1)/2-s.z;
+    const [x,z]=ctBorda(l,i);
+    return {dest:l.a===i?l.b:l.a,lado,ux,uz,x:ux?x-s.x:cx,z:uz?z-s.z:cz,bx:cx,bz:cz,abre:0,liga:l};
   });
 }
-
-/* escada da Portaria para a Galeria, nas coordenadas da Portaria */
-function ctEscadaPrisao(R,l){
-  const {pe,degrau,sobe,n}=CT_ESCADA,topo=pe-n*degrau;
-  pedraCaixa(R.P,PC.pedraE,0,-.2,-11.3,7.4,.2,2.6,0);
-  R.escada(0,pe,-1,n,5.2,degrau,sobe);
-  for(const s of [-1,1]){
-    R.muro([s*3.05,-10.9],[s*3.05,topo-.2],{h:(x,z)=>Math.max(0,(pe-z)/degrau*sobe)+1.15,base:-2.6,esp:.8,sobra:0,fora:[s,0],plinto:false});
-    R.torre(s*3.55,topo-.3,4.2,1.1,-3);
+// Onde o piso da sala v termina na passagem, no meio dela. É o lugar da grade.
+function ctBorda(def,v){
+  const t=ctPonta(def,v),lado=ctLado(def,v),[ux,uz]=PORTA_LADOS[lado],s=CT.mapa.salas[v];
+  let x=ux?ux<0?t.x1:t.x0:(t.x0+t.x1)/2,z=uz?uz<0?t.z1:t.z0:(t.z0+t.z1)/2;
+  while(CT.mapa.dentro(v,x-s.x,z-s.z)&&Math.abs(x-s.x)<16&&Math.abs(z-s.z)<10){x+=ux*.25;z+=uz*.25;}
+  return [x,z];
+}
+// Grade nas duas pontas de um caminho. sobe(k) recebe de 0 (aberta) a 1 (fechada).
+function ctPortoes(R,def,faz){
+  for(const v of [def.a,def.b]){
+    const [x,z]=ctBorda(def,v),t=ctPonta(def,v),lado=ctLado(def,v),largo=PORTA_LADOS[lado][0]?t.z1-t.z0:t.x1-t.x0,
+      g=pedraJoint(R.g,x,CT.mapa.salas[v].y,z);g.rotation.y=PORTA_LADOS[lado][0]?Math.PI/2:0;
+    const sobe=faz(g,largo),fecha=()=>X.room===v&&!CT.abertas.has(def);
+    let k=fecha()?1:0;sobe(k);g.visible=k>0;
+    R.fala(dt=>{const alvo=fecha()?1:0;if(k===alvo)return;k=clamp(k+(alvo?dt*4:-dt*1.6),0,1);g.visible=k>0;sobe(k);});
   }
-  // Grade baixa que sobe do chão no alto da escada. Baixa para não cobrir quem luta perto dela.
-  const g=pedraJoint(R.g,0,3.12,topo-.25);
-  pedraEsculpida(g,'ct-grade',pedraBase.peca,E=>{
-    for(let i=-6;i<=6;i++){E.loft(0x2b2935,[[i*.42,0,0,.085,.085],[i*.42,1.25,0,.085,.085],[i*.42,1.6,0,.01,.01]],4);E.oval(PC.latao,i*.42,1,.12,.07,.07,.05,4);}
-    for(const y of [.35,.95])pedraCaixa(E,0x35323f,0,y,.02,5.5,.16,.18,.02);
-  });
-  const fecha=()=>!CT.aberto&&X.room===l.b;
-  g.position.y=fecha()?3.12:1.3;
-  R.fala(dt=>{
-    const alvo=fecha()?3.12:1.3,d=alvo-g.position.y;
-    g.position.y+=clamp(d,-dt*3,dt*6);g.visible=g.position.y>1.32;
-  });
 }

@@ -1,9 +1,9 @@
 // O que muda nos arquivos do jogo para o mapa contínuo: [arquivo, [antes, depois, vezes], ...].
 // Se um trecho mudar no jogo, a montagem para e diz qual foi.
-export const NOVOS=[['mapas/continuo-base.js','core/motor.js'],['mapas/continuo.js','mapas/expedicao.js']];
+export const NOVOS=[['mapas/continuo-base.js','core/motor.js'],['mapas/continuo.js','mapas/expedicao.js'],['mapas/continuo-mapas.js','mapas/deserto-musica.js']];
 export const LIGACOES=[
   ['core/motor.js',
-    ['  tc.set(color).convertLinearToSRGB();\n','  if (CT.desl) { x += CT.desl.x; z += CT.desl.z; }\n  const ch = chaoY(x, z); y += ch;\n  tc.set(color).convertLinearToSRGB();\n'],
+    ['  tc.set(color).convertLinearToSRGB();\n','  let ch;\n  if (CT.desl) { x += CT.desl.x; z += CT.desl.z; ch = CT.desl.y; if (Math.abs(x - camTarget.x) > 26 || Math.abs(z - camTarget.z) > 22) return; } else ch = chaoY(x, z);\n  y += ch;\n  tc.set(color).convertLinearToSRGB();\n'],
     ['parts.push({ x: x +','parts.push({ ch, x: x +'],
     ['if (p.y < 0.03) { p.y = 0.03;','if (p.y < (p.ch || 0) + 0.03) { p.y = (p.ch || 0) + 0.03;'],
     ['l.position.set(x, 2, z); l.color.set(color)','l.position.set(x, 2 + chaoY(x, z), z); l.color.set(color)']],
@@ -37,27 +37,44 @@ export const LIGACOES=[
   ['mapas/salas-pedra.js',
     ['ticks.push(dt=>pedraSala?.tick(dt));','ticks.push(dt=>{if(!ctAnima(dt))pedraSala?.tick(dt);});'],
     ["pedraFixo('mar'+n,","pedraFixo('mar'+n+(CT.montando?'/'+CT.montando.i:''),"],
-    ['function pedraDecor(i){\n','function pedraDecor(i){\n  if(CT.ligado)return ctDecor(i);\n'],
-    // Portaria: o pátio de enfeite atrás da grade dá lugar à escada.
-    ['  pedraCaixa(R.P,PC.pedraE,0,-.2,-13,8,.2,5,0);R.muro([-4,-14.6]','  if(!CT.montando){pedraCaixa(R.P,PC.pedraE,0,-.2,-13,8,.2,5,0);R.muro([-4,-14.6]'],
-    ["R.halo(0,1.8,-11.6,7,0xff6a14,.55);\n","R.halo(0,1.8,-11.6,7,0xff6a14,.55);}\n"],
-    // Galeria: a escada de enfeite ao sul vira a de verdade, e o piso se limita à ponte pela regra da sala.
-    ['{paredes:false,mascara:()=>true}','{paredes:false,mascara:()=>true,escada:!CT.montando}']],
-  ['mapas/portas-pedra.js',['  R.portas=[];if(pedraNoLab())return;\n','  R.portas=[];if(pedraNoLab())return;\n  if(CT.ligado){R.portas=ctPortas(i);return;}\n']],
+    ['function pedraDecor(i){\n','function pedraDecor(i){\n  ctPrepara();if(CT.ligado)return ctDecor(i);\n'],
+    // Uma passagem é uma obra sem piso próprio. fundo é a altura em que a pedra começa a escurecer.
+    ['    if(y<0){const f=Math.exp(y*.24);','    const yf=y-(R.fundo||0);if(yf<0){const f=Math.exp(yf*.24);'],
+    ["  R.fecha=()=>{\n    const {tela,slate,piso}=pedraBase,c=tela.image.getContext('2d');\n","  R.fecha=()=>{\n    if(!R.semPiso){\n    const {tela,slate,piso}=pedraBase,c=tela.image.getContext('2d');\n"],
+    ["    tela.needsUpdate=true;\n    for(const [chave,mat,sombra]","    tela.needsUpdate=true;\n    }\n    for(const [chave,mat,sombra]"]],
+  ['mapas/portas-pedra.js',
+    // As saídas para outro mapa continuam sendo portas com marca. As passagens entre salas são só o nome na boca do caminho.
+    ['  for(const p of R.portasFixas||portasPlaneja(i,R.volta)){\n','  for(const p of CT.ligado?R.portasFixas?R.portasFixas.filter(q=>q.dest<0):pedraDestinos(i).some(d=>d.dest<0)?portasPlaneja(i,R.volta):[]:R.portasFixas||portasPlaneja(i,R.volta)){\n'],
+    ['  R.fala(dt=>{\n    const vai=portasLivres();\n    for(const q of R.portas){\n','  if(CT.ligado)R.portas.push(...ctPortas(i));\n  R.fala(dt=>{\n    const vai=portasLivres();\n    for(const q of R.portas)if(q.halo){\n'],
+    ['  const lista=portasDaSala(),vivos=pedraVivos(),perto=','  const lista=portasDaSala().filter(q=>q.halo),vivos=pedraVivos(),perto='],
+    ["  const abertas=portasLivres()?portasDaSala():[],","  const abertas=portasLivres()?portasDaSala().filter(q=>!q.liga||ctVale1(q.liga)):[],"],
+    ["    el.hidden=!d;if(!d)return;\n","    // Quem já chegou à boca do caminho não precisa do letreiro em cima dele.\n    el.hidden=!d||!!q.liga&&pedraVivos().some(p=>ctNaLiga(CT.ligas.get(q.liga)||{def:q.liga},p.pos.x,p.pos.z)||Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<2.4);if(el.hidden)return;\n"],
+    ["q.lado==='sul'?0:3.1,","q.liga?q.lado==='sul'?0:2.2:q.lado==='sul'?0:3.1,"]],
   ['mapas/eventos-pedra.js',['function pedraObjetivo(){\n','function pedraObjetivo(){\n  if(ctFrase())return ctFrase();\n']],
-  ['interface/hud-pedra.js',["'Atravesse uma porta iluminada'","CT.ligado?'A passagem está aberta':'Atravesse uma porta iluminada'"]],
+  ['interface/hud-pedra.js',["'Atravesse uma porta iluminada'","CT.ligado?portasDaSala().some(q=>q.liga)?'O caminho está aberto':'Atravesse a porta iluminada':'Atravesse uma porta iluminada'"]],
   ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-continuo'"]],
+  ['config/jornada.js',["(emTeste?'-teste':'')","'-continuo'"]],
   ['mapas/expedicao.js',
-    ['  for(const i of esgotos?[]:[0,4,5])','  ctPrepara();\n  for(const i of esgotos||CT.ligado?[]:[0,4,5])'],
-    ['  for(const i of esgotos?[]:[4,5])','  for(const i of esgotos||CT.ligado?[]:[4,5])'],
+    ['  for(const i of esgotos?[]:[0,4,5])','  for(const i of esgotos||CONTINUO.prisao?[]:[0,4,5])'],
+    ['  for(const i of esgotos?[]:[4,5])','  for(const i of esgotos||CONTINUO.prisao?[]:[4,5])'],
     ['function pedraEnter(i,calma=false){\n','// andando: o grupo chegou pela passagem e continua onde está.\nfunction pedraEnter(i,calma=false,andando=false){\n'],
     ['  players.forEach((q,j)=>{q.pos.set(','  if(!andando)players.forEach((q,j)=>{q.pos.set('],
-    ['  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);\n','  if(andando)ctTroca(i);else{snapCam();pedraDecor(i);}\n  X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);\n'],
+    ['  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);\n','  if(andando)ctTroca(i);else{snapCam();pedraDecor(i);if(CT.ligado)camTarget.y=0;}\n  X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);\n'],
     ['  if(esgotos)banner(pedraRooms[i],','  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],'],
     ['  let dentro=false;\n','  let dentro=CT.ligado&&ctVale(a.pos.x,a.pos.z);\n'],
     ['  for(let i=-1;i<2&&!dentro;i++)','  if(!CT.ligado)for(let i=-1;i<2&&!dentro;i++)'],
-    ['  if(portasTick(dt))return;\n','  if(CT.ligado)ctTick(dt);else if(portasTick(dt))return;\n'],
+    ['  if(portasTick(dt))return;\n','  if(portasTick(dt))return;\n  if(CT.ligado)ctTick(dt);\n'],
     ['  const i=X.room;\n  if(players.every','  let i=X.room;\n  if(players.every'],
-    ['  pedraPowerTick(dt);pedraSalvaTick(dt);\n','  i=X.room;\n  pedraPowerTick(dt);pedraSalvaTick(dt);\n'],
-    ['  if(i===1)for(const a of','  if(CT.ligado)ctLimita();else if(i===1)for(const a of']]
+    ['  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);\n','  i=X.room;\n  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);\n'],
+    ['  if(i===1)for(const a of','  if(CT.ligado)ctLimita();else if(i===1)for(const a of']],
+  ['mapas/esgotos-cisterna.js',['m.receiveShadow=!luz;m.frustumCulled=false;','m.receiveShadow=!luz;m.frustumCulled=!!CT.montando;']],
+  ['mapas/deserto-salas.js',
+    ["R.piso=pedraFixo('des-piso',","R.piso=ctPiso('des-piso',"],
+    ['l=(segredo?1:1.9)+folga','l=(segredo?1:CT.montando?2.3:1.9)+folga'],
+    // As línguas de areia das portas dão lugar aos caminhos. A areia da escada secreta some quando se cava.
+    ["    const [ux,uz]=GEL_LADO[lado],l=segredo?1:2.15,L=5.5,","    if(CT.montando&&dest>=0){\n      if(segredo){const [ux,uz]=GEL_LADO[lado],x=a-ux*1.2,z=b-uz*1.2,m=desPoe(R,'areia_monte',[[x,-.05,z,ux?.5:0,1]]);R.fala(()=>{m.visible=!X.fresta;});for(const k of [-.9,0,.9])R.obs(x+uz*k,z+ux*k,1.1);for(const o of obstacles.slice(-3))o.se=()=>!X.fresta;}\n      continue;\n    }\n    const [ux,uz]=GEL_LADO[lado],l=segredo?1:2.15,L=5.5,"],
+    ['  desPaisagem(R,i,pts,portas,M);\n','  if(!CT.montando)desPaisagem(R,i,pts,portas,M);\n'],
+    ["  M.por('escada_soterrada',12.9,-.15,-1.2,-1.45,1.05);","  if(CT.montando){const m=desPoe(R,'escada_soterrada',[[12.9,-.15,-1.2,-1.45,1.05]]);R.fala(()=>{m.visible=!X.fresta;});}else M.por('escada_soterrada',12.9,-.15,-1.2,-1.45,1.05);"],
+    ['const e=X.lancas?.[q.g];','const e=X.lancas?.sala===i?X.lancas[q.g]:null;'],
+    ['X.fresta=true;pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));','X.fresta=true;if(CT.ligado)ctRefaz();else{pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));}']]
 ];

@@ -1,13 +1,21 @@
 /* ---------- mapa contínuo: estado e altura do chão ---------- */
 // A sala em que se luta fica sempre no ponto zero e na altura zero. Quem se desloca é o resto do mapa.
 // Assim poderes, inimigos, eventos e chefes seguem com as coordenadas que já tinham.
-const CT={ligado:false,aberto:false,mapa:null,salas:new Map(),ligas:[],montando:null,desl:null,telas:[],espera:null,parado:new Map()};
+const CT={ligado:false,mapa:null,base:{x:0,y:0,z:0},salas:new Map(),ligas:new Map(),guarda:new Map(),abertas:new Set(),aberto:false,montando:null,longe:null,desl:null,telas:[],espera:null,parado:new Map(),nObs:-1,chave:''};
 const ctCaixa=(s,x,z,folga=0)=>Math.abs(x-s.x)<=16-folga&&Math.abs(z-s.z)<=10-folga;
-const ctNaLiga=(l,x,z,folga=0)=>x>=l.x+l.def.x0-folga&&x<=l.x+l.def.x1+folga&&z>=l.z+l.def.z0-folga&&z<=l.z+l.def.z1+folga;
+// Trecho de uma passagem em que o ponto está, nas coordenadas do mapa. Os trechos de uma passagem têm a mesma altura onde se encontram.
+const ctTrecho=(def,x,z,folga=0)=>def.trechos.find(t=>x>=t.x0-folga&&x<=t.x1+folga&&z>=t.z0-folga&&z<=t.z1+folga);
+// y é a altura do trecho. sobe=[eixo, onde começa, onde termina, altura final, degraus]: sempre da parte baixa para a alta. Zero degraus é rampa.
+function ctAltura(t,x,z){
+  if(!t.sobe)return t.y;
+  const [eixo,de,ate,y2,n]=t.sobe,k=((eixo==='x'?x:z)-de)/(ate-de);
+  return k<=0?t.y:k>=1?y2:t.y+(y2-t.y)*(n?Math.min(n,Math.floor(k*n)+1)/n:k);
+}
+const ctNaLiga=(l,x,z,folga=0)=>!!ctTrecho(l.def,x+CT.base.x,z+CT.base.z,folga);
 // Altura do piso em um ponto. Dentro da sala atual é sempre zero.
 function chaoY(x,z){
   if(!CT.ligado||Math.abs(x)<=16&&Math.abs(z)<=10)return 0;
-  for(const l of CT.ligas)if(ctNaLiga(l,x,z))return l.y+l.def.altura(x-l.x,z-l.z);
+  for(const l of CT.ligas.values()){const t=ctTrecho(l.def,x+CT.base.x,z+CT.base.z);if(t)return ctAltura(t,x+CT.base.x,z+CT.base.z)-CT.base.y;}
   for(const s of CT.salas.values())if(ctCaixa(s,x,z))return s.y;
   return 0;
 }
@@ -17,3 +25,5 @@ function ctAlt(p,dt){
   p.alt=(p.alt||0)+(alvo-(p.alt||0))*(1-Math.exp(-16*dt));
   if(Math.abs(alvo-p.alt)<.002)p.alt=alvo;
 }
+// Material de piso que muda de sala para sala. No mapa contínuo cada sala montada tem o seu, porque a pintura é dela.
+const ctPiso=(chave,fn)=>CT.montando?.pintura?CT.montando.pintura.pisos[chave]??=fn():pedraFixo(chave,fn);

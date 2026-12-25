@@ -1,2 +1,3 @@
-jogar.html
+*.html
 __pycache__/
+*.erro-*.jpg

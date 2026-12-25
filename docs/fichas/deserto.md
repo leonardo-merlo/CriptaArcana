@@ -12,7 +12,7 @@ Começadas em 24/12/2026 pela frente de mapa. **No `testar.html`, em teste.** Fo
 - **Entrada na campanha:** depois da Geleira, na ordem que o jogador escolher entre os mapas do meio.
 
 ## Alturas e ligações
-Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 0,3 de altura por 0,5 de fundo. **Espera a base de mapa contínuo para ser montado.**
+Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 0,3 de altura por 0,5 de fundo. **Montado em cópia (`estudos/mapa-continuo/deserto.html`), falta o ok do Léo em movimento.** Da Galeria e da Câmara o caminho dá a volta por trás do Pórtico até o Santuário. Na luta, lanças saem do piso e fecham as passagens. As lanças, os corredores murados e as dunas usam as peças já aprovadas do Deserto, sem imagem própria.
 
 | De | Para | Altura | Ligação |
 |---|---|---|---|
@@ -134,6 +134,6 @@ Quatro jogadores e seis inimigos, 1920x1080, Intel UHD, com o computador ocupado
 
 ## O que falta
 - Conferir cada golpe em movimento, jogando.
-- Montar as ligações na base de mapa contínuo.
+- Ok do Léo para as salas ligadas, na cópia, e depois a entrada no `testar.html`.
 - Alguém ouvir a música e os sons. O teste só garante que nenhum está mudo ou com defeito.
 - O ok do Léo, jogando.

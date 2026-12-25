@@ -2,6 +2,31 @@
 
 Escrito em 24/12/2026 para a conversa que vai construir a base. A direção está em [direcao-do-jogo.md](direcao-do-jogo.md). Tudo em cópia até o ok do Léo.
 
+## A base existe: o que um mapa declara
+Acrescentado em 25/12/2026. A base está em `estudos/mapa-continuo/` e o Deserto é o primeiro mapa inteiro feito nela. As seções depois desta contam como era antes e as armadilhas.
+
+`CONTINUO.<mapa>` em `estudos/mapa-continuo/novos/continuo-mapas.js`. A chave é o que `pedraOnde()` devolve.
+
+| Campo | O que é |
+|---|---|
+| `salas` | Para cada número de sala: `x`, `z` inteiros e altura `y`. As caixas de 32 por 20 não se sobrepõem. `calma: true` se não tem luta (não espera o grupo nem fecha). `limite` é a meia largura de uma ponte |
+| `ligas` | Um item por caminho: `a`, `b` (salas), `ladoA`, `ladoB` (norte, sul, leste, oeste: por onde o caminho sai de cada sala) e `trechos` |
+| `trechos` | Retângulos `x0, x1, z0, z1` inteiros, na ordem de `a` para `b`, em coordenadas do mapa. O primeiro e o último entram 2 ou 3 passos na sala. Trechos vizinhos se encostam ou se cobrem, com a mesma altura no encontro. `y` é a altura |
+| `sobe` | Opcional no trecho: `[eixo, começo, fim, altura final, degraus]`, do ponto baixo para o alto. Zero degraus é rampa |
+| `se` | Opcional na liga: função que diz se o caminho existe agora. Usado no segredo |
+| `dentro(i, x, z)` | Diz se o ponto está no piso da sala `i`, nas coordenadas dela. Serve para pôr a grade na borda certa |
+| `caminho(R, def, l)` | Desenha um caminho, em coordenadas do mapa. `ctBeiras(def, passo)` dá os pontos da beira para muros e rochas, `ctBlocos(R, cor)` faz degraus e lajes, `ctPortoes(R, def, faz)` põe a grade nas duas pontas |
+| `longe(R)` | Opcional: paisagem do mapa inteiro, montada uma vez |
+| `emVolta(R, i)` | Opcional: enfeite em volta de uma sala, nas coordenadas dela |
+
+O que a base já faz sozinha: câmera e altura dos jogadores, espera de 5 segundos, fechar na luta e abrir na vitória, chave (usa a `trancada` de `pedraDestinos`), segredo, retomada, trazer quem ficou para trás e o robô de teste.
+
+Cuidados ao escrever as salas:
+- O enfeite que ocupa o lugar do caminho, como a língua de areia da porta, sai com `if(CT.montando)`.
+- A fala de uma sala roda também quando ela é só vizinha. Ela não pode mexer em `X` nem ler a posição dos jogadores sem conferir `X.room===i`.
+- Material de piso que muda de sala para sala usa `ctPiso` no lugar de `pedraFixo`.
+- Deixe pelo menos 8 passos entre as caixas de duas salas empilhadas de norte a sul, e 2 de lado, para a escada caber.
+
 ## O que o Léo pediu
 Andar livre de uma sala para a outra, como na campanha antiga, sem marca no chão que transporta. A passagem se fecha quando a luta começa e abre na vitória. Cada sala é plana, com altura própria. A escada ou rampa fica no caminho entre elas. Primeira prova: duas salas da Prisão ligadas por uma escada.
 

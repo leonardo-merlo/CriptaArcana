@@ -1,18 +1,20 @@
-// Monta a prova do mapa contínuo em estudos/mapa-continuo/jogar.html, a partir do código atual do jogo.
-// Copia as fontes para uma pasta temporária, aplica as ligações abaixo e gera lá. Nada do jogo é alterado.
-//   node estudos/mapa-continuo/montar.mjs
-import {cpSync,readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+// Monta uma cópia do jogo com o mapa contínuo. O código do jogo vem de um commit fixo, para o trabalho de outras frentes não entrar pela metade.
+//   node estudos/mapa-continuo/montar.mjs deserto     gera deserto.html, que abre direto nesse mapa
+//   BASE=<commit> escolhe outro ponto do jogo
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LIGACOES,NOVOS} from './ligacoes.mjs';
+const BASE=process.env.BASE||'7327a9e',mapa=process.argv[2]||'prisao',saida=mapa+'.html';
 const aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-continuo-'));
 try{
-  cpSync(join(raiz,'src'),join(tmp,'src'),{recursive:true});
+  writeFileSync(join(tmp,'jogo.tar'),execFileSync('git',['archive',BASE,'src','build.mjs'],{cwd:raiz,maxBuffer:1e9}));
+  execFileSync('tar',['-xf','jogo.tar'],{cwd:tmp});
   // A montagem de sempre, com src e saída na pasta temporária. Modelos, ícones e bibliotecas são lidos do jogo.
   const base=JSON.stringify(pathToFileURL(raiz+sep).href);
-  const build=readFileSync(join(raiz,'build.mjs'),'utf8').replaceAll("'./pack-",()=>`'${JSON.parse(base)}pack-`)
+  const build=readFileSync(join(tmp,'build.mjs'),'utf8').replace(/\r\n/g,'\n').replaceAll("'./pack-",()=>`'${JSON.parse(base)}pack-`)
     .replace(/new URL\('assets\/([^)]*?), ?import\.meta\.url\)/g,(_,a)=>`new URL('assets/${a},${base})`)
     .replace('const read = name => readFileSync(new URL(name, import.meta.url)',()=>`const read = name => readFileSync(new URL(name, name.startsWith('src/')?import.meta.url:${base})`);
   writeFileSync(join(tmp,'build.mjs'),build);
@@ -25,15 +27,16 @@ try{
   for(const [arquivo,...pares] of LIGACOES){
     const f=join(tmp,'src',arquivo);let t=readFileSync(f,'utf8').replace(/\r\n/g,'\n');
     for(const [de,para,vezes=1] of pares){
-      const n=t.split(de).length-1;if(n!==vezes)throw Error(`${arquivo}: esperava ${vezes} e achei ${n} de: ${de}`);
+      const n=t.split(de).length-1;if(n!==vezes){console.error(`${arquivo}: esperava ${vezes} e achei ${n} de: ${de}`);process.exitCode=1;}
       t=t.replaceAll(de,()=>para);
     }
     writeFileSync(f,t);
   }
+  if(process.exitCode)throw Error('O jogo mudou nesses trechos');
   execFileSync(process.execPath,['build.mjs','--testar'],{cwd:tmp,stdio:'inherit'});
-  const html=readFileSync(join(tmp,'testar.html'),'utf8').replace(/<title>[^<]*/,'<title>Cripta Arcana · prova do mapa contínuo')
-    // Abrir o arquivo já entra na prova.
-    .replace('<head>',()=>"<head><script>if(!location.search)location.replace(location.pathname+'?sala&expedicao')</script>");
-  if(!html.includes("location.replace(location.pathname+'?sala&expedicao')"))throw Error('Sem entrada direta');
-  writeFileSync(join(aqui,'jogar.html'),html);console.log('jogar.html',(html.length/1e6).toFixed(0)+' MB');
+  const alvo='?sala&expedicao'+(mapa==='prisao'?'':'&'+mapa),html=readFileSync(join(tmp,'testar.html'),'utf8').replace(/<title>[^<]*/,'<title>Cripta Arcana · mapa contínuo · '+mapa)
+    // Abrir o arquivo já entra no mapa.
+    .replace('<head>',()=>"<head><script>if(!location.search)location.replace(location.pathname+'"+alvo+"')</script>");
+  if(!html.includes("location.pathname+'"+alvo))throw Error('Sem entrada direta');
+  writeFileSync(join(aqui,saida),html);console.log(saida,(html.length/1e6).toFixed(0)+' MB');
 }finally{rmSync(tmp,{recursive:true,force:true});}
