@@ -119,10 +119,10 @@ function desPaisagem(R,i,pts,portas,M){
 const desAlto=(x,z)=>clamp((3-z)/11,0,1);
 function desBase(R,i,{muro=false,laje=false,trilha,pula,paineis=[]}={}){
   const pts=salCurva(DES_FORMAS[i]),portas=DES_PASSAGENS[i],{rnd}=R,M=desMonte(R);
-  R.tinta=0xffc79a;R.piso=pedraFixo('des-piso',()=>{const m=pedraBase.piso.clone();m.color.set(0xf2e6da);m.bumpScale=.03;return m;});
+  R.tinta=0xffc79a;R.piso=ctPiso('des-piso',()=>{const m=pedraBase.piso.clone();m.color.set(0xf2e6da);m.bumpScale=.03;return m;});
   R.contorno([[0,-10],[16,-10],[16,10],[0,10]],{paredes:false,escada:false,mascara:(x,z)=>salDentroDe(pts,x,z)});
   R.volta=pts;R.pisoPts=pts.map(([x,z])=>{const l=Math.hypot(x,z);return [x+x/l*.8,z+z/l*.8];});
-  const T=salTrilho(pts),vao=(x,z,folga)=>portas.some(([,a,b,lado,segredo])=>{const [ux,uz]=GEL_LADO[lado],l=(segredo?1:1.9)+folga,dx=x-a,dz=z-b;return Math.abs(dx*uz-dz*ux)<l&&dx*ux+dz*uz>-2.2;});
+  const T=salTrilho(pts),vao=(x,z,folga)=>portas.some(([,a,b,lado,segredo])=>{const [ux,uz]=GEL_LADO[lado],l=(segredo?1:CT.montando?2.3:1.9)+folga,dx=x-a,dz=z-b;return Math.abs(dx*uz-dz*ux)<l&&dx*ux+dz*uz>-2.2;});
   let conta=0;
   for(let s=0;s<T.total;){
     const q=T.corda(s,muro?1.65:1.2),frente=q.z>4.2&&q.nz>-.2,fundo=desAlto(q.x,q.z),k=muro?1:frente?rnd(.6,1.1):rnd(.7,.95)+.35*fundo;s+=muro?1.62:(frente?1.7:1.6)*k;
@@ -143,6 +143,10 @@ function desBase(R,i,{muro=false,laje=false,trilha,pula,paineis=[]}={}){
     if(!frente&&rnd()<.45)M.por(rnd()<.5?'duna':'duna_baixa',q.x-q.nx*.1,-.06,q.z-q.nz*.1,ry,rnd(.6,1));
   }
   for(const [dest,a,b,lado,segredo] of portas){
+    if(CT.montando&&dest>=0){
+      if(segredo){const [ux,uz]=GEL_LADO[lado],x=a-ux*1.2,z=b-uz*1.2,m=desPoe(R,'areia_monte',[[x,-.05,z,ux?.5:0,1]]);R.fala(()=>{m.visible=!X.fresta;});for(const k of [-.9,0,.9])R.obs(x+uz*k,z+ux*k,1.1);for(const o of obstacles.slice(-3))o.se=()=>!X.fresta;}
+      continue;
+    }
     const [ux,uz]=GEL_LADO[lado],l=segredo?1:2.15,L=5.5,g=new THREE.PlaneGeometry(1,1,1,8);
     const p=g.attributes.position,cor=[];for(let k=0;k<p.count;k++){const v=(.5-p.getY(k))*L-.8,u=p.getX(k)*2*l,y=lado==='sul'?-.05*Math.max(0,v)**1.6:.02*Math.max(0,v)**1.7;p.setXYZ(k,a+ux*v+uz*u,-.02+y,b+uz*v-ux*u);cor.push(...Array(3).fill(clamp(1.1-Math.max(0,v)*.2,.05,1)));}
     g.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));g.computeVertexNormals();
@@ -154,7 +158,7 @@ function desBase(R,i,{muro=false,laje=false,trilha,pula,paineis=[]}={}){
     if(segredo&&!X.fresta){M.por('areia_monte',a-ux*1.2,-.05,b-uz*1.2,ux?.5:0,1);R.obs(a-ux*1.2,b-uz*1.2,1.2);}
     if(lado==='sul'){const f=R.portasFixas.at(-1);f.x=a;f.z=b-1.4;}
   }
-  desPaisagem(R,i,pts,portas,M);
+  if(!CT.montando)desPaisagem(R,i,pts,portas,M);
   desPiso(R,pts,portas,{laje,trilha});
   // Poeira dourada que cruza a sala com o vento.
   R.fala(dt=>{if(Math.random()<dt*(muro?6:15))emit(rand(-16,12),rand(.3,3),rand(-9,9),0xf0c088,1,{speed:muro?.3:1.3,up:.1,life:2.6,size:rand(.08,.2),grav:-.05});});
@@ -232,7 +236,7 @@ const DES_LANCA={aviso:.8,alto:.9,dano:20,meia:1.22};
 function desPlacas(R,i,k=1){
   const L=DES_PLACAS[i];desPoe(R,'placa',L.map(([x,z])=>[x,-.02,z,0,k]));
   const pontas=L.map(([x,z,g])=>{const m=part(R.g,cisPeca('lancas',false,desGlb),pedraBase.peca,x,-2.1,z);m.scale.setScalar(k);return {m,x,z,g};});
-  R.fala(()=>{for(const q of pontas){const e=X.lancas?.[q.g];q.m.position.y=e?e.y:-2.1;q.m.visible=q.m.position.y>-2;}});
+  R.fala(()=>{for(const q of pontas){const e=X.lancas?.sala===i?X.lancas[q.g]:null;q.m.position.y=e?e.y:-2.1;q.m.visible=q.m.position.y>-2;}});
 }
 function desLancasTick(dt){
   const L=DES_PLACAS[X.room];if(!L)return;
@@ -276,7 +280,7 @@ function desMar(R){
   M.por('obelisco',-9.2,-.1,-4.3,.2,1.12);desObs(R,-9.2,-4.3,1.15,1.9);
   M.por('barco',-8.4,-.1,3.1,-.12,1.12);for(const u of [-2,-.8,.4,1.6])desObs(R,-8.4+u,3.1+u*.12,.95,1.4);
   // A escada secreta fica à vista, com o vão cheio de areia.
-  M.por('escada_soterrada',12.9,-.15,-1.2,-1.45,1.05);for(const z of [-3,.7])desObs(R,12.6,z,.8);
+  if(CT.montando){const m=desPoe(R,'escada_soterrada',[[12.9,-.15,-1.2,-1.45,1.05]]);R.fala(()=>{m.visible=!X.fresta;});}else M.por('escada_soterrada',12.9,-.15,-1.2,-1.45,1.05);for(const z of [-3,.7])desObs(R,12.6,z,.8);
   for(const [x,z,ry,k] of [[8.6,3.2,.2,1.05],[-6.4,-1.2,.3,.8],[8.4,-5.2,-.2,1]]){M.por('duna_alta',x,-.12,z,ry,k*.7);desObs(R,x,z+.1,1.15*k,1.3);}
   for(const [x,z,ry,k] of [[1.4,-5.4,.2,1],[-4.8,5.6,.3,1.1],[4.9,5.2,-.2,1.1],[-1.3,-.4,.1,.9],[8.1,.9,.3,.9]])M.por('duna_baixa',x,-.06,z,ry,k);
   for(const [x,z,k] of [[-6.2,-5.4,1],[-3.9,2.4,.6],[6.9,-3.9,.7],[3.4,3.3,.55],[10.2,2.2,.9],[2.1,-2.7,.45]])M.por('pedrinhas',x,0,z,z,k);
@@ -394,7 +398,7 @@ function desTick(dt){
 }
 const desAcoes=()=>{
   const lista=[],i=X.room;if(!X.cleared.has(i))return lista;
-  if(i===1&&!X.fresta&&pedraPertoDe(DES_ESCADA,3))lista.push({key:'H',label:'Cavar a escada soterrada',run(){X.fresta=true;pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));shake(.3);pedraAviso('Passagem secreta','Uma escada até a Câmara dos Sarcófagos');}});
+  if(i===1&&!X.fresta&&pedraPertoDe(DES_ESCADA,3))lista.push({key:'H',label:'Cavar a escada soterrada',run(){X.fresta=true;if(CT.ligado)ctRefaz();else{pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));}shake(.3);pedraAviso('Passagem secreta','Uma escada até a Câmara dos Sarcófagos');}});
   if(i===4&&!X.bauEsg&&pedraPertoDe(DES_BAU,2.6))lista.push({key:'T',label:'Abrir o baú',run(){
     X.bauEsg=true;pedraOuro(80,DES_BAU.x-.6,DES_BAU.z+1);for(const p of players)if(!p.dead)p.hp=p.maxHp;pedraSom('moeda');pedraAviso('Tesouro do faraó','80 de ouro e vida cheia');
   }});

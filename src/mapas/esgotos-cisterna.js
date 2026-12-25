@@ -34,9 +34,10 @@ function cisPeca(nome,espelho=false,glb=cisGlb){
 }
 // lugares: [x,y,z,ry=0,escala=1,rx=0]. Peças repetidas saem em uma chamada de desenho só.
 function cisPoe(R,nome,lugares,{luz=false,espelho=false,sombra=true,tom,de}={}){
+  if(CT.montando?.corta)lugares=lugares.filter(([x,y,z])=>!ctCortado(CT.montando,x,y,z));
   const m=new THREE.InstancedMesh(cisPeca(nome,espelho,de),luz?pedraBase.brilho:pedraBase.peca,lugares.length);
   lugares.forEach(([x,y,z,ry=0,s=1,rx=0],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,0,'YXZ');dummy.scale.setScalar(s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(tom)m.setColorAt(i,new THREE.Color(tom));});
-  dummy.rotation.order='XYZ';m.castShadow=sombra&&!luz;m.receiveShadow=!luz;m.frustumCulled=false;R.g.add(m);return m;
+  dummy.rotation.order='XYZ';m.castShadow=sombra&&!luz;m.receiveShadow=!luz;m.frustumCulled=!!CT.montando;R.g.add(m);return m;
 }
 // Borda quebrada em degraus, como pedra gasta, a partir da elipse da ilha.
 const cisBorda=([a,b,p,q],k=1)=>Array.from({length:30},(_,i)=>{const t=i*TAU/30,r=k*(1+.045*Math.sin(i*2.4)+.03*Math.sin(i*5.1));return [a+p*r*Math.cos(t),b+q*r*Math.sin(t)];});
@@ -45,7 +46,7 @@ function cisSala(R){
   R.tinta=0xc9cfc6;
   R.contorno(CIS_CONTORNO,{norte:6.2,vaos:[{s:0,r:2.95,h:1.55}],lado});
   const plano=(mat,y,w,h,x=0,z=0)=>{const m=part(R.g,flatPlane(),mat,x,y,z);m.scale.set(w,1,h);m.castShadow=false;return m;};
-  mapa.repeat.set(3,2.4);plano(fora,-4.2,70,52);
+  mapa.repeat.set(3,2.4);plano(fora,-4.2,70,52).visible=!CT.montando;
   // A folha de água segue o contorno da sala, para não aparecer do lado de fora dos cantos.
   const folha=furos=>{
     const f=new THREE.Shape(R.volta.map(([x,z])=>new THREE.Vector2(x,-z)));for(const i of furos)f.holes.push(new THREE.Path(cisBorda(i).map(([x,z])=>new THREE.Vector2(x,-z))));
@@ -98,9 +99,9 @@ function cisSala(R){
   for(const s of [-1,1]){for(const [z,k] of [[-4.3,1.1],[-1.9,.9],[3.2,1]])musgos.push([s*13.5,lado(z)+.32,z,-s*Math.PI/2,k]);for(const [x,k] of [[4.3,1.1],[6.4,.9],[8.6,1.15]])musgos.push([s*x,.52,10.98,0,k]);musgos.push([s*12.2,.52,8.2,s*.85,1.1]);}
   cisPoe(R,'musgo',musgos,{sombra:false,tom:0x9aa892});
   // Lado de fora do sul: grades, cracas e argolas de amarrar.
-  cisPoe(R,'boca',[-1,1].flatMap(s=>[[s*7.3,-4.35,10.75,0,.95],[s*12.5,-4.2,8.1,s*.88,.9]]));
-  for(const [x,y,z,ry] of [-1,1].flatMap(s=>[[s*7.3,-1.95,11.03,0],[s*12.5,-1.9,8.36,s*.88]])){const m=part(R.g,G('cis-escuro',()=>new THREE.CircleGeometry(.98,14)),pedraFixo('cis-escuro',()=>new THREE.MeshBasicMaterial({color:0x04100f})),x,y,z);m.rotation.y=ry;m.castShadow=false;}
-  cisPoe(R,'cracas',[-1,1].flatMap(s=>[[s*5.5,-2.2,11,0,1.3],[s*9.3,-1.6,10.95,.2,1.1],[s*11.3,-2,9.6,s*.88,1.4]]));cisPoe(R,'argola',[[-3.9,-1.3,11],[3.9,-1.3,11]]);
+  if(!CT.montando)cisPoe(R,'boca',[-1,1].flatMap(s=>[[s*7.3,-4.35,10.75,0,.95],[s*12.5,-4.2,8.1,s*.88,.9]]));
+  if(!CT.montando)for(const [x,y,z,ry] of [-1,1].flatMap(s=>[[s*7.3,-1.95,11.03,0],[s*12.5,-1.9,8.36,s*.88]])){const m=part(R.g,G('cis-escuro',()=>new THREE.CircleGeometry(.98,14)),pedraFixo('cis-escuro',()=>new THREE.MeshBasicMaterial({color:0x04100f})),x,y,z);m.rotation.y=ry;m.castShadow=false;}
+  if(!CT.montando)cisPoe(R,'cracas',[-1,1].flatMap(s=>[[s*5.5,-2.2,11,0,1.3],[s*9.3,-1.6,10.95,.2,1.1],[s*11.3,-2,9.6,s*.88,1.4]]));cisPoe(R,'argola',[[-3.9,-1.3,11],[3.9,-1.3,11]]);
   const folhas=cisPoe(R,'nenufar',cisLados(()=>[]).concat([-1,1].flatMap(s=>[[s*7.2,-.1,2.2,1,1.2],[s*7.3,-.1,-2.6,2,1],[s*10.3,-.1,-3.4,3,1.3],[s*10.6,-.1,1.4,.4,1]])),{sombra:false});
   for(const s of [-1,1]){R.fogo(s*2.95,9.95,{alto:.55,luz:26,e:.85});R.obs(s*2.95,9.95,.6);R.entulho(s*11.6,6.6,.8,6);R.entulho(s*3.6,-9.4,.45,4);}
   R.fala(dt=>{

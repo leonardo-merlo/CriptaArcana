@@ -55,7 +55,7 @@ function pedraEntra(input){
   players.push(p);players.sort((a,b)=>a.slot-b.slot);
   pedraVez(p,()=>pedraPrepara(p));pedraVeste(p);grupoLuzes();
   p.pos.copy(guia.pos);p.pos.x+=guia.pos.x>0?-1.4:1.4;p.pos.z+=(slot-1)*1.1*(guia.pos.z>0?-1:1);collide(p.pos,p.r);p.invuln=2;p.maxHp+=X.vida;p.hp=p.maxHp;
-  p.mesh.position.copy(p.pos);
+  p.alt=chaoY(p.pos.x,p.pos.z);p.mesh.position.set(p.pos.x,p.alt,p.pos.z);
   ringFx(p.pos.x,p.pos.z,p.color,2.4);emit(p.pos.x,.4,p.pos.z,p.color,26,{speed:2,up:3.5,life:.8,size:.4,grav:-1,spread:.8});
   floatText(p.pos.x,2.8,p.pos.z,'Jogador '+(slot+1),p.css,'big');pedraSom('interacao');
   return p;

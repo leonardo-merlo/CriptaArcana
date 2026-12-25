@@ -53,7 +53,7 @@ function pedraHUD(){
     $('#bosshp').style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
   }else $('#bossbox').classList.add('hide');
   write('#pedraRoute','<b>'+(acampamento?'':(i+1)+' · ')+pedraRooms[i]+'</b><span>'+(a.length?a.map((v,j)=>(j&&'TGH'.includes(a[j-1].key)&&!'TGH'.includes(v.key)?'<br>':'')+'<em class="'+(manete&&j===vez?'vez':'')+'">'+v.key+' · '+v.label+'</em>').join('　')+(manete?'<small>▼ escolhe · Y confirma</small>':''):
-    pedraObjetivo()||(X.cleared.has(i)?'Atravesse uma porta iluminada':(i===9||esgotos)&&b?(b.T.nome||'Carcereiro')+'　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
+    pedraObjetivo()||(X.cleared.has(i)?CT.ligado?portasDaSala().some(q=>q.liga)?'O caminho está aberto':'Atravesse a porta iluminada':'Atravesse uma porta iluminada':(i===9||esgotos)&&b?(b.T.nome||'Carcereiro')+'　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
   portasHUD();
   write('#pedraMap',esgotos?esgMapa():'<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
     '<small>'+[...X.relics].map(k=>pedraRelics[k]).join('<br>')+'</small>'+crtNivelHUD());

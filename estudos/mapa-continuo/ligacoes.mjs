@@ -76,7 +76,7 @@ export const LIGACOES=[
     ['  for(let i=-1;i<2&&!dentro;i++)','  if(!CT.ligado)for(let i=-1;i<2&&!dentro;i++)'],
     ['  if(portasTick(dt))return;\n','  if(portasTick(dt))return;\n  if(CT.ligado)ctTick(dt);\n'],
     ['  const i=X.room;\n  if(players.every','  let i=X.room;\n  if(players.every'],
-    ['  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);\n','  i=X.room;\n  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);\n'],
+    ['  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);','  i=X.room;\n  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);'],
     ['  if(i===1)for(const a of','  if(CT.ligado)ctLimita();else if(i===1)for(const a of']],
   ['mapas/esgotos-cisterna.js',['m.receiveShadow=!luz;m.frustumCulled=false;','m.receiveShadow=!luz;m.frustumCulled=!!CT.montando;'],
     // Nada fica no meio de uma passagem que atravessa a parede.
@@ -113,6 +113,6 @@ export const LIGACOES=[
 // Só para as cópias desta pasta: todos os mapas com as salas ligadas e partida guardada à parte. Ao ligar no jogo de verdade, fica de fora, e testar.py e retomada.py continuam valendo.
 export const SO_COPIA=[
   ['mapas/continuo-base.js',['CT_LIGADOS.includes(nome)','true']],
-  ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-continuo'"]],
+  ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-continuo'",2]],
   ['config/jornada.js',["(emTeste?'-teste':'')","'-continuo'"]]
 ];

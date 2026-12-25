@@ -177,7 +177,7 @@ const salDestinos=i=>[...ESG_CAMINHOS[i],...(X.fresta&&i===1?[3]:X.fresta&&i===3
 function salAcoes(){
   const i=X.room,lista=[],add=(key,label,run)=>lista.push({key,label,run});
   if(!X.cleared.has(i))return lista;
-  if(i===1&&!X.fresta&&pedraPertoDe(ESG_FRESTA,3))add('H','Puxar a grade solta',()=>{X.fresta=true;pedraDecor(1);shake(.3);pedraSom('grade',{x:ESG_FRESTA.x,z:ESG_FRESTA.z});salPoeira(ESG_FRESTA);pedraAviso('Passagem secreta','Um atalho até o Ninho dos Ratos');});
+  if(i===1&&!X.fresta&&pedraPertoDe(ESG_FRESTA,3))add('H','Puxar a grade solta',()=>{X.fresta=true;if(CT.ligado)ctRemonta(1);else pedraDecor(1);shake(.3);pedraSom('grade',{x:ESG_FRESTA.x,z:ESG_FRESTA.z});salPoeira(ESG_FRESTA);pedraAviso('Passagem secreta','Um atalho até o Ninho dos Ratos');});
   if(i===4&&!X.bauEsg&&pedraPertoDe(ESG_BAU,2.6))add('T','Abrir o baú',()=>{
     X.bauEsg=true;pedraOuro(60,ESG_BAU.x,ESG_BAU.z+1);for(const p of players)if(!p.dead)p.hp=p.maxHp;pedraSom('moeda');pedraAviso('Oferenda do lodo','60 de ouro e vida cheia');
   });

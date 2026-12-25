@@ -1,6 +1,6 @@
 # Base do mapa contínuo
 
-**Situação:** o Léo aprovou a prova da Portaria com a Galeria (`jogar.html`, 24/12/2026). Agora um mapa por vez, em cópia: Deserto, Prisão, Esgotos e Geleira prontos para ele jogar, o Léo jogou o Deserto e gostou (25/12/2026), e falta o ok dele na Prisão, nos Esgotos e na Geleira. Nada disso está no `testar.html` nem no `index.html`.
+**Situação:** o Léo aprovou a prova da Portaria com a Galeria (`jogar.html`, 24/12/2026). Em 25/12/2026 ele jogou o Deserto e a Prisão e gostou. Esses dois estão ligados no `testar.html`, em teste, com o entorno visível e a câmera mais próxima, que ele ainda não viu. Esgotos e Geleira ficam em cópia até ele jogar. O `index.html` não mudou, e a página anterior está em `testar-antes-das-salas-ligadas.html`.
 
 - Montar: `node estudos/mapa-continuo/montar.mjs deserto` gera `deserto.html`, que abre direto no mapa. O código do jogo vem do commit fixo escrito em `montar.mjs` (`BASE=<commit>` troca). Se um trecho tiver mudado, a montagem para e diz qual. A partida e as cartas guardadas são separadas das outras.
 - Testar, dentro desta pasta e com `PYTHONUTF8=1`:
@@ -12,10 +12,13 @@
 - Para experimentar já ligada ao jogo: `LIGADO=<arquivo> node montar.mjs` grava o `testar.html` como ele ficaria.
 - A Prisão tem quatro plantas: `PLANTA=0` a `PLANTA=3` escolhe a do teste.
 
-## Ao ligar no jogo de verdade
-- **Um mapa por vez.** `CT_LIGADOS`, no começo de `novos/continuo-base.js`, lista os mapas que usam as salas ligadas. Hoje só tem `'deserto'`. Quando o Léo aprovar outro, acrescentar o nome (`prisao`, `esgotos`, `geleira`, `floresta`). Os que estão fora da lista seguem como eram. Nas cópias desta pasta todos valem.
+## Ligado no testar.html
+O código está em `src/mapas/continuo*.js` e nas trocas de `LIGACOES`, já aplicadas em `src`. `novos/` e `src/mapas` precisam continuar iguais: mudou um, copie para o outro.
+
+- **Um mapa por vez.** `CT_LIGADOS`, no começo de `novos/continuo-base.js`, lista os mapas que usam as salas ligadas. Hoje tem `'prisao'` e `'deserto'`, e só vale na montagem de teste (`emTeste`). Quando o Léo aprovar outro, acrescentar o nome (`esgotos`, `geleira`, `floresta`). Os que estão fora da lista seguem como eram. Nas cópias desta pasta todos valem.
 - Usar `LIGACOES` e `NOVOS`, de `ligacoes.mjs`. Deixar de fora `SO_COPIA`, que só separa a partida guardada das cópias. Assim a chave continua a do `testar.html`, e `retomada.py` passa sem mudança.
-- Em `tests/testar.py`, no trecho "Porta", trocar `j.passo(2.2); k.up('w'); j.passo(.6)` por `j.passo(8); k.up('w'); j.passo(6)`: agora há uma escada e a espera de 5 segundos. Com essa troca ele passou, com a base ligada em uma pasta à parte.
+- `tests/jornada.py` só joga mapa não ligado. Para os ligados, `LIGADA=testar.html python jornada.py prisao 2 1`, nesta pasta.
+- `LIGADA=testar.html python volta.py 4 6 prisao deserto` sai do acampamento, joga cada mapa inteiro e volta (jogadores, semente, mapas).
 - O pacote da Floresta (`estudos/floresta/ligacoes.patch`) encaixa por cima desta versão, conferido em 25/12/2026.
 
 ## Como funciona
@@ -46,7 +49,8 @@ Pedidos do Léo depois de jogar o Deserto, a Floresta e a Prisão.
 - **Entorno sempre visível.** Antes, as salas dos lados só entravam em cena depois da vitória. Agora `ctMostra` põe tudo na chegada, com a passagem ainda fechada. `ctVolta(i)` escolhe o que aparece: as vizinhas e as salas a até 20 (lados) e 18 (norte e sul) da borda, que a câmera alcança. Sala de segredo não achado fica de fora. Colisão e caminhos dos inimigos só contam a sala atual e as vizinhas.
 - **Câmera mais perto.** `CT_PERTO=.85` em `novos/continuo-base.js` (o acampamento usa .8). Só muda o limite de perto: com o grupo afastado ela abre como antes, e com chefe vivo não passa de 1. Com quatro jogadores a até 12,5 do centro, ninguém saiu da tela em nenhuma sala.
 - **Travadinhas.** Eram quadros lentos ao montar as salas: o jogo avança no máximo 0,05 s por quadro, então um quadro longo deixa o personagem em câmera lenta. Na Prisão, com as mesmas idas e vindas, foram de 35 (ou 111 com o computador ocupado) para 6 quadros acima de 70 ms, em 540.
-- **O personagem não fica preso.** Em 1.680 rumos sorteados na Prisão, nos Esgotos e no Deserto ele sempre sai mudando o rumo, e na troca de sala não há salto (maior passo 0,12 em todas as passagens).
+- **O personagem não fica preso.** Em 1.680 rumos sorteados nos quatro mapas ele sempre sai mudando o rumo. Contra alguns móveis ele ainda para de encostar e precisa desviar (o pior foi a Capela do Lodo, 10 de 40). Essa rodada é anterior às duas correções abaixo, e na troca de sala não há salto (maior passo 0,12 em todas as passagens).
+- **Dois defeitos achados nos testes finais e corrigidos.** Quem ficava parado no corredor era preso quando o grupo entrava em outra sala: agora `ctEntra` traz todos que não estão em lugar válido. E, vindo do acampamento, ele continuava desenhado por cima da primeira sala: `ctPrepara` tira o lugar anterior de cena.
 - Conferir: `ver-entorno.py mapa pasta` (fotos e quem sai da tela), `prende.py mapa` (bordas e trocas), `andar-engasgo.py mapa` (quadros lentos).
 - `tests/marcas.py` acusa a montagem das salas vizinhas como desenho no chão (`ctConstroi`). É alarme falso: é piso da sala, não golpe.
 

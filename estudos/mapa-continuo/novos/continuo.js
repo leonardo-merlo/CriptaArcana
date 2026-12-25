@@ -31,6 +31,8 @@ function ctPrepara(){
   let mapa=pedraNoLab()||!ctNoJogo(pedraOnde())?null:CONTINUO[pedraOnde()]||null;
   if(typeof mapa==='function')mapa=mapa();
   if(mapa===CT.mapa)return;
+  // Vindo de um lugar sem salas ligadas, como o acampamento, a construção dele sai da cena.
+  if(mapa&&!CT.ligado&&X.decor)ctJoga(X.decor);
   ctLimpa();CT.pisoFixo??=MAP.g;
   CT.mapa=mapa;CT.ligado=!!mapa;
   if(mapa)mapa.prepara?.();
@@ -350,6 +352,10 @@ function ctEntra(v){
   // A troca segue as regras da saída da sala, como a ferreira que fica para trás.
   if(!esgotos&&X.room===2&&!X.saved&&d)X.refused=true;
   pedraEnter(v,false,true);
+  // Quem ficou em uma passagem que não toca na sala nova estaria preso: ela acabou de fechar.
+  for(const p of players)if(!ctVale(p.pos.x,p.pos.z)){
+    const g=players.find(q=>q!==p&&ctCaixa(ctAgora(),q.pos.x,q.pos.z)&&ctVale(q.pos.x,q.pos.z));if(g)ctTraz(p,g.pos.x,g.pos.z,v);
+  }
 }
 const ctLonge=(def,p)=>Math.min(...def.trechos.map(t=>{const x=p.pos.x+CT.base.x,z=p.pos.z+CT.base.z;return Math.hypot(x-clamp(x,t.x0,t.x1),z-clamp(z,t.z0,t.z1));}));
 // Com as passagens abertas, quem anda não sai do alcance da câmera, e quem está parado longe é trazido para perto.

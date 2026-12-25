@@ -97,6 +97,7 @@ def noite(n, semente):
         # Com um clique o som liga, como na partida de verdade: um som com defeito já travou o jogo.
         avisos = []; j.page.on('console', lambda m: avisos.append(m.text) if 'Som ' in m.text else None)
         j.page.mouse.click(640, 360); j(PREPARA)
+        assert not j("typeof CT!=='undefined'&&CT.ligado"), 'Mapa com salas ligadas: use LIGADA=testar.html python estudos/mapa-continuo/jornada.py mapa jogadores semente'
         j(f"pedraAjustes.nivel='{os.getenv('NIVEL', 'normal')}'")
         j("""window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;tick(1/60);""")
         j(f"pedraTrocaCorpo(players[0],{json.dumps(CORPOS[0])})")

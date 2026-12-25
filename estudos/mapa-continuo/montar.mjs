@@ -9,7 +9,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,basename,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LIGACOES,NOVOS,SO_COPIA} from './ligacoes.mjs';
-const BASE=process.env.BASE||'27f6e76',mapa=process.argv[2]||'prisao',saida=(process.env.RASCUNHO?'rascunho/':'')+mapa+'.html';
+const BASE=process.env.BASE||'e2602d9',mapa=process.argv[2]||'prisao',saida=(process.env.RASCUNHO?'rascunho/':'')+mapa+'.html';
 const aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-continuo-'));
 try{
   writeFileSync(join(tmp,'jogo.tar'),execFileSync('git',['archive',BASE,'src','build.mjs'],{cwd:raiz,maxBuffer:1e9}));

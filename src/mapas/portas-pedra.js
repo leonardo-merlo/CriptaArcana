@@ -58,7 +58,7 @@ function portasPlaneja(i,volta){
 function portasMonta(R,i){
   R.portas=[];if(pedraNoLab())return;
   const cor=acampamento?0xffb45a:deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
-  for(const p of R.portasFixas||portasPlaneja(i,R.volta)){
+  for(const p of CT.ligado?R.portasFixas?R.portasFixas.filter(q=>q.dest<0):pedraDestinos(i).some(d=>d.dest<0)?portasPlaneja(i,R.volta):[]:R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
       // De lado, o arco vira um pouco para a câmera, senão só se vê a quina.
@@ -75,9 +75,10 @@ function portasMonta(R,i){
     const m=new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
     const marca=part(q.piso,ringGeo(),m,0,0,0);marca.castShadow=false;marca.scale.setScalar(PORTA_RAIO);q.marca=m;
   }
+  if(CT.ligado)R.portas.push(...ctPortas(i));
   R.fala(dt=>{
     const vai=portasLivres();
-    for(const q of R.portas){
+    for(const q of R.portas)if(q.halo){
       const d=pedraDestinos(X.room).find(v=>v.dest===q.dest),pode=vai&&d&&!d.trancada;
       q.abre+=((pode?1:0)-q.abre)*(1-Math.exp(-4*dt));
       const k=q.abre*(.85+.15*Math.sin(S.clock*3));
@@ -102,7 +103,7 @@ function portasTick(dt){
     try{run();if(S.mode==='play'&&regiao===pedraOnde())portaChega(de);}finally{requestAnimationFrame(()=>$('#fade').classList.remove('on'));}
     return true;
   }
-  const lista=portasDaSala(),vivos=pedraVivos(),perto=q=>vivos.some(p=>!p.leap&&d2(p.pos,q)<PORTA_RAIO**2);
+  const lista=portasDaSala().filter(q=>q.halo),vivos=pedraVivos(),perto=q=>vivos.some(p=>!p.leap&&d2(p.pos,q)<PORTA_RAIO**2);
   // Quem chega precisa sair da porta antes de ela valer de novo.
   if(!X.portaPronta){if(!lista.some(perto))X.portaPronta=true;return false;}
   if(!portasLivres())return false;
@@ -138,13 +139,14 @@ function portasHUD(){
   if(!expedicao)return;
   let caixa=$('#pedraPortas');
   if(!caixa){$('#hud').insertAdjacentHTML('beforeend','<div id="pedraPortas"></div>');caixa=$('#pedraPortas');}
-  const abertas=portasLivres()?portasDaSala():[],destinos=abertas.length?pedraDestinos(X.room):[];
+  const abertas=portasLivres()?portasDaSala().filter(q=>!q.liga||ctVale1(q.liga)):[],destinos=abertas.length?pedraDestinos(X.room):[];
   while(caixa.children.length<abertas.length)caixa.insertAdjacentHTML('beforeend','<div><i></i><b></b><small></small></div>');
   const topo=abertas.length?document.querySelector('#pedraRoute')?.getBoundingClientRect():null,seta={norte:'▲',sul:'▼',oeste:'◄',leste:'►'};
   [...caixa.children].forEach((el,k)=>{
     const q=abertas[k],d=q&&destinos.find(v=>v.dest===q.dest);
-    el.hidden=!d;if(!d)return;
-    portaTela.set(q.x+q.ux*.9,q.lado==='sul'?0:3.1,q.z+q.uz*(q.uz>0?2.6:.9)).project(camera);
+    // Quem já chegou à boca do caminho não precisa do letreiro em cima dele.
+    el.hidden=!d||!!q.liga&&pedraVivos().some(p=>ctNaLiga(CT.ligas.get(q.liga)||{def:q.liga},p.pos.x,p.pos.z)||Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<2.4);if(el.hidden)return;
+    portaTela.set(q.x+q.ux*.9,q.liga?q.lado==='sul'?0:2.2:q.lado==='sul'?0:3.1,q.z+q.uz*(q.uz>0?2.6:.9)).project(camera);
     const x=clamp((portaTela.x+1)/2*innerWidth,110,innerWidth-110),meia=el.offsetWidth/2,
       // Embaixo do título da sala, para não cobrir as ações escritas nele.
       alto=topo&&x+meia>topo.left&&x-meia<topo.right?topo.bottom+el.offsetHeight/2+8:96,y=clamp((1-portaTela.y)/2*innerHeight,alto,innerHeight*.76);

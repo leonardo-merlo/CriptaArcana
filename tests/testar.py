@@ -37,7 +37,8 @@ with jogo(semente=5) as j:
     j(f"X.semente=5;pedraEnter(0);X.cleared.delete(0);players.forEach(p=>p.invuln=9999)"); assert not j('portasLivres()')
     j(f"for(let n=0;n<40&&!X.cleared.has(0);n++){{{LIMPA}for(let i=0;i<30;i++)tick(.05)}}"); assert j('portasLivres()')
     j("players[0].pos.set(0,0,-5);players.slice(1).forEach((p,i)=>p.pos.set(-3+i*3,0,6))")
-    k.down('w'); j.passo(2.2); k.up('w'); j.passo(.6)
+    # Com as salas ligadas, o caminho até a próxima se anda de verdade.
+    k.down('w'); j.passo(8); k.up('w'); j.passo(6)
     assert j('X.room') == 1, ('Atravessa andando', j('[players[0].pos.x,players[0].pos.z,X.portaPronta]'))
     assert j('players.every(p=>!blocked(p.pos.x,p.pos.z,p.r*.8)&&Math.abs(p.pos.x)<4)'), 'Todos chegam em piso livre'
     j.passo(1); assert j('X.room') == 1, 'Quem chega não volta sozinho pela mesma porta'

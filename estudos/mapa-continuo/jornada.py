@@ -9,12 +9,15 @@ from abre import jogo, planta, RAIZ
 sys.path.insert(0, str(RAIZ/'tests'))
 from jornada import PREPARA
 CAMINHOS = r"""
+// Em mapa que ainda não está ligado, vale o robô de tests/jornada.py.
+const campoVelho=campo,vaiVelho=vai;
 globalThis.pisoTodo=()=>{
   const g=MAP.g,chave=[X.room,CT.chave,g.x0,g.z0,obstacles.length].join();if(N.piso?.chave===chave)return N.piso;
   const w=g.w*2,h=g.h*2,c=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=g.x0+i/2,z=g.z0+j/2;if(!blocked(x,z,.56)&&ctVale(x,z))c[j*w+i]=1;}
   return N.piso={chave,w,h,c,x0:g.x0,z0:g.z0};
 };
 globalThis.campo=(chave,x,z)=>{
+  if(!CT.ligado)return campoVelho(chave,x,z);
   const P=pisoTodo(),a=Math.round((x-P.x0)*2),b=Math.round((z-P.z0)*2),v=N.campo.get(chave);
   if(v&&v.P===P&&(v.a===a&&v.b===b||S.time-v.t<.6))return v.d;
   const d=new Uint16Array(P.w*P.h).fill(65535),fila=[],perto=[];
@@ -24,6 +27,7 @@ globalThis.campo=(chave,x,z)=>{
   N.campo.set(chave,{a,b,d,t:S.time,P});return d;
 };
 globalThis.vai=(p,I,chave,x,z)=>{
+  if(!CT.ligado)return vaiVelho(p,I,chave,x,z);
   const d=campo(chave,x,z),P=N.piso;let m=null,c=65535;
   for(let k=0;k<16;k++){const g=k*TAU/16,i=Math.round((p.pos.x+.8*Math.cos(g)-P.x0)*2),j=Math.round((p.pos.z+.8*Math.sin(g)-P.z0)*2);
     if(blocked(p.pos.x+.5*Math.cos(g),p.pos.z+.5*Math.sin(g),p.r))continue;const v=d[j*P.w+i];if(v<c){c=v;m=g;}}
@@ -40,6 +44,7 @@ globalThis.vai=(p,I,chave,x,z)=>{
   if(!p.dead&&p!==pedraVivos()[0]&&p.slot!==3&&N.alvo&&!enemies.some(e=>!e.dead)&&!players.some(q=>q.dead))vai(p,I,'p',N.alvo.x,N.alvo.z);
   return I;};}
 globalThis.ponto=q=>{
+  if(!CT.ligado)return q;
   if(N.segredo&&esgotos&&X.room===1&&!X.fresta)return deserto?DES_ESCADA:geleira?{x:-12,z:-1.5}:{x:-11.6,z:4.4};
   if(!q?.liga)return q;const [x,z]=ctBoca(q.liga,q.dest),[ux,uz]=PORTA_LADOS[ctLado(q.liga,q.dest)];return {dest:q.dest,x:x-ux*1.8,z:z-uz*1.8};};
 """

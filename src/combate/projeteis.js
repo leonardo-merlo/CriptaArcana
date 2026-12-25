@@ -11,7 +11,7 @@ function shoot(o) {
     const tip = new THREE.Mesh(G('arrowTip', () => { const ge = new THREE.ConeGeometry(0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); tip.scale.set(size * 0.9, size * 0.9, 0.5); tip.position.z = 1.35;
     m.add(sh, aura, tip); m.rotation.y = Math.atan2(o.dx, o.dz); }
   else { m = new THREE.Mesh(G('proj', () => new THREE.SphereGeometry(1, 12, 10)), BM(o.color)); m.scale.setScalar(size); }
-  m.position.set(o.x, 1, o.z); scene.add(m);
+  m.position.set(o.x, 1 + chaoY(o.x, o.z), o.z); scene.add(m);
   projs.push({ m, x: o.x, z: o.z, vx: o.dx * o.speed, vz: o.dz * o.speed, dmg: o.dmg, r: size + 0.18, life: o.life ?? 1.5, owner: o.owner || 'p', status: o.status, dur: o.dur || 0, trail: o.trail ?? o.color, pierce: o.pierce || 0, hit: o.hit || new Set(), color: o.color, knock: o.knock || 0, src: o.src, size, onEnd: o.onEnd, basic: !!o.basic, pl: o.pl, weaponCrit: o.weaponCrit, splash: o.splash || 0, bounce: o.bounce || 0, web: !!o.web, homing: o.homing || 0, child: !!o.child, grow: !!o.grow });
 }
 function nearestEnemy(x, z, range, skip) {
@@ -23,7 +23,7 @@ function updProjs(dt) {
   for (let i = projs.length - 1; i >= 0; i--) {
     const p = projs[i];
     if (p.homing && p.owner === 'p') { const t = nearestEnemy(p.x, p.z, 11, p.hit); if (t) { const sp = Math.hypot(p.vx, p.vz), a = Math.atan2(p.vx, p.vz); let da = Math.atan2(t.pos.x - p.x, t.pos.z - p.z) - a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; const na = a + clamp(da, -p.homing * dt, p.homing * dt); p.vx = Math.sin(na) * sp; p.vz = Math.cos(na) * sp; } }
-    p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt; p.m.position.set(p.x, 1, p.z);
+    p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt; p.m.position.set(p.x, 1 + chaoY(p.x, p.z), p.z);
     emit(p.x, 1, p.z, p.trail, 1, { speed: 0.5, up: 0.3, life: 0.3, size: p.size * 2.6, grav: 0 });
     let dead = p.life <= 0 || blocked(p.x, p.z, 0.05) || (expedicao&&pedraWallHit(p));
     if (!dead && emberTrap && !emberTrap.armed && d2(p,emberTrap) < (.9+p.r)**2) triggerEmberTrap();

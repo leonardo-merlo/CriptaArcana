@@ -34,15 +34,16 @@ function startPedra(){
   S.gold=acaProva?ACA_OURO.prova:0;
   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
-  for(const i of esgotos?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
-  for(const i of esgotos?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
+  for(const i of esgotos||ctNoJogo('prisao')?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
+  for(const i of esgotos||ctNoJogo('prisao')?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
   leveAquece();
   // Sem nenhuma sala vencida não há o que continuar.
   const salva=pedraLeSalvo();X.retoma=salva&&(acaNova||pedraVencidas(salva))?salva:null;
   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
 }
 // calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
-function pedraEnter(i,calma=false){
+// andando: o grupo chegou pela passagem e continua onde está.
+function pedraEnter(i,calma=false,andando=false){
   quedasLimpar();acaLimpa();
   for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
   teles.length=0;
@@ -52,11 +53,12 @@ function pedraEnter(i,calma=false){
   X.escolha=0;
   X.room=i;X.wave=0;X.wait=1;X.resto=null;X.trap=2;X.seen.add(i);
   const p=players[0];
-  players.forEach((q,j)=>{q.pos.set((j-(players.length-1)/2)*1.5,0,5);q.kb.set(0,0,0);q.dash=null;q.invuln=Math.max(q.invuln,1);q.bom=null;});
-  snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
+  if(!andando)players.forEach((q,j)=>{q.pos.set((j-(players.length-1)/2)*1.5,0,acampamento?6.3:5);q.kb.set(0,0,0);q.dash=null;q.invuln=Math.max(q.invuln,1);q.bom=null;});
+  if(andando)ctTroca(i);else{snapCam();pedraDecor(i);if(CT.ligado)camTarget.y=0;}
+  X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);
   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
-  for(const r of [.5,.7,1])pedraRumo(p,r);
-  if(esgotos)banner(pedraRooms[i],acampamento?ACA_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+  ctSoPerto(()=>{for(const r of [.5,.7,1])pedraRumo(p,r);});
+  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],acampamento?ACA_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
   pedraSalva(calma);
@@ -81,8 +83,8 @@ function pedraAlcance(p){
 // Esquiva ou empurrão contra um móvel pode atravessar para o vão atrás dele. Volta ao último lugar alcançável.
 function pedraSegura(a){
   const x=Math.round(a.pos.x/PEDRA_PASSO),z=Math.round(a.pos.z/PEDRA_PASSO);
-  let dentro=false;
-  for(let i=-1;i<2&&!dentro;i++)for(let j=-1;j<2;j++)if(Math.abs(x+i)<=80&&Math.abs(z+j)<=80&&X.livre[pedraNo(x+i,z+j)]){dentro=true;break;}
+  let dentro=CT.ligado&&ctVale(a.pos.x,a.pos.z);
+  if(!CT.ligado)for(let i=-1;i<2&&!dentro;i++)for(let j=-1;j<2;j++)if(Math.abs(x+i)<=80&&Math.abs(z+j)<=80&&X.livre[pedraNo(x+i,z+j)]){dentro=true;break;}
   if(dentro){(a.bom||={}).x=a.pos.x;a.bom.z=a.pos.z;}
   else if(a.bom){a.pos.x=a.bom.x;a.pos.z=a.bom.z;a.kb.set(0,0,0);a.mesh.position.x=a.pos.x;a.mesh.position.z=a.pos.z;}
 }
@@ -122,9 +124,11 @@ function pedraReward(n){
   X.relics.add(n);banner(pedraRelics[n],'Lendário · efeito equipado');pedraSom('lendario');
 }
 function pedraTick(dt){
-  const i=X.room;
+  let i=X.room;
   if(players.every(p=>p.dead)){if(!jorCaiu())pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
   if(portasTick(dt))return;
+  if(CT.ligado)ctTick(dt);
+  i=X.room;
   pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);acaLigaBonus();
   if(esgotos)return esgTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
@@ -137,7 +141,7 @@ function pedraTick(dt){
     X.beat++;
   }
   for(const p of players)if(p.barrier>0&&S.time>p.pd.barrierUntil)p.barrier=0;
-  if(i===1)for(const a of [...players,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
+  if(CT.ligado)ctLimita();else if(i===1)for(const a of [...players,...enemies])a.mesh.position.x=a.pos.x=clamp(a.pos.x,-3.65,3.65);
   for(const g of X.gates)if(i===9?X.boss?.phase>=2:g.position.x>0?X.feitos.has('cela'):X.saved){
     if(!g.position.y)pedraSom('grade',{x:g.position.x,z:g.position.z});
     g.position.y=Math.min(3.5,g.position.y+dt*4);
@@ -195,6 +199,7 @@ function pedraActions(){
   pedraPlanta().saidas[i].forEach((dest,j)=>{
     if(dest!==7||X.seen.has(7))return;
     add('FVBC'[j],'Investigar fresta',()=>{
+      if(CT.ligado){X.seen.add(7);ctRemonta(i);shake(.3);pedraSom('grade',{x:12,z:1});for(let k=0;k<14;k++)emit(12+rand(-.6,.6),rand(.2,2),1+rand(-1,1),0xbfae92,1,{speed:1.4,up:1.6,life:.8,size:.5,grav:4});return pedraAviso('Passagem achada','A parede cede e mostra o caminho do Cofre');}
       if(i===2&&!X.saved)X.refused=true;
       pedraEnter(dest);
     });

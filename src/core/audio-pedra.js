@@ -82,6 +82,7 @@ function pedraToca(rig,nome,destino,t,vol=1,tom=1){
 }
 // Contrato de eventos sonoros. Nome desconhecido não quebra a partida.
 function pedraSom(nome,{x,z,vol=1,tom=1}={}){
+  if(CT.desl&&x!==undefined){x+=CT.desl.x;z=(z??0)+CT.desl.z;}
   const receita=pedraReceitas[nome],rig=receita&&!X?.mute&&pedraMesaDeSom();
   if(!rig||!pedraAudivel(rig.ctx))return;
   const {ctx,vozes,ultimo}=rig,agora=ctx.currentTime,{min=.045,pri=2,duck=0,eco=.22}=receita[2];

@@ -33,6 +33,7 @@ function placePlayers() {
   players.forEach((pl, i) => { pl.pos.set(cx + (i - (players.length - 1) / 2) * 2, 0, z); pl.kb.set(0, 0, 0); pl.padDir = [0, -1]; });
 }
 function updPlayer(dt, I) {
+  if (CT.ligado) ctAlt(P, dt); else P.alt = 0;
   for (const k in P.cd) if (P.cd[k] > 0) P.cd[k] -= dt;
   if (P.invuln > 0) P.invuln -= dt;
   P.lockT -= dt; P.vampT -= dt; if (P.vampT <= 0) { P.vampT = 1; P.vamp = 0; }
@@ -45,11 +46,11 @@ function updPlayer(dt, I) {
     if (P.cut) cancelTravelerCut(P);
     if (P.mesh.userData.animateTraveler) {
       P.windup = P.slice = P.gesture = P.solta = null; P.mesh.visible = true; P.shield.visible = P.aimRing.visible = false;
-      P.mesh.position.set(P.pos.x, 0, P.pos.z); P.ring.position.set(P.pos.x, 0.04, P.pos.z); P.light.position.set(P.pos.x, 2.4, P.pos.z);
+      P.mesh.position.set(P.pos.x, P.alt, P.pos.z); P.ring.position.set(P.pos.x, P.alt + 0.04, P.pos.z); P.light.position.set(P.pos.x, P.alt + 2.4, P.pos.z);
       P.mesh.userData.animateTraveler(P, 0, dt); return;
     }
     P.mesh.rotation.z = Math.min(Math.PI / 2, P.mesh.rotation.z + dt * 4); P.shield.visible = false; P.aimRing.visible = false;
-    P.mesh.position.set(P.pos.x, 0.2, P.pos.z); P.ring.position.set(P.pos.x, 0.04, P.pos.z); P.light.position.set(P.pos.x, 2.4, P.pos.z); return;
+    P.mesh.position.set(P.pos.x, P.alt + 0.2, P.pos.z); P.ring.position.set(P.pos.x, P.alt + 0.04, P.pos.z); P.light.position.set(P.pos.x, P.alt + 2.4, P.pos.z); return;
   }
   P.mesh.rotation.z = 0;
   if (I.q) tryCast('q');
@@ -68,8 +69,8 @@ function updPlayer(dt, I) {
   if (P.leap) {
     const L = P.leap; L.t += dt; const k = Math.min(1, L.t / L.dur);
     P.pos.x = L.sx + (L.tx - L.sx) * k; P.pos.z = L.sz + (L.tz - L.sz) * k;
-    P.mesh.position.set(P.pos.x, Math.sin(k * Math.PI) * 3.2, P.pos.z);
-    emit(P.pos.x, P.mesh.position.y + 1, P.pos.z, 0x5ff2e0, 2, { speed: 0.5, up: 0, life: 0.3, size: 0.5, grav: 0 });
+    P.mesh.position.set(P.pos.x, P.alt + Math.sin(k * Math.PI) * 3.2, P.pos.z);
+    emit(P.pos.x, P.mesh.position.y - P.alt + 1, P.pos.z, 0x5ff2e0, 2, { speed: 0.5, up: 0, life: 0.3, size: 0.5, grav: 0 });
     if (k >= 1) {
       P.leap = null; collide(P.pos, P.r);
       aoe(P.pos.x, P.pos.z, 3.6, 32, { status: 'stun', dur: 1.2, knock: 2.5, color: '#ffd86a' });
@@ -107,7 +108,7 @@ function updPlayer(dt, I) {
     }
   }
   const [ax, az] = aimDir(); P.face = Math.atan2(ax, az);
-  if (!P.leap) P.mesh.position.set(P.pos.x, 0, P.pos.z);
+  if (!P.leap) P.mesh.position.set(P.pos.x, P.alt, P.pos.z);
   P.mesh.rotation.y = P.face + (P.spinT > 0 ? P.spinA || 0 : 0);
   walkModel(P.mesh,dt,groundStep || (!P.leap && !P.dash && !P.charge && !ml && P.kb.lengthSq()<.1 && P.iceT<=0));
   P.mesh.visible = !(P.invuln > 0 && !P.leap && !P.dash && !P.charge && P.invuln < 0.35 && Math.floor(S.clock * 20) % 2);
@@ -128,9 +129,9 @@ function updPlayer(dt, I) {
   // Com broquel ou arma cruzada, a cúpula é só um véu.
   if (expedicao) { const veil = P.weapon.type === 'sword' ? 0.35 : 0.65; P.shield.children[0].material.opacity = 0.16 * veil; P.shield.children[1].material.opacity = 0.2 * veil; }
   if (P.shielding) { P.shield.rotation.y += dt * 1.5; P.shield.scale.setScalar(1 + Math.sin(S.clock * 12) * 0.03); }
-  P.light.position.set(P.pos.x, 2.4, P.pos.z);
-  P.ring.position.set(P.pos.x, 0.04, P.pos.z);
-  P.aimRing.visible = true; P.aimRing.position.set(P.aim.x, 0.05, P.aim.z);
+  P.light.position.set(P.pos.x, P.alt + 2.4, P.pos.z);
+  P.ring.position.set(P.pos.x, P.alt + 0.04, P.pos.z);
+  P.aimRing.visible = true; P.aimRing.position.set(P.aim.x, chaoY(P.aim.x, P.aim.z) + 0.05, P.aim.z);
   if (I.fire && !P.shielding) tryCast('basic');
 }
 function centroid(list) { if (!list.length) return { x: 0, z: 0 }; let x = 0, z = 0; for (const p of list) { x += p.pos.x; z += p.pos.z; } return { x: x / list.length, z: z / list.length }; }
@@ -148,7 +149,8 @@ function updPlayers(dt) {
   }
   const alive = players.filter(p => !p.dead);
   // Com as portas abertas ninguém é puxado de volta: quem fica parado longe não pode prender o grupo na sala.
-  if (alive.length > 1 && !(X && portasLivres())) {
+  if (alive.length > 1 && CT.ligado && CT.aberto) ctGrupo(dt, alive);
+  else if (alive.length > 1 && !(X && portasLivres())) {
     const c = centroid(alive);
     for (const pl of alive) { const dx = pl.pos.x - c.x, dz = pl.pos.z - c.z, d = Math.hypot(dx, dz); if (d > 13) { pl.pos.x = c.x + dx / d * 13; pl.pos.z = c.z + dz / d * 13; collide(pl.pos, pl.r); } }
   }
@@ -156,7 +158,7 @@ function updPlayers(dt) {
     if (!pl.dead) { pl.revRing.visible = false; continue; }
     const helper = players.some(o => !o.dead && d2(o.pos, pl.pos) < 1.9 ** 2);
     pl.revT = helper ? pl.revT + dt : Math.max(0, pl.revT - dt * 0.5);
-    pl.revRing.visible = pl.revT > 0; pl.revRing.position.set(pl.pos.x, 0.06, pl.pos.z); pl.revRing.scale.setScalar(0.4 + 1.4 * Math.min(1, pl.revT / 2.5));
+    pl.revRing.visible = pl.revT > 0; pl.revRing.position.set(pl.pos.x, (pl.alt || 0) + 0.06, pl.pos.z); pl.revRing.scale.setScalar(0.4 + 1.4 * Math.min(1, pl.revT / 2.5));
     if (helper && Math.random() < dt * 14) emit(pl.pos.x + rand(-0.8, 0.8), 0.3, pl.pos.z + rand(-0.8, 0.8), 0x5aff8a, 1, { speed: 0.2, up: 1.5, life: 0.6, size: 0.4, grav: 0 });
     if (pl.revT >= 2.5) revive(pl, 0.4);
   }

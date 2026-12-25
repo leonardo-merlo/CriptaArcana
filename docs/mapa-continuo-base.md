@@ -3,7 +3,7 @@
 Escrito em 24/12/2026 para a conversa que vai construir a base. A direção está em [direcao-do-jogo.md](direcao-do-jogo.md). Tudo em cópia até o ok do Léo.
 
 ## A base existe: o que um mapa declara
-Acrescentado em 25/12/2026. A base está em `estudos/mapa-continuo/` e o Deserto é o primeiro mapa inteiro feito nela. As seções depois desta contam como era antes e as armadilhas.
+Acrescentado em 25/12/2026. A base está em `estudos/mapa-continuo/` e o Deserto é o primeiro mapa inteiro feito nela. Prisão e Deserto estão ligados no `testar.html`, em teste (ver `ligar.md` nessa pasta). As seções depois desta contam como era antes e as armadilhas.
 
 `CONTINUO.<mapa>` em `estudos/mapa-continuo/novos/continuo-mapas.js`. A chave é o que `pedraOnde()` devolve.
 

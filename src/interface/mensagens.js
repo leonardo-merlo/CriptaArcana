@@ -3,7 +3,8 @@ const v3 = new THREE.Vector3();
 function toScreen(x, y, z) { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight, v3.z < 1]; }
 function floatText(x, y, z, text, color, cls = '') {
   const d = document.createElement('div'); d.className = 'ft ' + cls; d.textContent = text; d.style.color = color; fxL.appendChild(d);
-  floats.push({ d, x, y, z, t: 0, life: cls === 'big' ? 1.3 : 0.85 });
+  if (CT.desl) { x += CT.desl.x; z += CT.desl.z; }
+  floats.push({ d, x, y: y + chaoY(x, z), z, t: 0, life: cls === 'big' ? 1.3 : 0.85 });
 }
 function updFloats(dt) {
   for (let i = floats.length - 1; i >= 0; i--) {

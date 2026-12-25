@@ -82,7 +82,7 @@ function gelBase(R,i,{gelo=.12,mata=0,pula,trilhas}={}){
   const pts=salCurva(GEL_FORMAS[i]),portas=GEL_PASSAGENS[i],{rnd}=R,M=gelMonte(R);
   R.contorno([[0,-10],[16,-10],[16,10],[0,10]],{paredes:false,escada:false,mascara:(x,z)=>salDentroDe(pts,x,z)});
   R.volta=pts;R.pisoPts=pts.map(([x,z])=>{const l=Math.hypot(x,z);return [x+x/l*.8,z+z/l*.8];});
-  const T=salTrilho(pts),vao=(x,z,folga)=>portas.some(([,a,b,lado,segredo])=>{const [ux,uz]=GEL_LADO[lado],l=(segredo?1:1.9)+folga,dx=x-a,dz=z-b;return Math.abs(dx*uz-dz*ux)<l&&dx*ux+dz*uz>-2.2;});
+  const T=salTrilho(pts),vao=(x,z,folga)=>portas.some(([,a,b,lado,segredo])=>{const [ux,uz]=GEL_LADO[lado],l=(segredo?CT.montando?1.7:1:CT.montando?2.3:1.9)+folga,dx=x-a,dz=z-b;return Math.abs(dx*uz-dz*ux)<l&&dx*ux+dz*uz>-2.2;});
   for(let s=0;s<T.total;){
     const q=T.corda(s,1.2),frente=q.z>4.4&&q.nz>-.2,fundo=clamp((1-q.z)/9,0,1),k=frente?rnd(.6,1.2):rnd(.7,.95)+.45*fundo;s+=(frente?1.8:1.6)*k;
     if(vao(q.x,q.z,.75)||pula?.(q))continue;
@@ -96,18 +96,18 @@ function gelBase(R,i,{gelo=.12,mata=0,pula,trilhas}={}){
   }
   // Corredor: faixa de neve que segue para fora e some no escuro.
   for(const [dest,a,b,lado,segredo] of portas){
-    const [ux,uz]=GEL_LADO[lado],l=segredo?1:2.15,L=6.5,g=new THREE.PlaneGeometry(1,1,1,8);
+    const [ux,uz]=GEL_LADO[lado],l=segredo?1:2.15,L=CT.montando&&dest>=0?.1:6.5,g=new THREE.PlaneGeometry(1,1,1,8);
     const p=g.attributes.position,cor=[];for(let k=0;k<p.count;k++){const v=(.5-p.getY(k))*L-.8,u=p.getX(k)*2*l,y=lado==='sul'?-.05*Math.max(0,v)**1.6:.02*Math.max(0,v)**1.7;p.setXYZ(k,a+ux*v+uz*u,-.015+y,b+uz*v-ux*u);cor.push(...Array(3).fill(lado==='sul'?Math.max(.03,1-Math.max(0,v)*.19):clamp(1.15-Math.max(0,v)*.2,.03,1)));}
     g.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));g.computeVertexNormals();
     const u=g.attributes.uv;for(let k=0;k<p.count;k++)u.setXY(k,p.getX(k)/5,p.getZ(k)/5);
     const mat=pedraFixo('gel-trilha',()=>{const m=gelNeve().clone();m.vertexColors=true;m.side=THREE.DoubleSide;return m;}),m=part(R.g,g,mat);m.userData.unica=true;m.castShadow=false;m.receiveShadow=true;
-    for(const s of [-1,1])for(let k=0;k<4;k++){const v=.2+k*1.35,e=l+.75;M.por(lado==='sul'?'beiraB':k?'rochaC':'rochaA',a+ux*v+uz*s*e,lado==='sul'?-.35-.35*k:-.2,b+uz*v-ux*s*e,rnd(0,6),lado==='sul'?.8:.62);}
+    for(const s of [-1,1])for(let k=0;k<(CT.montando&&dest>=0?0:4);k++){const v=.2+k*1.35,e=l+.75;M.por(lado==='sul'?'beiraB':k?'rochaC':'rochaA',a+ux*v+uz*s*e,lado==='sul'?-.35-.35*k:-.2,b+uz*v-ux*s*e,rnd(0,6),lado==='sul'?.8:.62);}
     const q={x:a,z:b,nx:ux,nz:uz,ry:Math.atan2(-ux,-uz),toca:true,segredo:!!segredo};salPorta(R,lado==='sul'?{...q,sul:true}:q,dest);
     // A fenda secreta começa soterrada. Só abre pela Encosta dos Lobos.
     if(segredo&&!X.fresta){M.por('neve',a-ux*.9,-.05,b-uz*.9,ux?1.57:0,1.25);M.por('neve',a,.1,b,ux?1.4:.2,1.4);M.por('cristalB',a+ux*.9,0,b+uz*.9,.4,1);R.obs(a-ux*.6,b-uz*.6,1.1);}
     if(lado==='sul'){const f=R.portasFixas.at(-1);f.x=a;f.z=b-1.4;}
   }
-  const fundo=part(R.g,flatPlane(),pedraFixo('gel-abismo',()=>new THREE.MeshBasicMaterial({color:0x07122b,fog:false})),0,-6,0);fundo.scale.set(90,1,70);fundo.castShadow=false;
+  const fundo=part(R.g,flatPlane(),pedraFixo('gel-abismo',()=>new THREE.MeshBasicMaterial({color:0x07122b,fog:false})),0,-6,0);fundo.scale.set(90,1,70);fundo.visible=!CT.montando;fundo.castShadow=false;
   gelPiso(R,pts,portas,trilhas);
   R.fala(dt=>{if(Math.random()<dt*26)emit(rand(-17,13),rand(3,8),rand(-10,9),0xe8f3ff,1,{speed:.4,up:-1.1,life:3.2,size:rand(.1,.2),grav:-.12});});
   const parede=(g,recuo=.15)=>{const n=pts.length,k=Math.round(((g/360)%1+1)%1*n)%n,a=pts[(k-3+n)%n],b=pts[(k+3)%n],[x,z]=pts[k],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),nx=dz/L,nz=-dx/L;return {x:x-nx*recuo,z:z-nz*recuo,nx,nz,ry:Math.atan2(-nx,-nz)};};
@@ -354,7 +354,7 @@ function gelTick(dt){
 }
 const gelAcoes=()=>{
   const lista=[],i=X.room;if(!X.cleared.has(i))return lista;
-  if(i===1&&!X.fresta&&pedraPertoDe({x:-12,z:-1.5},3))lista.push({key:'H',label:'Abrir a fenda na neve',run(){X.fresta=true;pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));shake(.3);pedraAviso('Passagem secreta','Um atalho até o Cemitério dos Mamutes');}});
+  if(i===1&&!X.fresta&&pedraPertoDe({x:-12,z:-1.5},3))lista.push({key:'H',label:'Abrir a fenda na neve',run(){X.fresta=true;if(CT.ligado)ctRemonta(1);else{pedraDecor(1);X.livre=pedraAlcance(players.find(p=>!p.dead));}shake(.3);pedraAviso('Passagem secreta','Um atalho até o Cemitério dos Mamutes');}});
   if(i===4&&!X.bauEsg&&pedraPertoDe(GEL_BAU,2.6))lista.push({key:'T',label:'Abrir o baú',run(){
     X.bauEsg=true;pedraOuro(60,GEL_BAU.x-.6,GEL_BAU.z+1);for(const p of players)if(!p.dead)p.hp=p.maxHp;pedraSom('moeda');pedraAviso('Provisões do barco','60 de ouro e vida cheia');
   }});

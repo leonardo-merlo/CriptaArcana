@@ -107,7 +107,7 @@ function salBaseV2(R,i,{aneis,escada=true,alto}={}){
   R.volta=pts;R.pisoPts=pts.map(([x,z])=>{const l=Math.hypot(x,z);return [x+x/l*.35,z+z/l*.35];});
   const T=salMuralha(R,pts,alto);salPiso(R,pts,aneis);
   mats.mapa.repeat.set(3,2.4);mats.fora.color.set(0x0e1c1a);
-  const fora=part(R.g,flatPlane(),mats.fora,0,-4.2,0);fora.scale.set(70,1,52);fora.castShadow=false;
+  const fora=part(R.g,flatPlane(),mats.fora,0,-4.2,0);fora.scale.set(70,1,52);fora.visible=!CT.montando;fora.castShadow=false;
   R.fala(dt=>{mats.mapa.offset.x+=dt*.014;mats.mapa.offset.y+=dt*.02;mats.fora.map.offset.copy(mats.mapa.offset);mats.queda.map.offset.y+=dt*.6;
     if(Math.random()<dt*7)emit(rand(-11,11),rand(.2,1.5),rand(-8,8),0x8dffd8,1,{speed:.2,up:.5,life:2.4,size:.2,grav:-.05});});
   // Lugar na muralha pelo ângulo visto do centro, -90 é o norte. ry vira a peça para dentro.
@@ -142,7 +142,7 @@ function salJanela(R,nome,q,y,k,luz=.34){
 function salPorta(R,q,dest){
   const ux=q.sul?0:q.nx,uz=q.sul?1:q.nz,lado=q.sul?'sul':Math.abs(uz)>Math.abs(ux)?'norte':ux<0?'oeste':'leste';
   (R.portasFixas||=[]).push({dest,lado,ux,uz,x:q.x-ux*1.1,z:q.z-uz*(q.sul?1.6:1.1),pronta:true});
-  if(!q.sul&&!q.segredo&&!q.toca)salArcoCego(R,q,1.2,1.65);
+  if(!q.sul&&!q.segredo&&!q.toca&&!CT.montando)salArcoCego(R,q,1.2,1.65);
 }
 function salBeira(R,pts){
   R.tinta=SAL_TOPO;const T=salTrilho(pts);
@@ -158,7 +158,7 @@ function salBocaV2(R){
   salPoe(R,'escada_ferro',[[0,-.1,10.35]]);
   salArcoCego(R,parede(206,.1));salPorta(R,parede(-26,.1),1);
   salRaizes(R,T,1.7,.8);
-  salCogumelos(R,[[-6.6,-5.2,.95],[6.9,-5,.8],[-8.2,2.8,.75],[7.9,3.3,.95]]);
+  salCogumelos(R,[[-6.6,-5.2,.95],CT.montando?[5.2,-7,.8]:[6.9,-5,.8],[-8.2,2.8,.75],[7.9,3.3,.95]]);
   for(const [x,z] of [[-6,-6.3],[6,-6.2],[-8.3,1],[8.3,.6]])R.entulho(x,z,1,11);
 }
 function salGaleriaV2(R){
@@ -178,7 +178,7 @@ function salGaleriaV2(R){
   const barco=pedraJoint(R.g,-11,-.3,1.2),casco=part(barco,cisPeca('barco'),pedraBase.peca);barco.rotation.y=.9;casco.receiveShadow=true;R.obs(-11.3,1.1,1);R.obs(-10.1,1.9,.7);
   R.fala(()=>{barco.position.y=-.3+.03*Math.sin(S.clock*1.5);barco.rotation.z=.04*Math.sin(S.clock*1.1);});
   cisPoe(R,'barris',[[12.4,0,5.4,.4,1]]);R.obs(12.4,5.5,1.15);R.sombra(12.4,5.5,1.8,1.4);pedraMadeirame(R,10.4,6.9,.4,.95,PM.caixote);R.obs(10.4,6.9,.75);
-  pedraMadeirame(R,1.9,-8.1,.4,.8,PM.caixote);R.obs(1.9,-8.1,.7);for(const [x,z] of [[-5.7,-8.2],[6.6,-8.2],[11,8],[-12.6,6.6]])R.entulho(x,z,.7,8);
+  if(!CT.montando){pedraMadeirame(R,1.9,-8.1,.4,.8,PM.caixote);R.obs(1.9,-8.1,.7);}for(const [x,z] of [[-5.7,-8.2],[6.6,-8.2],[11,8],[-12.6,6.6]])R.entulho(x,z,.7,8);
   salCogumelos(R,[[-10.6,-7.8,.85],[10.7,-7.8,.8],[-13.7,4.4,.8],[14,4,.7]].slice(0,2));salCogumelos(R,[[-13.2,6.6,.7],[13.9,3.9,.6]]);
   cisPoe(R,'nenufar',[[-12.6,-.24,-2,1,1.3],[1.8,-.24,1.6,2,1.1],[-1.9,-.24,-2.2,.4,1.3],[10,-.24,1.4,3,1.3],[12.4,-.24,-2,1,1]],{sombra:false});
   salPoe(R,'toca',[[parede(163).x+.1,-.25,ESG_FRESTA.z,Math.PI/2,.8]]);salPorta(R,{...parede(163),segredo:true},3);
@@ -202,7 +202,7 @@ function salAntigaV2(R){
     R.fogo(s*3.4,8.3,{alto:.5,luz:20,e:.75});R.obs(s*3.4,8.3,.6);
   }
   salRaizes(R,T,3.4,.6);
-  salCogumelos(R,[[-7.6,6.2,.85],[7.6,6.2,.8],[-11.2,-4.6,.75],[11.2,-4.6,.7]]);
+  salCogumelos(R,[[-7.6,6.2,.85],[7.6,6.2,.8],...CT.montando?[[-9.2,3,.75],[9.2,3,.7]]:[[-11.2,-4.6,.75],[11.2,-4.6,.7]]]);
   cisPoe(R,'nenufar',[[-5.6,-.05,-.4,1,1.3],[5.2,-.05,-2.4,2,1.2],[.8,-.05,1.6,0,1.1],[-1.4,-.05,-4.2,2,1]],{sombra:false});
 }
 function salNinhoV2(R){
@@ -214,7 +214,7 @@ function salNinhoV2(R){
   salPorta(R,{...tocas[0],toca:true},5);salPorta(R,{...tocas[1],segredo:true},1);salPorta(R,{x:0,z:10,sul:true},2);
   salRaizes(R,T,.62,1.25);
   const raiz=[-104,-62,-126,-42].map((g,i)=>{const q=parede(g,.1);return [q.x,-.2,q.z,q.ry,1.05];});cisPoe(R,'raizA',raiz.filter((_,i)=>i%2),{tom:0xb0a090});cisPoe(R,'raizB',raiz.filter((_,i)=>!(i%2)),{tom:0xb0a090});
-  const lixo=[[-9.4,-1.7,.3,1.4],[10.6,.2,2.4,1.35],[-9.6,5.2,1.2,1.5],[4.8,-6.4,3.4,1.25],[-3.2,-7.4,4.4,1],[-6.2,6.9,5.2,1.2],[9.6,4.6,.8,1.4],[8,-5.7,2.2,1.1]];
+  const lixo=[[-9.4,-1.7,.3,1.4],[10.6,.2,2.4,1.35],CT.montando?[-10.4,2,1.2,1.3]:[-9.6,5.2,1.2,1.5],[4.8,-6.4,3.4,1.25],[-3.2,-7.4,4.4,1],[-6.2,6.9,5.2,1.2],[9.6,4.6,.8,1.4],[8,-5.7,2.2,1.1]];
   salPoe(R,'ninhada',lixo.map(([x,z,ry,k])=>[x,0,z,ry,k]));for(const [x,z,,k] of lixo){R.obs(x,z,.85*k);R.sombra(x,z,1.8*k,1.4*k);}
   cisPoe(R,'barris',[[7.2,0,6.6,2,1]]);R.obs(7.2,6.6,1.1);pedraMadeirame(R,-6.9,-1.1,.5,1,PM.caixote);R.obs(-6.9,-1.1,.8);
   const t=parede(-46,.2);salPoe(R,'trapo',[[t.x,3.3,t.z,t.ry,1.3]]);

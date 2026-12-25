@@ -11,12 +11,14 @@ function pedraGlow(parent,color,size,x=0,y=0,z=0){
   s.position.set(x,y,z);s.scale.setScalar(size);parent.add(s);return s;
 }
 function pedraFx(origin,duration,animate){
-  const g=pedraJoint(scene,origin.x,0,origin.z);
+  // Na escada ou na sala vizinha, um apoio leva o efeito inteiro à altura do piso.
+  const alto=chaoY(origin.x,origin.z),apoio=alto?pedraJoint(scene,0,alto,0):null,g=pedraJoint(apoio||scene,origin.x,0,origin.z);
+  g.userData.apoio=apoio;
   X.effects.push({g,duration,animate,age:0,dono:P});
   return g;
 }
 function pedraFxEnd(f){
-  f.g.removeFromParent();
+  f.g.removeFromParent();f.g.userData.apoio?.removeFromParent();
   f.g.traverse(o=>{
     if(o.material?.transparent||o.material?.isMeshStandardMaterial)o.material.dispose();
   });

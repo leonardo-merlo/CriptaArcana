@@ -33,7 +33,7 @@ function pedraFundar(grit,drawSlate,drawSeal){
     peca:Object.assign(prisonFinish(.66),{color:new THREE.Color(0xbcc6d6)}),
     brilho:new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),
     halo:new THREE.MeshBasicMaterial({map:luz,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})};
-  ticks.push(dt=>pedraSala?.tick(dt));
+  ticks.push(dt=>{if(!ctAnima(dt))pedraSala?.tick(dt);});
 }
 // Peças pequenas repetidas. A geometria nasce uma vez e fica no cache comum.
 const PEDRA_PECAS={
@@ -192,15 +192,16 @@ function pedraObra(g,semente){
   const R={g,rnd,E:pedraEscultor(),P:pedraEscultor(),B:pedraEscultor(),tinta:0xffffff,pinturas:[]};
   const lote=n=>lotes.get(n)||lotes.set(n,[]).get(n);
   R.put=(nome,x,y,z,w=1,h=w,d=w,rz=0,ry=0,tom=1,rx=0)=>{
+    if(ctCortado(CT.montando,x,y,z))return;
     dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(w,h,d);dummy.updateMatrix();
     cor.set(R.tinta).multiplyScalar(tom);
-    if(y<0){const f=Math.exp(y*.24);cor.setRGB(cor.r*f*.7,cor.g*f*.95,cor.b*f*1.25);}
+    const yf=y-(R.fundo||0);if(yf<0){const f=Math.exp(yf*.24);cor.setRGB(cor.r*f*.7,cor.g*f*.95,cor.b*f*1.25);}
     lote(nome).push([dummy.matrix.clone(),cor.clone()]);
   };
   R.bloco=(x,y,z,w,h,d,ry=0,tom=1,rz=0)=>R.put('ashlar'+Math.floor(rnd(0,3)),x,y,z,w,h,d,rz,ry,tom*rnd(.84,1.1));
   R.fala=fn=>anima.push(fn);
   R.luz=(x,y,z,base=34,color=0xff851e,flame=false)=>{const q={x,y,z,base,color,flame};MAP.spots.push(q);return q;};
-  R.obs=(x,z,r)=>addObs(x,z,r);
+  R.obs=(x,z,r)=>{if(!ctCortado(CT.montando,x,.5,z))addObs(x,z,r);};
   R.halo=(x,y,z,tam,c=0xff8a24,k=.6,alto=tam)=>{
     // O plano encara a câmera: sobe pela linha de visão até a borda de baixo sair do piso.
     const falta=alto*.273-y;if(y>0&&falta>0){y+=falta;z+=falta*.654;}
@@ -334,9 +335,10 @@ function pedraObra(g,semente){
       const l=Math.hypot(x,z),baixo=z>5;
       R.torre(x+x/l*.62,z+z/l*.62+(baixo?.2:0),baixo?.75:lado(z)+(z<-6?1:.7),baixo?1.25:1.55,baixo?-3:0);
     });
-    if(escada)R.escada(0,10.35,1);
+    if(escada&&(!CT.montando||CT.montando.i===0))R.escada(0,10.35,1);
   };
   R.fecha=()=>{
+    if(!R.semPiso){
     const {tela,slate,piso}=pedraBase,c=tela.image.getContext('2d');
     // Piso: polígono com furos, com a textura lida em coordenadas do mundo.
     const volta=(R.pisoPts||R.volta).map(([x,z])=>{const l=Math.hypot(x,z);return new THREE.Vector2(x+(R.pisoPts?0:x/l*.3),z+(R.pisoPts?0:z/l*.3));});
@@ -351,7 +353,7 @@ function pedraObra(g,semente){
     geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.computeVertexNormals();
     const chao=part(g,geo,R.piso||piso);chao.castShadow=false;chao.receiveShadow=true;chao.userData.unica=true;
-    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(slate,0,0);
+    if(!CT.montando?.pintado){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(slate,0,0);
     c.setTransform(64,0,0,64,1024,640);
     if(R.tomPiso){c.globalCompositeOperation='multiply';c.fillStyle=R.tomPiso;c.fillRect(-16,-10,32,20);c.globalCompositeOperation='source-over';}
     for(const fn of R.pinturas){c.save();fn(c);c.restore();}
@@ -366,7 +368,8 @@ function pedraObra(g,semente){
       }
       c.restore();
     });
-    tela.needsUpdate=true;
+    tela.needsUpdate=true;}
+    }
     for(const [chave,mat,sombra] of [['E','peca',true],['P','cantaria',true],['B','brilho',false]]){
       const geo=R[chave].finish();
       if(!geo.attributes.position.count){geo.dispose();continue;}
@@ -424,7 +427,7 @@ function pedraMar(R,y,larg,prof,cor,k,z=0){
     for(let i=0;i<p.count;i++){const v=THREE.MathUtils.smoothstep(1-2*Math.hypot(p.getX(i),p.getZ(i)),0,.62);c.push(v,v,v);}
     q.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return q;
   });
-  const n=R.mares=(R.mares||0)+1,mt=pedraFixo('mar'+n,()=>new THREE.MeshBasicMaterial({map:pedraBase.nevoa.clone(),vertexColors:true,transparent:true,
+  const n=R.mares=(R.mares||0)+1,mt=pedraFixo('mar'+n+(CT.montando?'/'+CT.montando.i:''),()=>new THREE.MeshBasicMaterial({map:pedraBase.nevoa.clone(),vertexColors:true,transparent:true,
     depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
   mt.color.set(cor);mt.opacity=k;
   mt.map.repeat.set(larg/19,prof/19);mt.map.needsUpdate=true;
@@ -555,8 +558,8 @@ R=>{
     portao.position.y=Math.min(3.6,portao.position.y+dt*3);
   });
   // Pátio em brasa atrás da grade.
-  pedraCaixa(R.P,PC.pedraE,0,-.2,-13,8,.2,5,0);R.muro([-4,-14.6],[4,-14.6],{h:4,fora:[0,-1],capa:false});
-  R.chama(0,.5,-13,2.1,1.3);R.luz(0,2,-11.7,60,0xff7a1c);R.halo(0,1.8,-11.6,7,0xff6a14,.55);
+  if(CT.montando)portao.visible=false;else{pedraCaixa(R.P,PC.pedraE,0,-.2,-13,8,.2,5,0);R.muro([-4,-14.6],[4,-14.6],{h:4,fora:[0,-1],capa:false});
+  R.chama(0,.5,-13,2.1,1.3);R.luz(0,2,-11.7,60,0xff7a1c);R.halo(0,1.8,-11.6,7,0xff6a14,.55);}
   for(let i=0;i<7;i++)R.pinta(c=>{c.fillStyle='#ff9a3c22';c.beginPath();c.moveTo((i-3)*.8-.17,-10);c.lineTo((i-3)*.8+.17,-10);c.lineTo((i-3)*1.35+.34,-4.4);c.lineTo((i-3)*1.35-.34,-4.4);c.fill();});
   pedraMadeirame(R,-10.6,-6.4,.55,1,E=>{PM.mesa(E,2.6,1.3);
     pedraCaixa(E,PC.vela,-.2,.97,.05,1.2,.02,.8,0);
@@ -574,7 +577,7 @@ R=>{
 },
 // 2 · Galeria: a ponte é o chão inteiro. Dos dois lados, só abismo.
 R=>{
-  R.contorno([[0,-10],[4.5,-10],[4.5,10],[0,10]],{paredes:false,mascara:()=>true});
+  R.contorno([[0,-10],[4.5,-10],[4.5,10],[0,10]],{paredes:false,mascara:x=>!CT.montando||Math.abs(x)<4.6});
   R.pisoPts=[[-4.55,-13.6],[4.55,-13.6],[4.55,10.6],[-4.55,10.6]];
   // Lajes atravessadas da ponte com meio gasto.
   R.pinta(c=>{
@@ -1131,6 +1134,7 @@ function pedraFerramenta(E,x,y,z,i){
   else E.loft(PC.claro,[[x,y-1.5,z,.01,.01],[x,y-1.2,z,.1,.03],[x,y-.9,z,.09,.03]],4);
 }
 function pedraDecor(i){
+  ctPrepara();if(CT.ligado)return ctDecor(i);
   const g=X.decor;
   pedraSala=null;
   g.traverse(o=>{

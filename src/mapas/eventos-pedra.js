@@ -113,6 +113,7 @@ function pedraEventoTick(dt){
   }
 }
 function pedraObjetivo(){
+  if(ctFrase())return ctFrase();
   if(acampamento)return acaObjetivo();
   const v=X.ev;
   if(v?.tipo==='vigia')return 'Derrube o vigia · '+Math.ceil(v.falta)+' s';
