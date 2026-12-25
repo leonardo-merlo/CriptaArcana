@@ -41,7 +41,7 @@ function pedraFoe(e,dt,c){
   }
   const r=mage?2:jump?2.6:range, target=pedraPreve(p,.6);
   let targetX=target.x,targetZ=target.z;
-  if(mage)lacaioInvocaAviso(e,targetX,targetZ,r);
+  if(mage){if(!emTeste)lacaioInvocaAviso(e,targetX,targetZ,r);}
   else pedraSom('corrompido-prepara',{x,z});
   let marca=null;
   telegraph(targetX,targetZ,r,pedraVaria(.9,1.25),orange,t=>{
@@ -146,7 +146,10 @@ function giganteTick(e,a,g,dt){
   if(et.durante&&et.durante(dt,a)!==true)return false;
   if(a.i<a.etapas.length-1){
     if(a.pos<(et.pausa??0))return false;
-    giganteApaga(a);a.etapa=a.etapas[++a.i];a.t=0;a.bateu=false;return false;
+    giganteApaga(a);a.etapa=a.etapas[++a.i];a.t=0;a.bateu=false;
+    // Sem marca no chão, o golpe seguinte da sequência também avisa com som próprio.
+    if(emTeste&&a.etapa.som)pedraSom(a.etapa.som[0],{x:e.pos.x,z:e.pos.z,...a.etapa.som[1]});
+    return false;
   }
   // Quem se acomoda nas costas encurta a pausa. A sequência emenda sem folga e cobra descanso no fim.
   if(a.pos<a.recupera*(a.emenda?.42:e.nasCostas>pedraNivel().costas?.55:1))return false;
@@ -333,7 +336,7 @@ const GIGANTE_GOLPES={
     // A ida cobre a frente e um lado, a volta cobre o outro: quem passa para o lado já varrido fica seguro.
     const face=e.face,lado=e.lado=-(e.lado||-1),A=attackSector(0,5.6,face-lado*.55,1.9),B=attackSector(0,5.6,face+lado*.95,1.1);
     const bate=(s,ar)=>()=>{giganteRastro(e,ar,s);pedraSom('corrente-impacto',{x:e.pos.x,z:e.pos.z,tom:s*lado>0?1:1.15});shake(.2);};
-    giganteAcao(e,'vaivem',[{aviso:1.0,forca:.8,areas:[A],bate:bate(lado,A)},{aviso:.72,forca:.8,areas:[B],bate:bate(-lado,B)}],{lado,recupera:1.2,folga:.5});
+    giganteAcao(e,'vaivem',[{aviso:1.0,forca:.8,areas:[A],bate:bate(lado,A)},{aviso:.72,forca:.8,areas:[B],som:['corrente-gira',{tom:1.35,vol:.8}],bate:bate(-lado,B)}],{lado,recupera:1.2,folga:.5});
     giganteSom(e,'corrente-gira',{x:e.pos.x,z:e.pos.z,tom:1.15});
   },
   martelo(e,c){
@@ -399,7 +402,7 @@ const GIGANTE_GOLPES={
     const face=e.face,lado=s=>attackSector(0,4.2,face+s*.5,1.55);
     // O punho esquerdo do chefe fica em +x, que gira para o ângulo positivo.
     const bate=s=>()=>{const [x,z]=giganteFrente(e,face+s*.28,2.5);giganteImpacto(x,z,1.2,{pedras:8,face,forca:.32});pedraSom('acerto-metal',{x,z,tom:.5});};
-    giganteAcao(e,'soco',[{aviso:.86,forca:.8,areas:[lado(1)],pausa:.05,bate:bate(1)},{aviso:.64,forca:.8,areas:[lado(-1)],bate:bate(-1)}],{recupera:1.0,folga:.35});
+    giganteAcao(e,'soco',[{aviso:.86,forca:.8,areas:[lado(1)],pausa:.05,bate:bate(1)},{aviso:.64,forca:.8,areas:[lado(-1)],som:['aviso-leve',{tom:.8}],bate:bate(-1)}],{recupera:1.0,folga:.35});
     giganteSom(e,'aviso-pesado',{x:e.pos.x,z:e.pos.z});
   },
   salto(e,c){

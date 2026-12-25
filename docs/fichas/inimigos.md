@@ -4,7 +4,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 
 Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia.js`, `guarda.js`, `arqueiro.js`, `sentinelas.js` e `modelos-pedra.js`.
 
-**Comum a todos.** Cada jogador a mais aumenta a vida em 30%. Fora do Fácil, o ritmo varia um pouco a cada golpe. Os corpos caem, ficam no chão e somem depois de 4 s.
+**Comum a todos.** Desde 25/12/2026, a pedido do Léo, o chão não mostra onde o golpe vai cair em nenhuma dificuldade. Vale no testar.html, em teste. O `index.html` ainda mostra no Fácil. Cada jogador a mais aumenta a vida em 30%. Fora do Fácil, o ritmo varia um pouco a cada golpe. Os corpos caem, ficam no chão e somem depois de 4 s.
 
 ## Esqueleto
 - **Papel e identidade:** o inimigo básico, que cerca em número. Ensina a ler o aviso.
@@ -44,7 +44,7 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 | Golpe | Gesto do aviso | Som do aviso | Aviso | Área | Impacto e som | Recuperação |
 |---|---|---|---|---|---|---|
-| Círculo | Ergue as mãos | `invocacao` | 1 s, ou 0,9 a 1,25 s fora do Fácil | Círculo de 2 m no alvo | `invoca-abre` | 3 s |
+| Círculo, sem a luz no chão antes do golpe | Ergue as mãos | `invocacao` | 1 s, ou 0,9 a 1,25 s fora do Fácil | Círculo de 2 m no alvo | `invoca-abre` | 3 s |
 
 - **Menor aviso no Difícil:** 0,70 s. Cumpre.
 - **Em grupo:** ergue no máximo quatro servos, e só com menos de cinco inimigos vivos. No Tribunal, protege o Executor pelo elo.
@@ -80,7 +80,7 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 | Duas flechas, alternadas com a anterior | Puxa a corda | `arco-tensiona` | 0,8 s | Duas linhas abertas | `flecha-inimiga` | 2,3 a 3,1 s |
 
 - **Menor aviso no Difícil:** 0,62 s. Cumpre.
-- **Muda entre dificuldades:** a linha de mira só aparece no Fácil.
+- **Linha de mira:** no testar.html não aparece em nenhuma dificuldade, a pedido do Léo em 25/12/2026. O arco esticado e o `arco-tensiona` avisam o tiro.
 - **Sons:** só ar. Desde 24/12/2026 a flecha dele é mais grave que a do jogador. Aguarda o ouvido do Léo.
 - **Reações:** a queda ainda se lê pior que a do guarda na câmera do jogo.
 - **Imagem, modelo e situação:** cumpre na aparência. [Imagem](../referencias/elenco-v1.png), modelo do Blender.

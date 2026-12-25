@@ -1,5 +1,5 @@
 // Comportamento e sons dos esgotos. As etapas de aviso, dano e recuperação usam giganteAcao, de sentinelas.js:
-// a marca no chão só aparece no Fácil e a área do dano é sempre a mesma do aviso.
+// a área do dano é fixada no preparo, e o gesto e o som avisam o golpe.
 const esgSom=(e,nome,op={})=>pedraSom(nome,{x:e.pos.x,z:e.pos.z,...op});
 // Lacaios não fingem nem emendam golpes. O sinal impede que giganteEngana mexa neles.
 function esgAcao(e,nome,etapas,op){e.refaz=true;const a=giganteAcao(e,nome,etapas,op);e.refaz=false;return a;}

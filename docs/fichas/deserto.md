@@ -91,10 +91,10 @@ Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 
 | Golpe | Aviso | Como se lê | Resposta |
 |---|---|---|---|
 | Cajado | 0,98 s, e 0,68 s na volta | recua o cajado para o lado e torce o tronco | esquivar ou sair do alcance de 4,7 m |
-| Pancada | 1,12 s, e 0,58 s até as pedras | ergue o cajado acima da cabeça; depois três fileiras de pedra, ou quatro na segunda fase | sair da frente e ficar entre as fileiras |
+| Pancada | 1,12 s, e 0,58 s até as pedras | ergue o cajado acima da cabeça; depois força o cajado cravado, treme, o disco acende e a pedra range (`sekhet-racha`) antes de três fileiras de pedra, ou quatro na segunda fase | sair da frente e ficar entre as fileiras |
 | Garra | 0,8 s | recua a mão esquerda aberta | esquivar para o lado |
-| Raio de sol | 1,4 s | o disco gira e acende, e uma linha fina de luz mostra a direção | ir para trás de uma coluna ou sair da linha |
-| Areia | 0,95 s, e 0,84 s por queda | aponta a mão para cima; a areia gira onde cada um vai estar | não parar |
+| Raio de sol | 1,4 s | o disco gira e acende, com o som subindo (`sekhet-carrega`). A linha de luz no chão saiu em 25/12/2026, a pedido do Léo | ir para trás de uma coluna ou sair da linha |
+| Areia | 0,95 s, e 0,84 s por queda | aponta a mão para cima, com um sopro antes de cada queda; só alguns grãos se mexem onde a coluna sobe. O desenho no chão saiu em 25/12/2026 | não parar |
 | Giro | 0,92 s | torce o corpo inteiro | é a resposta a quem fica nas costas |
 
 - **As colunas seguram o raio.** É a regra da sala.

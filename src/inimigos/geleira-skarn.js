@@ -87,7 +87,7 @@ PEDRA_ATORES.skarn=()=>{
     else{taxa=a.bateu?24:12;
       switch(a.nome){
         case 'sk-garra':{const r=skVira(recuaG,s),g=skVira(cortaG,s);a.bateu?skLinha(alvo,[[0,g],[.3,g],[1,base]],p):skLinha(alvo,[[0,base],[.52,r,C.solta],[.84,r],[1,g,C.cai]],k);}break;
-        case 'sk-esmaga':if(a.i)skLinha(alvo,[[0,esmaga],[.5,esmaga],[1.1,base]],a.bateu?p:0);else a.bateu?Object.assign(alvo,esmaga):skLinha(alvo,[[0,base],[.5,ergue,C.solta],[.86,ergue],[1,esmaga,C.cai]],k);break;
+        case 'sk-esmaga':if(a.i){skLinha(alvo,[[0,esmaga],[.5,esmaga],[1.1,base]],a.bateu?p:0);if(!a.bateu){alvo.inc+=.06*k+.025*Math.sin(S.clock*46);alvo.cab-=.12*k;}}else a.bateu?Object.assign(alvo,esmaga):skLinha(alvo,[[0,base],[.5,ergue,C.solta],[.86,ergue],[1,esmaga,C.cai]],k);break;
         case 'sk-mordida':a.bateu?skLinha(alvo,[[0,morde],[.3,morde],[1,base]],p):skLinha(alvo,[[0,base],[.5,recuaM,C.solta],[.85,recuaM],[1,morde,C.cai]],k);break;
         case 'sk-sopro':if(!a.bateu)skLinha(alvo,[[0,base],[.55,puxa,C.solta],[1,puxa]],k);else if(a.feixe!=null){Object.assign(alvo,sopra);alvo.gira=a.feixe*.55;alvo.cabY=a.feixe*.45;alvo.cab+=.02*Math.sin(S.clock*40);}else skLinha(alvo,[[0,sopra],[.6,base]],p);break;
         case 'sk-chuva':case 'sk-quebra':a.i===0&&!a.bateu?skLinha(alvo,[[0,base],[.4,ruge,C.solta],[1,ruge]],k):Object.assign(alvo,a.i<a.etapas.length-1?ruge:base);if(a.nome==='sk-quebra'){if(a.i)skLinha(alvo,[[0,ergue],[.7,ergue],[1,esmaga,C.cai]],k);}else alvo.cabY=.1*Math.sin(S.clock*29);break;
@@ -204,7 +204,7 @@ Object.assign(GIGANTE_GOLPES,{
     const face=e.face,dois=e.phase>1,[x,z]=giganteFrente(e,face,3.1),raios=(dois?[-.78,-.39,0,.39,.78]:[-.5,0,.5]).map(d=>face+d),fios=raios.map(f=>skFio(e,f,3.4,10.4,1.25));
     giganteAcao(e,'sk-esmaga',[
       {aviso:1.2,forca:1.2,x,z,areas:[{inner:0,outer:2.45,width:TAU,angle:0}],bate(a){a.firme=true;gelLascas(x,z,2.4,.42);esgSom(e,'skarn-esmaga');esgSom(e,'skarn-brada',{tom:.94});}},
-      {aviso:.55,forca:.8,x:e.pos.x,z:e.pos.z,areas:fios,antes(k){if(Math.random()<.7)for(const f of raios){const d=3.4+7*k,[a,b]=giganteFrente(e,f,d);emit(a,.1,b,0xaeeaff,1,{speed:.8,up:1.6,life:.3,size:.36,grav:-5});}},
+      {aviso:.55,forca:.8,x:e.pos.x,z:e.pos.z,areas:fios,som:['skarn-trinca',{tom:1.15}],
         bate(){skEstacas(raios.flatMap(f=>Array.from({length:9},(_,i)=>{const [a,b]=giganteFrente(e,f,3.7+i*.8);return {x:a+rand(-.25,.25),z:b+rand(-.25,.25),k:rand(.75,1.25),de:i*.014,a:rand(-.25,.25),b:rand(-.25,.25)};})));esgSom(e,'skarn-racha');shake(.25);}}
     ],{recupera:1.15,folga:.45});
     giganteSom(e,'skarn-puxa',{x:e.pos.x,z:e.pos.z});
@@ -246,7 +246,7 @@ Object.assign(GIGANTE_GOLPES,{
       const g=pedraFx({x:0,z:0},9,()=>{if(e.dead||e.acao!==a||a.i>i||a.i===i&&a.bateu)return true;const k=a.i<i?0:a.t/et.aviso;g.children.forEach(m=>{if(m.userData.pingo){m.position.y=.6+9*(1-k*k);m.rotation.y=k*4;}else{const r=.7+2.6*k;m.scale.set(r,1,r);}});negro.opacity=.2+.5*k;});
       for(const q of pts){const s=new THREE.Mesh(flatPlane(),negro);s.position.set(q.x,.05,q.z);const m=new THREE.Mesh(G('sk-pingo',()=>new THREE.ConeGeometry(.42,2.2,6).rotateX(Math.PI).translate(0,.5,0)),gelo);m.userData.pingo=true;m.castShadow=true;m.position.set(q.x,9.6,q.z);g.add(s,m);}
     };
-    for(let i=1;i<=n;i++)etapas.push({aviso:.86,forca:.8,x:0,z:0,areas:[],pausa:.04,bate(){for(const q of this.pts||[]){gelLascas(q.x,q.z,1.2,.14);pedraSom('skarn-pingo',{x:q.x,z:q.z});}mira(i+1);}});
+    for(let i=1;i<=n;i++)etapas.push({aviso:.86,forca:.8,x:0,z:0,areas:[],pausa:.04,som:['skarn-trinca',{tom:1.45,vol:.7}],bate(){for(const q of this.pts||[]){gelLascas(q.x,q.z,1.2,.14);pedraSom('skarn-pingo',{x:q.x,z:q.z});}mira(i+1);}});
     giganteAcao(e,'sk-chuva',etapas,{firme:true,recupera:.6,folga:.4});esgSom(e,'skarn-rugido');
   },
   // Resposta a quem fica nas costas: a cauda sai da água e varre meia volta. À frente dele é seguro.

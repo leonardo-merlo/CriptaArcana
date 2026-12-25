@@ -92,7 +92,7 @@ function desEscorpiao(e,dt,c){
       const face=e.face,et=[{aviso:DES_GARRA.aviso*pedraVaria(1,1.3),forca:DES_GARRA.forca,areas:[attackSector(0,DES_GARRA.raio,face,DES_GARRA.abre)],pausa:.16,
         bate(a){giganteRastro(e,a.etapa.areas[0],1);esgSom(e,'escorpiao-fecha');const f=et[1];if(f)[f.x,f.z]=giganteFrente(e,a.face,DES_FERRAO.frente);}}];
       // A garra às vezes emenda no ferrão, que cai na frente dele.
-      if(Math.random()<(caca?n.cadeia:.35))et.push({aviso:DES_FERRAO.aviso,forca:DES_FERRAO.forca,areas:[{inner:0,outer:DES_FERRAO.raio,width:TAU,angle:0}],bate(a,x,z){giganteImpacto(x,z,1,{pedras:6,cor:0xa8dc2c,forca:.2});esgSom(e,'escorpiao-crava');desPoca(x,z,1.05,2.6);}});
+      if(Math.random()<(caca?n.cadeia:.35))et.push({aviso:DES_FERRAO.aviso,som:['escorpiao-estala',{tom:1.2}],forca:DES_FERRAO.forca,areas:[{inner:0,outer:DES_FERRAO.raio,width:TAU,angle:0}],bate(a,x,z){giganteImpacto(x,z,1,{pedras:6,cor:0xa8dc2c,forca:.2});esgSom(e,'escorpiao-crava');desPoca(x,z,1.05,2.6);}});
       esgSom(e,'escorpiao-estala',{tom:.85});esgAcao(e,'des-garra',et,{recupera:.95,folga:rand(.8,1.4)*n.pausa,face,segue:{passo:1.25}});return;
     }
     if(c.dist>DES_JATO.min&&c.dist<DES_JATO.alcance+.6&&torto<.5){

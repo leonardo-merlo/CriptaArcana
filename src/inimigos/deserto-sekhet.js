@@ -44,7 +44,9 @@ PEDRA_ATORES.farao=()=>{
         case 'ra-cajado':{
           const ini=a.i%2?voltaA:varreA,fim=a.i%2?voltaB:varreB,de=a.i?(a.i%2?varreB:voltaB):base;
           if(!a.bateu)bonecoLinha(alvo,[[0,de],[.55,ini],[.85,ini],[1,fim,C.cai]],k);else bonecoLinha(alvo,[[0,fim],[.34,fim],[1,base]],t);d=-.1;break;}
-        case 'ra-bate':if(!a.bateu)bonecoLinha(alvo,[[0,base],[.5,ergue,C.solta],[.87,ergue],[1,desce,C.cai]],a.i?1:k);else bonecoLinha(alvo,[[0,desce],[.5,desce],[1.15,base]],t);if(a.i)alvo.set(desce);break;
+        case 'ra-bate':if(!a.bateu)bonecoLinha(alvo,[[0,base],[.5,ergue,C.solta],[.87,ergue],[1,desce,C.cai]],a.i?1:k);else bonecoLinha(alvo,[[0,desce],[.5,desce],[1.15,base]],t);if(a.i){alvo.set(desce);
+          // As fileiras de pedra vêm depois: ele força o cajado cravado, treme e o disco acende.
+          if(!a.bateu){alvo[6]+=.09*bonecoSuave(k,0,.5)+.03*Math.sin(tempo*46);luz=1+3*k;gira=1+5*k;}}break;
         case 'ra-garra':if(!a.bateu)bonecoLinha(alvo,[[0,base],[.55,garraA],[.84,garraA],[1,garraB,C.cai]],k);else bonecoLinha(alvo,[[0,garraB],[.32,garraB],[.9,base]],t);break;
         case 'ra-gira':{
           if(!a.bateu)bonecoLinha(alvo,[[0,base],[.55,varreA],[.85,varreA],[1,varreB,C.cai]],k);else bonecoLinha(alvo,[[0,varreB],[.36,varreB],[.95,base]],t);
@@ -99,14 +101,14 @@ Object.assign(GIGANTE_GOLPES,{
   'ra-cajado'(e){
     const face=e.face,area=attackSector(0,SEKHET.cajado,face,2.7),et=[{aviso:.98,forca:.95,areas:[area],pausa:.1,bate(){giganteRastro(e,area,1);esgSom(e,'sekhet-corta');shake(.16);}}];
     // A volta do cajado vem na segunda fase, e às vezes na primeira fora do Fácil.
-    if(e.phase>1||!pedraNivel().marca&&Math.random()<.35)et.push({aviso:.68,forca:.85,areas:[area],bate(){giganteRastro(e,area,-1);esgSom(e,'sekhet-corta',{tom:1.12});shake(.16);}});
+    if(e.phase>1||!pedraNivel().marca&&Math.random()<.35)et.push({aviso:.68,forca:.85,areas:[area],som:['sekhet-arma',{tom:1.3}],bate(){giganteRastro(e,area,-1);esgSom(e,'sekhet-corta',{tom:1.12});shake(.16);}});
     giganteAcao(e,'ra-cajado',et,{recupera:.9,folga:.4});giganteSom(e,'sekhet-arma',{x:e.pos.x,z:e.pos.z});
   },
   'ra-bate'(e){
     const face=e.face,[d,r]=SEKHET.bate,[x,z]=giganteFrente(e,face,d),raios=(e.phase>1?[-.6,-.2,.2,.6]:[-.4,0,.4]).map(q=>face+q),fios=raios.map(f=>{const q=giganteFaixa(f,4,9.6,1.2);return {...q,dx:Math.sin(f)*q.meio,dz:Math.cos(f)*q.meio};});
     giganteAcao(e,'ra-bate',[
       {aviso:1.12,forca:1.2,x,z,areas:[{inner:0,outer:r,width:TAU,angle:0}],bate(a){a.firme=true;giganteImpacto(x,z,r,{pedras:16,cor:0xffc040,forca:.4});esgSom(e,'sekhet-bate');}},
-      {aviso:.58,forca:.8,x:e.pos.x,z:e.pos.z,areas:fios,antes(k){for(const f of raios)if(Math.random()<.5){const [a,b]=giganteFrente(e,f,4+5.6*k);emit(a,.1,b,0xffc860,1,{speed:.6,up:1.8,life:.35,size:.32,grav:-5});}},
+      {aviso:.58,forca:.8,x:e.pos.x,z:e.pos.z,areas:fios,som:['sekhet-racha',{tom:1.3,vol:.7}],
         bate(){desPedras(raios.flatMap(f=>Array.from({length:8},(_,i)=>{const [a,b]=giganteFrente(e,f,4.2+i*.72);return {x:a+rand(-.2,.2),z:b+rand(-.2,.2),k:rand(.8,1.3),de:i*.014};})));esgSom(e,'mumia-pedras');shake(.24);}}
     ],{recupera:1.1,folga:.45});giganteSom(e,'sekhet-arma',{x:e.pos.x,z:e.pos.z,tom:.8});
   },
@@ -125,8 +127,6 @@ Object.assign(GIGANTE_GOLPES,{
     giganteAcao(e,'ra-raio',[{aviso:1.4,x,z,areas:[],
       antes(k,dt,a){
         if(Math.random()<dt*46){e.mesh.userData.disco(o);const t=rand(0,TAU),r=1.7*(1.15-k);emit(o.x+r*Math.cos(t)*Math.cos(face),o.y+r*Math.sin(t),o.z-r*Math.cos(t)*Math.sin(face),k>.7?0xfff2b0:0xffb43c,1,{speed:.2,up:.1,life:.3,size:.2+.3*k,grav:0});}
-        // Uma linha fina de luz mostra a direção em qualquer dificuldade, como na imagem.
-        if(Math.random()<dt*60){const d=rand(1.5,L),[u,v]=giganteFrente(e,face,d);emit(u,.12,v,0xffd070,1,{speed:.05,up:.25,life:.28,size:.14+.12*k,grav:0});}
       },
       bate(a){a.firme=true;a.feixe=dois?-lado*abre*.15:0;a.tempo=0;esgSom(e,'sekhet-raio');desRaio(e,a,fim);shake(.3);},
       durante(dt,a){
@@ -151,12 +151,11 @@ Object.assign(GIGANTE_GOLPES,{
       const et=etapas[i];if(!et)return;const pts=players.filter(p=>!p.dead).map(p=>{const q=pedraPreve(p,et.aviso/tempoNow());return {x:q.x,z:q.z};});
       if(e.phase>1&&pts[0]&&pts.length<3){const a=rand(0,TAU),r=rand(2.6,3.4);pts.push({x:pts[0].x+r*Math.cos(a),z:pts[0].z+r*Math.sin(a)});}
       et.pts=pts;et.areas=pts.map(q=>({inner:0,outer:SEKHET.areia,width:TAU,angle:0,dx:q.x,dz:q.z}));
-      // A areia gira no ponto antes de subir. É o aviso de quem joga sem marca no chão.
-      const a=e.acao,mat=fadeMat(0xffffff,0);mat.map=desPocoMapa();
-      const g=pedraFx({x:0,z:0},9,(q,k,dt)=>{if(e.dead||e.acao!==a||a.i>i||a.i===i&&a.bateu){mat.dispose();return true;}const k2=a.i<i?0:a.t/et.aviso;mat.opacity=.35+.55*k2;for(const m of q.children){m.rotation.y+=dt*(3+9*k2);const s=SEKHET.areia*(1.1+1.1*k2);m.scale.set(s,1,s);}for(const p of pts)if(Math.random()<dt*22)emit(p.x+rand(-1,1),.1,p.z+rand(-1,1),0xe8bc7c,1,{speed:.4,up:1+2*k2,life:.4,size:.24,grav:-4});});
-      for(const q of pts){const m=new THREE.Mesh(flatPlane(),mat);m.position.set(q.x,.05,q.z);g.add(m);}
+      // Só grãos de areia se mexem no ponto, sem luz nem desenho no chão: é a coluna começando a subir.
+      const a=e.acao;
+      pedraFx({x:0,z:0},9,(q,k,dt)=>{if(e.dead||e.acao!==a||a.i>i||a.i===i&&a.bateu)return true;const k2=a.i<i?0:a.t/et.aviso;for(const p of pts)if(Math.random()<dt*22)emit(p.x+rand(-1,1),.1,p.z+rand(-1,1),0xe8bc7c,1,{speed:.4,up:1+2*k2,life:.4,size:.24,grav:-4});});
     };
-    for(let i=1;i<=n;i++)etapas.push({aviso:.84,forca:.8,x:0,z:0,areas:[],pausa:.04,bate(){for(const q of this.pts||[]){desPedras(Array.from({length:5},(_,j)=>({x:q.x+.6*Math.cos(j*TAU/5),z:q.z+.6*Math.sin(j*TAU/5),k:rand(.9,1.4)})),.6);desPoeira(q.x,q.z,20,2.2);pedraSom('sekhet-areia',{x:q.x,z:q.z});}shake(.12);mira(i+1);}});
+    for(let i=1;i<=n;i++)etapas.push({aviso:.84,forca:.8,x:0,z:0,areas:[],pausa:.04,som:['sekhet-sopra',{tom:1.15,vol:.8}],bate(){for(const q of this.pts||[]){desPedras(Array.from({length:5},(_,j)=>({x:q.x+.6*Math.cos(j*TAU/5),z:q.z+.6*Math.sin(j*TAU/5),k:rand(.9,1.4)})),.6);desPoeira(q.x,q.z,20,2.2);pedraSom('sekhet-areia',{x:q.x,z:q.z});}shake(.12);mira(i+1);}});
     giganteAcao(e,'ra-areia',etapas,{firme:true,recupera:.65,folga:.4});esgSom(e,'sekhet-sopra',{tom:.75});
   },
   'ra-parte'(e){
