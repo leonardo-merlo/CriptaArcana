@@ -10,8 +10,8 @@ CONTINUO.floresta={
     {a:2,b:4,ladoA:'norte',ladoB:'oeste',trechos:[{x0:-45,x1:-41,z0:-47,z1:-36,y:.6,sobe:['z',-39.4,-39.4-FLR_LANCE,3,8]},{x0:-45,x1:-41,z0:-63,z1:-47,y:3,sobe:['z',-48.4,-48.4-FLR_LANCE,5.4,8]},{x0:-45,x1:-17,z0:-63,z1:-59,y:5.4,sobe:['x',-38,-25,6.6,0]}],fogos:[[-46.6,-46],[-46.4,-64.4],[-30,-64.6]]},
     {a:3,b:4,ladoA:'norte',ladoB:'leste',pedra:true,trechos:[{x0:35,x1:39,z0:-63,z1:-40,y:4.2,sobe:['z',-44,-44-FLR_LANCE,6.6,8]},{x0:11,x1:39,z0:-63,z1:-59,y:6.6}],fogos:[[40.4,-64.4],[25,-64.6]]},
     {a:4,b:5,ladoA:'norte',ladoB:'sul',trechos:[{x0:-5,x1:-1,z0:-80,z1:-68,y:6.6,sobe:['z',-71.4,-71.4-FLR_LANCE,9,8]}]},
-    // A trilha do tronco oco passa por trás do Bosque.
-    {a:2,b:3,ladoA:'norte',ladoB:'norte',segredo:true,se:()=>!!X.fresta,trechos:[{x0:-37,x1:-35,z0:-44,z1:-34,y:.6},{x0:-37,x1:31,z0:-44,z1:-42,y:.6,sobe:['x',-26,20,4.2,0]},{x0:29,x1:31,z0:-44,z1:-38,y:4.2}]}
+    // A trilha do tronco oco passa por trás do Bosque. Tem a largura dos outros caminhos, e curvas (x, z, raio e altura) põe um barranco redondo por dentro de cada quina, para o herói deslizar em vez de parar no canto.
+    {a:2,b:3,ladoA:'norte',ladoB:'norte',segredo:true,se:()=>!!X.fresta,curvas:[[-31,-38,3,.6],[25,-38,3,4.2]],trechos:[{x0:-38,x1:-34,z0:-42,z1:-34,y:.6},{x0:-38,x1:-31,z0:-45,z1:-38,y:.6},{x0:-38,x1:32,z0:-45,z1:-41,y:.6,sobe:['x',-26,20,4.2,0]},{x0:25,x1:32,z0:-45,z1:-38,y:4.2},{x0:28,x1:32,z0:-42,z1:-38,y:4.2}]}
   ],
   dentro:(i,x,z)=>salDentroDe(flrPts(i),x,z),
   caminho:flrCaminho,longe:flrVolta
@@ -92,6 +92,8 @@ function flrCaminho(R,def){
       const x=p.getX(k),z=p.getZ(k),cx=clamp(x,t.x0,t.x1),cz=clamp(z,t.z0,t.z1),fora=Math.hypot(x-cx,z-cz),c=deg&&((eixo==='x'?x:z)-de)/(ate-de),y=deg?c<=0?t.y:c>=1?y2:t.y+(y2-t.y)*c-.5:ctAltura(t,cx,cz);
       p.setY(k,y-.03-fora*.4);u.setXY(k,x/5,z/5);const v=1.05-.4*Math.min(1,fora)+.08*Math.sin(x*1.7)*Math.cos(z*1.3);cor.push(v,v,v);
     }
+    // Por trás do barranco da curva não há terra.
+    if(def.curvas){const q=g.index.array,I=[],fora=k=>def.curvas.some(([a,b,r])=>{const u=(p.getX(k)-a)*(a<0?-1:1),v=b-p.getZ(k),d=Math.hypot(u,v);return d<r-.7||(u<.3||v<.3)&&d<r+.2;});for(let k=0;k<q.length;k+=3)if(!(fora(q[k])&&fora(q[k+1])&&fora(q[k+2])))I.push(q[k],q[k+1],q[k+2]);g.setIndex(I);}
     g.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));g.computeVertexNormals();
     const m=part(R.g,g,flrTerraMat());m.userData.unica=true;m.castShadow=false;m.receiveShadow=true;
     if(deg){
@@ -109,6 +111,7 @@ function flrCaminho(R,def){
   // Raízes trançadas na beira. Nos degraus o corrimão da própria escada faz esse papel.
   let conta=0;
   for(const {x,z,nx,nz,t,y,w} of ctBeiras(def,estreito?1.9:2.3)){
+    if(def.curvas?.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.3))continue;
     const [eixo,de,ate,,deg]=t.sobe||[],k=deg?((eixo==='x'?x:z)-de)/(ate-de):-9,lado=eixo==='x'?nz:nx;
     if(deg&&lado&&k>-.22&&k<1.25)continue;
     const frente=nz>0,ry=Math.atan2(-nx,-nz);conta++;
@@ -116,6 +119,13 @@ function flrCaminho(R,def){
     M.por(conta%2?'beiraA':'beiraB',x+nx*.35,y-.1,z+nz*.35,ry,(frente?.72:.84)*w/2.3);
     if(!frente&&rnd()<.6)M.por('rochaB',x+nx*1.7,y-.6,z+nz*1.7,rnd(0,6),rnd(.7,.95));
     if(rnd()<.5)M.por(rnd()<.4?'planta_flor':'planta',x+nx*(frente?1:.05),y-(frente?.12:0),z+nz*(frente?1:.05),rnd(0,6),rnd(.65,.95));
+  }
+  for(const [x,z,r,y] of def.curvas||[]){
+    R.obs(x,z,r);const s=x<0?-1:1;
+    for(let k=0;k<4;k++){const a=(k+.5)*Math.PI/8,u=s*Math.cos(a),v=-Math.sin(a);M.por(k%2?'beiraA':'beiraB',x+u*(r-.35),y-.1,z+v*(r-.35),Math.atan2(u,v),.6);}
+    for(const [a,b,k] of [[.9,-1,.95],[1.7,-.5,.7],[.4,-1.9,.7]])M.por('rochaB',x+s*a,y-.35,z+b,a*7,k);
+    for(const [a,b,k] of [[1.5,-.3,.8],[.3,-1.6,.8]])M.por('penhasco',x+s*a,y-.95,z+b,a*4,k);
+    for(const [a,b] of [[1.5,-1.4],[.5,-.3],[2.1,-.1]])M.por('moita_musgo',x+s*a,y-.1,z+b,b*5,1.2);
   }
   for(const [x,z] of def.fogos||[]){const t=def.trechos.reduce((m,q)=>{const e=Math.hypot(x-clamp(x,q.x0,q.x1),z-clamp(z,q.z0,q.z1));return !m||e<m[0]?[e,q]:m;},null)[1],y=ctAltura(t,clamp(x,t.x0,t.x1),clamp(z,t.z0,t.z1));M.por('rochaB',x,y-1,z,x,1);M.por('lampiao',x,y+.05,z,x,1);desFogo(R,x,y+.67,z,.7,12);}
   M.fecha();

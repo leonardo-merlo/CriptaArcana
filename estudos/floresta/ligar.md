@@ -55,10 +55,9 @@ Para a frente que cuida do cenário em volta:
 
 ## Testes
 Rodados em cópia, sobre a base nova, em 25/12/2026:
-- **Com o gesto novo de Sylvara:** `floresta-luta.py` (seis salas, um e quatro jogadores), `floresta-caminho.py` (todos os caminhos, a chave, a trilha e a saída, um e quatro jogadores), `sons.py` e `retomada.py` com `PAGINA=testar.html`, e golpe por golpe nas três dificuldades: nenhum golpe sem som de aviso.
-- **Partida inteira com o gesto novo:** `jornada.py floresta 1 1` (pela trilha secreta) e `floresta 4 2`. **Antes dele, também na base nova:** `1 1`, `1 2`, `4 2` e `4 5` (pela trilha).
-- **Antes do gesto novo:** `floresta-perigos.py` e `ver-entorno.py floresta`: com quatro jogadores em luta, ninguém fora da tela, 28 a 33 ms por desenho.
-- `prende.py floresta`: não passou limpo. Sem erro de jogo e sem saltos. Na trilha do tronco oco, quem anda torto e força contra a borda da curva para no canto, nos dois sentidos. Dali conferi que sai virando para outro lado, e o robô que segue o caminho atravessa sempre. Vale o Léo reparar nisso ao jogar.
+- **Com a versão final** (sala da Sylvara maior e trilha arredondada): `floresta-luta.py` (seis salas, um e quatro jogadores), `floresta-perigos.py`, `floresta-caminho.py` (todos os caminhos, a chave, a trilha e a saída, um e quatro jogadores), golpe por golpe nas três dificuldades, `ver-entorno.py floresta` (quatro jogadores em luta, ninguém fora da tela) e partida inteira: `jornada.py floresta 1 1`, `4 5` (pela trilha secreta) e `4 2`.
+- **Antes desses dois acertos, já na base nova:** `sons.py` e `retomada.py` com `PAGINA=testar.html`, e `jornada.py floresta 1 2`. Não repeti porque os acertos não mexem em som nem na partida salva.
+- `prende.py floresta`: ninguém para mais em nenhum caminho. Sobram toques na borda das salas, em 1 a 4 de cada 40 rumos sorteados, em que o jogo segura o herói na beira.
 
 **Não rodei:**
 - A partida inteira desde a Prisão, nem a saída do Deserto de novo na base nova. Na base anterior ela abria a Boca da Gruta, acionada direto.

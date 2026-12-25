@@ -175,7 +175,7 @@ Object.assign(GIGANTE_GOLPES,{
   'syl-parte'(e){
     e.phase=2;e.golpes=0;e.hist=[];X.coracao={...X.coracao};banner('II · A Floresta Ferida','As raízes viram parede. Os tocos seguram as linhas');
     giganteAcao(e,'syl-parte',[{aviso:1.5,areas:[],bate(){X.coracao.racha=true;giganteOnda(e.pos.x,e.pos.z,1,5);flrFolhas(e.pos.x,e.pos.z,30,3);pedraSom('syl-parte',{x:e.pos.x,z:e.pos.z});shake(.35);}},
-      {aviso:1,forca:.7,som:['syl-range',{tom:.7}],x:-9,z:4.4,areas:[{inner:0,outer:2.1,width:TAU,angle:0}],bate(){X.coracao.toco=true;giganteImpacto(-9,4.4,2,{pedras:16,cor:0xe23a86,forca:.45});flrTerra(-9,4.4,26,1.5);pedraSom('syl-bate',{x:-9,z:4.4});flrErgue(e);}}],{firme:true,recupera:1,folga:.4});
+      {aviso:1,forca:.7,som:['syl-range',{tom:.7}],x:-9.5,z:4.9,areas:[{inner:0,outer:2.1,width:TAU,angle:0}],bate(){X.coracao.toco=true;giganteImpacto(-9.5,4.9,2,{pedras:16,cor:0xe23a86,forca:.45});flrTerra(-9.5,4.9,26,1.5);pedraSom('syl-bate',{x:-9.5,z:4.9});flrErgue(e);}}],{firme:true,recupera:1,folga:.4});
     esgSom(e,'syl-acorda',{tom:.86});
   }
 });

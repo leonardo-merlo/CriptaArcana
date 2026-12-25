@@ -10,14 +10,14 @@ const FLR_FORMAS=[
   [[0,0,12.2,7.6,2.6],[0,-7.4,2.9,3,4],[12.6,1,3.6,2.8,4]],
   [[0,0,11.4,8,2.4],[0,-7.6,2.9,2.8,4],[-12,1,4.2,2.8,4]],
   [[0,-.2,10.6,7.6,2.4],[-12,-1,4.2,2.8,4],[12,-1,4.2,2.8,4],[0,-7.6,2.9,2.8,4]],
-  [[0,0,14.6,8,2.7],[0,7.6,2.9,2.8,4],[10.6,-7,2.4,3,4]]
+  [[0,.3,15.1,8.5,2.8],[0,7.6,2.9,2.8,4],[10.6,-7,2.4,3,4]]
 ];
 // Destino, onde o piso da sala acaba no caminho, e para que lado sai. O último número é a meia largura da abertura.
 const FLR_PASSAGENS=[
   [[1,-3,-9.6,[0,-1],2.2]],
   [[0,0,9.6,[0,1],2.2],[2,-15.4,1,[-1,0],2.2],[3,15.4,-3,[1,0],2.2]],
-  [[1,15.4,1,[1,0],2.2],[4,0,-9.6,[0,-1],2.2],[3,7,-6.7,[0,-1],1.5]],
-  [[1,-15.4,1,[-1,0],2.2],[4,0,-9.6,[0,-1],2.2],[2,-7,-6.9,[0,-1],1.5]],
+  [[1,15.4,1,[1,0],2.2],[4,0,-9.6,[0,-1],2.2],[3,7,-6.7,[0,-1],1.9]],
+  [[1,-15.4,1,[-1,0],2.2],[4,0,-9.6,[0,-1],2.2],[2,-7,-6.9,[0,-1],1.9]],
   [[2,-15.4,-1,[-1,0],2.2],[3,15.4,-1,[1,0],2.2],[5,0,-9.6,[0,-1],2.2]],
   [[4,0,9.6,[0,1],2.2],[-1,10.6,-9.6,[0,-1],2.2]]
 ];
@@ -31,7 +31,7 @@ const FLR_VIVA={aviso:1.15,alta:6,dano:14,meia:1.95,grossa:.72};
 // Flores do sono: x, z e giro da haste.
 const FLR_FLORES={1:[[8.3,-5.2,2.6]],2:[[-6.4,5.4,.4]],5:[[-12,-.6,.2],[12.2,.6,2.9],[6.2,6,2.9]]};
 const FLR_FLOR={aviso:1.5,raio:2.9,nuvem:1.3,dorme:{facil:1,normal:1.5,dificil:2},protege:7,inimigo:2.6};
-const FLR_TOCOS=[[-9,4.4],[9.4,4.4],[-8.8,-3.6],[7,-4.6]];
+const FLR_TOCOS=[[-9.5,4.9],[9.9,4.9],[-8.8,-3.6],[7,-4.6]];
 const flrPoe=(R,nome,lugares,op)=>cisPoe(R,'flr_'+nome,lugares,{...op,de:flrGlb});
 const flrPeca=nome=>cisPeca('flr_'+nome,false,flrGlb);
 function flrMonte(R){
@@ -122,7 +122,7 @@ function flrBase(R,i,{muro=false,veia=false,pula,sol=[],musgoso=1,raxa}={}){
       M.por('escada_sobe',a-ux*.2,-.03,b-uz*.2,ry,1.02);R.sombra(a-ux*.4,b-uz*.4,2.4,.9,.28);salPorta(R,{x:a,z:b,nx:ux,nz:uz,ry,toca:true},dest);
     }else if(meia<2){
       // A boca do tronco oco. As folhas saem quando alguém acha a passagem.
-      M.por('tronco_oco',a,-.05,b-.15,ry,1.02);for(const s of [-1,1])R.obs(a+1.75*s,b,.6);
+      M.por('tronco_oco',a,-.05,b-.15,ry,1.02);for(const s of [-1,1])R.obs(a+1.85*s,b,.45);
       const folhas=flrPoe(R,'planta',[[a-.1,0,b+.95,1,1.25],[a+.85,0,b+.8,3,1.1],[a-.9,0,b+.7,5,1.15]]);R.fala(()=>{folhas.visible=!X.fresta;});
       R.obs(a,b+.4,1.3);obstacles.at(-1).se=()=>!X.fresta;
     }

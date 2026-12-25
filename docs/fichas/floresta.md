@@ -22,7 +22,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 | Charco dos Cogumelos (0,6) | Clareira do Druida (6,6) | sobe 6 | dois lances de madeira com patamar, curva e rampa |
 | Santuário Musgoso (4,2) | Clareira do Druida (6,6) | sobe 2,4 | escada de pedra, curva e caminho plano |
 | Clareira do Druida (6,6) | Coração de Sylvara (9) | sobe 2,4 | escada de madeira, fechada até ter a chave |
-| Charco dos Cogumelos (0,6) | Santuário Musgoso (4,2) | sobe 3,6 | segredo: trilha estreita que começa no tronco oco e passa por trás do Bosque |
+| Charco dos Cogumelos (0,6) | Santuário Musgoso (4,2) | sobe 3,6 | segredo: trilha que começa no tronco oco e passa por trás do Bosque. Tem a largura dos outros caminhos e um barranco redondo por dentro de cada curva, para ninguém parar no canto |
 
 - **Mudou da primeira proposta:** o Santuário, a Clareira e o Coração subiram, para todo lance de escada ter a mesma medida. A ordem das alturas da planta foi mantida.
 - **Passagem fechada:** uma raiz viva sobe do chão na boca do caminho durante a luta, e na Clareira enquanto falta a chave.
@@ -150,7 +150,7 @@ Diferenças que ficaram:
 - As escadas são mais curtas, para o grupo não andar demais entre as salas.
 
 ## Tamanho das salas
-Chão desenhado, em metros quadrados, medido em 25/12/2026. Entre parênteses, o que sobra fora dos obstáculos. O Léo pediu salas um pouco maiores nos próximos mapas. Só medido, nada mudou.
+Chão desenhado, em metros quadrados, medido em 25/12/2026. Entre parênteses, o que sobra fora dos obstáculos. O Léo pediu salas um pouco maiores nos próximos mapas.
 
 | Função | Deserto | Floresta |
 |---|---|---|
@@ -159,9 +159,9 @@ Chão desenhado, em metros quadrados, medido em 25/12/2026. Entre parênteses, o
 | Descanso | Pórtico do Sol, 295 (209) | Clareira do Druida, 335 (279) |
 | Lateral a oeste | Galeria das Lanças, 283 (233) | Charco dos Cogumelos, 344 (317) |
 | Lateral a leste | Câmara dos Sarcófagos, 304 (222) | Santuário Musgoso, 334 (272) |
-| Chefe | Santuário de Sekhet, 454 (383) | **Coração de Sylvara, 423 (348)** |
+| Chefe | Santuário de Sekhet, 454 (383) | Coração de Sylvara, 460 (381) |
 
-Só o Coração é menor que a sala parecida do Deserto, 7% no desenho e 9% no espaço livre. O Bosque é mais largo e 2,5 m mais raso que o Mar de Dunas.
+O Coração tinha 423 (348) e cresceu no mesmo dia, com os dois tocos da frente um pouco mais afastados. O Bosque é mais largo e 2,5 m mais raso que o Mar de Dunas.
 
 ## Dificuldade medida
 Jogador simulado que anda em círculo de perto e bate, três partidas por caso, em 25/12/2026, na Boca da Gruta e no Coração. Vidas perdidas no Fácil, no Normal e no Difícil. É uma medida pequena: serve para comparar, não para cravar.
