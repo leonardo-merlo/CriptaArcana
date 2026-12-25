@@ -164,7 +164,7 @@ function pmLendarios(p){
   return '<h2>Lendários</h2><div class="rel">'+pedraRelics.map((nome,i)=>{
     const tem=X.relics.has(i);
     return '<div class="'+(tem?'':'falta')+'"><span data-3d="rel:'+i+'"></span><b>'+(tem?nome:'Ainda perdido')+'</b><small>'+(tem?pedraInfo[15+i]:'')+'</small></div>';
-  }).join('')+'</div><div class="jor"><span>Salas <b>'+S.rooms+' de '+pedraRooms.length+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
+  }).join('')+'</div><div class="jor">'+(acampamento?'<span>Mapas vencidos <b>'+ACA_MAPAS.filter(m=>acaVenceu(m.id)).length+' de 7':'<span>Salas <b>'+S.rooms+' de '+pedraRooms.length)+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
 }
 const pmPorcento=v=>v?Math.round(v*100)+'%':'desligado';
 const pmNiveis=()=>'<div class="dif">'+Object.entries(PEDRA_NIVEIS).map(([id,n])=>pmFio('nivel',n.n,'data-v="'+id+'" class="'+(pedraNivel()===n?'ouro':'')+'"')).join('')+'</div>';
@@ -211,10 +211,10 @@ function pmEscolha(){
 function pmPinta(){
   if(!pmEstado.tela)return;
   const caixa=$('#pm .pm-caixa'),antes=pmEstado.pintada===pmEstado.tela&&document.activeElement?.closest?.('#pm')?[...caixa.querySelectorAll('button,input')].indexOf(document.activeElement):-1;
-  caixa.innerHTML=pmEstado.tela==='cartas'?crtPagina():pmEstado.tela==='escolha'?pmEscolha():pmPausa();
+  caixa.innerHTML=ACA_TELAS[pmEstado.tela]?ACA_TELAS[pmEstado.tela]():pmEstado.tela==='cartas'?crtPagina():pmEstado.tela==='escolha'?pmEscolha():pmPausa();
   palco.vistas=[...caixa.querySelectorAll('[data-3d]')];
   const alvos=caixa.querySelectorAll('button,input');
-  (antes>=0&&alvos.length?alvos[Math.min(antes,alvos.length-1)]:caixa.querySelector('nav .ouro'))?.focus({preventScroll:true});
+  (antes>=0&&alvos.length?alvos[Math.min(antes,alvos.length-1)]:caixa.querySelector('.inicial')||caixa.querySelector('nav .ouro')||caixa.querySelector('nav button'))?.focus({preventScroll:true});
   pmEstado.marca=pmMarca();pmEstado.pintada=pmEstado.tela;
 }
 // Muda quando alguém entra, sai ou conecta uma manete com o menu aberto.
@@ -228,6 +228,7 @@ function pedraMenuAbre(tela='pausa'){
 }
 function pedraMenuFecha(){
   if(!pmEstado.tela)return;
+  if(pmEstado.tela==='aca-conto')X.acaConta=null;
   if(pmEstado.tela==='escolha'){
     pedraLembra();
     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
@@ -243,7 +244,7 @@ function pmPasso(p,campo,d){
   else{const l=pedraPersonagens(),i=l.findIndex(c=>c.id===(p.corpo||''));pedraTrocaCorpo(p,l[(i+d+l.length)%l.length].id);pedraSom('interacao');}
 }
 function pmFaz(b){
-  if(crtFaz(b))return;
+  if(crtFaz(b)||acaFaz(b))return;
   const {a,v,s,c,d}=b.dataset,p=players.find(q=>q.slot===+s);
   if(a==='continua')return pedraMenuFecha();
   if(a==='sai')return toMenu();

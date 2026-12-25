@@ -87,9 +87,9 @@
 .title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
 .title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
 .title-menu nav .btn:hover{filter:brightness(1.18)}
-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) b{display:block;font:800 21px/1.25 Cinzel,serif}
-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+.title-menu :is(#acampamento,#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+.title-menu :is(#acampamento,#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) b{display:block;font:800 21px/1.25 Cinzel,serif}
+.title-menu :is(#acampamento,#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
 #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
 
 /* ---------- portas ---------- */
@@ -128,3 +128,32 @@
 #pm .carta em{display:block;font:800 15px Nunito,sans-serif;color:#8fd3ff;margin-bottom:2px}
 .jor-n{margin-top:8px}.jor-n i{display:block;height:7px;margin-top:3px;border-radius:5px;background:#0a1020;overflow:hidden}.jor-n u{display:block;height:100%;background:linear-gradient(90deg,#c9902e,#ffd77a)}
 .pod.fechado{border-color:#3b4766;box-shadow:0 0 0 3px #0a1122;animation:none}.pod.fechado .cheio{display:none}.pod.fechado::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(6,10,22,.55);z-index:1}
+
+/* ---------- acampamento ---------- */
+#pm .aca-fundo{position:absolute;inset:0;background:rgba(7,11,28,.74);box-shadow:0 0 0 3000px rgba(7,11,28,.74)}#pm .aca-fundo~header,#pm .aca-fundo~nav{z-index:1}
+#pm .aca-ouro{position:absolute;right:44px;top:44px;font:700 22px Nunito,sans-serif;color:#f3e9dc}#pm .aca-ouro b{color:#ffd77a;font-size:28px}
+#pm .aca-loja{position:absolute;left:60px;right:60px;top:122px;height:392px;display:flex;gap:22px}
+#pm .aca-loja section{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;padding:18px;border:2px solid #4a6194;border-radius:16px;background:rgba(9,16,34,.86);text-align:center}
+#pm .aca-loja .foto{width:104px;height:104px;border-radius:50%;border:2px solid #c9a24a;background:#1b2a4e;box-shadow:0 0 0 3px #0a1122;display:grid;place-items:center}
+#pm .aca-loja svg{width:62px;height:62px;stroke:#ffe2a0;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#pm .aca-loja h2{margin:0;font:800 25px/1.1 Cinzel,serif;color:#ffe2a0}
+#pm .aca-loja p{margin:0;font:700 19px/1.25 Nunito,sans-serif;color:#f3e9dc}#pm .aca-loja .vem{color:#9fd0ff;flex:1;font-size:18px}
+#pm .aca-loja .pinos{display:flex;gap:8px}#pm .aca-loja .pinos u{width:26px;height:8px;border-radius:4px;background:#2b3a62}#pm .aca-loja .pinos u.on{background:#ffb04a}
+#pm .aca-loja button{width:100%;font-size:18px}#pm button.seco{opacity:.62}
+#pm .aca-premios{position:absolute;left:60px;right:60px;top:530px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#pm .aca-premios h3{margin:0 8px 0 0;font:800 18px Cinzel,serif;color:#ffe2a0}#pm .aca-premios p{margin:0;font:600 17px Nunito,sans-serif;color:#d6cdc2}
+#pm .aca-premios span{padding:7px 13px;border-radius:10px;background:rgba(9,16,34,.86);border:1px solid #c9a24a;font:600 16px Nunito,sans-serif;color:#f3e9dc}#pm .aca-premios span b{display:block;color:#ffe2a0}
+#pm .aca-mar{position:absolute;inset:0;width:1280px;height:720px}#pm .aca-mar ellipse{fill:#6b6478;stroke:#2a2438;stroke-width:4}#pm .aca-mar .dentro{fill:#1d4a78;stroke:#c9963f;stroke-width:5}
+#pm .aca-mar path{fill:none;stroke:#ffe2a0;stroke-width:4;stroke-dasharray:3 13;stroke-linecap:round;opacity:.75}
+#pm .lugar{position:absolute;transform:translate(-50%,-50%);width:204px;padding:10px 8px;border-radius:16px;border:3px solid var(--c);background:#16223f;text-align:center;color:#f3e9dc}
+#pm .lugar b{display:block;font:800 22px/1.15 Cinzel,serif;color:#ffe2a0}#pm .lugar small{display:block;font:700 16px/1.2 Nunito,sans-serif;margin-top:3px;color:#f3e9dc}
+#pm .lugar.fechado{border-color:#58607a;background:#1b2036}#pm .lugar.fechado b,#pm .lugar.fechado small{color:#aeb4c6}
+#pm .lugar.escolhido{background:#7a4a1c;box-shadow:0 0 0 4px #ffe27a,0 0 26px #ffb04a}#pm .lugar.venceu small::before{content:'✓ '}
+#pm .lugar:focus-visible{outline:4px solid #fff;outline-offset:4px}
+#pm .aca-alvo{position:absolute;left:60px;top:612px;width:500px;font:600 18px/1.3 Nunito,sans-serif;color:#f3e9dc}#pm .aca-alvo b{display:block;font:800 23px Cinzel,serif;color:#ffe2a0}
+#pm .aca-prova{position:absolute;right:44px;top:28px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;width:330px}#pm .aca-prova small{font:600 14px Nunito,sans-serif;color:#c9d2e6;width:100%;text-align:right}#pm .aca-prova button{font-size:14px;padding:5px 9px}
+#pm .aca-conto{position:absolute;left:150px;right:150px;top:140px;display:flex;flex-direction:column;gap:22px}
+#pm .aca-conto blockquote{margin:0;padding:26px 34px;border:2px solid #c9a24a;border-radius:16px;background:rgba(9,16,34,.88)}
+#pm .aca-conto cite{font:800 21px Cinzel,serif;color:#ffb04a}#pm .aca-conto blockquote p{margin:10px 0 0;font:600 24px/1.4 Nunito,sans-serif;color:#f3e9dc}
+#pm .ganhos{display:flex;gap:14px}#pm .ganhos span{flex:1;padding:14px 18px;border-radius:12px;background:rgba(9,16,34,.86);border:1px solid #4a6194;font:600 18px/1.3 Nunito,sans-serif;color:#f3e9dc}#pm .ganhos b{display:block;font-size:21px;color:#ffd77a}#pm .ganhos .chama{border-color:var(--c)}#pm .ganhos .chama b{color:var(--c)}
+#pedraMap .aca-chamas{display:flex;gap:9px;justify-content:center;margin:7px 0}#pedraMap .aca-chamas i{width:20px;height:20px;border-radius:50%;border:2px solid #7d86a4;background:#1a2036}#pedraMap .aca-chamas i.acesa{background:var(--c);border-color:#fff;box-shadow:0 0 10px var(--c)}

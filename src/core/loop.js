@@ -6,9 +6,9 @@ function updCamera(dt) {
     const r = MAP.start, cx = r.x + r.w / 2, cz = r.z + r.h / 2, a = S.clock * 0.07;
     camera.position.set(cx + Math.sin(a) * 18, 17, cz + Math.cos(a) * 16); camera.lookAt(cx, 0, cz - 2); camTarget.set(cx, 0, cz); sunFollow(); return;
   }
-  const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players);
+  const al = players.filter(p => !p.dead), c = acaFoco(centroid(al.length ? al : players));
   let spread = 0; for (const p of players) spread = Math.max(spread, Math.hypot(p.pos.x - c.x, p.pos.z - c.z));
-  const zk = clamp(1 + (spread - 5) / 14, 1, 1.6) + cameraDistanceOffset;
+  const zk = clamp(1 + (spread - 5) / 14, 1, 1.6) * acaZoom() + cameraDistanceOffset;
   S.zoom = (S.zoom || 1) + (zk - (S.zoom || 1)) * (1 - Math.exp(-3 * dt));
   camTarget.x += (c.x - camTarget.x) * (1 - Math.exp(-7 * dt));
   camTarget.z += (c.z - camTarget.z) * (1 - Math.exp(-7 * dt));

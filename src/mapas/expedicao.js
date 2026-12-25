@@ -31,19 +31,19 @@ function startPedra(){
   document.body.classList.add('expedicao');
   $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
   pedraPrepara(p);pedraVeste(p);X.inicio=true;
-  S.gold=0;
+  S.gold=acaProva?ACA_OURO.prova:0;
   // Compila os sombreadores da Forja e da Capela no carregamento, não no meio da partida.
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
   for(const i of esgotos?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
   for(const i of esgotos?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
   leveAquece();
   // Sem nenhuma sala vencida não há o que continuar.
-  const salva=pedraLeSalvo();X.retoma=salva&&pedraVencidas(salva)?salva:null;
+  const salva=pedraLeSalvo();X.retoma=salva&&(acaNova||pedraVencidas(salva))?salva:null;
   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');
 }
 // calma: a partida retomada volta a uma sala já vencida, sem repetir o evento de entrada.
 function pedraEnter(i,calma=false){
-  quedasLimpar();
+  quedasLimpar();acaLimpa();
   for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
   teles.length=0;
   for(const a of [projs,drops]){for(const o of a)scene.remove(o.m);a.length=0;}
@@ -56,7 +56,7 @@ function pedraEnter(i,calma=false){
   snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
   for(const r of [.5,.7,1])pedraRumo(p,r);
-  if(esgotos)banner(pedraRooms[i],deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+  if(esgotos)banner(pedraRooms[i],acampamento?ACA_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
   pedraSalva(calma);
@@ -125,7 +125,7 @@ function pedraTick(dt){
   const i=X.room;
   if(players.every(p=>p.dead)){if(!jorCaiu())pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
   if(portasTick(dt))return;
-  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);
+  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);acaLigaBonus();
   if(esgotos)return esgTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
@@ -160,7 +160,7 @@ function pedraTick(dt){
     if(i===4)pedraReward(4);
     if(i===9){
       S.gold+=100;
-      banner('O Carcereiro caiu',salasNovas?'+100 ouro · Os esgotos ficam logo abaixo':'+100 ouro · F para sair');
+      banner('O Carcereiro caiu',acaNova?'+100 ouro · O acampamento espera':salasNovas?'+100 ouro · Os esgotos ficam logo abaixo':'+100 ouro · F para sair');
       pedraSom('vitoria');
     }
   }

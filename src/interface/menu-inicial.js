@@ -8,6 +8,9 @@
   $('#prisao').insertAdjacentHTML('afterend','<button class="btn" id="esgotos"><b>Esgotos</b><small>Seis salas até a Vexa</small></button>');
   $('#esgotos').onclick=()=>location.assign(location.pathname+'?sala&expedicao&esgotos');
   if(emTeste){
+    const aca=pedraLeSalvo(ACA_SALVO),em=aca&&acaMapaDe(aca.regiao);
+    $('#prisao').insertAdjacentHTML('beforebegin','<button class="btn" id="acampamento"><b>Acampamento</b><small>'+(em?'Continuar em '+em.curto:aca?'Continuar no acampamento':'Em teste · a ferreira, o treino e a escolha do mapa')+'</small></button>');
+    $('#acampamento').onclick=()=>location.assign(location.pathname+'?sala&expedicao&acampamento');
     $('#prisao small').insertAdjacentText('beforeend',' · sete inimigos novos em teste');
     $('#esgotos').insertAdjacentHTML('afterend','<button class="btn" id="geleira"><b>Geleira</b><small>Em teste · seis salas e o chefe Skarn</small></button>');
     $('#geleira').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira');

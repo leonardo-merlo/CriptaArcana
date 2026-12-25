@@ -1,6 +1,6 @@
 # Ligar o acampamento ao jogo
 
-Pacote contra o commit `515561e`. **Só entra no testar.html, em teste, e só quando o coordenador avisar.** A ferreira fica sempre no acampamento, por decisão do Léo em 25/12/2026.
+Pacote contra o commit `27f6e76`. **Ligado ao testar.html em 25/12/2026, em teste.** Daqui em diante a fonte é a pasta `src/`, e este pacote fica como registro. A ferreira fica sempre no acampamento, por decisão do Léo em 25/12/2026.
 
 ## Passos
 1. Copiar os dois modelos:
@@ -31,9 +31,7 @@ PASTA=<pasta> PYTHONUTF8=1 python estudos/acampamento/conferir.py fluxo
 ```
 Partes: `fluxo`, `partida`, `grupo`, `fotos`, `prisao` e `peso`.
 
-Em 25/12/2026, na página montada sobre o `515561e`, passaram as cinco partes acima fora `peso`, e também jornada, cartas, grupo, menu, sons, retomada, testar, esgotos-portas, geleira-portas e deserto-portas. O peso não foi medido de novo nesta base.
+Em 25/12/2026, sobre o `27f6e76`, passaram as cinco partes acima fora `peso`, o botão do menu com a partida própria, e também jornada, cartas, grupo, menu, sons, retomada, testar, marcas, esgotos-portas, geleira-portas e deserto-portas.
 
-## Documentos do projeto a mudar na hora de ligar
-- `docs/fichas/README.md`: ligar para a ficha do acampamento e da ferreira, a partir de [ficha.md](ficha.md).
-- `docs/direcao-do-jogo.md`: etapa 4, acampamento em teste.
-- `PLANO.md`: andamento e próxima revisão.
+## Desfazer
+`testar-antes-do-acampamento.html` é a página anterior, só neste computador. No código, a volta é o commit `27f6e76`.

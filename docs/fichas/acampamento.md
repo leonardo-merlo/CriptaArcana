@@ -1,6 +1,6 @@
 # Fichas do acampamento e da ferreira
 
-Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acampamento. Modelo e regras no [padrão de produção](../../docs/padrao-de-producao.md). Os números estão em `novos/src/config/acampamento.js`.
+Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acampamento. No `testar.html` desde então, no primeiro botão do menu. Modelo e regras no [padrão de produção](../padrao-de-producao.md). Os números estão em `src/config/acampamento.js`.
 
 ## Mapa · Acampamento
 - **Identidade:** o lugar para onde o grupo volta entre um mapa e outro. Ruína no alto de um morro, à noite. O frio é azul e o quente é o fogo. Só aqui existem a mesa do mapa, o treino e a forja aberta.
@@ -10,7 +10,7 @@ Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acamp
 - **Chamas:** cada um dos quatro mapas acende um dos pedestais em volta da mesa. Azul para a Geleira, dourada para o Deserto, verde para a Floresta e vermelha para a Lava.
 - **Segredos:** nenhum por enquanto.
 - **Música:** `aca-calma`, a 58 batidas por minuto, com a melodia da feira, sem tambor. Usa instrumentos que o jogo já tem. **Ninguém ouviu ainda.**
-- **Imagem:** [acampamento-v1](../../docs/referencias/acampamento-v1.png) e [lado a lado](comparacao-acampamento.jpg).
+- **Imagem:** [acampamento-v1](../referencias/acampamento-v1.png) e [lado a lado](../../estudos/acampamento/comparacao-acampamento.jpg).
 
 ## Sala · Acampamento
 - **Função no ritmo:** descansar e premiar.
@@ -32,7 +32,7 @@ Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acamp
 - **De um a quatro jogadores:** loja, mesa e fogueira valem para todos. Qualquer um abre e escolhe.
 - **Diferenças da imagem:** o telhado da forja cobre a boca do forno, porque a câmera do jogo olha mais de cima. As pedras são mais arroxeadas e o muro da frente é mais regular. O rio e a vila aparecem só quando o grupo está perto da mesa ou da escada.
 
-- **Peso, com 4 jogadores em 1920 por 1080:** o quadro do meio levou de 38 a 45 milésimos de segundo no acampamento e de 31 a 40 na primeira sala da Prisão, medidos em seguida, três vezes cada. O acampamento ainda é mais pesado que a sala. O computador estava ocupado com outros testes, então vale a comparação e não o número. São cerca de 327 mil triângulos, contra 208 mil na Prisão. **Falta medir com o computador livre.**
+- **Peso, com 4 jogadores em 1920 por 1080, em 25/12/2026:** o quadro do meio levou 32, 36 e 40 milésimos de segundo no acampamento, ou de 25 a 31 quadros por segundo. Na primeira sala da Prisão, medida logo depois de cada uma, levou 31, 30 e 34, ou de 29 a 33 quadros. O notebook estava ocupado por outras frentes, com 10 a 11 programas de trabalho abertos. O acampamento ainda pesa um pouco mais que a sala, com cerca de 337 mil triângulos contra 217 mil. **Falta medir com o computador livre.**
 
 ## Loja da ferreira · proposta, em teste
 Cada compra vale para o grupo inteiro e fica guardada, mesmo depois de cair.
@@ -77,8 +77,8 @@ Na primeira vitória de cada mapa a ferreira conta um trecho de duas frases curt
 - **Na Prisão:** o mesmo corpo substitui o antigo nas Celas e na Forja, mas só com o acampamento ligado.
 - **Não luta e não leva dano.**
 - **Sons:** a batida na bigorna, com faísca no contato. Não tem voz.
-- **Imagem e modelo:** [ferreira-v1](../../docs/referencias/ferreira-v1.png) e `novos/assets/modelos-low-poly/ferreira.py`, com 18.420 triângulos. Feita no Blender 4.2.
-- **Comparação:** [lado a lado](comparacao-ferreira.jpg), com a imagem e com a aventureira.
+- **Imagem e modelo:** [ferreira-v1](../referencias/ferreira-v1.png) e `assets/modelos-low-poly/ferreira.py`, com 18.420 triângulos. Feita no Blender 4.2.
+- **Comparação:** [lado a lado](../../estudos/acampamento/comparacao-ferreira.jpg), com a imagem e com a aventureira.
 
 ## Interface
 As três telas, loja, mapa e volta, usam a caixa da pausa. **Não têm imagem aprovada**, então estão fora do padrão nesse ponto. Os desenhos dentro dos círculos são provisórios.

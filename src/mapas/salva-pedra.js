@@ -3,7 +3,8 @@
 // Grava ao entrar em cada sala e, com a sala calma, quando algo muda. Quem sai no meio da luta volta à entrada da sala.
 // Cair ou escapar apaga a partida.
 // O testar.html guarda em outra chave, para não misturar com a partida do jogo aprovado.
-const PEDRA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
+const ACA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':'')+'-acampamento';
+const PEDRA_SALVO=emTeste&&new URLSearchParams(location.search).has('acampamento')?ACA_SALVO:'cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
 const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
 // O laboratório monta salas de estudo e nunca grava.
 // As entradas diretas para o Skarn e o Sekhet, só no testar.html, não leem, não gravam e não apagam a partida guardada.
@@ -28,24 +29,25 @@ function pedraApaga(){pedraSalvoAntes='';if(pedraSalvaLigado())try{localStorage.
 function pedraSalvaTick(dt){
   if((X.salvaT=(X.salvaT??1)-dt)>0)return;
   X.salvaT=1;
-  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead))pedraSalva(true);
+  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead&&!e.treino))pedraSalva(true);
 }
 // Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
-function pedraLeSalvo(){
+function pedraLeSalvo(chave=PEDRA_SALVO){
   if(pedraNoLab()||lutaDireta)return null;
   let texto=null;
-  try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
+  try{texto=localStorage.getItem(chave);}catch{return null;}
   if(!texto)return null;
   try{
     const s=JSON.parse(texto),num=v=>Number.isFinite(v)&&v>=0;
     if(s.v===PEDRA_SALVO_VERSAO&&pedraSalasDe(s)[s.sala]&&num(s.semente)&&num(s.ouro)&&num(s.abates)&&num(s.tempo)&&Array.isArray(s.grupo)&&s.grupo[0]
       &&PEDRA_CONJUNTOS.every(k=>Array.isArray(s[k]))&&PEDRA_CONTAS.every(k=>num(s[k])))return s;
   }catch{/* texto quebrado: segue para a cópia */}
-  try{localStorage.setItem(PEDRA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
+  try{localStorage.setItem(chave+'-copia',texto);}catch{/* sem armazenamento */}
   return null;
 }
-const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
-const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')?s.regiao:'prisao'][0];
+// O acampamento nasce vencido e não conta como sala.
+const pedraVencidas=s=>(s.regiao==='acampamento'?0:s.cleared.length)+(s.percorridas||0);
+const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')&&(acaNova||s.regiao!=='acampamento')?s.regiao:'prisao'][0];
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.

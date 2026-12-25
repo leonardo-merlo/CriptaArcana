@@ -87,12 +87,13 @@ with jogo('') as j:
     pagina = j.page
     espera = lambda: pagina.wait_for_function('window.__pronto===true', timeout=90000)
     textos = lambda: pagina.locator('#menu .title-menu button').all_inner_texts()
-    assert 'Expedição' in textos()[0] and textos()[1].startswith('Esgotos') and 'Jogar campanha' in textos(), textos()
+    texto = lambda b: pagina.inner_text('#'+b)
+    assert 'Expedição' in texto('prisao') and texto('esgotos').startswith('Esgotos') and 'Jogar campanha' in textos(), textos()
     assert pagina.evaluate("localStorage.getItem('%s')" % CHAVE) is None, 'O menu não cria partida'
     pagina.click('#prisao'); pagina.wait_for_url('**/*.html?sala&expedicao', wait_until='commit'); espera()
     j("players[0].invuln=9999;X.cleared.add(0);pedraEnter(1);pedraMenuAbre()")
     pagina.click('#pm [data-a=sai]'); pagina.wait_for_url(lambda u: 'sala' not in u, wait_until='commit'); espera()
-    assert 'Continuar em Galeria · 1 sala vencida' in textos()[0], textos()
+    assert 'Continuar em Galeria · 1 sala vencida' in texto('prisao'), textos()
     pagina.click('#prisao'); pagina.wait_for_url('**/*.html?sala&expedicao', wait_until='commit'); espera()
     assert j('X.room') == 1, 'Volta para a sala guardada'
 print('Retomada OK')

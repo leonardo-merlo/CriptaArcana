@@ -25,7 +25,7 @@ function resetHeroState(pl, full) {
   Object.assign(pl, { storm: 0, charge: null, dash: null, leap: null, invuln: 1, slowT: 0 });
   if (pl.mesh.userData.hammer) pl.mesh.userData.hammer.visible = true;
 }
-function snapCam() { const c = centroid(players); camTarget.set(c.x, 0, c.z); }
+function snapCam() { const c = acaFoco(centroid(players)); camTarget.set(c.x, 0, c.z); }
 function loadBiome(b) {
   clearWorld(); S.biome = b; S.step = (S.step || 0) + 1; buildBiome(b);
   placePlayers();
@@ -79,7 +79,7 @@ function endGame(win) {
     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
   if(expedicao) $('#endP').textContent=deserto&&win?'O sol partido se apagou e Sekhet voltou a dormir. O Templo no Deserto continua em teste.':geleira&&win?'Skarn voltou para o fundo do lago e a Coroa de Gelo está livre. A Geleira continua em teste.':esgotos&&win?'Vexa caiu e a passagem dos esgotos está livre.':win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
-  if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
+  if(expedicao)st.splice(2,3,['Salas',acaNova?S.rooms+'/'+pedraRooms.length:(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
   $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent=!win&&jorLigada()?'Recomeçar o mapa':'Nova expedição';

@@ -201,7 +201,7 @@ const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
 ]};
 // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
 function pedraRegiao(nome){
-  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;esgotos=geleira||deserto||nome==='esgotos'&&salasNovas;
+  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;acampamento=nome==='acampamento'&&acaNova;esgotos=acampamento||geleira||deserto||nome==='esgotos'&&salasNovas;
   const novas=PEDRA_REGIOES[pedraOnde()];
   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
 }

@@ -12,6 +12,7 @@ Toda peça tem uma ficha de mecânica, combos, sons e ritmo. Os modelos e as reg
 | [Poderes](poderes.md) | 25 poderes e cinco lendários | Preenchida em tabela |
 | [Salas da prisão](salas-prisao.md) | As dez salas | Preenchida |
 | [Esgotos](esgotos.md) | Cisterna, três inimigos e a Vexa, que é o exemplo de chefe | Preenchida. Fora do jogo |
+| [Acampamento e ferreira](acampamento.md) | O lugar entre os mapas, a loja, os prêmios, o treino e a história na volta | Em teste no `testar.html` desde 25/12/2026. O Léo jogou e gostou. Preços, prêmios e textos são proposta |
 | [Mapas antigos](mapas-antigos.md) | Uma linha por mapa | Só o que falta |
 | [Níveis com cartas](niveis.md) | Experiência, cartas, valores, dificuldade e controles | Em teste no `testar.html` desde 24/12/2026. Imagens provisórias em oito cartas |
 | [Correções](correcoes.md) | O que não cumpre, por prioridade | Aberta |

@@ -26,9 +26,9 @@ function crtPoder(p,id,solta){
       crtCom(id,CARTAS_FORCA.eco,()=>solta(false));pedraSom('poder-'+id,{x:p.pos.x,z:p.pos.z,vol:.6,tom:1.12});
     });
   }
-  if(crtTem(p,'cedo:'+id))p.pd.ready[id]=S.time+crtRecarga(p,id);
+  if(crtTem(p,'cedo:'+id)||acaBonus().poder<1)p.pd.ready[id]=S.time+crtRecarga(p,id);
 }
-const crtRecarga=(p,id)=>pedraCooldown[id]*(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1);
+const crtRecarga=(p,id)=>pedraCooldown[id]*(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1)*acaBonus().poder;
 
 const crtGelo=0x9fe6ff,crtFogo=0xff7a2a;
 if(expedicao&&emTeste){
@@ -161,4 +161,4 @@ function crtTick(dt){
   // A escolha abre com a sala calma, um instante depois do aviso de vitória, ou antes de a primeira onda entrar.
   if(X.jorSobe>0&&(pedraCalma()||!X.wave&&!enemies.length&&!X.ev&&!X.luta&&!X.passa)&&(X.jorSobe-=dt)<=0)crtAbre();
 }
-const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead);
+const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead&&!e.treino);

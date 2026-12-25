@@ -113,6 +113,7 @@ function pedraEventoTick(dt){
   }
 }
 function pedraObjetivo(){
+  if(acampamento)return acaObjetivo();
   const v=X.ev;
   if(v?.tipo==='vigia')return 'Derrube o vigia · '+Math.ceil(v.falta)+' s';
   if(v?.tipo==='selos')return 'Sele os túmulos · '+v.selos.filter(s=>s.fechado).length+' de '+v.selos.length;

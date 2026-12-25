@@ -476,6 +476,7 @@ function pedraMadeirame(R,x,z,ry,s,fn){pedraEm(R.E,x,0,z,ry,s,fn);R.sombra(x,z,1
 
 /* ---------- gente da prisão ---------- */
 function pedraFerreira(R,x,z,ry){
+  if(ferreiraGlb)return ferreiraDaPrisao(R,x,z,ry);
   const pele=0xe39a6c,camisa=0xb8763c,saia=0x3a3044,avental=0x6d432c,cabelo=0xa83a1c,cacho=0xc9532a,luva=0x3d2a2c;
   const g=pedraJoint(R.g,x,0,z);g.rotation.y=ry;
   pedraEsculpida(g,'ferreira',pedraBase.peca,E=>{
@@ -650,7 +651,7 @@ R=>{
   R.chama(0,2.85,-8.95,.85,1.1);R.luz(0,2.8,-8.4,30,0xffa040);
   if(!X.saved){
     const f=pedraFerreira(R,-7.71,-11,0);X.smith=f.g;f.g.scale.setScalar(1.18);
-    f.bracos[1].children[0].geometry=f.bracos[0].children[0].geometry;
+    if(!ferreiraGlb)f.bracos[1].children[0].geometry=f.bracos[0].children[0].geometry;
     R.fala(()=>{
       const t=S.clock,som=X.cleared.has(2)?1:.25;
       f.g.rotation.y=.12*Math.sin(t*.9);f.g.position.y=.012*Math.sin(t*2.2);

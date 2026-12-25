@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LIGACOES,NOVOS,MONTAGEM,TESTES} from './ligacoes.mjs';
-const BASE=process.env.BASE||'515561e',aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-acampamento-'));
+const BASE=process.env.BASE||'27f6e76',aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-acampamento-'));
 const git=(...a)=>execFileSync('git',['-c','core.autocrlf=false',...a],{cwd:tmp,maxBuffer:1e9});
 const le=f=>readFileSync(f,'utf8').replace(/\r\n/g,'\n');
 function troca(f,pares){
