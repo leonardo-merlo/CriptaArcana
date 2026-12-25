@@ -24,7 +24,8 @@ if(travelerModel) prepareTraveler(travelerModel);
 function montarPedraNegra() {
   mini.style.display='none';
   // A prévia é solo. O menu recarrega a página com as configurações da campanha.
-  for (const light of pLights.slice(1)) light.visible=false;
+  // No testar.html elas ficam acesas em zero: mudar o número de luzes refazia todos os materiais quando alguém entrava ou saía.
+  if(!emTeste)for (const light of pLights.slice(1)) light.visible=false;
   sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-22,right:22,top:17,bottom:-17});
   sun.shadow.camera.updateProjectionMatrix();

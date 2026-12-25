@@ -65,7 +65,7 @@ function pedraSai(p){
   players.splice(players.indexOf(p),1);if(P===p)P=players[0];
   p.mesh.userData.limpa?.();scene.remove(p.mesh,p.ring,p.aimRing,p.revRing);
   for(const r of [p.ring,p.aimRing,p.revRing])r.material.dispose();
-  p.light.intensity=0;p.light.visible=false;grupoLuzes();
+  p.light.intensity=0;p.light.visible=emTeste;grupoLuzes();
 }
 const pedraManete=p=>typeof p.input==='number'?padState[p.input]:null;
 const pedraTemManete=()=>players.some(pedraManete);

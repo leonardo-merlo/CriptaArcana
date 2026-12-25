@@ -137,7 +137,7 @@ function portasHUD(){
   if(!caixa){$('#hud').insertAdjacentHTML('beforeend','<div id="pedraPortas"></div>');caixa=$('#pedraPortas');}
   const abertas=portasLivres()?portasDaSala():[],destinos=abertas.length?pedraDestinos(X.room):[];
   while(caixa.children.length<abertas.length)caixa.insertAdjacentHTML('beforeend','<div><i></i><b></b><small></small></div>');
-  const topo=document.querySelector('#pedraRoute')?.getBoundingClientRect(),seta={norte:'▲',sul:'▼',oeste:'◄',leste:'►'};
+  const topo=abertas.length?document.querySelector('#pedraRoute')?.getBoundingClientRect():null,seta={norte:'▲',sul:'▼',oeste:'◄',leste:'►'};
   [...caixa.children].forEach((el,k)=>{
     const q=abertas[k],d=q&&destinos.find(v=>v.dest===q.dest);
     el.hidden=!d;if(!d)return;

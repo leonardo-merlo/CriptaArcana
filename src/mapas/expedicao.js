@@ -36,6 +36,7 @@ function startPedra(){
   // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
   for(const i of esgotos?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
   for(const i of esgotos?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
+  leveAquece();
   // Sem nenhuma sala vencida não há o que continuar.
   const salva=pedraLeSalvo();X.retoma=salva&&pedraVencidas(salva)?salva:null;
   pedraEnter(0);pedraRelembra(p);pedraMenuAbre('escolha');

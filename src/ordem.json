@@ -29,6 +29,7 @@
   "itens/armas-avancadas.js",
   "mapas/campanha.js",
   "config/progresso-e-dificuldade.js",
+  "core/leve.js",
   "config/nivel-pedra.js",
   "config/jornada.js",
   "itens/economia.js",

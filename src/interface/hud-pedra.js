@@ -1,6 +1,17 @@
 /* ---------- canto esquerdo da expedição ---------- */
 // Um painel por jogador. A estrutura só é refeita quando o grupo, a arma ou os poderes mudam.
-let hudMarca='',hudPecas=[];
+let hudMarca='',hudPecas=[],hudPasso=0;
+// O ícone cinza da recarga sai pronto daqui. Com o filtro no estilo, o navegador refazia o cinza a cada repintura.
+const hudCinza=new Map();
+function hudApaga(img,id){
+  if(!hudCinza.has(id))hudCinza.set(id,(async()=>{
+    const f=new Image();f.src=pedraIcones[id];await f.decode();
+    const c=document.createElement('canvas');c.width=f.naturalWidth;c.height=f.naturalHeight;
+    const g=c.getContext('2d');g.filter='grayscale(1) brightness(.38)';g.drawImage(f,0,0);
+    const pronto=new Image();pronto.src=c.toDataURL();await pronto.decode();return pronto.src;
+  })());
+  hudCinza.get(id).then(async src=>{img.src=src;await img.decode();img.style.filter='none';}).catch(()=>{});
+}
 function hudMonta(){
   const quatro=players.length>1;
   $('#pedraBar').className=quatro?'quatro':'';
@@ -12,11 +23,14 @@ function hudMonta(){
   }).join('');
   hudPecas=[...$('#pedraBar').children].map(el=>({el,pods:[...el.querySelectorAll('.pod')],vida:el.querySelector('.vida i'),texto:el.querySelector('.vida span'),
     folego:el.querySelector('.folego i'),mana:el.querySelector('.mana i'),visto:{}}));
+  if(emTeste)hudPecas.forEach((h,n)=>h.pods.forEach((pod,j)=>hudApaga(pod.firstElementChild,pedraIndex(players[n],pedraSlots[j]))));
 }
 function pedraHUD(){
   const i=X.room,write=(id,s)=>{const el=$(id);if(el.lastMarkup!==s){el.lastMarkup=s;el.innerHTML=s;}};
   const marca=players.map(p=>[p.slot,p.input,p.corpo,p.weapon.type,p.pd.page.join('')].join()).join('|');
   if(marca!==hudMarca){hudMonta();hudMarca=marca;}
+  // A recarga enche em passos de um décimo de segundo, todas juntas. Repintar os ícones em todo quadro custava quase tanto quanto desenhar a cena.
+  const passo=Math.floor(S.clock*10),anda=!emTeste||passo!==hudPasso;hudPasso=passo;
   players.forEach((p,n)=>{
     const h=hudPecas[n],poe=(k,v,faz)=>{if(h.visto[k]!==v){h.visto[k]=v;faz(v);}};
     const largura=(k,el,v)=>poe(k,Math.round(clamp(v,0,100)*2)/2,x=>{el.style.width=x+'%';});
@@ -27,7 +41,7 @@ function pedraHUD(){
     pedraSlots.forEach((k,j)=>{
       const id=pedraIndex(p,k),falta=p.pd.ready[id]-S.time,pod=h.pods[j];
       poe('espera'+j,falta>0,x=>pod.classList.toggle('espera',x));
-      if(falta>0)poe('p'+j,Math.round(100*(1-falta/crtRecarga(p,id))),x=>pod.style.setProperty('--p',x+'%'));
+      if(falta>0&&anda)poe('p'+j,Math.round(100*(1-falta/crtRecarga(p,id))),x=>pod.style.setProperty('--p',x+'%'));
       poe('fechado'+j,crtFechado(p,id),x=>pod.classList.toggle('fechado',x));
       poe('seco'+j,id>=10&&id<15&&p.mana<arcaneCost[id-10],x=>pod.classList.toggle('seco',x));
     });

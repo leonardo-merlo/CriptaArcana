@@ -68,7 +68,7 @@ function tick(dt) {
   }
   updCamera(dt);
   if(expedicao)pedraAudioTick(dt);
-  if (S.mode === 'play' || S.mode === 'pause' || S.mode === 'choice' || S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'route') { updHUD();if(expedicao)pedraHUD(); miniT -= dt; if (miniT <= 0) { miniT = 0.1; drawMini(); } }
+  if (S.mode === 'play' || S.mode === 'pause' || S.mode === 'choice' || S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'route') { updHUD();if(expedicao)pedraHUD(); miniT -= dt; if (miniT <= 0) { miniT = 0.1; if(!emTeste||!expedicao)drawMini(); } }
 }
 window.__game = { S, players, enemies, get MAP() { return MAP; }, startGame, loadBiome, roomAt, chests, lobby, get CHO() { return CHO; }, choose, hurtEnemy, killEnemy, BIOMES, camTarget, joinLobby, DBG, tick, renderer, render: () => renderer.render(scene, camera) };
 Object.assign(window.__game, GAME_EXPORTS);
