@@ -1,0 +1,27 @@
+diff --git a/estudos/mapa-continuo/jornada.py b/estudos/mapa-continuo/jornada.py
+--- a/estudos/mapa-continuo/jornada.py
++++ b/estudos/mapa-continuo/jornada.py
+@@ -39,11 +39,12 @@
+   if(!p.dead&&p!==pedraVivos()[0]&&p.slot!==3&&N.alvo&&!enemies.some(e=>!e.dead)&&!players.some(q=>q.dead))vai(p,I,'p',N.alvo.x,N.alvo.z);
+   return I;};}
+ globalThis.ponto=q=>{
++  if(N.segredo&&typeof floresta!=='undefined'&&floresta&&X.room===2&&!X.fresta)return FLR_TRONCO;
+   if(N.segredo&&(deserto||geleira)&&X.room===1&&!X.fresta)return deserto?DES_ESCADA:{x:-12,z:-1.5};
+   if(!q?.liga)return q;const [x,z]=ctBoca(q.liga,q.dest),[ux,uz]=PORTA_LADOS[ctLado(q.liga,q.dest)];return {dest:q.dest,x:x-ux*1.8,z:z-uz*1.8};};
+ """
+-T = PREPARA.replace("const sai=esgotos?salDestinos:i=>pedraPlanta().saidas[i]", "const sai=i=>i<0?[]:pedraDestinos(i).map(d=>d.dest)")
+-T = T.replace("{x:0,z:-1}):rumo())", "{x:0,z:-1}):ponto(rumo()))").replace("frio()?GEL_CHAVE:", "areia()?DES_CHAVE:frio()?GEL_CHAVE:")
++T = PREPARA.replace("const sai=mata()?flrDestinos:esgotos?salDestinos:i=>pedraPlanta().saidas[i]", "const sai=i=>i<0?[]:pedraDestinos(i).map(d=>d.dest)")
++T = T.replace("{x:0,z:-1}):rumo())", "{x:0,z:-1}):ponto(rumo()))").replace(":frio()?GEL_CHAVE:", ":areia()?DES_CHAVE:frio()?GEL_CHAVE:")
+ T = T.replace("throw Error('Nasceu preso em '+chave)", "throw Error('Nasceu preso em '+chave+' '+JSON.stringify([N.rota.slice(-3),preso.map(p=>[p.slot,p.pos.x,p.pos.z,p.r]),obstacles.filter(o=>preso.some(p=>Math.hypot(o.x-p.pos.x,o.z-p.pos.z)<o.r+p.r)),players.map(p=>[p.pos.x,p.pos.z])]))")
+ T = T.replace("blocked(p.pos.x,p.pos.z,p.r*.8)", "blocked(p.pos.x,p.pos.z,p.r*.3)")
+ assert T.count('ponto(rumo())') == 1 and T.count('areia()?DES_CHAVE') == 1 and 'sai=i=>i<0' in T
+@@ -53,7 +54,7 @@
+     ini = time.time()
+     with jogo(mapa, semente=semente) as j:
+         avisos = []; j.page.on('console', lambda m: avisos.append(m.text) if 'Som ' in m.text else None)
+-        j.page.mouse.click(640, 360); j(T); j(CAMINHOS); j(MANETES); j(f'N.segredo={semente % 2}')
++        j.page.mouse.click(640, 360); j(T); j(CAMINHOS); j(MANETES); j(f'N.segredo={semente % 2}'); j('if(N.segredo)N.flr=[1,2,3,4,5]')
+         j(f"N.volta=()=>{{while(players.length<{n}){{const i=[0,1,2].find(k=>!players.some(p=>p.input===k)),p=pedraEntra(i);pedraTrocaCorpo(p,['grum','toran','lira','kael'][p.slot]);pedraArma(p,[0,3,2,5][p.slot]+{semente}%3);}}}};N.volta()")
+         for _ in range(60):
+             v = j(f'joga(30,{n})')

@@ -1,0 +1,405 @@
+diff --git a/build.mjs b/build.mjs
+--- a/build.mjs
++++ b/build.mjs
+@@ -44,6 +44,12 @@
+   .replace('__DES_MUMIA__', () => testar ? model('criaturas/mumia') : '')
+   .replace('__DES_SACERDOTE__', () => testar ? model('criaturas/sacerdote') : '')
+   .replace('__DES_SEKHET__', () => testar ? model('criaturas/sekhet') : '')
++  .replace('__FLR_JAVALI__', () => testar ? model('criaturas/javali') : '')
++  .replace('__FLR_COGUMELO__', () => testar ? model('criaturas/cogumelo') : '')
++  .replace('__FLR_VAGALUME__', () => testar ? model('criaturas/vagalume') : '')
++  .replace('__FLR_ENT__', () => testar ? model('criaturas/ent') : '')
++  .replace('__FLR_SYLVARA__', () => testar ? model('criaturas/sylvara') : '')
++  .replace('__FLORESTA__', () => testar ? model('cenario/floresta') : '')
+   .replace('__DESERTO__', () => testar ? model('cenario/deserto') : '')
+   .replace('__ESG_SALAS__', () => model('cenario/esgotos-salas'))
+   .replace('__ESG_CISTERNA__', () => model('cenario/cisterna'))
+diff --git a/src/core/audio-musica.js b/src/core/audio-musica.js
+--- a/src/core/audio-musica.js
++++ b/src/core/audio-musica.js
+@@ -137,6 +137,7 @@
+   if(players.length&&players.every(p=>p.dead))return 'derrota';
+   if((X.room===9||esgotos)&&X.boss?.dead&&limpo)return 'vitoria';
+   if(S.mode==='end')return 'silencio';
++  if(floresta)return flrMusica(limpo);
+   if(deserto)return desMusica(limpo);
+   if(geleira)return gelMusica(limpo);
+   if(esgotos)return X.boss&&!X.boss.dead?'esg-vexa'+(X.boss.phase||1):limpo?'esg-calma':'esg-luta';
+diff --git a/src/core/partida.js b/src/core/partida.js
+--- a/src/core/partida.js
++++ b/src/core/partida.js
+@@ -77,9 +77,9 @@
+   $('#endT').textContent = win ? 'Vitória!' : (pl2 ? 'Vocês caíram...' : 'Você caiu...');
+   $('#endP').textContent = win ? `${who} ${pl2 ? 'libertaram' : 'libertou'} a Floresta Antiga. A jornada das profundezas da cripta até a luz do dia está completa.`
+     : `A jornada terminou em ${BIOMES[S.biome].name}${r ? ', na sala ' + r.n : ''}. A morte é permanente: a próxima jornada recomeça ${S.startBiome === 0 ? 'na cripta' : 'no ponto de treino escolhido'}.`;
+-  if(expedicao) $('#endP').textContent=deserto&&win?'O sol partido se apagou e Sekhet voltou a dormir. O Templo no Deserto continua em teste.':geleira&&win?'Skarn voltou para o fundo do lago e a Coroa de Gelo está livre. A Geleira continua em teste.':esgotos&&win?'Vexa caiu e a passagem dos esgotos está livre.':win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
++  if(expedicao) $('#endP').textContent=floresta&&win?'A sombra soltou o Coração e Sylvara voltou a dormir em paz. A Floresta Antiga continua em teste.':deserto&&win?'O sol partido se apagou e Sekhet voltou a dormir. O Templo no Deserto continua em teste.':geleira&&win?'Skarn voltou para o fundo do lago e a Coroa de Gelo está livre. A Geleira continua em teste.':esgotos&&win?'Vexa caiu e a passagem dos esgotos está livre.':win?'Você escapou da Prisão de Pedra Negra. '+(X.saved?'A ferreira também está livre.':'As celas permaneceram fechadas.'):'Você caiu em '+pedraRooms[X.room]+'.';
+   const st = [['Tempo', fmtTime(S.time)], ['Abates', S.kills], ['Reações', S.reacts], ['Salas limpas', S.rooms], ['Região', `${Math.max(1, playSeq().indexOf(S.biome) + 1)} de ${playSeq(S.route || 'A').length}`]];
+-  if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
++  if(expedicao)st.splice(2,3,['Salas',(X.percorridas||0)+S.rooms+'/'+((X.percorridas?floresta?X.percorridas>18?28:X.percorridas>12?18:X.percorridas>6?12:6:deserto?X.percorridas>12?22:X.percorridas>6?12:6:geleira?X.percorridas>6?16:6:10:0)+pedraRooms.length)],['Lendários',X.relics.size+'/5'],['Selos',X.selos.size+'/'+pedraSelos],['Ouro',S.gold]);
+   $('#endS').innerHTML = st.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+   $('#again').textContent = S.startBiome === 0 ? 'Recomeçar da cripta' : 'Recomeçar o treino';
+   $('#end').classList.remove('hide'); $('#hud').classList.add('hide'); $('#hurt').style.opacity = '0'; if(!expedicao)flowEnd(win);else $('#again').textContent=!win&&jorLigada()?'Recomeçar o mapa':'Nova expedição';
+diff --git a/src/interface/menu-inicial.js b/src/interface/menu-inicial.js
+--- a/src/interface/menu-inicial.js
++++ b/src/interface/menu-inicial.js
+@@ -17,6 +17,10 @@
+     $('#deserto').onclick=()=>location.assign(location.pathname+'?sala&expedicao&deserto');
+     $('#deserto').insertAdjacentHTML('afterend','<button class="btn" id="sekhet"><b>Sekhet</b><small>Em teste · direto na luta com o chefe</small></button>');
+     $('#sekhet').onclick=()=>location.assign(location.pathname+'?sala&expedicao&deserto&sekhet');
++    $('#sekhet').insertAdjacentHTML('afterend','<button class="btn" id="floresta"><b>Floresta Antiga</b><small>Em teste · seis salas e a chefe Sylvara</small></button>');
++    $('#floresta').onclick=()=>location.assign(location.pathname+'?sala&expedicao&floresta');
++    $('#floresta').insertAdjacentHTML('afterend','<button class="btn" id="sylvara"><b>Sylvara</b><small>Em teste · direto na luta com a chefe</small></button>');
++    $('#sylvara').onclick=()=>location.assign(location.pathname+'?sala&expedicao&floresta&sylvara');
+   }
+ }
+ // Quem volta pela seta do navegador encontra a página congelada, com o texto antigo.
+diff --git a/src/interface/menu-pedra.js b/src/interface/menu-pedra.js
+--- a/src/interface/menu-pedra.js
++++ b/src/interface/menu-pedra.js
+@@ -231,7 +231,7 @@
+   if(pmEstado.tela==='escolha'){
+     pedraLembra();
+     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
+-    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)(lutaDireta==='skarn'?gelLutaSkarn:desLutaSekhet)();else{pedraEnter(0);jorComeco();}
++    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)({skarn:gelLutaSkarn,sekhet:desLutaSekhet,sylvara:flrLutaSylvara})[lutaDireta]();else{pedraEnter(0);jorComeco();}
+   }
+   S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
+   $('#pm').classList.add('hide');$('#hud').classList.remove('hide');
+diff --git a/src/interface/pedra.css b/src/interface/pedra.css
+--- a/src/interface/pedra.css
++++ b/src/interface/pedra.css
+@@ -87,9 +87,9 @@
+ .title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
+ .title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
+ .title-menu nav .btn:hover{filter:brightness(1.18)}
+-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) b{display:block;font:800 21px/1.25 Cinzel,serif}
+-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
++.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet,#floresta,#sylvara){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
++.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet,#floresta,#sylvara) b{display:block;font:800 21px/1.25 Cinzel,serif}
++.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet,#floresta,#sylvara) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+ #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
+ 
+ /* ---------- portas ---------- */
+diff --git a/src/mapas/esgotos-cisterna.js b/src/mapas/esgotos-cisterna.js
+--- a/src/mapas/esgotos-cisterna.js
++++ b/src/mapas/esgotos-cisterna.js
+@@ -6,6 +6,8 @@
+ // Até o ok do Léo, a Geleira só existe no testar.html.
+ const gelNova=emTeste&&expedicao;
+ // O Templo no Deserto também.
++// E a Floresta Antiga.
++const florNova=emTeste&&expedicao;
+ const desNova=emTeste&&expedicao;
+ // Versão 2 das cinco salas. &salas=v1 mostra a versão anterior.
+ const salasV2=salasNovas&&new URLSearchParams(location.search).get('salas')!=='v1';
+diff --git a/src/mapas/esgotos-pedra.js b/src/mapas/esgotos-pedra.js
+--- a/src/mapas/esgotos-pedra.js
++++ b/src/mapas/esgotos-pedra.js
+@@ -6,7 +6,9 @@
+ let geleira=false;
+ // E o Templo no Deserto também: nele geleira fica falso.
+ let deserto=false;
+-const pedraOnde=()=>deserto?'deserto':geleira?'geleira':esgotos?'esgotos':'prisao';
++// E a Floresta Antiga.
++let floresta=false;
++const pedraOnde=()=>floresta?'floresta':deserto?'deserto':geleira?'geleira':esgotos?'esgotos':'prisao';
+ // Canais e bocas de queda, em [x0,z0,x1,z1]. A água cobre as pernas e atrasa quem atravessa.
+ const ESG_CANAIS=cisNova?CIS_CANAIS:[-1,1].flatMap(s=>{const e=(a,b,c,d)=>s>0?[a,b,c,d]:[-c,b,-a,d];return [e(2.4,-3.6,9.4,-1.6),e(2.4,2.8,9.4,4.6),e(5.2,-9.2,8,-7.2)];});
+ // Na sala nova o barco ocupa o canto, então os ratos saem um pouco mais perto da queda.
+@@ -159,6 +161,7 @@
+   for(const e of enemies)if(!e.dead&&e.spawnT<=0&&!(e.alto>0)&&!e.sob){move(e,e.type==='vexa'?'chefe':'lacaio',e.type==='rato'?.16:e.type==='vexa'?.3:.38);e.pos.y-=e.afunda;}
+ }
+ function esgTick(dt){
++  if(floresta)return flrTick(dt);
+   if(deserto)return desTick(dt);
+   if(geleira)return gelTick(dt);
+   // Cada partida começa na maré baixa.
+@@ -189,8 +192,9 @@
+   for(const p of players)if(p.dead)revive(p,.35);
+   banner('Vexa caiu','+100 ouro · A Geleira fica logo acima');pedraSom('vitoria');
+ }
+-const esgAcoes=()=>deserto?desAcoes():geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
++const esgAcoes=()=>floresta?flrAcoes():deserto?desAcoes():geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
+ const esgMapa=()=>{
++  if(floresta)return flrMapa();
+   if(deserto)return desMapa();
+   if(geleira)return gelMapa();
+   const plano=salasNovas?salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Cisterna':'')+'</span>':'';
+diff --git a/src/mapas/esgotos-salas.js b/src/mapas/esgotos-salas.js
+--- a/src/mapas/esgotos-salas.js
++++ b/src/mapas/esgotos-salas.js
+@@ -185,10 +185,10 @@
+ }
+ const salPoeira=({x,z})=>emit(x+.6,1,z,0x9aa79c,24,{speed:2,up:2,life:.8,size:.6,grav:-4,spread:.8});
+ const SAL_PONTOS=[[80,128],[80,100],[80,68],[26,68],[134,68],[80,28]];
+-function salMapa(){
+-  const P=SAL_PONTOS,L=[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5]],visto=i=>X.seen.has(i);
++function salMapa(P=SAL_PONTOS,L=[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5]],segredo=[1,deserto?4:3]){
++  const visto=i=>X.seen.has(i);
+   return '<svg viewBox="6 10 148 132" width="150" style="display:block">'+L.map(([a,b])=>'<path d="M'+P[a]+'L'+P[b]+'" stroke="#a6885d" stroke-width="2" opacity="'+(visto(a)||visto(b)?1:.35)+'"/>').join('')+
+-    (X.fresta?'<path d="M'+P[1]+'L'+P[deserto?4:3]+'" stroke="#84dccc" stroke-dasharray="4 3"/>':'')+
++    (X.fresta?'<path d="M'+P[segredo[0]]+'L'+P[segredo[1]]+'" stroke="#84dccc" stroke-dasharray="4 3"/>':'')+
+     P.map(([x,y],i)=>{const c=i===X.room?'#ffe097':X.cleared.has(i)?'#84dccc':'#99a4bb';return '<g transform="translate('+x+' '+y+')"><circle r="12" fill="#10192b" stroke="'+c+'" stroke-width="'+(i===X.room?3:1)+'"/><text y="4" font-size="11" fill="'+c+'" text-anchor="middle">'+(i+1)+'</text></g>';}).join('')+'</svg>';
+ }
+ /* ---------- da prisão para os esgotos, na mesma partida ---------- */
+@@ -201,7 +201,7 @@
+ ]};
+ // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
+ function pedraRegiao(nome){
+-  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;esgotos=geleira||deserto||nome==='esgotos'&&salasNovas;
++  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;floresta=nome==='floresta'&&florNova;esgotos=geleira||deserto||floresta||nome==='esgotos'&&salasNovas;
+   const novas=PEDRA_REGIOES[pedraOnde()];
+   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
+ }
+@@ -210,7 +210,7 @@
+ function pedraMuda(nome){
+   X.percorridas=(X.percorridas||0)+S.rooms;S.rooms=0;
+   pedraRegiao(nome);
+-  Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null,santuario:null,lancas:null});
++  Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null,santuario:null,lancas:null,coracao:null,vivas:null,flores:null});
+   for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
+   pedraEnter(0);jorComeco();
+ }
+diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
+--- a/src/mapas/expedicao.js
++++ b/src/mapas/expedicao.js
+@@ -57,7 +57,7 @@
+   X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);
+   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
+   for(const r of [.5,.7,1])pedraRumo(p,r);
+-  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
++  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],floresta?FLR_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
+     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
+   pedraSalva(calma);
+diff --git a/src/mapas/portas-pedra.js b/src/mapas/portas-pedra.js
+--- a/src/mapas/portas-pedra.js
++++ b/src/mapas/portas-pedra.js
+@@ -5,14 +5,14 @@
+ function pedraDestinos(i){
+   const abre=(dest,trancada='')=>({dest,nome:pedraRooms[dest],trancada,run(){if(!esgotos&&i===2&&!X.saved)X.refused=true;pedraEnter(dest);}});
+   if(esgotos){
+-    if(i===ESG_FIM)return [deserto?{dest:-1,nome:'Sair do Templo',lado:'norte',run:()=>endGame(true)}:geleira?desNova&&!lutaDireta?{dest:-1,nome:'Seguir para o Deserto',lado:'norte',run:()=>pedraMuda('deserto')}:{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+-    return (deserto?desDestinos:salDestinos)(i).map(d=>abre(d,d===ESG_FIM&&!X.key?deserto?'Falta a chave da Galeria':geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
++    if(i===ESG_FIM)return [floresta?{dest:-1,nome:'Sair da Floresta',lado:'norte',run:()=>endGame(true)}:deserto?florNova&&!lutaDireta?{dest:-1,nome:'Seguir para a Floresta',lado:'norte',run:()=>pedraMuda('floresta')}:{dest:-1,nome:'Sair do Templo',lado:'norte',run:()=>endGame(true)}:geleira?desNova&&!lutaDireta?{dest:-1,nome:'Seguir para o Deserto',lado:'norte',run:()=>pedraMuda('deserto')}:{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
++    return (floresta?flrDestinos:deserto?desDestinos:salDestinos)(i).map(d=>abre(d,d===ESG_FIM&&!X.key?floresta?'Falta a chave do Charco':deserto?'Falta a chave da Galeria':geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
+   }
+   if(i===9)return [{dest:-1,nome:'Descer aos Esgotos',lado:'norte',run:pedraDesce}];
+   // A fresta do Mercado é um segredo: antes da primeira visita continua sendo descoberta com uma tecla.
+   return pedraPlanta().saidas[i].filter(d=>d!==7||X.seen.has(7)).map(d=>abre(d,d===9&&!X.key?'Falta a chave do Tribunal':''));
+ }
+-const pedraPontos=()=>esgotos?SAL_PONTOS:pedraPlanta().mapa;
++const pedraPontos=()=>floresta?FLR_PONTOS:esgotos?SAL_PONTOS:pedraPlanta().mapa;
+ // Arcos e escadas que as salas já têm ao norte. Nesses, a porta usa o que existe.
+ const PORTA_PRONTA={0:3,1:.7,9:0};
+ const portaPronta=(i,v)=>!esgotos&&v.lado==='norte'&&i in PORTA_PRONTA&&Math.abs(v.x)<.1;
+@@ -54,7 +54,7 @@
+ }
+ function portasMonta(R,i){
+   R.portas=[];if(pedraNoLab())return;
+-  const cor=deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
++  const cor=floresta?0xffe28a:deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
+   for(const p of CT.ligado?R.portasFixas?R.portasFixas.filter(q=>q.dest<0):pedraDestinos(i).some(d=>d.dest<0)?portasPlaneja(i,R.volta):[]:R.portasFixas||portasPlaneja(i,R.volta)){
+     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
+     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
+diff --git a/src/mapas/salva-pedra.js b/src/mapas/salva-pedra.js
+--- a/src/mapas/salva-pedra.js
++++ b/src/mapas/salva-pedra.js
+@@ -7,7 +7,7 @@
+ const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
+ // O laboratório monta salas de estudo e nunca grava.
+ // As entradas diretas para o Skarn e o Sekhet, só no testar.html, não leem, não gravam e não apagam a partida guardada.
+-const lutaDireta=emTeste&&salaTeste&&['skarn','sekhet'].find(n=>new URLSearchParams(location.search).has(n));
++const lutaDireta=emTeste&&salaTeste&&['skarn','sekhet','sylvara'].find(n=>new URLSearchParams(location.search).has(n));
+ const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab()&&!lutaDireta;
+ let pedraSalvoAntes='';
+ function pedraSalva(calma){
+@@ -45,7 +45,7 @@
+   return null;
+ }
+ const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
+-const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')?s.regiao:'prisao'][0];
++const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')&&(florNova||s.regiao!=='floresta')?s.regiao:'prisao'][0];
+ function pedraRetoma(){
+   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
+   // Partida guardada antes de as salas mudarem continua na prisão em que começou.
+diff --git a/src/ordem.json b/src/ordem.json
+--- a/src/ordem.json
++++ b/src/ordem.json
+@@ -110,6 +110,9 @@
+   "mapas/deserto-salas.js",
+   "mapas/deserto-musica.js",
+   "mapas/continuo-mapas.js",
++  "mapas/floresta-salas.js",
++  "mapas/floresta-caminhos.js",
++  "mapas/floresta-musica.js",
+   "inimigos/esgotos-quadrupede.js",
+   "inimigos/prisao-v2.js",
+   "inimigos/esgotos-modelos.js",
+@@ -124,6 +127,11 @@
+   "inimigos/deserto-mumia.js",
+   "inimigos/deserto-sacerdote.js",
+   "inimigos/deserto-sekhet.js",
++  "inimigos/floresta-javali.js",
++  "inimigos/floresta-cogumelo.js",
++  "inimigos/floresta-vagalume.js",
++  "inimigos/floresta-ent.js",
++  "inimigos/floresta-sylvara.js",
+   "interface/menu-inicial.js",
+   "itens/arsenal-novo.js",
+   "itens/arsenal-alvorada.js",
+diff --git a/src/personagens/jogadores.js b/src/personagens/jogadores.js
+--- a/src/personagens/jogadores.js
++++ b/src/personagens/jogadores.js
+@@ -140,7 +140,7 @@
+   floatText(pl.pos.x, 2.6, pl.pos.z, 'De pé!', '#5aff8a', 'big'); emit(pl.pos.x, 1, pl.pos.z, 0x5aff8a, 30, { speed: 3, up: 3, life: 0.6, size: 0.5 });
+ }
+ function updPlayers(dt) {
+-  for (const pl of players) { P = pl; updPlayer(dt, readInput(pl)); }
++  for (const pl of players) { P = pl; updPlayer(dt, flrControle(pl, readInput(pl))); }
+   kbQueue.length = 0;
+   for (let i = 0; i < players.length; i++) for (let j = i + 1; j < players.length; j++) {
+     const a = players[i], b = players[j]; if (a.leap || b.leap) continue;
+diff --git a/tests/dificuldade.py b/tests/dificuldade.py
+--- a/tests/dificuldade.py
++++ b/tests/dificuldade.py
+@@ -1,6 +1,6 @@
+ """Mede a dificuldade com o jogo que o Léo descreveu: andar em volta dos inimigos e bater, sem nunca esquivar.
+ 
+-    PYTHONUTF8=1 python tests/dificuldade.py [partidas] [prisao, esgotos, geleira ou deserto]
++    PYTHONUTF8=1 python tests/dificuldade.py [partidas] [prisao, esgotos, geleira, deserto ou floresta]
+ 
+ Para cada nível e cada grupo de inimigos conta os golpes que saíram, os que acertaram, a vida perdida por minuto
+ e quanto de uma vida inteira cada luta gasta. O segundo jogador, o atento, também lê o gesto e esquiva, com atraso e erro humanos. O herói não morre durante a medida: a vida perdida é somada e reposta.
+@@ -31,6 +31,11 @@
+     'Múmia e Sacerdote': ('deserto', [['mumia', -3, -3], ['sacerdote', 1, -5]]),
+     'Deserto misto': ('deserto', [['mumia', -4, -3], ['sacerdote', 0, -5], ['escaravelho', 4, -3]]),
+     'Sekhet': ('deserto', [['farao', 0, -4.4]]),
++    'Javalis': ('floresta', [['javali', -4, -3], ['javali', 4, -3]]),
++    'Cogumelos e Vagalume': ('floresta', [['cogumelo', -3, -3], ['cogumelo', 3, -3], ['vagalume', 0, -5]]),
++    'Ent': ('floresta', [['ent', 0, -5]]),
++    'Floresta mista': ('floresta', [['cogumelo', -4, -3], ['vagalume', 0, -5], ['javali', 4, -3]]),
++    'Sylvara': ('floresta', [['driade', 0, -4.4]]),
+ }
+ PREPARA = r"""
+ globalThis.M={};
+@@ -64,9 +69,9 @@
+   M.longe=longe;M.atento=atento;M.plano=new WeakMap();M.guarda=0;
+   pedraAjustes.nivel=nivel;
+   for(const e of enemies){clearTechnique(e);scene.remove(e.mesh);e.bar.remove();if(e.line)scene.remove(e.line);}enemies.length=0;
+-  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(lista[0][0]==='skarn'||lista[0][0]==='farao'?5:typeof deserto!=='undefined'&&deserto?4:typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
++  X.cleared=new Set(pedraRooms.keys());X.ev=X.luta=null;X.cellTimer=Infinity;pedraEnter(['skarn','farao','driade'].includes(lista[0][0])?5:typeof floresta!=='undefined'&&floresta?0:typeof deserto!=='undefined'&&deserto?4:typeof geleira!=='undefined'&&geleira?3:2,true);X.lock=0;
+   const p=players[0];P=p;pedraVez(p,()=>equipWeapon(p,p.weapons[pedraTypes.indexOf(longe?'arco':'sword')]));p.pos.set(0,0,4);p.hp=p.maxHp;p.energy=100;M.lado=1;
+-  for(const [t,x,z] of lista)nasce(t,x,z);if(lista[0][0]==='skarn'||lista[0][0]==='farao')X.boss=enemies[0];
++  for(const [t,x,z] of lista)nasce(t,x,z);if(['skarn','farao','driade'].includes(lista[0][0]))X.boss=enemies[0];
+   // A luta fecha as passagens, como no jogo. Aberta, o herói saía da sala no meio da medida.
+   const sala=X.room;X.cleared.delete(sala);X.wave=9;
+   let t=0,perda=0,golpes=0,certo=0,junto=0;const antes=new Map();
+@@ -79,7 +84,7 @@
+ };
+ """
+ 
+-def mede(partidas=4, regioes=('prisao', 'esgotos', 'geleira', 'deserto')):
++def mede(partidas=4, regioes=('prisao', 'esgotos', 'geleira', 'deserto', 'floresta')):
+     saida = {}
+     for regiao in regioes:
+         with jogo(semente=5) as j:
+diff --git a/tests/jornada.py b/tests/jornada.py
+--- a/tests/jornada.py
++++ b/tests/jornada.py
+@@ -49,14 +49,15 @@
+   return I;
+ };
+ // A Geleira usa o motor dos Esgotos: as duas ligam a mesma variável.
++globalThis.mata=()=>typeof floresta!=='undefined'&&floresta;
+ globalThis.areia=()=>typeof deserto!=='undefined'&&deserto;
+ globalThis.frio=()=>typeof geleira!=='undefined'&&geleira;
+ // Próxima sala do roteiro, pelo caminho mais curto entre as portas.
+ globalThis.rumo=()=>{
+-  const metas=areia()?(N.des??=[1,2,4,3,5]):frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
++  const metas=mata()?(N.flr??=[1,3,2,4,5]):areia()?(N.des??=[1,2,4,3,5]):frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
+   while(metas.length&&X.cleared.has(metas[0]))metas.shift();
+   const portas=portasDaSala();if(!metas.length)return portas.find(q=>q.dest===-1);
+-  const sai=esgotos?salDestinos:i=>pedraPlanta().saidas[i],de={[X.room]:-1},fila=[X.room];
++  const sai=mata()?flrDestinos:esgotos?salDestinos:i=>pedraPlanta().saidas[i],de={[X.room]:-1},fila=[X.room];
+   for(const s of fila)for(const d of sai(s))if(!(d in de)&&(d!==9||X.key)){de[d]=s;fila.push(d);}
+   let s=metas[0];if(!(s in de))return null;while(de[s]!==X.room)s=de[s];return portas.find(q=>q.dest===s);
+ };
+@@ -70,7 +71,7 @@
+       N.telas=(N.telas||0)+1;if(cartas())pedraMenuFecha();continue;
+     }
+     tick(1/30);
+-    const chave=(areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
++    const chave=(mata()?'f':areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
+     if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
+       if(grupo>1&&N.idas===4){pedraSai(players.at(-1));}
+       if(grupo>1&&N.idas===5&&players.length<grupo)N.volta?.();
+@@ -85,7 +86,7 @@
+     if(k%15===0){
+       const a=pedraActions().find(a=>!(N.feito??=new Set()).has(chave+a.label)&&!/Ouro insuf/.test(a.label));
+       if(a){N.feito.add(chave+a.label);pedraAge(a);}
+-      N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
++      N.alvo=portasLivres()?(esgotos&&X.room===(mata()?2:3)&&!X.key?(mata()?FLR_CHAVE:frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
+     }
+   }
+   return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,nivel:typeof jorNivel==='function'?jorNivel():1,telas:N.telas||0,cartas:typeof crtDe==='function'?players.map(p=>crtDe(p).length):[],pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
+@@ -108,7 +109,7 @@
+         print(n, 'jogadores, semente', semente, json.dumps(v, ensure_ascii=False), flush=True)
+         assert not j.erros and not avisos, avisos[:3]
+         assert j("pedraRig?.ctx.state==='running'"), 'O som precisa estar ligado'
+-        return v.get('modo') == 'end' and v['salas'] == (28 if 'd0' in v['rota'].split() else 22 if 'g0' in v['rota'].split() else 16)
++        return v.get('modo') == 'end' and v['salas'] == (34 if 'f0' in v['rota'].split() else 28 if 'd0' in v['rota'].split() else 22 if 'g0' in v['rota'].split() else 16)
+ 
+ if __name__ == '__main__':
+     n, vezes, primeira = (int(sys.argv[i]) if len(sys.argv) > i else p for i, p in ((1, 4), (2, 1), (3, 1)))
+diff --git a/tests/skarn.py b/tests/skarn.py
+--- a/tests/skarn.py
++++ b/tests/skarn.py
+@@ -1,6 +1,6 @@
+-"""Entrada direta para o Skarn ou o Sekhet: botão, o que o grupo leva, vitória com som e partida guardada intacta.
++"""Entrada direta para o Skarn, o Sekhet ou a Sylvara: botão, o que o grupo leva, vitória com som e partida guardada intacta.
+ 
+-    PYTHONUTF8=1 python tests/skarn.py [jogadores] [skarn|sekhet]     NIVEL=dificil escolhe a dificuldade
++    PYTHONUTF8=1 python tests/skarn.py [jogadores] [skarn|sekhet|sylvara]     NIVEL=dificil escolhe a dificuldade
+ """
+ from pathlib import Path
+ import json, os, sys
+@@ -17,13 +17,13 @@
+     j.page.mouse.click(640, 360); j(jornada.PREPARA); j(f"pedraAjustes.nivel='{os.getenv('NIVEL', 'normal')}'")
+     j("window.__m=[0,1,2].map(i=>({index:i,id:'manete',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;tick(1/60);")
+     j(f"for(let i=0;i<{n-1};i++)pedraEntra(i);const corpos=['','grum','lira','kael'];for(const p of players){{pedraTrocaCorpo(p,corpos[p.slot]);pedraArma(p,[0,3,2,5][p.slot]);}}")
+-    j({'skarn': 'gelLutaSkarn()', 'sekhet': 'desLutaSekhet()'}[chefe])
++    j({'skarn': 'gelLutaSkarn()', 'sekhet': 'desLutaSekhet()', 'sylvara': 'flrLutaSylvara()'}[chefe])
+     print('leva', j('[X.room,players.length,players.map(p=>[p.weapon.type,p.hp,p.maxHp]),[...X.relics]]'))
+     for _ in range(20):
+         v = j(f'joga(20,{n})')
+         if v.get('travou') or v['modo'] != 'play' or j('X.cleared.has(5)'): break
+     fase = j('[X.boss?.type,X.boss?.phase,X.boss?.dead]'); print(n, 'jogador(es)', json.dumps(v, ensure_ascii=False), fase)
+-    assert fase == [{'skarn': 'skarn', 'sekhet': 'farao'}[chefe], 2, True], 'O chefe precisa cair depois da segunda fase'
++    assert fase == [{'skarn': 'skarn', 'sekhet': 'farao', 'sylvara': 'driade'}[chefe], 2, True], 'O chefe precisa cair depois da segunda fase'
+     if v['modo'] == 'play': v = j(f'joga(30,{n})')
+     assert v['modo'] == 'end', 'A saída encerra a partida'
+     print(j.page.inner_text('#end')[:300].replace('\n', ' '))
+diff --git a/tools/prova.py b/tools/prova.py
+--- a/tools/prova.py
++++ b/tools/prova.py
+@@ -114,7 +114,7 @@
+         if semente is not None:
+             page.add_init_script(f'{{let s={semente};Math.random=()=>{{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}}}')
+         # A Geleira e o Deserto só existem no testar.html. PAGINA=testar.html passa qualquer roteiro por ele.
+-        html = (raiz/('testar.html' if modo in ('geleira', 'skarn', 'deserto', 'sekhet') else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
++        html = (raiz/('testar.html' if modo in ('geleira', 'skarn', 'deserto', 'sekhet', 'floresta', 'sylvara') else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
+         fim = 'requestAnimationFrame(frame);'
+         i = html.rindex(fim)
+         ajuda = '''window.__J=s=>eval(s);if(typeof players!=='undefined'&&players[0])globalThis.p=players[0];
+@@ -126,7 +126,7 @@
+         # Abre direto do arquivo, como quem joga. Mandar 70 MB pelo canal de controle do Playwright derrubava o navegador.
+         pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+         pagina = Path(pasta.name)/'pagina.html'; pagina.write_text(html, encoding='utf8')
+-        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'deserto': '?sala&expedicao&deserto', 'sekhet': '?sala&expedicao&deserto&sekhet', 'sala': '?sala'}.get(modo, '')
++        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'deserto': '?sala&expedicao&deserto', 'sekhet': '?sala&expedicao&deserto&sekhet', 'floresta': '?sala&expedicao&floresta', 'sylvara': '?sala&expedicao&floresta&sylvara', 'sala': '?sala'}.get(modo, '')
+         page.goto(pagina.as_uri() + busca, wait_until='commit', timeout=150000)
+         # Erro na abertura encerra logo, em vez de esperar o tempo inteiro.
+         for _ in range(2400):
