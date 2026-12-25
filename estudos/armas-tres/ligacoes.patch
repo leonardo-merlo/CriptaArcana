@@ -1,0 +1,37 @@
+diff --git a/build.mjs b/build.mjs
+index 30c3195..a58ca92 100644
+--- a/build.mjs
++++ b/build.mjs
+@@ -48,6 +48,7 @@ const game = order.map(file => read('src/' + file)).join('')
+   .replace('__ESG_SALAS__', () => model('cenario/esgotos-salas'))
+   .replace('__ESG_CISTERNA__', () => model('cenario/cisterna'))
+   .replace('__ARMAS__', model('armas'))
++  .replace('__ARMAS_TRES__', () => testar ? model('armas-tres') : '')
+   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
+ // As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.
+ const nomes = new Map();
+diff --git a/src/inimigos/formas-pedra.js b/src/inimigos/formas-pedra.js
+index b344279..86661b6 100644
+--- a/src/inimigos/formas-pedra.js
++++ b/src/inimigos/formas-pedra.js
+@@ -120,7 +120,7 @@ function pedraEscultor(metais=[]){
+ }
+ // Peça esculpida, criada uma vez e compartilhada entre as cópias do personagem.
+ function pedraEsculpida(parent,key,mat,sculpt,x=0,y=0,z=0,metais){
+-  return part(parent,G('esc-'+key,()=>{const feita=armaDoBlender(key)||prisaoPeca(key);if(feita)return feita;const E=pedraEscultor(metais);sculpt(E);return E.finish();}),mat,x,y,z);
++  return part(parent,G('esc-'+key,()=>{const feita=armaDoBlender(key)||armaTres(key)||prisaoPeca(key);if(feita)return feita;const E=pedraEscultor(metais);sculpt(E);return E.finish();}),mat,x,y,z);
+ }
+ // Forma feita no Blender com o mesmo nome da peça. O final _luz só avisa que ela emite luz.
+ function armaDoBlender(key){
+diff --git a/src/ordem.json b/src/ordem.json
+index b8c9322..f0db3b5 100644
+--- a/src/ordem.json
++++ b/src/ordem.json
+@@ -109,6 +109,7 @@
+   "mapas/deserto-musica.js",
+   "inimigos/esgotos-quadrupede.js",
+   "inimigos/prisao-v2.js",
++  "personagens/armas-tres.js",
+   "inimigos/esgotos-modelos.js",
+   "inimigos/esgotos-ia.js",
+   "inimigos/geleira-lobo.js",
