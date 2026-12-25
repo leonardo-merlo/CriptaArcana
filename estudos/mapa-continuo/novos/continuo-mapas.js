@@ -327,7 +327,7 @@ CONTINUO.geleira=(()=>{
   };
 })();
 function gelCaminho(R,def){
-  const {rnd}=R,M=gelMonte(R),K=ctBlocos(R,0x8d95b8),neve=pedraFixo('ct-neve',()=>{const m=gelNeve().clone();m.vertexColors=true;m.color.set(0xd8d0f0);return m;});
+  const {rnd}=R,M=gelMonte(R),K=ctBlocos(R,0x8d95b8),neve=pedraFixo('ct-neve',()=>{const m=gelNeve().clone();m.vertexColors=true;m.color.set(0xd4e0e6);return m;});
   for(const t of def.trechos){
     ctChao(R,t,neve,K);
     // Neve fofa e pedrinhas soltas, rentes ao chão.

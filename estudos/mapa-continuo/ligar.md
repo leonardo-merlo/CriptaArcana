@@ -1,6 +1,6 @@
 # Base do mapa contínuo
 
-**Situação:** o Léo aprovou a prova da Portaria com a Galeria (`jogar.html`, 24/12/2026). Agora um mapa por vez, em cópia: Deserto e Prisão prontos para ele jogar, Esgotos e Geleira montados e em teste. Nada disso está no `testar.html` nem no `index.html`.
+**Situação:** o Léo aprovou a prova da Portaria com a Galeria (`jogar.html`, 24/12/2026). Agora um mapa por vez, em cópia: Deserto, Prisão, Esgotos e Geleira prontos para ele jogar, falta o ok dele em cada um. Nada disso está no `testar.html` nem no `index.html`.
 
 - Montar: `node estudos/mapa-continuo/montar.mjs deserto` gera `deserto.html`, que abre direto no mapa. O código do jogo vem do commit fixo escrito em `montar.mjs` (`BASE=<commit>` troca). Se um trecho tiver mudado, a montagem para e diz qual. A partida e as cartas guardadas são separadas das outras.
 - Testar, dentro desta pasta e com `PYTHONUTF8=1`:
@@ -68,3 +68,20 @@ Mesma medida e mesmo computador ocupado, na primeira planta. Tempo mediano por q
 | Arena | 43 | 47,1 |
 
 A Prisão ligada pesa mais que a de hoje. Desligando as vizinhas e os corredores na mesma página, o desenho cai de 25 para 19 ms na Capela, de 33 para 26 no Tribunal e de 32 para 20 nas Celas. O peso está dividido entre salas vizinhas e corredores, sem um culpado só. Trocar de sala andando custa de 21 a 49 ms, uma vez, e montar uma sala ao fundo custa até 88 ms em um quadro.
+
+## Velocidade nos Esgotos e na Geleira, 25/12/2026
+Mesma medida, em ms:
+
+| Esgotos | `testar.html` | Ligadas | Geleira | `testar.html` | Ligadas |
+|---|---|---|---|---|---|
+| Boca do Ralo | 37,9 | 43,9 | Acampamento | 30,7 | 47,5 |
+| Galeria do Canal | 37,9 | 50,1 | Encosta | 33,5 | 43,3 |
+| Cisterna Antiga | 33,1 | 32,3 | Refúgio | 28,8 | 47,2 |
+| Ninho dos Ratos | 38,1 | 35,6 | Cemitério | 32,1 | 38,5 |
+| Capela do Lodo | 39,3 | 33,2 | Lago | 34,2 | 44,9 |
+| Cisterna dos Afogados | 44,2 | 38,9 | Coroa | 34,6 | 43,9 |
+
+Os Esgotos ficam em empate, com a Galeria mais pesada. A Geleira pesa mais em todas as salas. Montar uma sala ao fundo chegou a 237 ms em um quadro nos Esgotos e 210 na Geleira, uma vez.
+
+## Teste das portas dos Esgotos
+`tests/esgotos-portas.py` passa no `index.html` e falha no `testar.html` porque a tela de cartas abre e pausa o jogo, e o roteiro não escolhe carta. O teste está desatualizado, não é defeito do jogo. Com as salas ligadas ele não se aplica: quem confere os caminhos é `provar-mapa.py esgotos caminhos`.
