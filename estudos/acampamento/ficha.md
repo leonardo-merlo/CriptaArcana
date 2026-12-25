@@ -1,6 +1,6 @@
 # Fichas do acampamento e da ferreira
 
-Feitas em 24/12/2026. **Em teste, sem o ok do Léo.** Modelo e regras no [padrão de produção](../../docs/padrao-de-producao.md). Os números estão em `novos/src/config/acampamento.js`.
+Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acampamento. Modelo e regras no [padrão de produção](../../docs/padrao-de-producao.md). Os números estão em `novos/src/config/acampamento.js`.
 
 ## Mapa · Acampamento
 - **Identidade:** o lugar para onde o grupo volta entre um mapa e outro. Ruína no alto de um morro, à noite. O frio é azul e o quente é o fogo. Só aqui existem a mesa do mapa, o treino e a forja aberta.
@@ -64,6 +64,7 @@ Na primeira vitória de cada mapa a ferreira conta um trecho de duas frases curt
 
 ## Partida guardada
 - Loja, prêmios e mapas vencidos ficam junto com o nível do grupo. Cair não apaga.
+- O acampamento tem partida guardada própria. Abrir um mapa direto pelo menu do testar.html não apaga a do acampamento. O nível e as cartas são os mesmos nos dois.
 - O ouro continua na partida, como já era. Ao cair, o grupo volta ao começo do mapa com o ouro que tinha ao entrar.
 - Voltar à Prisão começa a Prisão de novo: a ferreira está presa outra vez nas Celas, os eventos voltam, e as bênçãos ganhas nela saem para não somarem sem fim.
 - Quem já tinha vencido um chefe antes de existir o acampamento entra com aquele mapa marcado como vencido.
@@ -82,7 +83,10 @@ Na primeira vitória de cada mapa a ferreira conta um trecho de duas frases curt
 ## Interface
 As três telas, loja, mapa e volta, usam a caixa da pausa. **Não têm imagem aprovada**, então estão fora do padrão nesse ponto. Os desenhos dentro dos círculos são provisórios.
 
+## Decisões do Léo
+- **A ferreira fica sempre no acampamento**, mesmo que o grupo não a tenha salvado nas Celas. Decidido em 25/12/2026.
+- **A tela do mapa de destinos vai ser refeita**, com um mapa realista, a partir de uma imagem que ele vai gerar. A atual é provisória.
+
 ## Decisões provisórias, que são do Léo
-1. **A ferreira está sempre no acampamento**, mesmo que o grupo não a tenha salvado nas Celas. É uma escolha provisória nossa.
-2. Preços e números da loja e dos prêmios.
-3. Não existe jeito de desistir de um mapa no meio e voltar ao acampamento. Quem fica preso em um mapa difícil não consegue ir gastar o ouro. Sugestão: um botão na pausa.
+1. Preços e números da loja e dos prêmios.
+2. Não existe jeito de desistir de um mapa no meio e voltar ao acampamento. Quem fica preso em um mapa difícil não consegue ir gastar o ouro. Sugestão: um botão na pausa.

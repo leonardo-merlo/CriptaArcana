@@ -27,6 +27,11 @@ export const LIGACOES=[
     ["  if(esgotos){\n    if(i===ESG_FIM)return [deserto?","  if(acampamento)return acaSaidas();\n  // Com o acampamento, vencer um mapa sempre traz o grupo de volta.\n  if(acaNova&&i===(esgotos?ESG_FIM:9)){const mapa=pedraOnde();return [{dest:-1,nome:'Voltar ao acampamento',lado:mapa==='esgotos'?'sul':'norte',run:()=>acaVolta(mapa)}];}\n  if(esgotos){\n    if(i===ESG_FIM)return [deserto?"],
     ["const cor=deserto?","const cor=acampamento?0xffb45a:deserto?"]],
   ['mapas/salva-pedra.js',
+    // Partida própria: as entradas diretas de cada mapa não apagam a do acampamento, e ela não aparece nelas.
+    ["const PEDRA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':''),","const ACA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':'')+'-acampamento';\nconst PEDRA_SALVO=emTeste&&new URLSearchParams(location.search).has('acampamento')?ACA_SALVO:'cripta-arcana-expedicao'+(emTeste?'-teste':''),"],
+    ["function pedraLeSalvo(){","function pedraLeSalvo(chave=PEDRA_SALVO){"],
+    ["texto=localStorage.getItem(PEDRA_SALVO);","texto=localStorage.getItem(chave);"],
+    ["localStorage.setItem(PEDRA_SALVO+'-copia',texto)","localStorage.setItem(chave+'-copia',texto)"],
     ["  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead))pedraSalva(true);","  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead&&!e.treino))pedraSalva(true);"],
     ["const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);","// O acampamento nasce vencido e não conta como sala.\nconst pedraVencidas=s=>(s.regiao==='acampamento'?0:s.cleared.length)+(s.percorridas||0);"],
     ["(desNova||s.regiao!=='deserto')","(desNova||s.regiao!=='deserto')&&(acaNova||s.regiao!=='acampamento')"]],
@@ -46,6 +51,9 @@ export const LIGACOES=[
     ["  if(crtTem(p,'cedo:'+id))p.pd.ready[id]","  if(crtTem(p,'cedo:'+id)||acaBonus().poder<1)p.pd.ready[id]"],
     ["(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1);","(crtTem(p,'cedo:'+id)?CARTAS_FORCA.cedo:1)*acaBonus().poder;"],
     ["const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead);","const pedraCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!X.passa&&!enemies.some(e=>!e.dead&&!e.treino);"]],
+  ['interface/menu-inicial.js',
+    ["  if(emTeste){\n","  if(emTeste){\n    const aca=pedraLeSalvo(ACA_SALVO),em=aca&&acaMapaDe(aca.regiao);\n    $('#prisao').insertAdjacentHTML('beforebegin','<button class=\"btn\" id=\"acampamento\"><b>Acampamento</b><small>'+(em?'Continuar em '+em.curto:aca?'Continuar no acampamento':'Em teste · a ferreira, o treino e a escolha do mapa')+'</small></button>');\n    $('#acampamento').onclick=()=>location.assign(location.pathname+'?sala&expedicao&acampamento');\n"]],
+  ['interface/pedra.css',[":is(#prisao,#esgotos,#geleira,",":is(#acampamento,#prisao,#esgotos,#geleira,",3]],
   ['interface/hud-pedra.js',["'<b>'+(i+1)+' · '+pedraRooms[i]","'<b>'+(acampamento?'':(i+1)+' · ')+pedraRooms[i]"]],
   ['interface/menu-pedra.js',
     ["<span>Salas <b>'+S.rooms+' de '+pedraRooms.length+'</b></span>","'+(acampamento?'<span>Mapas vencidos <b>'+ACA_MAPAS.filter(m=>acaVenceu(m.id)).length+' de 7':'<span>Salas <b>'+S.rooms+' de '+pedraRooms.length)+'</b></span>"],
@@ -57,4 +65,11 @@ export const LIGACOES=[
 // Trocas no build.mjs. Os dois modelos só entram no testar.html.
 export const MONTAGEM=[
   ["  .replace('__ESG_SALAS__'","  .replace('__ACAMPAMENTO__', () => testar ? model('cenario/acampamento') : '')\n  .replace('__FERREIRA__', () => testar ? model('ferreira') : '')\n  .replace('__ESG_SALAS__'"]
+];
+
+// O acampamento vira o primeiro botão do menu, então o teste procura cada botão pelo nome dele.
+export const TESTES=[
+  ['retomada.py',
+    ["    assert 'Expedição' in textos()[0] and textos()[1].startswith('Esgotos') and","    texto = lambda b: pagina.inner_text('#'+b)\n    assert 'Expedição' in texto('prisao') and texto('esgotos').startswith('Esgotos') and"],
+    ["in textos()[0], textos()","in texto('prisao'), textos()"]]
 ];

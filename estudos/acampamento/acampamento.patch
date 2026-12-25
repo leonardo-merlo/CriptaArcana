@@ -1,8 +1,8 @@
 diff --git a/build.mjs b/build.mjs
-index 30c3195..33a0d03 100644
+index 68b6065..66ccb90 100644
 --- a/build.mjs
 +++ b/build.mjs
-@@ -45,6 +45,8 @@ const game = order.map(file => read('src/' + file)).join('')
+@@ -50,6 +50,8 @@ const game = order.map(file => read('src/' + file)).join('')
    .replace('__DES_SACERDOTE__', () => testar ? model('criaturas/sacerdote') : '')
    .replace('__DES_SEKHET__', () => testar ? model('criaturas/sekhet') : '')
    .replace('__DESERTO__', () => testar ? model('cenario/deserto') : '')
@@ -155,7 +155,7 @@ index 102c763..fad973b 100644
    if(geleira)return gelMusica(limpo);
    if(esgotos)return X.boss&&!X.boss.dead?'esg-vexa'+(X.boss.phase||1):limpo?'esg-calma':'esg-luta';
 diff --git a/src/core/loop.js b/src/core/loop.js
-index 87c4890..ae681c0 100644
+index 0cac4db..ac4683a 100644
 --- a/src/core/loop.js
 +++ b/src/core/loop.js
 @@ -6,9 +6,9 @@ function updCamera(dt) {
@@ -253,10 +253,10 @@ index 0000000..b8516f2
 +  return false;
 +}
 diff --git a/src/interface/hud-pedra.js b/src/interface/hud-pedra.js
-index 029af80..a8e97c0 100644
+index bfb85c8..14f36be 100644
 --- a/src/interface/hud-pedra.js
 +++ b/src/interface/hud-pedra.js
-@@ -38,7 +38,7 @@ function pedraHUD(){
+@@ -52,7 +52,7 @@ function pedraHUD(){
      $('#bossname').textContent=b.T.nome||'Carcereiro';
      $('#bosshp').style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
    }else $('#bossbox').classList.add('hide');
@@ -265,6 +265,20 @@ index 029af80..a8e97c0 100644
      pedraObjetivo()||(X.cleared.has(i)?'Atravesse uma porta iluminada':(i===9||esgotos)&&b?(b.T.nome||'Carcereiro')+'　'+['','I','II','III'][b.phase]:'Onda '+Math.min(X.ondas[i].length,X.wave||1)+' de '+X.ondas[i].length))+'</span>');
    portasHUD();
    write('#pedraMap',esgotos?esgMapa():'<b>Pedra Negra</b> '+S.rooms+' de 10'+pedraMini()+'<span>Ouro '+S.gold+(X.selos.size?' · Selos '+X.selos.size+' de '+pedraSelos:'')+(X.key?' · Chave da arena':'')+'</span>'+
+diff --git a/src/interface/menu-inicial.js b/src/interface/menu-inicial.js
+index 4b5fce2..6a13398 100644
+--- a/src/interface/menu-inicial.js
++++ b/src/interface/menu-inicial.js
+@@ -8,6 +8,9 @@
+   $('#prisao').insertAdjacentHTML('afterend','<button class="btn" id="esgotos"><b>Esgotos</b><small>Seis salas até a Vexa</small></button>');
+   $('#esgotos').onclick=()=>location.assign(location.pathname+'?sala&expedicao&esgotos');
+   if(emTeste){
++    const aca=pedraLeSalvo(ACA_SALVO),em=aca&&acaMapaDe(aca.regiao);
++    $('#prisao').insertAdjacentHTML('beforebegin','<button class="btn" id="acampamento"><b>Acampamento</b><small>'+(em?'Continuar em '+em.curto:aca?'Continuar no acampamento':'Em teste · a ferreira, o treino e a escolha do mapa')+'</small></button>');
++    $('#acampamento').onclick=()=>location.assign(location.pathname+'?sala&expedicao&acampamento');
+     $('#prisao small').insertAdjacentText('beforeend',' · sete inimigos novos em teste');
+     $('#esgotos').insertAdjacentHTML('afterend','<button class="btn" id="geleira"><b>Geleira</b><small>Em teste · seis salas e o chefe Skarn</small></button>');
+     $('#geleira').onclick=()=>location.assign(location.pathname+'?sala&expedicao&geleira');
 diff --git a/src/interface/menu-pedra.js b/src/interface/menu-pedra.js
 index 58a8717..5390616 100644
 --- a/src/interface/menu-pedra.js
@@ -309,9 +323,22 @@ index 58a8717..5390616 100644
    if(a==='continua')return pedraMenuFecha();
    if(a==='sai')return toMenu();
 diff --git a/src/interface/pedra.css b/src/interface/pedra.css
-index 3f9b073..b2f1c54 100644
+index 3f9b073..0d6f1d4 100644
 --- a/src/interface/pedra.css
 +++ b/src/interface/pedra.css
+@@ -87,9 +87,9 @@
+ .title-menu nav .btn{border:1px solid #4a6194;border-radius:10px;box-shadow:none}
+ .title-menu nav .btn.alt{background:#1a2744;color:#f3e9dc}
+ .title-menu nav .btn:hover{filter:brightness(1.18)}
+-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
+-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) b{display:block;font:800 21px/1.25 Cinzel,serif}
+-.title-menu :is(#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
++.title-menu :is(#acampamento,#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet){padding:15px 24px 16px;border-color:#ffe2a0;box-shadow:0 0 26px rgba(255,190,90,.28)}
++.title-menu :is(#acampamento,#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) b{display:block;font:800 21px/1.25 Cinzel,serif}
++.title-menu :is(#acampamento,#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet) small{display:block;font:700 14px/1.35 Nunito,sans-serif}
+ #menu .title-menu button:focus-visible{outline:3px solid #fff3c8;outline-offset:3px}
+ 
+ /* ---------- portas ---------- */
 @@ -128,3 +128,32 @@
  #pm .carta em{display:block;font:800 15px Nunito,sans-serif;color:#8fd3ff;margin-bottom:2px}
  .jor-n{margin-top:8px}.jor-n i{display:block;height:7px;margin-top:3px;border-radius:5px;background:#0a1020;overflow:hidden}.jor-n u{display:block;height:100%;background:linear-gradient(90deg,#c9902e,#ffd77a)}
@@ -694,10 +721,10 @@ index 7263538..04c510c 100644
    if(v?.tipo==='vigia')return 'Derrube o vigia · '+Math.ceil(v.falta)+' s';
    if(v?.tipo==='selos')return 'Sele os túmulos · '+v.selos.filter(s=>s.fechado).length+' de '+v.selos.length;
 diff --git a/src/mapas/expedicao.js b/src/mapas/expedicao.js
-index 4971b64..794f084 100644
+index c4e1a43..652534d 100644
 --- a/src/mapas/expedicao.js
 +++ b/src/mapas/expedicao.js
-@@ -31,18 +31,18 @@ function startPedra(){
+@@ -31,19 +31,19 @@ function startPedra(){
    document.body.classList.add('expedicao');
    $('#hud').insertAdjacentHTML('beforeend','<div id="pedraBar"></div><div id="pedraRoute"></div><div id="pedraMap"></div>');
    pedraPrepara(p);pedraVeste(p);X.inicio=true;
@@ -707,6 +734,7 @@ index 4971b64..794f084 100644
    // Primeiro pede todos de uma vez: a placa os monta em paralelo e a abertura não espera um por um.
    for(const i of esgotos?[]:[0,4,5]){pedraDecor(i);renderer.compile(scene,camera);}
    for(const i of esgotos?[]:[4,5]){pedraDecor(i);renderer.render(scene,camera);}
+   leveAquece();
    // Sem nenhuma sala vencida não há o que continuar.
 -  const salva=pedraLeSalvo();X.retoma=salva&&pedraVencidas(salva)?salva:null;
 +  const salva=pedraLeSalvo();X.retoma=salva&&(acaNova||pedraVencidas(salva))?salva:null;
@@ -719,7 +747,7 @@ index 4971b64..794f084 100644
    for(const t of teles){scene.remove(t.g);if(t.line)t.g.material.dispose();else{t.ring.material.dispose();t.fill.material.dispose();}}
    teles.length=0;
    for(const a of [projs,drops]){for(const o of a)scene.remove(o.m);a.length=0;}
-@@ -55,7 +55,7 @@ function pedraEnter(i,calma=false){
+@@ -56,7 +56,7 @@ function pedraEnter(i,calma=false){
    snapCam();pedraDecor(i);X.livre=pedraAlcance(p);
    // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
    for(const r of [.5,.7,1])pedraRumo(p,r);
@@ -728,7 +756,7 @@ index 4971b64..794f084 100644
      X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
      'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
    pedraSalva(calma);
-@@ -124,7 +124,7 @@ function pedraTick(dt){
+@@ -125,7 +125,7 @@ function pedraTick(dt){
    const i=X.room;
    if(players.every(p=>p.dead)){if(!jorCaiu())pedraApaga();if((S.loseT-=dt)<=0)endGame(false);return;}
    if(portasTick(dt))return;
@@ -737,7 +765,7 @@ index 4971b64..794f084 100644
    if(esgotos)return esgTick(dt);
    if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
      X.cellTimer=8;
-@@ -159,7 +159,7 @@ function pedraTick(dt){
+@@ -160,7 +160,7 @@ function pedraTick(dt){
      if(i===4)pedraReward(4);
      if(i===9){
        S.gold+=100;
@@ -747,7 +775,7 @@ index 4971b64..794f084 100644
      }
    }
 diff --git a/src/mapas/portas-pedra.js b/src/mapas/portas-pedra.js
-index a88c74c..15bcc42 100644
+index eff784e..b880149 100644
 --- a/src/mapas/portas-pedra.js
 +++ b/src/mapas/portas-pedra.js
 @@ -4,6 +4,9 @@ const PORTA_LADOS={norte:[0,-1],sul:[0,1],oeste:[-1,0],leste:[1,0]},PORTA_RAIO=1
@@ -791,10 +819,20 @@ index 9f692cc..b7c2ad8 100644
        const t=S.clock,som=X.cleared.has(2)?1:.25;
        f.g.rotation.y=.12*Math.sin(t*.9);f.g.position.y=.012*Math.sin(t*2.2);
 diff --git a/src/mapas/salva-pedra.js b/src/mapas/salva-pedra.js
-index 3d9c9b0..a8c69c0 100644
+index 3d9c9b0..4652bbf 100644
 --- a/src/mapas/salva-pedra.js
 +++ b/src/mapas/salva-pedra.js
-@@ -28,7 +28,7 @@ function pedraApaga(){pedraSalvoAntes='';if(pedraSalvaLigado())try{localStorage.
+@@ -3,7 +3,8 @@
+ // Grava ao entrar em cada sala e, com a sala calma, quando algo muda. Quem sai no meio da luta volta à entrada da sala.
+ // Cair ou escapar apaga a partida.
+ // O testar.html guarda em outra chave, para não misturar com a partida do jogo aprovado.
+-const PEDRA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
++const ACA_SALVO='cripta-arcana-expedicao'+(emTeste?'-teste':'')+'-acampamento';
++const PEDRA_SALVO=emTeste&&new URLSearchParams(location.search).has('acampamento')?ACA_SALVO:'cripta-arcana-expedicao'+(emTeste?'-teste':''),PEDRA_SALVO_VERSAO=1;
+ const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
+ // O laboratório monta salas de estudo e nunca grava.
+ // As entradas diretas para o Skarn e o Sekhet, só no testar.html, não leem, não gravam e não apagam a partida guardada.
+@@ -28,24 +29,25 @@ function pedraApaga(){pedraSalvoAntes='';if(pedraSalvaLigado())try{localStorage.
  function pedraSalvaTick(dt){
    if((X.salvaT=(X.salvaT??1)-dt)>0)return;
    X.salvaT=1;
@@ -802,9 +840,20 @@ index 3d9c9b0..a8c69c0 100644
 +  if(X.cleared.has(X.room)&&!X.luta&&!X.ev&&!X.resto&&!enemies.some(e=>!e.dead&&!e.treino))pedraSalva(true);
  }
  // Devolve a partida guardada ou null. O menu inicial também lê, para mostrar onde ela parou. O que não dá para ler vai para uma cópia, sem ser jogado fora.
- function pedraLeSalvo(){
-@@ -44,8 +44,9 @@ function pedraLeSalvo(){
-   try{localStorage.setItem(PEDRA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
+-function pedraLeSalvo(){
++function pedraLeSalvo(chave=PEDRA_SALVO){
+   if(pedraNoLab()||lutaDireta)return null;
+   let texto=null;
+-  try{texto=localStorage.getItem(PEDRA_SALVO);}catch{return null;}
++  try{texto=localStorage.getItem(chave);}catch{return null;}
+   if(!texto)return null;
+   try{
+     const s=JSON.parse(texto),num=v=>Number.isFinite(v)&&v>=0;
+     if(s.v===PEDRA_SALVO_VERSAO&&pedraSalasDe(s)[s.sala]&&num(s.semente)&&num(s.ouro)&&num(s.abates)&&num(s.tempo)&&Array.isArray(s.grupo)&&s.grupo[0]
+       &&PEDRA_CONJUNTOS.every(k=>Array.isArray(s[k]))&&PEDRA_CONTAS.every(k=>num(s[k])))return s;
+   }catch{/* texto quebrado: segue para a cópia */}
+-  try{localStorage.setItem(PEDRA_SALVO+'-copia',texto);}catch{/* sem armazenamento */}
++  try{localStorage.setItem(chave+'-copia',texto);}catch{/* sem armazenamento */}
    return null;
  }
 -const pedraVencidas=s=>s.cleared.length+(s.percorridas||0);
@@ -816,10 +865,10 @@ index 3d9c9b0..a8c69c0 100644
    const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
    // Partida guardada antes de as salas mudarem continua na prisão em que começou.
 diff --git a/src/ordem.json b/src/ordem.json
-index b8c9322..4b9915e 100644
+index a34129c..97ae6f5 100644
 --- a/src/ordem.json
 +++ b/src/ordem.json
-@@ -102,11 +102,15 @@
+@@ -103,11 +103,15 @@
    "mapas/esgotos-cisterna.js",
    "mapas/esgotos-pedra.js",
    "mapas/esgotos-salas.js",
@@ -834,8 +883,8 @@ index b8c9322..4b9915e 100644
 +  "mapas/acampamento-musica.js",
    "inimigos/esgotos-quadrupede.js",
    "inimigos/prisao-v2.js",
-   "inimigos/esgotos-modelos.js",
-@@ -126,6 +130,8 @@
+   "personagens/armas-tres.js",
+@@ -128,6 +132,8 @@
    "itens/arsenal-alvorada.js",
    "itens/cartas.js",
    "interface/cartas.js",
@@ -883,3 +932,23 @@ index 0000000..48939b8
 +  f.g.children.unshift(f.g.children.splice(f.g.children.indexOf(f.tronco),1)[0]);
 +  return f;
 +}
+diff --git a/tests/retomada.py b/tests/retomada.py
+index adc1641..e761384 100644
+--- a/tests/retomada.py
++++ b/tests/retomada.py
+@@ -87,12 +87,13 @@ with jogo('') as j:
+     pagina = j.page
+     espera = lambda: pagina.wait_for_function('window.__pronto===true', timeout=90000)
+     textos = lambda: pagina.locator('#menu .title-menu button').all_inner_texts()
+-    assert 'Expedição' in textos()[0] and textos()[1].startswith('Esgotos') and 'Jogar campanha' in textos(), textos()
++    texto = lambda b: pagina.inner_text('#'+b)
++    assert 'Expedição' in texto('prisao') and texto('esgotos').startswith('Esgotos') and 'Jogar campanha' in textos(), textos()
+     assert pagina.evaluate("localStorage.getItem('%s')" % CHAVE) is None, 'O menu não cria partida'
+     pagina.click('#prisao'); pagina.wait_for_url('**/*.html?sala&expedicao', wait_until='commit'); espera()
+     j("players[0].invuln=9999;X.cleared.add(0);pedraEnter(1);pedraMenuAbre()")
+     pagina.click('#pm [data-a=sai]'); pagina.wait_for_url(lambda u: 'sala' not in u, wait_until='commit'); espera()
+-    assert 'Continuar em Galeria · 1 sala vencida' in textos()[0], textos()
++    assert 'Continuar em Galeria · 1 sala vencida' in texto('prisao'), textos()
+     pagina.click('#prisao'); pagina.wait_for_url('**/*.html?sala&expedicao', wait_until='commit'); espera()
+     assert j('X.room') == 1, 'Volta para a sala guardada'
+ print('Retomada OK')

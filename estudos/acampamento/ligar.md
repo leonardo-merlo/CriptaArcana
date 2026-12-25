@@ -1,6 +1,6 @@
 # Ligar o acampamento ao jogo
 
-Pacote contra o commit `7327a9e`. Também foi aplicado sem conflito, em uma cópia, sobre o `64f03c8`, e a checagem do git diz que entra também no `217e5c1`. **Não ligar antes do ok do Léo.**
+Pacote contra o commit `515561e`. **Só entra no testar.html, em teste, e só quando o coordenador avisar.** A ferreira fica sempre no acampamento, por decisão do Léo em 25/12/2026.
 
 ## Passos
 1. Copiar os dois modelos:
@@ -12,12 +12,11 @@ Pacote contra o commit `7327a9e`. Também foi aplicado sem conflito, em uma cóp
 Se o jogo tiver mudado e o patch não entrar, `ligacoes.mjs` mostra cada troca com o trecho antigo e o novo. `BASE=<commit> node estudos/acampamento/montar.mjs` diz qual trecho não foi encontrado.
 
 ## Como abrir
-Depois de aplicado, nada muda sem pedir: só abre com `testar.html?sala&expedicao&acampamento`. Isso mantém os testes de hoje valendo. O index.html não recebe os modelos.
+O acampamento é o primeiro botão do menu do testar.html e abre `?sala&expedicao&acampamento`. Sem esse nome no endereço nada muda: as entradas diretas de cada mapa e os testes delas continuam iguais. O index.html não recebe os modelos nem o botão.
 
-Para o acampamento virar a entrada do testar.html, tirar `&&acaPede('acampamento')` da linha `acaNova` em `src/config/acampamento.js`. Junto com isso:
-- Os testes que começam na primeira sala da Prisão (`jornada.py`, `retomada.py`, `cartas.py`, `grupo.py`, `menu.py`) passam a começar no acampamento e precisam ser adaptados.
-- O menu inicial precisa mandar "Prisão" para o acampamento.
+- A partida do acampamento fica na chave `cripta-arcana-expedicao-teste-acampamento`. A jornada, com níveis, cartas, loja e prêmios, é a mesma do testar.html.
 - `&prova` dá 300 de ouro e os botões que simulam vitória. Não usar no jogo.
+- `tests/retomada.py` muda junto, porque procurava os botões do menu pela ordem.
 
 ## Onde encosta em outras frentes
 - **Mapa contínuo:** o acampamento é uma região de uma sala, plana, com saída ao norte. As saídas dos chefes chamam `acaVolta(mapa)`, em `pedraDestinos`. No mapa contínuo, chamar a mesma função no fim do chefe.
@@ -32,10 +31,7 @@ PASTA=<pasta> PYTHONUTF8=1 python estudos/acampamento/conferir.py fluxo
 ```
 Partes: `fluxo`, `partida`, `grupo`, `fotos`, `prisao` e `peso`.
 
-Testes antigos na página montada, com o acampamento desligado, em 25/12/2026:
-- Passaram: jornada, cartas, grupo, menu, sons, retomada, geleira-portas e deserto-portas.
-- `retomada.py` estourou os 90 segundos de espera duas vezes com o computador cheio, uma delas com o notebook suspenso. Depois passou duas vezes seguidas. A página ficou 8 MB maior e demorou de 23 a 26 segundos para recarregar, contra 18 a 19 da original, na mesma hora.
-- `esgotos-portas.py` falha no mesmo ponto no testar.html original, `(0, 1, 'fechada')`. Não vem do acampamento.
+Em 25/12/2026, na página montada sobre o `515561e`, passaram as cinco partes acima fora `peso`, e também jornada, cartas, grupo, menu, sons, retomada, testar, esgotos-portas, geleira-portas e deserto-portas. O peso não foi medido de novo nesta base.
 
 ## Documentos do projeto a mudar na hora de ligar
 - `docs/fichas/README.md`: ligar para a ficha do acampamento e da ferreira, a partir de [ficha.md](ficha.md).

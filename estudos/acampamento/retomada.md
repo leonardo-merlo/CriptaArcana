@@ -7,7 +7,9 @@
 - [x] Conferência com 1 e 4 jogadores (`conferir.py`)
 - [x] Patch, ligar.md e página de teste (`jogar.html`)
 - [x] Sala mais leve e testes antigos rodados (`ligar.md`)
-- [ ] Ok do Léo em movimento, preços, textos da história e telas sem imagem aprovada
+- [x] O Léo jogou e gostou. Ferreira sempre no acampamento, decisão dele
+- [x] Pacote ajustado ao commit `515561e`, com o botão no menu
+- [ ] Ok nos preços e nos textos, som ouvido, e tela do mapa refeita com imagem do Léo
 - [ ] Ligar ao testar.html: só o coordenador avisa quando
 
 Refazer tudo: `node estudos/acampamento/montar.mjs --patch`.
