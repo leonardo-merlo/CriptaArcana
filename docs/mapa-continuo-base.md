@@ -9,7 +9,7 @@ Acrescentado em 25/12/2026. A base está em `estudos/mapa-continuo/` e o Deserto
 
 | Campo | O que é |
 |---|---|
-| `salas` | Para cada número de sala: `x`, `z` inteiros e altura `y`. As caixas de 32 por 20 não se sobrepõem. `calma: true` se não tem luta (não espera o grupo nem fecha). `limite` é a meia largura de uma ponte |
+| `salas` | Para cada número de sala: `x`, `z` inteiros e altura `y`. As caixas de 32 por 20 não se sobrepõem. `calma: true` se nunca tem luta ao entrar (não espera o grupo nem fecha). `limite` é a meia largura de uma ponte |
 | `ligas` | Um item por caminho: `a`, `b` (salas), `ladoA`, `ladoB` (norte, sul, leste, oeste: por onde o caminho sai de cada sala) e `trechos` |
 | `trechos` | Retângulos `x0, x1, z0, z1` inteiros, na ordem de `a` para `b`, em coordenadas do mapa. O primeiro e o último entram 2 ou 3 passos na sala. Trechos vizinhos se encostam ou se cobrem, com a mesma altura no encontro. `y` é a altura |
 | `sobe` | Opcional no trecho: `[eixo, começo, fim, altura final, degraus]`, do ponto baixo para o alto. Zero degraus é rampa |
@@ -18,6 +18,15 @@ Acrescentado em 25/12/2026. A base está em `estudos/mapa-continuo/` e o Deserto
 | `caminho(R, def, l)` | Desenha um caminho, em coordenadas do mapa. `ctBeiras(def, passo)` dá os pontos da beira para muros e rochas, `ctBlocos(R, cor)` faz degraus e lajes, `ctPortoes(R, def, faz)` põe a grade nas duas pontas |
 | `longe(R)` | Opcional: paisagem do mapa inteiro, montada uma vez |
 | `emVolta(R, i)` | Opcional: enfeite em volta de uma sala, nas coordenadas dela |
+
+O mapa também pode ser uma função que devolve o objeto, como na Prisão, que tem quatro plantas. Ela precisa devolver sempre o mesmo objeto para a mesma planta.
+
+| Campo opcional | O que é |
+|---|---|
+| `corta` | Altura até onde a parede da sala é aberta no lugar do caminho. Blocos, peças e obstáculos com o centro ali não entram. 2,9 deixa a parte de cima da parede, 99 abre tudo |
+| `estado(i)` | Texto que muda quando a sala `i` precisa ser montada de novo, como um segredo que abre a parede |
+
+`ctLiga(dentro, salas, a, 'N0', b, 'S-6.5', [voltas], mais)` escreve um caminho com curvas e já põe a escada no lugar certo. A letra é o lado (N, S, O, L) e o número é o centro da abertura na sala. Centro inteiro dá 4 passos de largura, centro com meio dá 3. `ctCorredor(R, def, estilo)` desenha corredor de pedra, `ctChao` faz chão contínuo com degraus e `ctQuinas` dá o lugar das luzes.
 
 O que a base já faz sozinha: câmera e altura dos jogadores, espera de 5 segundos, fechar na luta e abrir na vitória, chave (usa a `trancada` de `pedraDestinos`), segredo, retomada, trazer quem ficou para trás e o robô de teste.
 

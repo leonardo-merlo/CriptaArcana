@@ -5,7 +5,7 @@
 Semente ímpar abre o segredo e passa por ele. O quarto jogador só luta: fora da luta fica parado e precisa ser trazido.
 """
 import json, sys, time
-from abre import jogo, RAIZ
+from abre import jogo, planta, RAIZ
 sys.path.insert(0, str(RAIZ/'tests'))
 from jornada import PREPARA
 CAMINHOS = r"""
@@ -32,6 +32,7 @@ globalThis.vai=(p,I,chave,x,z)=>{
   I.mx=Math.cos(m);I.mz=Math.sin(m);
 };
 {const luta=window.__bot;window.__bot=(p,I)=>{
+  if(!CT.ligado)return luta(p,I);
   // Um empurrão de colega passa em instantes. Meio segundo fora do piso já é defeito.
   if(!p.dead&&(!Number.isFinite(p.pos.x+p.pos.z+p.alt)||!ctVale(p.pos.x,p.pos.z)&&!p.leap)){p.fora=(p.fora||0)+1;if(p.fora>15)N.fora=[X.room,p.pos.x,p.pos.z,p.alt];}else p.fora=0;
   if(CT.sala===X.room)for(const e of enemies)if(!e.dead&&!ctCaixa(ctAgora(),e.pos.x,e.pos.z))N.fugiu=[X.room,e.type,e.pos.x,e.pos.z];
@@ -39,7 +40,7 @@ globalThis.vai=(p,I,chave,x,z)=>{
   if(!p.dead&&p!==pedraVivos()[0]&&p.slot!==3&&N.alvo&&!enemies.some(e=>!e.dead)&&!players.some(q=>q.dead))vai(p,I,'p',N.alvo.x,N.alvo.z);
   return I;};}
 globalThis.ponto=q=>{
-  if(N.segredo&&(deserto||geleira)&&X.room===1&&!X.fresta)return deserto?DES_ESCADA:{x:-12,z:-1.5};
+  if(N.segredo&&esgotos&&X.room===1&&!X.fresta)return deserto?DES_ESCADA:geleira?{x:-12,z:-1.5}:{x:-11.6,z:4.4};
   if(!q?.liga)return q;const [x,z]=ctBoca(q.liga,q.dest),[ux,uz]=PORTA_LADOS[ctLado(q.liga,q.dest)];return {dest:q.dest,x:x-ux*1.8,z:z-uz*1.8};};
 """
 T = PREPARA.replace("const sai=esgotos?salDestinos:i=>pedraPlanta().saidas[i]", "const sai=i=>i<0?[]:pedraDestinos(i).map(d=>d.dest)")
@@ -53,16 +54,17 @@ def partida(mapa, n, semente):
     ini = time.time()
     with jogo(mapa, semente=semente) as j:
         avisos = []; j.page.on('console', lambda m: avisos.append(m.text) if 'Som ' in m.text else None)
-        j.page.mouse.click(640, 360); j(T); j(CAMINHOS); j(MANETES); j(f'N.segredo={semente % 2}')
+        j.page.mouse.click(640, 360); planta(j); j(T); j(CAMINHOS); j(MANETES); j(f'N.segredo={semente % 2}')
         j(f"N.volta=()=>{{while(players.length<{n}){{const i=[0,1,2].find(k=>!players.some(p=>p.input===k)),p=pedraEntra(i);pedraTrocaCorpo(p,['grum','toran','lira','kael'][p.slot]);pedraArma(p,[0,3,2,5][p.slot]+{semente}%3);}}}};N.volta()")
         for _ in range(60):
             v = j(f'joga(30,{n})')
+            if v['modo'] == 'play' and j(f"pedraOnde()!=='{mapa}'"): v['modo'] = 'seguinte'; break
             if v.get('travou') or v['modo'] != 'play' or j('N.fora||N.fugiu'): break
         v['fora'] = j('[N.fora||0,N.fugiu||0]')
         if v.get('travou') or v['fora'] != [0, 0]: j.foto(f'{sys.argv[0]}.erro-{n}-{semente}.jpg', interface=True)
         print(mapa, n, 'jogadores, semente', semente, round(time.time()-ini), 's', json.dumps(v, ensure_ascii=False), flush=True)
         assert not j.erros and not avisos, avisos[:3]
-        assert v.get('modo') == 'end' and v['fora'] == [0, 0], 'Não chegou ao fim'
+        assert v.get('modo') in ('end', 'seguinte') and v['fora'] == [0, 0], 'Não chegou ao fim'
 
 if __name__ == '__main__':
     for s in sys.argv[3:]: partida(sys.argv[1], int(sys.argv[2]), int(s))

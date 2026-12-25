@@ -16,7 +16,8 @@ function ctLimpa(){
 }
 // Chamado antes de montar a primeira sala de um mapa.
 function ctPrepara(){
-  const mapa=pedraNoLab()?null:CONTINUO[pedraOnde()]||null;
+  let mapa=pedraNoLab()?null:CONTINUO[pedraOnde()]||null;
+  if(typeof mapa==='function')mapa=mapa();
   if(mapa===CT.mapa)return;
   ctLimpa();CT.pisoFixo??=MAP.g;
   CT.mapa=mapa;CT.ligado=!!mapa;
@@ -41,12 +42,27 @@ function ctDentro(s,fn){
   }
 }
 const ctCelas=()=>({x0:-16,z0:-10,w:32,h:20,c:new Uint8Array(640)});
+// O que mudou na partida e altera a construção da sala.
+const ctEstado=i=>CT.mapa.estado?.(i)??'';
+// Trechos dos caminhos que atravessam a parede da sala, nas coordenadas dela.
+const ctCorta=i=>CT.mapa.corta?Object.assign(ctDe(i).flatMap(l=>l.trechos),{alto:CT.mapa.corta}):null;
+function ctCortado(s,x,y,z){
+  if(!s?.corta)return false;
+  const t=ctTrecho({trechos:s.corta},x+s.def.x,z+s.def.z);if(!t)return false;
+  const h=y+s.def.y-ctAltura(t,x+s.def.x,z+s.def.z);return h>-.3&&h<s.corta.alto;
+}
+// Monta de novo uma sala que mudou, no mesmo lugar.
+function ctRemonta(i){
+  const s=CT.salas.get(i);if(!s)return;
+  CT.salas.delete(i);ctJoga(s.g);CT.telas.push(s.pintura);ctConstroi(i);
+  if(i===X.room)ctArruma(i);ctLuzes();ctGrade();
+}
 // Cada sala tem piso, obstáculos, luzes, grades e pintura do chão próprios.
 function ctConstroi(i){
-  let s=CT.guarda.get(i);
-  if(s)CT.guarda.delete(i);
-  else{
-    s={i,def:CT.mapa.salas[i],g:new THREE.Group(),obs:[],spots:[],x:0,y:0,z:0,cel:ctCelas()};
+  let s=CT.guarda.get(i);CT.guarda.delete(i);
+  if(s&&s.estado!==ctEstado(i)){ctJoga(s.g);CT.telas.push(s.pintura);s=null;}
+  if(!s){
+    s={i,estado:ctEstado(i),corta:ctCorta(i),def:CT.mapa.salas[i],g:new THREE.Group(),obs:[],spots:[],x:0,y:0,z:0,cel:ctCelas()};
     s.pintura=CT.telas.pop()||(()=>{const t=canvasTex(2048,1280,()=>{});return {tela:t,piso:std(0xa8c7ce,{map:t,bumpMap:t,bumpScale:.052}),pisos:{}};})();
     ctDentro(s,()=>{
       const R=s.R=pedraObra(s.g,i+1);
@@ -104,6 +120,7 @@ function ctPoe(s){
 function ctFalta(i){
   const perto=[i,...ctVizinhas(i)],v=perto.find(k=>!CT.salas.has(k));
   if(v!==undefined)return ()=>ctConstroi(v);
+  const outra=perto.find(k=>k!==i&&CT.salas.get(k).estado!==ctEstado(k));if(outra!==undefined)return ()=>ctRemonta(outra);
   const l=CT.mapa.ligas.find(d=>ctVale1(d)&&!CT.ligas.has(d)&&(perto.includes(d.a)||perto.includes(d.b)));
   return l&&(()=>ctMonta(l));
 }
@@ -122,7 +139,8 @@ function ctArruma(i){
 }
 function ctLuzes(){MAP.spots=[...CT.salas.values(),...CT.ligas.values()].flatMap(s=>s.spots);spotT=0;}
 // Passagens que saem da sala atual e podem ser atravessadas agora.
-const ctCalma=()=>X.cleared.has(X.room)&&!X.luta&&!X.resto&&!X.ev&&!X.passa;
+// Sala de descanso nunca fecha, nem no instante em que se entra nela.
+const ctCalma=()=>(X.cleared.has(X.room)||CT.mapa.salas[X.room].calma)&&!X.luta&&!X.resto&&!X.ev&&!X.passa;
 function ctPodem(){
   if(!ctCalma())return [];
   const destinos=pedraDestinos(X.room);

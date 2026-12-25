@@ -11,3 +11,7 @@ exec(compile(_t, prova.__file__, 'exec'), prova.__dict__)
 def jogo(mapa='deserto', pagina=None, **op):
     os.environ['PAGINA'] = pagina or f'estudos/mapa-continuo/{mapa}.html'
     return prova.jogo('expedicao' if mapa == 'prisao' else mapa, **op)
+# Na Prisão, PLANTA=0 a 3 escolhe a planta. São sementes que caem em cada uma.
+def planta(j):
+    k = os.getenv('PLANTA')
+    if k: j(f"X.semente={[6, 4, 2, 1][int(k)]};pedraEnter(0);if(pedraPlantas.indexOf(pedraPlanta())!=={k})throw Error('planta')")

@@ -16,6 +16,30 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 
 **Como ler as ondas.** "/" separa as opções sorteadas. "+" é o reforço, que entra por outro lado quando sobra menos de dois inimigos ou depois de 9 s. No Difícil há um inimigo a mais por onda, menos na Arena. O Arqueiro aparece no código como besteiro.
 
+## Salas ligadas, em teste
+Acrescentado em 25/12/2026. Existe só na cópia `estudos/mapa-continuo/prisao.html`, sem o ok do Léo. As dez salas, as ondas, os prêmios e os eventos são os mesmos.
+
+- **Caminho:** o grupo anda de uma sala para a outra por corredores de pedra. Cada sala é plana e a escada fica no corredor. Os degraus têm 0,24, como na escada da Portaria que o Léo aprovou.
+- **Quatro plantas:** as mesmas do sorteio de hoje. Cada uma tem lugar, altura e corredores próprios.
+- **Alturas, das plantas 1 a 4:** proposta desta frente.
+
+| Sala | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Portaria | 0 | 0 | 0 | 0 |
+| Galeria | 3,12 | 3,12 | 3,12 | 3,12 |
+| Celas | 4,56 | 5,76 | 4,56 | 4,56 |
+| Ossário | 3,36 | 4,56 | 3,36 | 3,36 |
+| Forja | 5,76 | 4,56 | 6 | 2,16 |
+| Capela | 2,16 | 2,16 | 3,6 | 5,76 |
+| Mercado | 2,16 | 0,96 | 2,16 | 3,6 |
+| Cofre | 0,24 | -0,96 | 0,24 | 1,68 |
+| Tribunal | 6,96 | 6,24 | 6,96 | 6,96 |
+| Arena | 5,04 | 5,04 | 5,04 | 5,04 |
+
+- **Segredo:** investigar a fresta do Mercado derruba a parede e mostra o corredor do Cofre. Antes, a tecla levava direto à sala.
+- **Chave e saída:** a grade da Arena continua pedindo a chave. A saída para os Esgotos continua sendo a porta com marca no chão.
+- **Pendências:** os corredores e a grade que sobe não têm imagem de referência própria. O som da grade é o que o jogo já tinha, e ninguém ouviu nesta versão.
+
 ## 0 · Portaria
 - **Função no ritmo:** apresentar o esqueleto, o guarda e o arqueiro, um de cada vez.
 
