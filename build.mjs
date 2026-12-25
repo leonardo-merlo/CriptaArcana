@@ -53,6 +53,7 @@ const game = order.map(file => read('src/' + file)).join('')
   .replace('__ESG_SALAS__', () => model('cenario/esgotos-salas'))
   .replace('__ESG_CISTERNA__', () => model('cenario/cisterna'))
   .replace('__ARMAS__', model('armas'))
+  .replace('__ARMAS_TRES__', () => testar ? model('armas-tres') : '')
   .replace('__KAYKIT_COURTYARD__',packCourtyard).replace('__MOB_ASSETS__',packMonsters).replace('__MOB_LOADER__', () => 'data:text/javascript;base64,' + Buffer.from(read('vendor/three-gltf.min.mjs')).toString('base64'));
 // As partes viram um módulo só: um nome repetido entre arquivos impede o jogo de abrir.
 const nomes = new Map();

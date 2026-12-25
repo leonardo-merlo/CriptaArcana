@@ -110,6 +110,7 @@
   "mapas/deserto-musica.js",
   "inimigos/esgotos-quadrupede.js",
   "inimigos/prisao-v2.js",
+  "personagens/armas-tres.js",
   "inimigos/esgotos-modelos.js",
   "inimigos/esgotos-ia.js",
   "inimigos/geleira-lobo.js",

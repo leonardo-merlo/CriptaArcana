@@ -1,6 +1,6 @@
 # Espada, adagas e cajado, versão 2
 
-Situação em 25/12/2026: prontas em cópia, **fora do jogo**, sobre o commit `11daeaf`. Esperam o ok do Léo em movimento.
+Situação em 25/12/2026: **ligadas ao `testar.html`**, marcadas "em teste", sobre o commit `679a3ce`. Esperam o ok do Léo em movimento.
 
 Base: imagens da [espada](../../docs/referencias/espada-v2.png), das [adagas](../../docs/referencias/adagas-v2.png) e do [cajado com grimório](../../docs/referencias/grimorio-v2.png). Resultado: [comparação](comparacao.jpg), que mostra também o martelo, o arco, a lança e a foice.
 
@@ -27,9 +27,22 @@ Os modelos novos só aparecem no `testar.html`.
 - O pacote foi aplicado em um clone limpo e gerou o mesmo `testar.html` que passou nos testes.
 - Por fotos, sem erro no navegador: golpes, defesa e caminhada com Dara na espada, Kael nas adagas e Nix no cajado, e as três armas com Toran.
 
+## Conferido ao ligar
+
+- `combate-v2`, `avisos`, `expedicao`, `armas-novas`, `retomada`, `cartas` e `testar` passaram, já com o jogo mais leve e as imagens das cartas.
+- As armas novas não pedem material novo: nada a acrescentar em `leveAquece`.
+- Velocidade em 1920 por 1080, quatro jogadores atacando com essas armas. O tempo oscila de uma medida para outra:
+
+| Medida | Antes | Agora |
+|---|---|---|
+| Prisão, sala mais lenta | 39,8 ms | 42,3 ms |
+| Geleira, sala mais lenta | 37,3 ms | 40,6 ms |
+| Cena parada, três rodadas | 28,7, 30,0 e 28,6 ms | 18,9, 25,1 e 23,9 ms |
+
+Lutando ficou um pouco mais lento e parado ficou mais rápido, então a medida não prova diferença. A luta não se repete igual entre as duas páginas. Roteiro em [medir-velocidade.py](medir-velocidade.py).
+
 ## Não conferido
 
-- Velocidade com quatro jogadores. O notebook estava ocupado com outros testes.
 - Os outros personagens com essas armas, e uma partida jogada por uma pessoa.
 
 ## O que ainda difere da imagem
