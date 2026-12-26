@@ -1,0 +1,17 @@
+# Campanha: versões guardadas
+
+Feitas em 25/12/2026, para jogar em 26/12.
+
+- **estavel-1.html**, só neste computador: campanha de cinco mapas, história, chamas, modo rápido e som dos golpes. Sem o rugido do tigre, o som novo dos inimigos e a arena de treino.
+- **fontes-estavel-1.tar.gz:** `src`, `build.mjs`, `tests` e `tools` dessa página. Os modelos da Floresta estão em `estudos/floresta/novos/assets`. Para refazer: copiar os dois sobre uma cópia do projeto e rodar `node build.mjs --testar`.
+
+## Testes
+
+Todos com `LIGADA=<página> PYTHONUTF8=1 python estudos/campanha/<nome>.py`.
+
+- `campanha.py jogadores semente [mapa...]`: do zero ao fim dos cinco mapas.
+- `guarda.py [mapa...]`: morrer, fechar a página e continuar.
+- `entradas.py`: teclado, segundo jogador no teclado e controles.
+- `chama.py`: chama de cada chefe, passagem trancada e campanha nova.
+- `rapido.py`: a mesma cena com e sem o modo rápido.
+- `velocidade.py`: quadros por segundo com o jogo correndo. Só vale com a máquina livre.
