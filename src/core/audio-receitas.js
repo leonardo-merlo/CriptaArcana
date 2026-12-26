@@ -307,7 +307,7 @@ const pedraReceitas={
     k.modos(2050,'vidro',.26,.3);k.modos(3100,'vidro',.16,.16);
   }],
   'meteoro-impacto':[1.8,0.322,{pri:5,min:.12,duck:.55,eco:.35},k=>{
-    k.rui(.05,1,{de:1900,q:.4});k.baque(96,1,1.2,{ate:26});k.rui(.85,1.2,{de:2400,ate:120,filtro:'lowpass'});
+    k.rui(.05,1,{de:1900,q:.4});k.rui(1.1,10,{de:230,ate:55,q:.6,filtro:'lowpass',at:.006});k.rui(.85,1.2,{de:2400,ate:120,filtro:'lowpass'});
     k.rui(1.35,.32,{de:620,ate:330,q:.8,at:.2,em:.2});
   }],
   'implosao':[1.45,0.326,{pri:5,min:.12,duck:.5,eco:.35},k=>{
