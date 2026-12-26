@@ -17,7 +17,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 - **Combo:** 0,4 s para emendar.
 - **Acerto:** pausa de 0,035 s, ou 0,06 s no terceiro. O som muda entre osso, metal e corpo. No erro, só o vento.
 - **Cinco poderes:** Crescente Esmeralda (dano em linha), Muralha dos Antigos (proteção), Retaliação (resposta), Investida do Leão (avanço), Julgamento Celestial (dano em área).
-- **Sons:** lâmina no ar, seca. Não pode parecer chicote.
+- **Sons:** lâmina no ar, seca. Não pode parecer chicote. **25/12/2026, pronto em cópia:** acerto em osso sem lascas soltas depois. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Mãos e corpos:** usada nos quatro personagens.
 - **Imagem, modelo e situação:** [imagem](../referencias/espada-v2.png). Feita por código. Cumpre em parte. Léo jogou e gostou.
 
@@ -49,7 +49,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 - **Andar durante o golpe:** 37% da velocidade no preparo.
 - **O que interrompe:** dano, defesa e esquiva.
 - **Cinco poderes:** Tempestade Arcana (área), Prisão Glacial (congelar), Meteoro Infernal (dano e brasas), Singularidade (puxar), Dragão Astral (linha longa).
-- **Sons:** cristal que se abre. Não pode parecer laser. O `cajado-carga` toca em todo disparo e não tem variantes. **Pendência.**
+- **Sons:** cristal que se abre. Não pode parecer laser. O `cajado-carga` toca em todo disparo e não tem variantes. **Pendência.** **25/12/2026, pronto em cópia:** brilho contínuo no disparo e estalo único no acerto. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Mãos e corpos:** usado nos quatro personagens.
 - **Imagem, modelo e situação:** [imagem](../referencias/grimorio-v2.png). Feito por código. Cumpre em parte.
 
@@ -67,7 +67,7 @@ Preenchidas em 23/12/2026 pela leitura do código, sem partida nova. Modelo e re
 - **Andar durante o golpe:** 82% da velocidade, e 45% no terceiro.
 - **Acerto:** pausa de 0,045 s, ou 0,07 s no terceiro.
 - **Cinco poderes:** Queda da Geleira (salto), Retorno do Trovão (arremesso), Bigorna (juntar e atordoar), Fenda Rúnica (linha), Avalanche (empurrar contra a parede).
-- **Sons:** peso, gelo e pedra. Não pode parecer lâmina.
+- **Sons:** peso, gelo e pedra. Não pode parecer lâmina. Não pode parecer coisinhas caindo depois da batida, por pedido do Léo. **25/12/2026, pronto em cópia:** fica só a batida. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Mãos e corpos:** conferido com a Aventureira nos golpes comuns, e com o Toran novo nos golpes, na guarda e nos cinco poderes.
 - **Imagem, modelo e situação:** [imagem](../referencias/martelo-runico-v2.png). Refeito no Blender. A versão 2 tem cabo mais grosso e runas mais acesas. Fora do jogo até o ok do Léo.
 - **Lendários:** só aproveita o Último Juramento. Confirmado no código em 23/12/2026: os outros quatro procuram a espada, a adaga, um disparo ou o poder 10 do cajado.
