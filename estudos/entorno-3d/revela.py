@@ -25,15 +25,15 @@ im = bpy.data.images.new('v', w, h); im.colorspace_settings.name = 'Non-Color'; 
 cena.render.image_settings.file_format = 'JPEG'; cena.render.image_settings.quality = 88; im.filepath_raw = str(p/'vale.jpg'); im.file_format = 'JPEG'; im.save(quality=88)
 np.save(p/'y.npy', y.astype(np.float32)); print('revelado', w, h, float(y.min()), float(y.max()), (p/'vale.jpg').stat().st_size)
 
-if corte == [0, 1, 0, 1]:                      # relevo: um ponto a cada 0,6 m, com a profundidade da própria foto
+if corte == [0, 1, 0, 1]:                      # relevo: um ponto a cada 0,8 m, com a profundidade da própria foto
     import base64
-    gw, gh = round((v['X1']-v['X0'])/.6)+1, round((v['V1']-v['V0'])/.6)+1; bx = np.linspace(0, w, gw+1).astype(int); by = np.linspace(0, h, gh+1).astype(int)
+    gw, gh = round((v['X1']-v['X0'])/.8)+1, round((v['V1']-v['V0'])/.8)+1; bx = np.linspace(0, w, gw+1).astype(int); by = np.linspace(0, h, gh+1).astype(int)
     n = 5; J = np.round(np.linspace(0, h-1, gh)).astype(int); I = np.round(np.linspace(0, w-1, gw)).astype(int); esp = max(1, w//2048)
     G = np.percentile(np.stack([s[np.clip(J+a*esp, 0, h-1)][:, np.clip(I+b*esp, 0, w-1)] for a in range(-n//2+1, n//2+1) for b in range(-n//2+1, n//2+1)]), 35, axis=0)
     P = np.pad(G, 1, mode='edge'); G = .5*G+.125*(P[1:-1, :-2]+P[1:-1, 2:]+P[:-2, 1:-1]+P[2:, 1:-1])
     gu = np.linspace(v['X0'], v['X1'], gw); gk = np.linspace(v['V0'], v['V1'], gh); GU, GK = np.meshgrid(gu, gk); gz = GK*v['cima'][2]+G*v['dir'][2]; gy = GK*v['cima'][1]+G*v['dir'][1]
     s0, s1 = float(G.min()), float(G.max())
-    d = {k: v[k] for k in ('X0', 'X1', 'V0', 'V1', 'cima', 'dir', 'rios', 'meia', 'arvores', 'paredao')}
+    d = {k: v[k] for k in ('X0', 'X1', 'V0', 'V1', 'cima', 'dir', 'rios', 'meia', 'arvores', 'paredao', 'nomes')}
     for n in ('cima', 'dir'): d[n] = [round(float(a), 6) for a in d[n]]
     d.update(gw=gw, gh=gh, s0=s0, s1=s1, relevo=base64.b64encode(np.round((G-s0)/(s1-s0)*65535).astype('<u2').tobytes()).decode(),
         bandos=[[-24, -4.5, -16, 6, .32], [20, -3.6, -46, 6, -.28], [-26, -1.5, -76, 7, .26], [30, 2, -82, 8, -.24]])

@@ -9,7 +9,7 @@ _t, _n = re.subn(r"\('testar\.html' if modo in \([^)]*\) else os\.getenv\('PAGIN
 _t, _m = re.subn(r"\.get\(modo, ''\)", ".get(modo, '?sala&expedicao&'+modo)", _t)
 assert _n == 1 and _m == 1, 'prova.py mudou'
 exec(compile(_t, prova.__file__, 'exec'), prova.__dict__)
-ANTES, DEPOIS = 'estudos/floresta/floresta.html', 'estudos/entorno-3d/floresta.html'
+ANTES, DEPOIS = 'estudos/floresta/floresta.html', os.getenv('DEPOIS', 'estudos/entorno-3d/floresta-nova.html')
 def jogo(pagina, **op):
     os.environ['PAGINA'] = pagina
     return prova.jogo('floresta', **{'semente': 3, 'tamanho': (1920, 1080), **op})

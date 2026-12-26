@@ -1,8 +1,8 @@
-// Gera floresta.html desta pasta: a página da Floresta de hoje com o entorno novo no lugar do antigo. Não muda nenhum arquivo do jogo.
+// Gera floresta-nova.html desta pasta: a página da Floresta de hoje com o entorno novo no lugar do antigo. Não muda nenhum arquivo do jogo.
 //   node estudos/entorno-3d/montar.mjs [página de origem] [página de saída]
 import {readFileSync as le,writeFileSync as grava} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-const A=n=>fileURLToPath(new URL(n,import.meta.url)),origem=process.argv[2]||A('../floresta/floresta.html'),saida=process.argv[3]||A('floresta.html');
+const A=n=>fileURLToPath(new URL(n,import.meta.url)),origem=process.argv[2]||A('../floresta/floresta.html'),saida=process.argv[3]||A('floresta-nova.html');
 let h=le(origem,'utf8');
 const troca=(de,para)=>{const n=h.split(de).length-1;if(n!==1)throw Error(`esperava 1 e achei ${n} de: ${de}`);h=h.replace(de,()=>para);};
 const b64=n=>le(A('gerado/'+n)).toString('base64');

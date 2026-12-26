@@ -106,11 +106,14 @@ def rochedo(p):
     """Grupo de colunas com musgo, para a margem do rio e o meio da mata."""
     for k in range(5): R = p.r.uniform(.45, 1.35); bloco(p, p.r.uniform(-1.6, 1.6), p.r.uniform(-1.1, 1.1), R, -4, p.r.uniform(-.6, 1.6)+R*1.7, k % 5 < 3, p.r.integers(5, 8))
     for k in range(3): samambaia(p, (p.r.uniform(-1.8, 1.8), p.r.uniform(.2, 1.5), 1.5), 1.1, 7)
-def gigante(p): arvore(p, 11, [(0, 11.5, 0, 3.6)]+[(5.2*np.cos(a), 9.4+.8*np.sin(3*a), 5.2*np.sin(a), 2.9) for a in np.arange(6)*TAU/6]+[(2.6*np.cos(a), 10.9, 2.6*np.sin(a), 2.5) for a in np.arange(3)*TAU/3+.4], 1.15, VERDES[1], 1.35, raizes=0)
+def moita(p, tons):
+    for x, z, R in ((-.35, .1, .85), (.6, -.25, .6)): tufo(p, (x, .1, z), R, R*.7, tons, .42, 1.15)
+def gigante(p): arvore(p, 11, [(0, 11.5, 0, 3.6)]+[(5.2*np.cos(a), 9.4+.8*np.sin(3*a), 5.2*np.sin(a), 2.9) for a in np.arange(6)*TAU/6]+[(2.6*np.cos(a), 10.9, 2.6*np.sin(a), 2.5) for a in np.arange(3)*TAU/3+.4], 1.15, VERDES[1], 1.05, raizes=0)
 # Peças que o jogo mostra em 3D de verdade: nome, função, raio e altura. Na foto do vale elas só fazem sombra.
-PERTO = [(f'arvore{i}', lambda p, i=i: arvore(p, (4.1+.4*i)*.9, copas(p, 1.5, 4, 4.1+.4*i), .3, VERDES[i], .82, raizes=0), 3.1, 4.9+.4*i) for i in range(3)]+[
-  ('gigante', gigante, 8, 13.4), ('roxa', lambda p: arvore(p, 3.8, copas(p, 1.25, 4, 4.), .34, ROXOS, .8, raizes=0), 2.7, 4.7), ('rochedo', rochedo, 2.3, 4.2)]+[
-  (f'paredao{i}', lambda p: paredao(p, 3.4, 8.5), 1.9, .1) for i in range(3)]
+PERTO = [(f'arvore{i}', lambda p, i=i: arvore(p, (4.1+.4*i)*.9, copas(p, 1.5, 4, 4.1+.4*i), .3, VERDES[i], .74, raizes=0), 3.1, 4.9+.4*i) for i in range(3)]+[
+  ('gigante', gigante, 8, 13.4), ('roxa', lambda p: arvore(p, 3.8, copas(p, 1.25, 4, 4.), .34, ROXOS, .74, raizes=0), 2.7, 4.7), ('rochedo', rochedo, 2.3, 4.2)]+[
+  (f'paredao{i}', lambda p: paredao(p, 3.4, 8.5), 1.9, .1) for i in range(3)]+[
+  (f'moita{i}', lambda p, i=i: moita(p, VERDES[i]), 1.15, .75) for i in range(3)]+[('feto', lambda p: samambaia(p, (0, .25, 0), 1.35, 9), 1.3, .5), ('ruina', lambda p: [coluna(p, 2.6), coluna(p, 3.2, True)], 1.7, 2.6)]
 def luzes(cena):
     """Sol quente de cima, do lado do sol do jogo, e céu azulado."""
     from mathutils import Vector

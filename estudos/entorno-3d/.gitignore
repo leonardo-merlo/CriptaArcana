@@ -1,4 +1,4 @@
-floresta.html
+floresta*.html
 gerado/*
 !gerado/entorno.glb
 !gerado/entorno.json

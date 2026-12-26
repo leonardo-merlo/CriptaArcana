@@ -64,11 +64,8 @@ o = grade('salas', X, F-.8, Z, cor, D < .2); o.visible_camera = o.visible_shadow
 modelos, medida = {}, {}
 def modelo(nome, faz, raio, alto):
     p = Peca(len(modelos)*13+5); faz(p); modelos[nome] = p.malha(nome); medida[nome] = (raio, alto); print(nome, p.tris(), 'triângulos')
-for i in range(3): modelo(f'M{i}', lambda p: [tufo(p, (p.r.uniform(-.6, .6), .15, p.r.uniform(-.6, .6)), p.r.uniform(.55, .85), .5, VERDES[i], 1.2) for _ in range(3)], 1.1, .8)
-modelo('S0', lambda p: [samambaia(p, (0, .2, 0), 1.3, 11), samambaia(p, (.9, .1, .5), .9, 9)], 1.4, .8)
-for i in range(3): modelo(f'P{i}', lambda p: [bloco(p, p.r.uniform(-1, 1)*(k > 0), p.r.uniform(-.9, .9)*(k > 0), p.r.uniform(.5, 1.05), -1.2, p.r.uniform(.5, 2.4-.5*k), True) for k in range(3)], 1.5, 2)
+for i in range(3): modelo(f'P{i}', lambda p: [bloco(p, p.r.uniform(-1, 1)*(k > 0), p.r.uniform(-.9, .9)*(k > 0), p.r.uniform(.5, 1.15), -1.2, p.r.uniform(.1, .4), False) for k in range(3)], 1.5, .5)
 for i in range(2): modelo(f'L{i}', lambda p: [bloco(p, .75*k, p.r.uniform(-.2, .2), p.r.uniform(.3, .5), -.6, p.r.uniform(.15, .5), i == 1) for k in (-1, 0, 1)], 1, .5)
-modelo('C0', lambda p: coluna(p, 3.6), .6, 3.6); modelo('C1', lambda p: coluna(p, 2.2), .6, 2.2); modelo('C2', lambda p: coluna(p, 3.4, True), 1.6, .8)
 for n, (nome, faz, raio, alto) in enumerate(PERTO): p = Peca(900+n); faz(p); modelos[nome] = p.malha(nome); medida[nome] = (raio, alto)
 
 class arv:                                  # distância até a água, lida da grade do chão
@@ -82,13 +79,14 @@ def teto(x, z, r):
     """Altura até onde uma copa pode ir sem tapar piso nenhum na câmera do jogo."""
     k = np.arange(0, 16, 1.6); d = longe(np.full(10, x), z-k); f = piso(np.full(10, x), z-k); a = np.where(d < r*.75, f-1.1+np.maximum(0, k-r)*.62, 99).min()
     return min(a, float(piso(x, z))-1.2 if longe(x, z) < r+1 else 99)
-SEGREDO = [(-39, 33, -46, -38.6), (-39.5, -33, -45, -37)]   # x0, x1, z0, z1 da trilha do tronco oco
+SEGREDO = [(a-1.8, b+1.8, u-1.8, v+(1.8 if v < -36 else -1)) for a, b, u, v in c['segredo']]   # faixa das trilhas escondidas, tirada da página por campo.py
 NOMES = [q[0] for q in PERTO]; lugares, conta = {'arvores': [], 'paredao': []}, {}
+h_max = lambda n: n[:5] not in ('moita', 'feto')   # árvores e pedras vão até longe, planta baixa só até onde a câmera chega perto
 def planta(nomes, tenta, dmin, dmax, espaco=1., folga=1.8, regiao=None, escala=(.8, 1.2)):
     XX, ZZ = sorte.uniform(-101, 97, tenta), sorte.uniform(-139, 41, tenta); DD = longe(XX, ZZ); q = (DD > dmin) & (DD < dmax) & (arv.distancia(XX, ZZ) > MEIA+folga)
     for x, z, d in zip(XX[q], ZZ[q], DD[q]):
         x, z, d = float(x), float(z), float(d); n = nomes[sorte.integers(len(nomes))]; em3d = n in NOMES
-        if regiao and not regiao(x, z) or em3d and d > 42: continue
+        if regiao and not regiao(x, z) or em3d and d > (42 if h_max(n) else 24): continue
         k = sorte.uniform(*escala); r, h = medida[n]; r *= k; h *= k
         if not livre(x, z, r*espaco): continue
         y = chao(x, z); t = teto(x, z, r)
@@ -97,7 +95,7 @@ def planta(nomes, tenta, dmin, dmax, espaco=1., folga=1.8, regiao=None, escala=(
         ry = sorte.uniform(-.6, .6) if em3d else sorte.uniform(0, 6)
         if em3d: lugares['arvores'].append([round(float(v), 2) for v in (x, y, z, ry, k, d)]+[NOMES.index(n)])
         poe(modelos[n], x, y, z, ry, k, not em3d); ocupa(x, z, r*espaco); conta[n] = conta.get(n, 0)+1
-planta(['C0', 'C1', 'C2'], 700, 3, 13, 1.6, .8, lambda x, z: 18 < x < 64 and -52 < z < -14)
+planta(['ruina'], 700, 3, 13, 1.6, .8, lambda x, z: 18 < x < 64 and -52 < z < -14)
 beira = lambda x, z: arv.distancia(np.array([x]), np.array([z]))[0] < 6
 clara = lambda x, z: np.sin(x*.13+.7)*np.cos(z*.15-.4)+.45*np.sin(x*.29-z*.23) > -.62 or longe(x, z) > 30      # onde falso, abre uma clareira
 planta(['rochedo'], 900, 3, 40, 1.5, .5, beira, (.7, 1.35))
@@ -106,7 +104,7 @@ planta(['roxa'], 1500, 3.6, 14, 1.1, 1.8, lambda x, z: z < -70)
 planta(NOMES[:3], 14000, 2.6, 42, .98, 2.2, clara)
 planta(NOMES[:3], 6000, 2.2, 42, .8, 1.2, clara, (.42, .7))
 planta(['P0', 'P1', 'P2'], 4000, 2, 45, .95, .3)
-planta(['M0', 'M1', 'M2', 'S0', 'S0'], 9000, .8, 9, .62, .2, None, (.8, 1.7)); planta(['M0', 'M1', 'M2', 'S0', 'S0'], 14000, 1.2, 50, .74, .25, None, (.8, 1.5))
+BAIXAS = ['moita0', 'moita1', 'moita2', 'feto', 'feto']; planta(BAIXAS, 12000, .8, 9, .66, .2, None, (.9, 1.7)); planta(BAIXAS, 12000, 1.2, 24, .8, .25, None, (.9, 1.7))
 for q in agua[::3]:                          # pedras na beira da água
     for s in (-1, 1):
         if sorte.random() < .6: a = sorte.uniform(0, TAU); poe(modelos[f'L{sorte.integers(2)}'], q[0]+s*(MEIA+sorte.uniform(-.25, .5)), q[2]-.1, q[1]+sorte.uniform(-.5, .5), a, sorte.uniform(.5, 1.15))
@@ -126,11 +124,11 @@ V0, V1 = float(A(0, -11, 40)@cima), float(A(0, 0, -138)@cima); ALT = round(LARG*
 cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = X1-X0; cam.clip_end = 600; co = bpy.data.objects.new('c', cam); cena.collection.objects.link(co); cena.camera = co
 centro = A((X0+X1)/2, 0, 0)+cima*(V0+V1)/2-d*250; co.location = (centro[0], -centro[2], centro[1]); co.rotation_euler = (np.arctan2(17, 26), 0, 0)
 cena.render.engine = 'CYCLES'; cy = cena.cycles; cy.samples = AMOSTRAS; cy.use_denoising = True; cy.max_bounces = 3; cy.diffuse_bounces = 2; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03
-r = cena.render; r.threads_mode = 'FIXED'; r.threads = 6; r.resolution_x, r.resolution_y, r.resolution_percentage = LARG, ALT, 100; r.use_persistent_data = True
+r = cena.render; r.threads_mode = 'FIXED'; r.threads = 9; r.resolution_x, r.resolution_y, r.resolution_percentage = LARG, ALT, 100; r.use_persistent_data = True
 if corte: r.use_border = True; r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = corte
 cena.view_layers[0].use_pass_z = True; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER' if False else 'OPEN_EXR'; r.image_settings.color_depth = '32'; r.image_settings.color_mode = 'RGB'; r.filepath = str(saida/'cor.exr')
 cena.use_nodes = True; nt = cena.node_tree; rl = nt.nodes['Render Layers'] if 'Render Layers' in nt.nodes else nt.nodes.new('CompositorNodeRLayers'); fo = nt.nodes.new('CompositorNodeOutputFile'); fo.base_path = str(saida); fo.format.file_format = 'OPEN_EXR'; fo.format.color_depth = '32'; fo.file_slots[0].path = 'fundo'; nt.links.new(rl.outputs['Depth'], fo.inputs[0])
-(saida/'vale.json').write_text(json.dumps({'X0': X0, 'X1': X1, 'V0': V0, 'V1': V1, 'cima': cima.tolist(), 'dir': d.tolist(), 'recuo': 250, 'rios': [[[round(float(v), 2) for v in q] for q in R] for R in rios], 'meia': MEIA, 'corte': corte or [0, 1, 0, 1], **lugares}, separators=(',', ':')))
+(saida/'vale.json').write_text(json.dumps({'X0': X0, 'X1': X1, 'V0': V0, 'V1': V1, 'cima': cima.tolist(), 'dir': d.tolist(), 'recuo': 250, 'rios': [[[round(float(v), 2) for v in q] for q in R] for R in rios], 'meia': MEIA, 'corte': corte or [0, 1, 0, 1], 'nomes': [[q[0], q[3]] for q in PERTO], **lugares}, separators=(',', ':')))
 bpy.ops.render.render(write_still=True)
 for nome, arq in (('cor', 'cor.exr'), ('fundo', f'fundo{cena.frame_current:04d}.exr')):
     im = bpy.data.images.load(str(saida/arq)); im.colorspace_settings.name = 'Non-Color'; w_, h_ = im.size; a = np.empty(w_*h_*im.channels, np.float32); im.pixels.foreach_get(a); a = a.reshape(h_, w_, im.channels); np.save(saida/(nome+'.npy'), a[..., :3] if nome == 'cor' else a[..., 0]); (saida/arq).unlink()
