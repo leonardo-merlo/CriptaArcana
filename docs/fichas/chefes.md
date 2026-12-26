@@ -20,7 +20,7 @@ Preenchidas em 23/12/2026 pela leitura de `src/inimigos/sentinelas.js`, sem part
 - **Emendas:** até dois golpes.
 - **Fim:** cai com `queda-pesada`.
 - **Sons:** peso e metal. Usa os avisos genéricos do jogo, que não têm variantes. **Pendência.**
-- **Som das pancadas, 25/12/2026, testado em cópia:** `machado-impacto` sem os grãos soltos no fim. Os avisos não mudaram. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Som das pancadas, 25/12/2026, no `testar.html`:** `machado-impacto` sem os grãos soltos no fim. Os avisos não mudaram. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Imagem, modelo e situação:** [imagem](../referencias/inimigos-v1.png). Feito por código. Léo jogou e gostou.
 
 ## Carcereiro
@@ -53,5 +53,5 @@ Preenchidas em 23/12/2026 pela leitura de `src/inimigos/sentinelas.js`, sem part
 - **Defesa:** na fase III, 25% do dano passa pelo escudo.
 - **Fim:** abre a saída e dá 100 de ouro.
 - **Sons:** corrente, chave e pedra. O `rugido` usa grave trêmulo e distorcido, parecido com o ronco reprovado na Vexa. **Ouvir sozinho.**
-- **Som das pancadas, 25/12/2026, testado em cópia:** `corrente-impacto` dá um tinido só, `onda-chao` perdeu os grãos e a batida na parede usa `bloqueio` grave no lugar de `queda-metal`. Os avisos, a couraça que se parte e a queda na morte ficaram. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Som das pancadas, 25/12/2026, no `testar.html`:** `corrente-impacto` dá um tinido só, `onda-chao` perdeu os grãos e a batida na parede usa `bloqueio` grave no lugar de `queda-metal`. Os avisos, a couraça que se parte e a queda na morte ficaram. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Imagem, modelo e situação:** [imagem](../referencias/carcereiro-v1.png). Feito por código. Léo jogou e gostou.

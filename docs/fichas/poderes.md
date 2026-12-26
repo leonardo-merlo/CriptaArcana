@@ -80,4 +80,4 @@ São efeitos fixos do grupo e não ocupam botão. **Falta imagem própria de cad
 - **Martelo Rúnico:** só aproveita um dos cinco lendários. Quem joga com ele recebe quatro prêmios sem efeito.
 - **Dez poderes sem imagem**, do 20 ao 29.
 - **Com quatro jogadores,** falta conferir se os efeitos de área cobrem o próximo golpe inimigo.
-- **Sons:** cada poder tem o seu. Falta ouvir cada um sozinho e repetido. Depois do impacto, nada que pareça coisinhas caindo. O gelo se formando pode. **25/12/2026, pronto em cópia:** resto retirado de Julgamento Celestial, Marca da Morte, Tempestade Arcana, Meteoro, gelo quebrando e raio. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Sons:** cada poder tem o seu. Falta ouvir cada um sozinho e repetido. Depois do impacto, nada que pareça coisinhas caindo. O gelo se formando pode. **25/12/2026, no `testar.html`:** resto retirado de Julgamento Celestial, Marca da Morte, Tempestade Arcana, Meteoro, gelo quebrando e raio. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
