@@ -1,6 +1,6 @@
 # Entorno 3D da Floresta, prova em cópia
 
-**Situação:** em teste, fora do jogo. Falta o ok do Léo em movimento. A página que o Léo tem para jogar é `estudos/entorno-3d/floresta.html`, a primeira versão. A versão nova, sobre a Floresta de sala maior e trilha com curvas (commit 7e06f13), é `floresta-nova.html`, na mesma pasta. A tecla **O** troca entre o entorno de hoje e o novo.
+**Situação:** em teste, fora do jogo. Falta o ok do Léo em movimento. A página que o Léo tem para jogar é `estudos/entorno-3d/floresta.html`. Desde 25/12/2026 ela é a segunda versão, sobre a Floresta do commit f7ec70d. A primeira ficou ao lado, em `floresta-anterior.html`. A montagem sempre sai em `floresta-nova.html`, e só depois dos testes ela é copiada por cima. A tecla **O** troca entre o entorno de hoje e o novo.
 
 ## O que é
 
@@ -30,6 +30,8 @@ Quatro jogadores e seis inimigos, 1920x1080, no notebook do Léo, na `floresta-n
 | 3 | 1,2 ms | 1,7 ms | 3,1 ms |
 | 5 | -1,1 ms | -0,6 ms | 1,7 ms |
 
+Na página entregue, sobre a base corrigida, uma rodada deu 0,9 ms na sala 1, 0,3 na sala 3 e -0,2 na sala 5.
+
 Cada número é a mediana das diferenças entre quadros vizinhos. Negativo quer dizer que o novo saiu mais rápido que o de hoje. Um quadro leva perto de 30 ms, então o custo fica entre nada e uns 5%.
 
 O que baixou: cada tipo de planta virou um desenho só, com a lista refeita quando a câmera anda, em vez de um desenho por pedaço do mapa. Os três rios, os respingos e os pássaros também viraram um desenho cada. As folhas usam menos pontos.
@@ -44,6 +46,8 @@ A volta também escurece junto com a sala quando a câmera se afasta, para a lut
 - `partida.py floresta-perigos`: raízes vivas e as três dificuldades. Passou.
 - `link.py`: aberta direto do arquivo, a luta começa, a tecla O troca os dois entornos e não há erro. Abriu em 33 segundos.
 - `confere.py`: luta com quatro jogadores nas salas 1, 2 e 5, câmera mais perto, grupo espalhado e trilha escondida. Nada da volta cobre jogador, inimigo ou saída nas fotos.
+- Página entregue (base f7ec70d): caminhos com 4 jogadores, perigos, lutas, `invade.py` e `confere.py` passaram de novo.
+- `abre-varias.py`: a página foi aberta 46 vezes em um Chrome novo, com a tecla O. Em 45 deu certo. Na outra, a tela não mudou com a tecla O, sem erro e sem aviso de que a parte 3D tivesse caído. O registro do Chrome não estava ligado nessa vez, então a causa não foi achada. Nas 24 aberturas com registro, o processo da placa de vídeo não caiu.
 - Não testado: uma pessoa jogando com controle de verdade, e outro computador. Não há som novo.
 
 ## Como refazer
@@ -57,6 +61,7 @@ A volta também escurece junto com a sala quando a câmera se afasta, para a lut
 | `node montar.mjs [origem] [saida]` | Só a página. Troca apenas a função `flrVolta` |
 | `python ver.py antes\|depois pasta` | Fotos na câmera do jogo |
 | `python medir.py 1 3 5` | Velocidade, antes e depois na mesma página |
+| `python abre-varias.py 12` | Abre a página várias vezes e conta as falhas |
 | `python invade.py` | Procura peça na frente de piso ou trilha |
 | `python confere.py pasta` | Fotos de luta, câmera e trilha |
 | `python compara.py pasta saida.jpg` | Antes e depois lado a lado |
