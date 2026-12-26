@@ -4,7 +4,7 @@ Em 25/12/2026 o Léo pediu um rugido mais parecido com o de um dragão de verdad
 
 Para ouvir, abra `ouvir.html`.
 
-**Resultado:** o Léo ouviu e reprovou as quatro versões no mesmo dia: todas soam chiadas e longe de boa qualidade. Ele ouviu as gravações e liberou baixar só a do tigre, a mais parecida com o que quer. `ouvir.html` agora traz três versões feitas dela, ao lado do rugido de hoje, à espera da escolha.
+**Resultado:** o Léo ouviu e reprovou as quatro versões no mesmo dia: todas soam chiadas e longe de boa qualidade. Ele ouviu as gravações e liberou baixar só a do tigre, a mais parecida com o que quer. `ouvir.html` agora traz três versões feitas dela, ao lado do rugido de hoje. **Ele escolheu a segunda, "Tigre gigante".** Para levar ao jogo, veja [ligar.md](ligar.md).
 
 ## Por que o rugido atual não convence
 

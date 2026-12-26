@@ -39,15 +39,19 @@ def eco(x, quanto):
     b = b*.00125/np.sqrt((b**2).mean()); n = len(x)+b.shape[1]; m = 2**int(np.ceil(np.log2(n))); X = np.fft.rfft(x, m)
     return np.stack([np.pad(x, (0, n-len(x)))+.75*quanto*np.fft.irfft(X*np.fft.rfft(c, m), m)[:n] for c in b], 1)
 
-for d in ('seco', 'mesa'): (AQUI/d).mkdir(exist_ok=True)
-for v, (ritmo, grave, peso) in VERSOES.items():
-    for m, (de, ate, cai) in TRECHOS.items():
-        x = bordas(toca(de, ate, ritmo, cai))
-        if grave:
-            # Mesmo trecho, mais lento. Termina junto com a voz principal.
-            g = toca(de, ate, grave, cai)[:len(x)]; g = bordas(filtra(g, 45, 1100, 2), .02, .5)
-            x = x/np.sqrt((x**2).mean())+peso*g/np.sqrt((g**2).mean())
-        x = filtra(x); x *= .9/np.abs(x).max()
-        x.astype('<f4').tofile(AQUI/'seco'/f'{v}-{m}.f32'); y = eco(x, ECO[m]); (y*.9/np.abs(y).max()).astype('<f4').tofile(AQUI/'mesa'/f'{v}-{m}.f32')
-        e = np.sqrt(media(x**2, 2205)[::2205]); d = mede(x)
-        print(f'{v}-{m:8}{len(x)/SR:.1f}s', ' '.join(f'{k}={q:.2f}' if q < 10 else f'{k}={q:.0f}' for k, q in d.items()), '| volume', ' '.join(f'{20*np.log10(q+1e-4):.0f}' for q in e[::4]))
+def monta(de, ate, cai, ritmo, grave, peso):
+    x = bordas(toca(de, ate, ritmo, cai))
+    if grave:
+        # Mesmo trecho, mais lento. Termina junto com a voz principal.
+        g = toca(de, ate, grave, cai)[:len(x)]; g = bordas(filtra(g, 45, 1100, 2), .02, .5)
+        x = x/np.sqrt((x**2).mean())+peso*g/np.sqrt((g**2).mean())
+    x = filtra(x); return x*.9/np.abs(x).max()
+
+if __name__ == '__main__':
+    for d in ('seco', 'mesa'): (AQUI/d).mkdir(exist_ok=True)
+    for v, (ritmo, grave, peso) in VERSOES.items():
+        for m, (de, ate, cai) in TRECHOS.items():
+            x = monta(de, ate, cai, ritmo, grave, peso)
+            x.astype('<f4').tofile(AQUI/'seco'/f'{v}-{m}.f32'); y = eco(x, ECO[m]); (y*.9/np.abs(y).max()).astype('<f4').tofile(AQUI/'mesa'/f'{v}-{m}.f32')
+            e = np.sqrt(media(x**2, 2205)[::2205]); d = mede(x)
+            print(f'{v}-{m:8}{len(x)/SR:.1f}s', ' '.join(f'{k}={q:.2f}' if q < 10 else f'{k}={q:.0f}' for k, q in d.items()), '| volume', ' '.join(f'{20*np.log10(q+1e-4):.0f}' for q in e[::4]))
