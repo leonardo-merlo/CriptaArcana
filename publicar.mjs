@@ -15,22 +15,28 @@ const inicio = html.indexOf(abre), fim = html.lastIndexOf(fecha);
 if (inicio < 0 || html.indexOf(abre, inicio + 1) >= 0 || fim < inicio) throw new Error('O módulo do jogo não foi encontrado no testar.html');
 
 const jogo = gzipSync(html.slice(inicio + abre.length, fim), { level: 6 });
-const arquivo = 'jogo-' + createHash('sha256').update(jogo).digest('hex').slice(0, 12) + '.bin';
+const nome = 'jogo-' + createHash('sha256').update(jogo).digest('hex').slice(0, 12);
+// Em pedaços, para o navegador guardar tudo: um arquivo só, desse tamanho, seria baixado de novo a cada recarga.
+const PEDACO = 6e6;
+const pedacos = Array.from({ length: Math.ceil(jogo.length / PEDACO) }, (_, i) => [nome + '-' + i + '.bin', jogo.subarray(i * PEDACO, (i + 1) * PEDACO)]);
 
 const carregador = `<script>
 (async () => {
   const aviso = document.getElementById('load');
   try {
     if (!('DecompressionStream' in window)) throw new Error('navegador antigo');
-    const resposta = await fetch('${arquivo}');
-    if (!resposta.ok) throw new Error('resposta ' + resposta.status);
     let lido = 0;
-    const conta = new TransformStream({ transform(parte, saida) {
-      lido += parte.length;
-      aviso.textContent = 'Baixando o jogo... ' + Math.min(100, Math.round(lido / ${jogo.length} * 100)) + '%';
-      saida.enqueue(parte);
-    } });
-    const codigo = await new Response(resposta.body.pipeThrough(conta).pipeThrough(new DecompressionStream('gzip'))).blob();
+    const partes = await Promise.all(${JSON.stringify(pedacos.map(([arquivo]) => arquivo))}.map(async arquivo => {
+      const resposta = await fetch(arquivo);
+      if (!resposta.ok) throw new Error('resposta ' + resposta.status);
+      const conta = new TransformStream({ transform(parte, saida) {
+        lido += parte.length;
+        aviso.textContent = 'Baixando o jogo... ' + Math.min(100, Math.round(lido / ${jogo.length} * 100)) + '%';
+        saida.enqueue(parte);
+      } });
+      return new Response(resposta.body.pipeThrough(conta)).blob();
+    }));
+    const codigo = await new Response(new Blob(partes).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
     aviso.textContent = 'Acendendo as tochas da cripta...';
     await import(URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })));
   } catch (erro) {
@@ -43,6 +49,6 @@ const carregador = `<script>
 const pagina = (html.slice(0, inicio) + carregador + html.slice(fim + fecha.length)).replace(' · em teste</title>', '</title>');
 rmSync(caminho('publico'), { recursive: true, force: true });
 mkdirSync(caminho('publico'));
-writeFileSync(caminho('publico/' + arquivo), jogo);
+for (const [arquivo, parte] of pedacos) writeFileSync(caminho('publico/' + arquivo), parte);
 writeFileSync(caminho('publico/index.html'), pagina);
-console.log(arquivo, (jogo.length / 1e6).toFixed(1) + ' MB', 'página', (pagina.length / 1e6).toFixed(2) + ' MB');
+console.log(nome, pedacos.length + ' pedaços', (jogo.length / 1e6).toFixed(1) + ' MB', 'página', (pagina.length / 1e6).toFixed(2) + ' MB');
