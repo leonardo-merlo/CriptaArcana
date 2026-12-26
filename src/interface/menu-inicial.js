@@ -24,6 +24,10 @@
     $('#floresta').onclick=()=>location.assign(location.pathname+'?sala&expedicao&floresta');
     $('#floresta').insertAdjacentHTML('afterend','<button class="btn" id="sylvara"><b>Sylvara</b><small>Em teste · direto na luta com a chefe</small></button>');
     $('#sylvara').onclick=()=>location.assign(location.pathname+'?sala&expedicao&floresta&sylvara');
+    // A pedido do Léo, em 26/12/2026, o menu mostra só a campanha nova. testar.html?teste traz de volta os mapas, os chefes e a campanha antiga, e vale até fechar a aba.
+    let teste=new URLSearchParams(location.search).has('teste');
+    try{if(teste)sessionStorage.setItem('cripta-menu-teste','sim');teste=teste||!!sessionStorage.getItem('cripta-menu-teste');}catch{/* sem armazenamento: vale só com ?teste no endereço */}
+    if(!teste)for(const b of $('#menu .title-menu nav').querySelectorAll('#prisao,#esgotos,#geleira,#skarn,#deserto,#sekhet,#floresta,#sylvara,[data-page=setup],#sanctB'))b.hidden=b.disabled=true;
   }
 }
 // Quem volta pela seta do navegador encontra a página congelada, com o texto antigo.

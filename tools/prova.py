@@ -126,7 +126,7 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720), saidas=
         # Abre direto do arquivo, como quem joga. Mandar 70 MB pelo canal de controle do Playwright derrubava o navegador.
         pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         pagina = Path(pasta.name)/'pagina.html'; pagina.write_text(html, encoding='utf8')
-        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'deserto': '?sala&expedicao&deserto', 'sekhet': '?sala&expedicao&deserto&sekhet', 'floresta': '?sala&expedicao&floresta', 'sylvara': '?sala&expedicao&floresta&sylvara', 'sala': '?sala'}.get(modo, '')
+        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'deserto': '?sala&expedicao&deserto', 'sekhet': '?sala&expedicao&deserto&sekhet', 'floresta': '?sala&expedicao&floresta', 'sylvara': '?sala&expedicao&floresta&sylvara', 'sala': '?sala'}.get(modo, '?teste')
         page.goto(pagina.as_uri() + busca, wait_until='commit', timeout=150000)
         # Erro na abertura encerra logo, em vez de esperar o tempo inteiro.
         for _ in range(2400):
