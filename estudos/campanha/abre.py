@@ -18,13 +18,6 @@ for n in range(1, vezes+1):
             def entra(): p.goto(alvo, wait_until='commit', timeout=60000); botao('Campanha').click()
             entra(); etapa = 'escolha'; botao('Começar').wait_for(timeout=90000); abriu = round(time.time()-t); p.wait_for_timeout(1500); botao('Começar').click()
             etapa = 'história'; p.get_by_text('A última fogueira').wait_for(timeout=20000); p.wait_for_timeout(600); botao('Começar').click()
-            if p.evaluate("typeof entTroca==='function'"):
-                # Página com o cenário 3D: a tela continua desenhando dentro da Floresta, com e sem ele.
-                etapa = 'floresta 3D'; p.goto(alvo+'?sala&expedicao&floresta', wait_until='commit'); botao('Começar').wait_for(timeout=90000); p.wait_for_timeout(1000); botao('Começar').click(); p.wait_for_timeout(1500)
-                fotos = [p.screenshot()]
-                for _ in range(2): p.keyboard.press('F9'); p.wait_for_timeout(900); fotos.append(p.screenshot())
-                assert len(set(fotos)) == 3, 'a tela parou'; assert not p.evaluate('__caiu'), 'a parte 3D caiu'; entra(); botao('Começar').wait_for(timeout=90000); p.wait_for_timeout(1500); botao('Começar').click(); p.wait_for_timeout(600)
-                if p.get_by_text('A última fogueira').is_visible(): botao('Começar').click()
             etapa = 'andar'; p.wait_for_timeout(500); x = p.evaluate('__game.players[0].pos.x'); p.keyboard.down('KeyD'); p.wait_for_timeout(1500); p.keyboard.up('KeyD'); assert p.evaluate('__game.players[0].pos.x') > x+1, 'não andou'
             # Um pouco de nível e ouro guardados, como quem já jogou, e a campanha nova por cima.
             etapa = 'guardar'; p.wait_for_timeout(700)
@@ -32,6 +25,12 @@ for n in range(1, vezes+1):
             etapa = 'nova'; entra(); botao('Nova campanha').wait_for(timeout=90000); p.wait_for_timeout(1000); botao('Nova campanha').click(); botao('Confirmar').click()
             p.get_by_text('A última fogueira').wait_for(timeout=20000); p.wait_for_timeout(400); botao('Começar').click(); p.wait_for_timeout(500)
             texto = p.locator('#pedraMap').inner_text(); assert 'Ouro 0' in texto and 'NÍVEL 1' in texto.upper() and p.locator('.aca-chamas .acesa').count() == 0, texto
+            if p.evaluate("typeof entTroca==='function'"):
+                # Página com o cenário 3D: a tela continua desenhando dentro da Floresta, com e sem ele.
+                etapa = 'floresta 3D'; p.goto(alvo+'?sala&expedicao&floresta', wait_until='commit'); botao('Começar').wait_for(timeout=90000); p.wait_for_timeout(1000); botao('Começar').click(); p.wait_for_timeout(1500)
+                fotos = [p.screenshot()]
+                for _ in range(2): p.keyboard.press('F9'); p.wait_for_timeout(900); fotos.append(p.screenshot())
+                assert len(set(fotos)) == 3, 'a tela parou'; assert not p.evaluate('__caiu'), 'a parte 3D caiu'
             assert not erros and not p.evaluate('__caiu'), 'erro na página'; print(n, 'ok, abriu em', abriu, 's', flush=True)
         except Exception as e: falhas += 1; print(n, 'FALHA em', etapa, str(e).splitlines()[0][:200], erros[:3], flush=True)
         finally: b.close()
