@@ -3,7 +3,7 @@
 Feitas em 25/12/2026, para jogar em 26/12.
 
 - **estavel-1.html**, só neste computador: campanha de cinco mapas, história, chamas, modo rápido e som dos golpes. Sem o rugido do tigre, o som novo dos inimigos e a arena de treino.
-- **fontes-estavel-1.tar.gz:** `src`, `build.mjs`, `tests` e `tools` dessa página. Os modelos da Floresta estão em `estudos/floresta/novos/assets`. Para refazer: copiar os dois sobre uma cópia do projeto e rodar `node build.mjs --testar`.
+- **fontes-estavel-1.tar.gz:** `src`, `build.mjs`, `tests` e `tools` dessa página. A página já tem a correção da câmera de 26/12 em `src/core/loop.js`, que falta nessas fontes. Os modelos da Floresta estão em `estudos/floresta/novos/assets`. Para refazer: copiar os dois sobre uma cópia do projeto e rodar `node build.mjs --testar`.
 
 ## Testes
 

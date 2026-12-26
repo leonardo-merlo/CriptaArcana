@@ -43,7 +43,7 @@ function ambient(dt) {
 let last = performance.now(), infoT = 0, miniT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; // o primeiro quadro pode ser anterior ao fim da abertura
   if (S.mode === 'menu' && menuPage === 'closed') { pollPads(); menuPads(); return; }
   for (let i = 0; i < DBG.steps; i++) tick(DBG.steps > 1 ? 0.05 : dt);
   if (!DBG.noRender) leveQuadro();
