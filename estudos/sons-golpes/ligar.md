@@ -69,8 +69,8 @@ Pedido do Léo em 26/12/2026: tirar a batida de tambor do início. Era a camada 
 1. `python estudos/sons-golpes/trocas-meteoro.py .`
 2. `node build.mjs --testar`, depois `PAGINA=testar.html python tests/sons.py`
 
-Testado em cópia do jogo atual: `sons.py` passou, com 569 gravações. Antes e depois em `ouvir-meteoro.html`. Falta o ouvido do Léo.
+Testado em cópia do jogo atual: `sons.py` passou, com 569 gravações. Antes e depois em `ouvir-meteoro.html`. Já no `testar.html` e aprovado pelo Léo em 26/12/2026.
 
 ## Situação em 26/12/2026
 
-Todas as trocas acima, menos a do Meteoro, já estão no `testar.html`. `tests/armas-novas.py` passou nessa versão, com a foice nova.
+Todas as trocas acima já estão no `testar.html`. `tests/armas-novas.py` passou nessa versão, com a foice nova.
