@@ -3,11 +3,13 @@
     python estudos/sons-golpes/eco.py <pasta do jogo com os golpes corrigidos>
 """
 from pathlib import Path
-import sys
+import base64, json, sys
 AQUI = Path(__file__).resolve().parent; SRC = Path(sys.argv[1])/'src'
 le = lambda f: (SRC/f).read_text(encoding='utf8')
 skarn = le('inimigos/geleira-skarn.js'); skarn = skarn[skarn.index('Object.assign(pedraReceitas,{'):]; skarn = skarn[:skarn.index('\n});')+4]
-codigo = 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,pedraAjustes={musica:.7,ambiente:.8,efeitos:.9};let X;\n'+''.join(le(f'core/audio-{f}.js')+'\n' for f in ('pedra', 'receitas', 'armas-novas', 'alvorada'))+skarn+'''
+# A voz do Skarn é gravada: só as duas versões do rugido entram na página.
+fitas = {'skarn-rugido': [base64.b64encode((SRC.parent/f'assets/sons/skarn-rugido-{n}.mp3').read_bytes()).decode() for n in (1, 2)]}
+codigo = 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,pedraAjustes={musica:.7,ambiente:.8,efeitos:.9};let X;\n'+le('core/audio-gravacoes.js').replace('__GRAVACOES__', json.dumps(fitas))+'\n'+''.join(le(f'core/audio-{f}.js')+'\n' for f in ('pedra', 'receitas', 'armas-novas', 'alvorada'))+skarn+'''
 const CENAS=[['Golpe do martelo',[['martelo-golpe',0]]],['Pancada do martelo no chão',[['martelo-esmaga',0]]],['Corte da espada e acerto',[['corte-leve',0],['acerto-corpo',.1]]],['Bloqueio',[['bloqueio',0]]],['Disparo do cajado',[['cajado-disparo',0]]],['Meteoro',[['meteoro-impacto',0]]],['Rugido do Skarn de hoje',[['skarn-rugido',0]]]];
 // O filtro fica depois do eco, para o volume dos graves não subir junto.
 const ESCURO=1800;

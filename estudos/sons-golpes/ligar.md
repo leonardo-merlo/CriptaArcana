@@ -52,4 +52,14 @@ Depois de tudo acima, nesta ordem:
 
 ## Prova do chiado
 
-`python estudos/sons-golpes/eco.py <pasta do jogo>` monta `eco.html`, com o eco de hoje, um mais escuro e sem eco. É só prova: não vai para o jogo sem o ok do Léo. Falta abrir no navegador.
+`python estudos/sons-golpes/eco.py <pasta do jogo>` monta `eco.html`, com o eco de hoje, um mais escuro e sem eco. É só prova: não vai para o jogo sem o ok do Léo. Refeita em 26/12/2026 com os sons atuais e testada no navegador: 21 botões, nenhum erro.
+
+Sobra aguda (acima de 3 kHz) depois da batida, contra o eco de hoje:
+
+- **Corte da espada:** cai 11 dB com o eco mais escuro e some sem eco.
+- **Bloqueio:** cai 5 dB e 15 dB. **Golpe do martelo:** cai 2 dB e 8 dB. **Cajado:** cai 1 dB e 2 dB.
+- **Pancada no chão, meteoro e rugido:** quase nada muda. Se houver chiado neles, vem do próprio som, e mexer no eco não resolve.
+
+## Situação em 26/12/2026
+
+Todas as trocas acima já estão no `testar.html`. `tests/armas-novas.py` passou nessa versão, com a foice nova.
