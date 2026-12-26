@@ -1,10 +1,10 @@
 diff --git a/estudos/mapa-continuo/jornada.py b/estudos/mapa-continuo/jornada.py
 --- a/estudos/mapa-continuo/jornada.py
 +++ b/estudos/mapa-continuo/jornada.py
-@@ -40,11 +40,12 @@
-   if(!p.dead&&p!==pedraVivos()[0]&&p.slot!==3&&N.alvo&&!enemies.some(e=>!e.dead)&&!players.some(q=>q.dead))vai(p,I,'p',N.alvo.x,N.alvo.z);
+@@ -45,11 +45,12 @@
    return I;};}
  globalThis.ponto=q=>{
+   if(!CT.ligado)return q;
 -  if(N.segredo&&esgotos&&X.room===1&&!X.fresta)return deserto?DES_ESCADA:geleira?{x:-12,z:-1.5}:{x:-11.6,z:4.4};
 +  if(mata()){if(N.segredo&&X.room===2&&!X.fresta)return FLR_TRONCO;}
 +  else if(N.segredo&&esgotos&&X.room===1&&!X.fresta)return deserto?DES_ESCADA:geleira?{x:-12,z:-1.5}:{x:-11.6,z:4.4};
@@ -17,7 +17,7 @@ diff --git a/estudos/mapa-continuo/jornada.py b/estudos/mapa-continuo/jornada.py
  T = T.replace("throw Error('Nasceu preso em '+chave)", "throw Error('Nasceu preso em '+chave+' '+JSON.stringify([N.rota.slice(-3),preso.map(p=>[p.slot,p.pos.x,p.pos.z,p.r]),obstacles.filter(o=>preso.some(p=>Math.hypot(o.x-p.pos.x,o.z-p.pos.z)<o.r+p.r)),players.map(p=>[p.pos.x,p.pos.z])]))")
  T = T.replace("blocked(p.pos.x,p.pos.z,p.r*.8)", "blocked(p.pos.x,p.pos.z,p.r*.3)")
  assert T.count('ponto(rumo())') == 1 and T.count('areia()?DES_CHAVE') == 1 and 'sai=i=>i<0' in T
-@@ -54,12 +55,12 @@
+@@ -59,12 +60,12 @@
      ini = time.time()
      with jogo(mapa, semente=semente) as j:
          avisos = []; j.page.on('console', lambda m: avisos.append(m.text) if 'Som ' in m.text else None)

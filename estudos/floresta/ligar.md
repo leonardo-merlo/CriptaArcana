@@ -3,16 +3,15 @@
 **Situação:** pronta em cópia, feita sobre a base do mapa contínuo. Nada foi ligado ao `testar.html` nem ao `index.html`. Falta o ok do Léo em movimento.
 
 ## Do que depende
-- Da base das salas ligadas do commit `7c722f9` (`estudos/mapa-continuo`), montada sobre o `27f6e76`, que já traz os golpes sem marca. **A Floresta não tem portas do modelo antigo:** sem a base ela não abre.
-- O `ligacoes.patch` foi gerado sobre o `27f6e76` com essa base aplicada. Ele põe `'floresta'` em `CT_LIGADOS`, no `continuo-base.js`. Com isso o entorno fica visível na luta e a câmera fica 15% mais perto.
-- **Se a base mudou depois, confira a linha do `CT_LIGADOS`:** cada mapa que entra mexe nela. Basta acrescentar `'floresta'` à lista.
-- O commit `e2602d9`, do acampamento, veio depois. Não testei a Floresta junto com ele.
+- Do `src` do commit `23c750e`, que já tem a base das salas ligadas corrigida e o acampamento. O `ligacoes.patch` parte dele. **A Floresta não tem portas do modelo antigo:** sem a base ela não abre.
+- O patch põe `'floresta'` em `CT_LIGADOS`, no `continuo-base.js`. **Só aplicar depois do ok do Léo.** Repetir a mesma linha em `estudos/mapa-continuo/novos/continuo-base.js`, que precisa ficar igual ao do `src`.
+- **No acampamento a Floresta ainda não é destino.** A ficha dela já está em `src/config/acampamento.js`, com a fala da ferreira vazia. O patch só garante que os dois convivem.
 
 ## Para jogar antes de ligar
 `estudos/floresta/floresta.html` abre direto na Boca da Gruta, com dois cliques. Tem 123 MB e fica fora do git. Conferi que abre pelo arquivo, começa a luta e não dá erro. Guarda a partida separada da do `testar.html`.
 
 ## Como ligar
-1. Ligar a base, como está em `estudos/mapa-continuo/ligar.md`. O `aplica-base.mjs` desta pasta mostra como fiz na cópia, mas aponta para uma pasta temporária.
+1. Partir do `src` do `23c750e` ou de um posterior. A base já está nele.
 2. Copiar o conteúdo de `novos/` por cima do projeto. São só arquivos novos.
 3. Aplicar `ligacoes.patch`: 19 arquivos que já existem. Conferi que o pacote refaz a minha cópia, arquivo por arquivo.
 4. Aplicar `jornada-continua.patch`, que ensina a chave e a trilha da Floresta ao robô de `estudos/mapa-continuo/jornada.py`.
@@ -55,14 +54,13 @@ Para a frente que cuida do cenário em volta:
 
 ## Testes
 Rodados em cópia, sobre a base nova, em 25/12/2026:
-- **Com a versão final** (sala da Sylvara maior e trilha arredondada): `floresta-luta.py` (seis salas, um e quatro jogadores), `floresta-perigos.py`, `floresta-caminho.py` (todos os caminhos, a chave, a trilha e a saída, um e quatro jogadores), golpe por golpe nas três dificuldades, `ver-entorno.py floresta` (quatro jogadores em luta, ninguém fora da tela) e partida inteira: `jornada.py floresta 1 1`, `4 5` (pela trilha secreta) e `4 2`.
-- **Antes desses dois acertos, já na base nova:** `sons.py` e `retomada.py` com `PAGINA=testar.html`, e `jornada.py floresta 1 2`. Não repeti porque os acertos não mexem em som nem na partida salva.
-- `prende.py floresta`: ninguém para mais em nenhum caminho. Sobram toques na borda das salas, em 1 a 4 de cada 40 rumos sorteados, em que o jogo segura o herói na beira.
+- **Sobre o `23c750e`:** `floresta-caminho.py` (todos os caminhos, a chave, a trilha e a saída, um e quatro jogadores), partida inteira com `jornada.py floresta 1 1`, `4 2` e `4 5` (ímpar vai pela trilha secreta), `testar.py` e `retomada.py` com `PAGINA=testar.html`. Também deixei um jogador parado no meio de cada caminho enquanto o outro entrava na sala seguinte, com e sem luta: ele acaba em lugar válido e consegue andar.
+- **Antes, sobre o `7c722f9`, com as mesmas peças da Floresta:** `floresta-luta.py`, `floresta-perigos.py`, golpe por golpe nas três dificuldades, `ver-entorno.py`, `prende.py` (ninguém para em nenhum caminho; sobram toques na borda das salas, em 1 a 4 de cada 40 rumos sorteados) e `sons.py`.
 
 **Não rodei:**
-- A partida inteira desde a Prisão, nem a saída do Deserto de novo na base nova. Na base anterior ela abria a Boca da Gruta, acionada direto.
+- A partida inteira desde a Prisão, nem a saída do Deserto de novo na base nova. Na primeira base ela abria a Boca da Gruta, acionada direto.
 - A medida de dificuldade, desde que as marcas saíram do chão.
 - A velocidade comparada com o Deserto, na base nova.
-- A Floresta junto com o acampamento do `e2602d9`.
+- A ida e volta entre a Floresta e o acampamento.
 
 **Ninguém ouviu** a música nem os sons.
