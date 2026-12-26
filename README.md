@@ -24,3 +24,7 @@ Baixe esta branch e abra `pedra-negra.html` no Chrome com internet. Em uma prév
 2. Criem uma branch por tarefa a partir da mesma versão. Leiam [AGENTS.md](AGENTS.md) com a IA. O [CLAUDE.md](CLAUDE.md) aponta para o mesmo plano.
 3. Editem as fontes e gerem o jogo com `node build.mjs`. Rodem `node tests/masmorra.cjs` e testem a sala e a campanha no navegador.
 4. Atualizem o plano e abram uma proposta de alteração no GitHub para `leonardo-merlo/CriptaArcana`, com destino a `codex/sala-pedra-negra`. Incluam como testar e imagens quando houver mudança visual. Se houver conflito no HTML, conciliem as fontes e gerem o arquivo outra vez.
+
+## Página publicada
+
+O endereço para compartilhar é https://cripta-arcana.vercel.app. Ele abre a mesma campanha do `testar.html`. O `node publicar.mjs` monta a pasta `publico/`, com o jogo comprimido, e a Vercel roda esse mesmo comando a cada envio ao GitHub. A branch `main` atualiza o endereço principal. As outras geram uma prévia, que pede login da Vercel.
