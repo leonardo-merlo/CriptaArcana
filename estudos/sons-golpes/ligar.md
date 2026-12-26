@@ -60,6 +60,17 @@ Sobra aguda (acima de 3 kHz) depois da batida, contra o eco de hoje:
 - **Bloqueio:** cai 5 dB e 15 dB. **Golpe do martelo:** cai 2 dB e 8 dB. **Cajado:** cai 1 dB e 2 dB.
 - **Pancada no chão, meteoro e rugido:** quase nada muda. Se houver chiado neles, vem do próprio som, e mexer no eco não resolve.
 
+**Resposta do Léo em 26/12/2026:** não ouviu diferença e achou os sons bons. O eco fica como está.
+
+## Tambor do Meteoro
+
+Pedido do Léo em 26/12/2026: tirar a batida de tambor do início. Era a camada `k.baque(96,...)` do `meteoro-impacto`, a única com ataque de tambor nos sons do Meteoro. No lugar entra um estrondo grave de ruído, sem nota. O impacto fica cerca de 3 dB mais baixo. O assobio da queda (`poder-12`) e a carga do cajado não mudam.
+
+1. `python estudos/sons-golpes/trocas-meteoro.py .`
+2. `node build.mjs --testar`, depois `PAGINA=testar.html python tests/sons.py`
+
+Testado em cópia do jogo atual: `sons.py` passou, com 569 gravações. Antes e depois em `ouvir-meteoro.html`. Falta o ouvido do Léo.
+
 ## Situação em 26/12/2026
 
-Todas as trocas acima já estão no `testar.html`. `tests/armas-novas.py` passou nessa versão, com a foice nova.
+Todas as trocas acima, menos a do Meteoro, já estão no `testar.html`. `tests/armas-novas.py` passou nessa versão, com a foice nova.
