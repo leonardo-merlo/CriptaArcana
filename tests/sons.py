@@ -18,6 +18,11 @@ for f in (RAIZ/'src').rglob('*.js'):
         vistos[nome] = f.name
 assert repetidos <= TROCAS, f'Som com nome repetido: {repetidos-TROCAS}'
 
+# Depois da batida não sobra som de coisa caindo, a pedido do Léo em 25/12/2026. Grãos soltos ficam fora de todo golpe do jogador e das pancadas dos inimigos.
+# Exceções: o gelo se formando, o estalo e o eco grave do trovão e corrente-gira, que é aviso do Carcereiro.
+SEM_RESTO = re.compile(r'acerto-|bloqueio|corte-|adaga|cajado-|safira-|poder-|raio|gelo-quebra|meteoro-|implosao|espada-celeste|retaliacao|explosao-rubi|martelo-|arco-(?!tensiona)|lanca-(?!clique|sobe)|foice-|corrente-(?!gira)'
+    r'|corrompido-impacto|machado-impacto|onda-chao|mumia-(bate|pedras)|sekhet-(bate|areia)|escaravelho-quebra|escorpiao-corta|skarn-(esmaga|racha)|syl-(bate|raizes|pes)|javali-bate|ent-varre')
+
 with jogo('expedicao', semente=3) as j:
     v = j.page.evaluate("""async()=>__J(`(async()=>{const ruins=[];let n=0;
       for(const nome in pedraReceitas){const [dur,,{v=1},receita]=pedraReceitas[nome];
@@ -28,6 +33,8 @@ with jogo('expedicao', semente=3) as j:
         }catch(e){ruins.push(nome+' '+e.message);}
       }
       return {n,ruins};})()`)""")
+    soltos = [n for n in j('Object.entries(pedraReceitas).filter(([,r])=>/\\bgraos\\(|\\belos\\(/.test(r[3])).map(([n])=>n)') if SEM_RESTO.match(n)]
 print(v)
+assert not soltos, f'Resto de coisa caindo na pancada: {soltos}'
 assert v['n'] > 100 and not v['ruins']
 print('Sons OK')

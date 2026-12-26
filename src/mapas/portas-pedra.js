@@ -8,14 +8,14 @@ function pedraDestinos(i){
   // Com o acampamento, vencer um mapa sempre traz o grupo de volta.
   if(acaNova&&i===(esgotos?ESG_FIM:9)){const mapa=pedraOnde();return [{dest:-1,nome:'Voltar ao acampamento',lado:mapa==='esgotos'?'sul':'norte',run:()=>acaVolta(mapa)}];}
   if(esgotos){
-    if(i===ESG_FIM)return [deserto?{dest:-1,nome:'Sair do Templo',lado:'norte',run:()=>endGame(true)}:geleira?desNova&&!lutaDireta?{dest:-1,nome:'Seguir para o Deserto',lado:'norte',run:()=>pedraMuda('deserto')}:{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
-    return (deserto?desDestinos:salDestinos)(i).map(d=>abre(d,d===ESG_FIM&&!X.key?deserto?'Falta a chave da Galeria':geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
+    if(i===ESG_FIM)return [floresta?{dest:-1,nome:'Sair da Floresta',lado:'norte',run:()=>endGame(true)}:deserto?florNova&&!lutaDireta?{dest:-1,nome:'Seguir para a Floresta',lado:'norte',run:()=>pedraMuda('floresta')}:{dest:-1,nome:'Sair do Templo',lado:'norte',run:()=>endGame(true)}:geleira?desNova&&!lutaDireta?{dest:-1,nome:'Seguir para o Deserto',lado:'norte',run:()=>pedraMuda('deserto')}:{dest:-1,nome:'Sair da Geleira',lado:'norte',run:()=>endGame(true)}:!gelNova?{dest:-1,nome:'Sair dos Esgotos',lado:'sul',run:()=>endGame(true)}:{dest:-1,nome:'Subir à Geleira',lado:'sul',run:()=>pedraMuda('geleira')}];
+    return (floresta?flrDestinos:deserto?desDestinos:salDestinos)(i).map(d=>abre(d,d===ESG_FIM&&!X.key?floresta?'Falta a chave do Charco':deserto?'Falta a chave da Galeria':geleira?'Falta a chave do Cemitério':'Falta a chave do Ninho':''));
   }
   if(i===9)return [{dest:-1,nome:'Descer aos Esgotos',lado:'norte',run:pedraDesce}];
   // A fresta do Mercado é um segredo: antes da primeira visita continua sendo descoberta com uma tecla.
   return pedraPlanta().saidas[i].filter(d=>d!==7||X.seen.has(7)).map(d=>abre(d,d===9&&!X.key?'Falta a chave do Tribunal':''));
 }
-const pedraPontos=()=>esgotos?SAL_PONTOS:pedraPlanta().mapa;
+const pedraPontos=()=>floresta?FLR_PONTOS:esgotos?SAL_PONTOS:pedraPlanta().mapa;
 // Arcos e escadas que as salas já têm ao norte. Nesses, a porta usa o que existe.
 const PORTA_PRONTA={0:3,1:.7,9:0};
 const portaPronta=(i,v)=>!esgotos&&v.lado==='norte'&&i in PORTA_PRONTA&&Math.abs(v.x)<.1;
@@ -57,7 +57,7 @@ function portasPlaneja(i,volta){
 }
 function portasMonta(R,i){
   R.portas=[];if(pedraNoLab())return;
-  const cor=acampamento?0xffb45a:deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
+  const cor=acampamento?0xffb45a:floresta?0xffe28a:deserto?0xffc46a:geleira?0x9fdcff:esgotos?0x54e8c4:0xffb45a;
   for(const p of CT.ligado?R.portasFixas?R.portasFixas.filter(q=>q.dest<0):pedraDestinos(i).some(d=>d.dest<0)?portasPlaneja(i,R.volta):[]:R.portasFixas||portasPlaneja(i,R.volta)){
     const {x,z,ux,uz,lado}=p,q={...p,abre:0};R.portas.push(q);
     if(lado!=='sul'&&!p.pronta&&!portaPronta(i,p)){
@@ -88,7 +88,8 @@ function portasMonta(R,i){
   });
 }
 // As portas abrem quando as teclas de saída abririam: sala vencida e nenhum evento no meio.
-const portasLivres=()=>X.cleared.has(X.room)&&!X.luta&&!X.resto&&!X.ev&&!X.passa&&S.mode==='play';
+// Enquanto a chama do chefe aparece, a saída espera.
+const portasLivres=()=>X.cleared.has(X.room)&&!X.chama&&!X.luta&&!X.resto&&!X.ev&&!X.passa&&S.mode==='play';
 const portasDaSala=()=>pedraSala?.portas||[];
 // Escurece, troca de sala e clareia. O grupo não apanha enquanto isso.
 function portaPassa(run,de){
@@ -134,6 +135,14 @@ function portaChega(de){
   snapCam();
 }
 // Nome de cada porta aberta. Fora da tela, o nome fica na borda e aponta o caminho.
+// No testar.html a sala seguinte é surpresa: o nome só aparece quando o grupo entra nela. Ficam a volta ao acampamento, o destino já
+// escolhido na mesa e, com alguém encostado em uma passagem trancada, o aviso de que falta a chave.
+const portaMostra=(q,d)=>!d?false:!emTeste||d.dest<0||!!d.trancada&&pedraVivos().some(p=>Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<4.5);
+function portaFalta(d){
+  if(!emTeste||!d.trancada)return d.trancada;
+  const de=pedraRooms.findIndex(n=>n.split(' ').some(w=>w.length>4&&d.trancada.includes(w)));
+  return X.seen.has(de)?d.trancada:'Falta a chave';
+}
 const portaTela=new THREE.Vector3();
 function portasHUD(){
   if(!expedicao)return;
@@ -145,14 +154,14 @@ function portasHUD(){
   [...caixa.children].forEach((el,k)=>{
     const q=abertas[k],d=q&&destinos.find(v=>v.dest===q.dest);
     // Quem já chegou à boca do caminho não precisa do letreiro em cima dele.
-    el.hidden=!d||!!q.liga&&pedraVivos().some(p=>ctNaLiga(CT.ligas.get(q.liga)||{def:q.liga},p.pos.x,p.pos.z)||Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<2.4);if(el.hidden)return;
+    el.hidden=!portaMostra(q,d)||!d.trancada&&!!q.liga&&pedraVivos().some(p=>ctNaLiga(CT.ligas.get(q.liga)||{def:q.liga},p.pos.x,p.pos.z)||Math.hypot(p.pos.x-q.x,p.pos.z-q.z)<2.4);if(el.hidden)return;
     portaTela.set(q.x+q.ux*.9,q.liga?q.lado==='sul'?0:2.2:q.lado==='sul'?0:3.1,q.z+q.uz*(q.uz>0?2.6:.9)).project(camera);
     const x=clamp((portaTela.x+1)/2*innerWidth,110,innerWidth-110),meia=el.offsetWidth/2,
       // Embaixo do título da sala, para não cobrir as ações escritas nele.
       alto=topo&&x+meia>topo.left&&x-meia<topo.right?topo.bottom+el.offsetHeight/2+8:96,y=clamp((1-portaTela.y)/2*innerHeight,alto,innerHeight*.76);
     el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';
     el.style.setProperty('--t',Math.min(1,q.tempo||0)*100+'%');
-    const nome=seta[q.lado]+' '+d.nome,aviso=d.trancada||(X.cleared.has(q.dest)?'Já vencida':'');
+    const nome=emTeste&&d.dest>=0?'Passagem trancada':seta[q.lado]+' '+d.nome,aviso=portaFalta(d)||(X.cleared.has(q.dest)?'Já vencida':'');
     if(el.children[1].textContent!==nome)el.children[1].textContent=nome;
     if(el.children[2].textContent!==aviso)el.children[2].textContent=aviso;
     el.classList.toggle('trancada',!!d.trancada);

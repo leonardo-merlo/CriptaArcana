@@ -382,7 +382,7 @@ function desTick(dt){
   const i=X.room,fim=i===ESG_FIM;
   for(const p of players)pedraSegura(p);for(const e of enemies)if(!e.dead&&!e.sob)pedraSegura(e);
   desPocosTick(dt);desLancasTick(dt);
-  if(i===3&&X.cleared.has(3)&&!X.key&&players.some(p=>!p.dead&&d2(p.pos,DES_CHAVE)<2.2)){X.key=true;pedraSom('chaves');pedraAviso('Chave do Santuário','A passagem para o Santuário de Sekhet abriu');}
+  if(i===3&&X.cleared.has(3)&&!X.key&&players.some(p=>!p.dead&&d2(p.pos,DES_CHAVE)<2.2)){X.key=true;pedraSom('chaves');pedraAviso('Chave do Santuário','A passagem trancada abriu');}
   if(X.cleared.has(i)||enemies.length||(X.wait-=dt)>0)return;
   const leva=DES_ROTEIRO[i][X.wave++];
   if(leva){

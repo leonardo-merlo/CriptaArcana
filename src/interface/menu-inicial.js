@@ -9,7 +9,7 @@
   $('#esgotos').onclick=()=>location.assign(location.pathname+'?sala&expedicao&esgotos');
   if(emTeste){
     const aca=pedraLeSalvo(ACA_SALVO),em=aca&&acaMapaDe(aca.regiao);
-    $('#prisao').insertAdjacentHTML('beforebegin','<button class="btn" id="acampamento"><b>Acampamento</b><small>'+(em?'Continuar em '+em.curto:aca?'Continuar no acampamento':'Em teste · a ferreira, o treino e a escolha do mapa')+'</small></button>');
+    $('#prisao').insertAdjacentHTML('beforebegin','<button class="btn" id="acampamento"><b>Campanha</b><small>'+(em?'Continuar em '+em.curto:aca?'Continuar no acampamento':'Em teste · do acampamento, por cinco mapas')+'</small></button>');
     $('#acampamento').onclick=()=>location.assign(location.pathname+'?sala&expedicao&acampamento');
     $('#prisao small').insertAdjacentText('beforeend',' · sete inimigos novos em teste');
     $('#esgotos').insertAdjacentHTML('afterend','<button class="btn" id="geleira"><b>Geleira</b><small>Em teste · seis salas e o chefe Skarn</small></button>');
@@ -20,6 +20,10 @@
     $('#deserto').onclick=()=>location.assign(location.pathname+'?sala&expedicao&deserto');
     $('#deserto').insertAdjacentHTML('afterend','<button class="btn" id="sekhet"><b>Sekhet</b><small>Em teste · direto na luta com o chefe</small></button>');
     $('#sekhet').onclick=()=>location.assign(location.pathname+'?sala&expedicao&deserto&sekhet');
+    $('#sekhet').insertAdjacentHTML('afterend','<button class="btn" id="floresta"><b>Floresta Antiga</b><small>Em teste · seis salas e a chefe Sylvara</small></button>');
+    $('#floresta').onclick=()=>location.assign(location.pathname+'?sala&expedicao&floresta');
+    $('#floresta').insertAdjacentHTML('afterend','<button class="btn" id="sylvara"><b>Sylvara</b><small>Em teste · direto na luta com a chefe</small></button>');
+    $('#sylvara').onclick=()=>location.assign(location.pathname+'?sala&expedicao&floresta&sylvara');
   }
 }
 // Quem volta pela seta do navegador encontra a página congelada, com o texto antigo.

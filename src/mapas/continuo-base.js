@@ -2,7 +2,7 @@
 // A sala em que se luta fica sempre no ponto zero e na altura zero. Quem se desloca é o resto do mapa.
 // Assim poderes, inimigos, eventos e chefes seguem com as coordenadas que já tinham.
 // Mapas que já entraram com as salas ligadas, só no testar.html. Os outros seguem como eram. Cada um entra depois do ok do Léo.
-const CT_LIGADOS=['prisao','deserto'];
+const CT_LIGADOS=['prisao','esgotos','geleira','deserto','floresta'];
 const ctNoJogo=nome=>emTeste&&CT_LIGADOS.includes(nome);
 const CT={ligado:false,mapa:null,base:{x:0,y:0,z:0},salas:new Map(),ligas:new Map(),guarda:new Map(),guardaLigas:new Map(),pinturas:new Map(),abertas:new Set(),aberto:false,montando:null,longe:null,desl:null,telas:[],espera:null,parado:new Map(),nObs:-1,chave:''};
 // Câmera mais perto, como a do acampamento. Quando o grupo se afasta ela abre igual a antes, e com chefe vivo não chega perto.

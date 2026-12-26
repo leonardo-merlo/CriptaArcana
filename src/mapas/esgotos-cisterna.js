@@ -6,6 +6,8 @@ const salasNovas=cisNova;
 // Até o ok do Léo, a Geleira só existe no testar.html.
 const gelNova=emTeste&&expedicao;
 // O Templo no Deserto também.
+// E a Floresta Antiga.
+const florNova=emTeste&&expedicao;
 const desNova=emTeste&&expedicao;
 // Versão 2 das cinco salas. &salas=v1 mostra a versão anterior.
 const salasV2=salasNovas&&new URLSearchParams(location.search).get('salas')!=='v1';

@@ -337,7 +337,7 @@ function gelTick(dt){
   for(const p of players){pedraSegura(p);p.speedMul=1;gelEscorrega(p,gelNoGelo(i,p.pos.x,p.pos.z),dt);}for(const e of enemies)if(!e.dead&&!e.sob)pedraSegura(e);
   if(fim&&!X.cleared.has(i))skRonda();
   if(fim&&X.boss?.fendas)for(const p of players)skCaiNaFenda(p,dt);
-  if(i===3&&X.cleared.has(3)&&!X.key&&players.some(p=>!p.dead&&d2(p.pos,GEL_CHAVE)<2.2)){X.key=true;pedraSom('chaves');pedraAviso('Chave da Coroa','A passagem para a Coroa de Gelo abriu');}
+  if(i===3&&X.cleared.has(3)&&!X.key&&players.some(p=>!p.dead&&d2(p.pos,GEL_CHAVE)<2.2)){X.key=true;pedraSom('chaves');pedraAviso('Chave da Coroa','A passagem trancada abriu');}
   if(X.cleared.has(i)||enemies.length||(X.wait-=dt)>0)return;
   const leva=GEL_ROTEIRO[i][X.wave++];
   if(leva){

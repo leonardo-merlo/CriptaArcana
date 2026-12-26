@@ -93,11 +93,12 @@ function updPlayer(dt, I) {
     const sp = P.speed * (expedicao && P.windup ? .37 : 1) * (P.shielding ? 0.45 : 1) * (P.slowT > 0 ? P.slowK : 1) * (P.speedMul || 1) * (P.runeHasteUntil>S.clock ? 1.18 : 1);
     if (P.iceT > 0) { P.iceT -= dt; const a = 1 - Math.exp(-2.4 * dt); P.iv.x += (I.mx * sp * 1.15 - P.iv.x) * a; P.iv.z += (I.mz * sp * 1.15 - P.iv.z) * a; }
     else P.iv.set(I.mx * sp, 0, I.mz * sp);
+    DESLIZA.x = P.pos.x; DESLIZA.z = P.pos.z; DESLIZA.anda = ml > 0;
     P.pos.x += P.iv.x * dt; P.pos.z += P.iv.z * dt;
     if (ml) P.walk += dt * sp;
   }
   P.kb.multiplyScalar(Math.exp(-9 * dt)); P.pos.x += P.kb.x * dt; P.pos.z += P.kb.z * dt;
-  collide(P.pos, P.r);
+  collide(P.pos, P.r); desliza(P, dt);
   if (P.storm > 0) {
     P.storm -= dt; P.stormT -= dt;
     const a = S.clock * 7; emit(P.pos.x + Math.sin(a) * 1.3, 1.2, P.pos.z + Math.cos(a) * 1.3, 0x8fd0ff, 1, { speed: 0.2, up: 0.5, life: 0.4, size: 0.5, grav: 0 });
@@ -140,7 +141,7 @@ function revive(pl, frac) {
   floatText(pl.pos.x, 2.6, pl.pos.z, 'De pé!', '#5aff8a', 'big'); emit(pl.pos.x, 1, pl.pos.z, 0x5aff8a, 30, { speed: 3, up: 3, life: 0.6, size: 0.5 });
 }
 function updPlayers(dt) {
-  for (const pl of players) { P = pl; updPlayer(dt, readInput(pl)); }
+  for (const pl of players) { P = pl; updPlayer(dt, flrControle(pl, readInput(pl))); }
   kbQueue.length = 0;
   for (let i = 0; i < players.length; i++) for (let j = i + 1; j < players.length; j++) {
     const a = players[i], b = players[j]; if (a.leap || b.leap) continue;

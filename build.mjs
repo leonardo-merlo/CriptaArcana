@@ -14,9 +14,13 @@ const testar = process.argv.includes('--testar');
 const cartas = Object.fromEntries((testar ? ['rastro','dupla','empurra','escudo','colhe','levanta','vida','golpe'] : [])
   .map(nome => [nome, new URL('assets/icones/carta-'+nome+'.webp', import.meta.url)]).filter(([, url]) => existsSync(url))
   .map(([nome, url]) => [nome, 'data:image/webp;base64,' + readFileSync(url).toString('base64')]));
+// Gravações da voz do Skarn: assets/sons/skarn-<som>-<variante>.mp3.
+const gravacoes = Object.fromEntries(Object.entries({desperta:2,rugido:2,brada:3,agonia:1,rosna:3,sopro:1})
+  .map(([nome, n]) => ['skarn-'+nome, Array.from({length:n}, (_, i) => readFileSync(new URL('assets/sons/skarn-'+nome+'-'+(i+1)+'.mp3', import.meta.url)).toString('base64'))]));
 const model = name => readFileSync(new URL('assets/modelos-low-poly/'+name+'.glb', import.meta.url)).toString('base64');
 const game = order.map(file => read('src/' + file)).join('')
   .replace('__PEDRA_ICONES__', () => JSON.stringify(icones))
+  .replace('__GRAVACOES__', () => JSON.stringify(gravacoes))
   .replace('__CARTAS_ICONES__', () => JSON.stringify(cartas))
   .replace('__PRISON_KIT__', model('pedra-negra'))
   .replace('__ADVENTURER__', model('dara'))
@@ -49,6 +53,12 @@ const game = order.map(file => read('src/' + file)).join('')
   .replace('__DES_MUMIA__', () => testar ? model('criaturas/mumia') : '')
   .replace('__DES_SACERDOTE__', () => testar ? model('criaturas/sacerdote') : '')
   .replace('__DES_SEKHET__', () => testar ? model('criaturas/sekhet') : '')
+  .replace('__FLR_JAVALI__', () => testar ? model('criaturas/javali') : '')
+  .replace('__FLR_COGUMELO__', () => testar ? model('criaturas/cogumelo') : '')
+  .replace('__FLR_VAGALUME__', () => testar ? model('criaturas/vagalume') : '')
+  .replace('__FLR_ENT__', () => testar ? model('criaturas/ent') : '')
+  .replace('__FLR_SYLVARA__', () => testar ? model('criaturas/sylvara') : '')
+  .replace('__FLORESTA__', () => testar ? model('cenario/floresta') : '')
   .replace('__DESERTO__', () => testar ? model('cenario/deserto') : '')
   .replace('__ACAMPAMENTO__', () => testar ? model('cenario/acampamento') : '')
   .replace('__FERREIRA__', () => testar ? model('ferreira') : '')

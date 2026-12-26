@@ -112,7 +112,7 @@ Object.assign(pedraReceitas,{
   'escorpiao-carrega':[1.15,.65,{v:2,pri:3,min:.15},k=>{k.ton(240,1,.2,{ate:640,tipo:'triangle',at:.4,vib:.03,vibHz:13});k.graos(12,.95,em=>k.ton(420+500*k.sorte(),.05,.16,{ate:900,em,at:.01}),1);k.rui(.9,.35,{de:1200,ate:3400,q:1.8,at:.5});}],
   'escorpiao-jorra':[.8,.8,{v:2,pri:3,min:.1,eco:.2},k=>{k.rui(.55,.9,{de:3000,ate:900,q:.8,at:.02});k.rui(.6,.4,{de:5200,ate:2600,q:1.4,em:.06});k.ton(320,.3,.2,{ate:120,tipo:'triangle'});}],
   'escorpiao-fecha':[.35,.85,{v:2,pri:3,min:.06},k=>{k.modos(640,'osso',.12,.7,{});k.modos(1500,'osso',.06,.5,{em:.01});k.baque(150,.12,.6,{ate:60});k.rui(.16,.5,{de:900,ate:2200,q:.9});}],
-  'escorpiao-corta':[.45,.65,{v:2,pri:3,min:.1},k=>{k.rui(.36,.85,{de:480,ate:1500,q:.9,at:.06});k.graos(4,.2,em=>k.modos(1100,'osso',.04,.3,{em}),1);}],
+  'escorpiao-corta':[.45,.65,{v:2,pri:3,min:.1},k=>{k.rui(.36,.85,{de:480,ate:1500,q:.9,at:.06});k.modos(1100,'osso',.06,.35);}],
   'escorpiao-crava':[.45,.8,{v:2,pri:3,min:.06},k=>{k.baque(130,.14,.8,{ate:50});k.modos(1350,'osso',.08,.5,{});k.rui(.3,.5,{de:2600,ate:700,q:.9,em:.02});}]
 });
 if(desNova){

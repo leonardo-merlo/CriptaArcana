@@ -8,7 +8,7 @@ const PEDRA_SALVO=emTeste&&new URLSearchParams(location.search).has('acampamento
 const PEDRA_CONJUNTOS=['cleared','seen','relics','feitos','selos'],PEDRA_CONTAS=['tempera','frascos','baus','vida'],PEDRA_MARCAS=['bencao','key','saved','refused','rest','fresta','bauEsg'];
 // O laboratório monta salas de estudo e nunca grava.
 // As entradas diretas para o Skarn e o Sekhet, só no testar.html, não leem, não gravam e não apagam a partida guardada.
-const lutaDireta=emTeste&&salaTeste&&['skarn','sekhet'].find(n=>new URLSearchParams(location.search).has(n));
+const lutaDireta=emTeste&&salaTeste&&['skarn','sekhet','sylvara'].find(n=>new URLSearchParams(location.search).has(n));
 const pedraNoLab=()=>document.body.classList.contains('lab-mode'),pedraSalvaLigado=()=>expedicao&&!pedraNoLab()&&!lutaDireta;
 let pedraSalvoAntes='';
 function pedraSalva(calma){
@@ -47,7 +47,7 @@ function pedraLeSalvo(chave=PEDRA_SALVO){
 }
 // O acampamento nasce vencido e não conta como sala.
 const pedraVencidas=s=>(s.regiao==='acampamento'?0:s.cleared.length)+(s.percorridas||0);
-const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')&&(acaNova||s.regiao!=='acampamento')?s.regiao:'prisao'][0];
+const pedraSalasDe=s=>PEDRA_REGIOES[salasNovas&&s.regiao in PEDRA_REGIOES&&(gelNova||s.regiao!=='geleira')&&(desNova||s.regiao!=='deserto')&&(florNova||s.regiao!=='floresta')&&(acaNova||s.regiao!=='acampamento')?s.regiao:'prisao'][0];
 function pedraRetoma(){
   const s=X.retoma;X.retoma=null;pedraRegiao(s.regiao);X.percorridas=s.percorridas||0;
   // Partida guardada antes de as salas mudarem continua na prisão em que começou.

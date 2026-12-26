@@ -58,7 +58,7 @@ function pedraEnter(i,calma=false,andando=false){
   X.livre=CT.ligado?CT.salas.get(i).livre:pedraAlcance(p);
   // Prepara o piso de cada tamanho de inimigo agora, para não pesar no meio da luta.
   ctSoPerto(()=>{for(const r of [.5,.7,1])pedraRumo(p,r);});
-  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],acampamento?ACA_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
+  if(andando&&X.cleared.has(i));else if(esgotos)banner(pedraRooms[i],acampamento?ACA_FRASES[i]:floresta?FLR_FRASES[i]:deserto?DES_FRASES[i]:geleira?GEL_FRASES[i]:salasNovas?ESG_FRASES[i]:'A água sobe e desce');else banner(pedraRooms[i],['Conquiste a passagem','Atravesse a ponte','Uma ferreira pede socorro','Silencie a lanterna',
     X.saved?'A ferreira desativou a fileira sul':'Evite as grelhas acesas','Recupere o fôlego','Banca do contrabandista',
     'Reserva secreta','Tome a chave do Executor','I · Correntes'][i]);
   pedraSalva(calma);
@@ -129,7 +129,7 @@ function pedraTick(dt){
   if(portasTick(dt))return;
   if(CT.ligado)ctTick(dt);
   i=X.room;
-  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);acaLigaBonus();
+  pedraPowerTick(dt);pedraSalvaTick(dt);crtTick(dt);acaLigaBonus();acaChamaTick(dt);
   if(esgotos)return esgTick(dt);
   if(i===9&&X.boss?.phase===2&&!X.boss.dead&&(X.cellTimer=(X.cellTimer??5)-dt)<=0){
     X.cellTimer=8;
@@ -227,7 +227,7 @@ if(expedicao){
     if(q&&['KeyO','Numpad7'].includes(e.code))pedraArma(q,1);
     if(q&&['KeyI','Numpad8'].includes(e.code))pedraViraPagina(q);
     if(e.code==='Period'&&!players.some(v=>v.input==='kb2')){const n=pedraEntra('kb2');if(n)pedraRelembra(n);}
-    if(e.code==='KeyL'&&!players.some(v=>v.input==='kb2')){X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}
+    if(e.code==='KeyL'&&!players.some(v=>v.input==='kb2')){if(emTeste)leveTroca();else{X.low=!X.low;renderer.setPixelRatio(X.low?.7:Math.min(devicePixelRatio,1.5));}}
     if(p)pedraAge(pedraActions().find(a=>e.code==='Key'+a.key));
   });
 }

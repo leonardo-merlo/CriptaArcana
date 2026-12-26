@@ -114,7 +114,7 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720), saidas=
         if semente is not None:
             page.add_init_script(f'{{let s={semente};Math.random=()=>{{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}}}')
         # A Geleira e o Deserto só existem no testar.html. PAGINA=testar.html passa qualquer roteiro por ele.
-        html = (raiz/('testar.html' if modo in ('geleira', 'skarn', 'deserto', 'sekhet') else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
+        html = (raiz/('testar.html' if modo in ('geleira', 'skarn', 'deserto', 'sekhet', 'floresta', 'sylvara') else os.getenv('PAGINA', 'index.html'))).read_text(encoding='utf8')
         fim = 'requestAnimationFrame(frame);'
         i = html.rindex(fim)
         ajuda = '''window.__J=s=>eval(s);if(typeof players!=='undefined'&&players[0])globalThis.p=players[0];
@@ -126,7 +126,7 @@ def jogo(modo='expedicao', raiz=RAIZ, semente=None, tamanho=(1280, 720), saidas=
         # Abre direto do arquivo, como quem joga. Mandar 70 MB pelo canal de controle do Playwright derrubava o navegador.
         pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         pagina = Path(pasta.name)/'pagina.html'; pagina.write_text(html, encoding='utf8')
-        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'deserto': '?sala&expedicao&deserto', 'sekhet': '?sala&expedicao&deserto&sekhet', 'sala': '?sala'}.get(modo, '')
+        busca = {'expedicao': '?sala&expedicao', 'esgotos': '?sala&expedicao&esgotos', 'geleira': '?sala&expedicao&geleira', 'skarn': '?sala&expedicao&geleira&skarn', 'deserto': '?sala&expedicao&deserto', 'sekhet': '?sala&expedicao&deserto&sekhet', 'floresta': '?sala&expedicao&floresta', 'sylvara': '?sala&expedicao&floresta&sylvara', 'sala': '?sala'}.get(modo, '')
         page.goto(pagina.as_uri() + busca, wait_until='commit', timeout=150000)
         # Erro na abertura encerra logo, em vez de esperar o tempo inteiro.
         for _ in range(2400):

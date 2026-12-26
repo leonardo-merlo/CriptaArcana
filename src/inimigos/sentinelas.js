@@ -389,7 +389,7 @@ const GIGANTE_GOLPES={
         // A parada solta o corpo contra o chão. Bater na parede deixa o chefe aberto por mais tempo.
         const [px,pz]=giganteFrente(e,face,1);
         if(parede){giganteImpacto(px,pz,1.3,{pedras:10,forca:.45});a.recupera=2;e.recoil=.32;}else{shake(.26);emit(px,.2,pz,0x9a8fa0,18,{speed:4,up:1.4,life:.6,size:.9,spread:2,grav:0});}
-        pedraSom(parede?'queda-metal':'passo-pedra',{x:px,z:pz,tom:.6});return true;
+        pedraSom(parede?'bloqueio':'passo-pedra',{x:px,z:pz,tom:.6});return true;
       }}],{recupera:1.05,folga:.4});
     return a;
   },

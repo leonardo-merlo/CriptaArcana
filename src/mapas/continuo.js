@@ -380,7 +380,7 @@ function ctGrupo(dt,vivos){
   }
 }
 const ctTrecho2=p=>[...CT.abertas].some(d=>ctTrecho(d,p.pos.x+CT.base.x,p.pos.z+CT.base.z));
-const ctFrase=()=>CT.ligado&&CT.espera?pedraRooms[CT.espera.v]+': a passagem fecha em '+Math.max(1,Math.ceil(CT.espera.t)):'';
+const ctFrase=()=>CT.ligado&&CT.espera?'Esperando o grupo: a passagem fecha em '+Math.max(1,Math.ceil(CT.espera.t)):'';
 // O nome da sala vizinha aparece na boca da passagem, como nas portas de hoje. x e z são da sala i.
 function ctPortas(i){
   return CT.mapa.ligas.filter(l=>l.a===i||l.b===i).map(l=>{

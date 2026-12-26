@@ -170,7 +170,7 @@ function salCapela(R){
 // A chave aparece no chão quando o Ninho cai e é pega ao encostar.
 function salTick(){
   if(X.room===3&&X.cleared.has(3)&&!X.key&&pedraPertoDe({x:0,z:-1},1.5)){
-    X.key=true;emit(0,1.2,-1,0xffd98a,26,{speed:3,up:3,life:.9,size:.5,grav:-3,spread:.6});pedraSom('lendario',{x:0,z:-1,vol:.7});pedraAviso('Chave da Cisterna','A porta da Vexa agora abre');
+    X.key=true;emit(0,1.2,-1,0xffd98a,26,{speed:3,up:3,life:.9,size:.5,grav:-3,spread:.6});pedraSom('lendario',{x:0,z:-1,vol:.7});pedraAviso('Chave da Cisterna','A passagem trancada abriu');
   }
 }
 const salDestinos=i=>[...ESG_CAMINHOS[i],...(X.fresta&&i===1?[3]:X.fresta&&i===3?[1]:[])];
@@ -185,10 +185,10 @@ function salAcoes(){
 }
 const salPoeira=({x,z})=>emit(x+.6,1,z,0x9aa79c,24,{speed:2,up:2,life:.8,size:.6,grav:-4,spread:.8});
 const SAL_PONTOS=[[80,128],[80,100],[80,68],[26,68],[134,68],[80,28]];
-function salMapa(){
-  const P=SAL_PONTOS,L=[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5]],visto=i=>X.seen.has(i);
+function salMapa(P=SAL_PONTOS,L=[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5]],segredo=[1,deserto?4:3]){
+  const visto=i=>X.seen.has(i);
   return '<svg viewBox="6 10 148 132" width="150" style="display:block">'+L.map(([a,b])=>'<path d="M'+P[a]+'L'+P[b]+'" stroke="#a6885d" stroke-width="2" opacity="'+(visto(a)||visto(b)?1:.35)+'"/>').join('')+
-    (X.fresta?'<path d="M'+P[1]+'L'+P[deserto?4:3]+'" stroke="#84dccc" stroke-dasharray="4 3"/>':'')+
+    (X.fresta?'<path d="M'+P[segredo[0]]+'L'+P[segredo[1]]+'" stroke="#84dccc" stroke-dasharray="4 3"/>':'')+
     P.map(([x,y],i)=>{const c=i===X.room?'#ffe097':X.cleared.has(i)?'#84dccc':'#99a4bb';return '<g transform="translate('+x+' '+y+')"><circle r="12" fill="#10192b" stroke="'+c+'" stroke-width="'+(i===X.room?3:1)+'"/><text y="4" font-size="11" fill="'+c+'" text-anchor="middle">'+(i+1)+'</text></g>';}).join('')+'</svg>';
 }
 /* ---------- da prisão para os esgotos, na mesma partida ---------- */
@@ -201,7 +201,7 @@ const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
 ]};
 // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.
 function pedraRegiao(nome){
-  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;acampamento=nome==='acampamento'&&acaNova;esgotos=acampamento||geleira||deserto||nome==='esgotos'&&salasNovas;
+  geleira=nome==='geleira'&&gelNova;deserto=nome==='deserto'&&desNova;floresta=nome==='floresta'&&florNova;acampamento=nome==='acampamento'&&acaNova;esgotos=acampamento||geleira||deserto||floresta||nome==='esgotos'&&salasNovas;
   const novas=PEDRA_REGIOES[pedraOnde()];
   PEDRA_LISTAS.forEach((l,i)=>l.splice(0,l.length,...novas[i]));
 }
@@ -210,7 +210,7 @@ function pedraDesce(){pedraMuda('esgotos');}
 function pedraMuda(nome){
   X.percorridas=(X.percorridas||0)+S.rooms;S.rooms=0;
   pedraRegiao(nome);
-  Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null,santuario:null,lancas:null});
+  Object.assign(X,{cleared:new Set(),seen:new Set(),ondas:pedraSorteiaOndas(X.semente),key:false,boss:null,mare:null,fresta:false,bauEsg:false,luta:null,ev:null,resto:null,santuario:null,lancas:null,coracao:null,vivas:null,flores:null});
   for(const p of players){if(p.dead)revive(p,1);p.hp=p.maxHp;p.mana=100;}
   pedraEnter(0);jorComeco();
 }

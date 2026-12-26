@@ -56,6 +56,20 @@ if(emTeste){
   };
 }
 
+// Modo rápido: menos pontos na imagem e a sombra refeita em um quadro sim, outro não. O placar e os menus seguem nítidos.
+// Só no testar.html. Liga e desliga em Pausa, Ajustes, ou com a tecla L. Fica guardado neste navegador.
+const LEVE_ESCALA=.7;
+const leveLigado=()=>emTeste&&expedicao&&pedraAjustes.rapido!==false;
+let leveVez=false,leveAgora=0;
+// Com um menu aberto a cena não é desenhada, então os personagens dele saem na imagem cheia.
+function leveQuadro(){
+  if(!emTeste||!expedicao)return;
+  const liga=leveLigado(),k=Math.min(devicePixelRatio,1.5)*(liga&&!pmEstado.tela?LEVE_ESCALA:1);
+  if(k!==leveAgora){leveAgora=k;renderer.setPixelRatio(k);}
+  renderer.shadowMap.autoUpdate=!liga;
+  if(liga){leveVez=!leveVez;renderer.shadowMap.needsUpdate=leveVez;}
+}
+function leveTroca(){pedraGuarda('rapido',!leveLigado());}
 // Prepara na abertura os materiais que antes eram montados no meio da luta: cada um segurava o jogo de 0,4 a 2 segundos na primeira vez.
 // Ficam vivos em leveVivos. Um material novo do jogo que travar na primeira aparição entra nesta lista.
 const leveVivos=[];

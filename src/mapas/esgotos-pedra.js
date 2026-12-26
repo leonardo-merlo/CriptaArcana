@@ -8,7 +8,9 @@ let geleira=false;
 let deserto=false;
 // E o acampamento: nele geleira e deserto ficam falsos.
 let acampamento=false;
-const pedraOnde=()=>acampamento?'acampamento':deserto?'deserto':geleira?'geleira':esgotos?'esgotos':'prisao';
+// E a Floresta Antiga.
+let floresta=false;
+const pedraOnde=()=>acampamento?'acampamento':floresta?'floresta':deserto?'deserto':geleira?'geleira':esgotos?'esgotos':'prisao';
 // Canais e bocas de queda, em [x0,z0,x1,z1]. A água cobre as pernas e atrasa quem atravessa.
 const ESG_CANAIS=cisNova?CIS_CANAIS:[-1,1].flatMap(s=>{const e=(a,b,c,d)=>s>0?[a,b,c,d]:[-c,b,-a,d];return [e(2.4,-3.6,9.4,-1.6),e(2.4,2.8,9.4,4.6),e(5.2,-9.2,8,-7.2)];});
 // Na sala nova o barco ocupa o canto, então os ratos saem um pouco mais perto da queda.
@@ -162,6 +164,7 @@ function esgMareTick(dt){
 }
 function esgTick(dt){
   if(acampamento)return acaTick(dt);
+  if(floresta)return flrTick(dt);
   if(deserto)return desTick(dt);
   if(geleira)return gelTick(dt);
   // Cada partida começa na maré baixa.
@@ -190,11 +193,12 @@ function esgTick(dt){
   }
   S.gold+=100;esgMare.fase='cheia';esgMare.t=0;
   for(const p of players)if(p.dead)revive(p,.35);
-  banner('Vexa caiu','+100 ouro · A Geleira fica logo acima');pedraSom('vitoria');
+  banner('Vexa caiu',acaNova?'+100 ouro · O acampamento espera':'+100 ouro · A Geleira fica logo acima');pedraSom('vitoria');
 }
-const esgAcoes=()=>acampamento?acaAcoes():deserto?desAcoes():geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
+const esgAcoes=()=>acampamento?acaAcoes():floresta?flrAcoes():deserto?desAcoes():geleira?gelAcoes():salasNovas?salAcoes():X.cleared.has(0)?[{key:'F',label:'Sair dos esgotos',run:()=>endGame(true)}]:[];
 const esgMapa=()=>{
   if(acampamento)return acaMapaHUD();
+  if(floresta)return flrMapa();
   if(deserto)return desMapa();
   if(geleira)return gelMapa();
   const plano=salasNovas?salMapa()+'<span>Ouro '+S.gold+(X.key?' · Chave da Cisterna':'')+'</span>':'';

@@ -327,19 +327,19 @@ function skRonda(){
   X.ronda=skSombra(()=>{t+=1/60;return {x:7.6*Math.sin(t*.42),z:-.6+3.4*Math.sin(t*.84+.6)};},()=>X.room===5&&X.wave<2&&!X.cleared.has(5));
 }
 Object.assign(pedraReceitas,{
-  // A voz: grave no peito, com grito por cima. Desperta e agonia são longas, brada é o urro curto do golpe forte.
-  'skarn-desperta':[3.4,.95,{v:2,pri:5,duck:.5,eco:.8},k=>{k.brado(3.3,1,{tons:[74,92,150,176,168,132,88,62],boca:[[300,760,2300],[420,980,2500],[760,1320,2700],[840,1420,2800],[760,1260,2700],[560,1020,2500],[380,820,2300]],forca:[0,.3,.85,1,.95,.8,.45,.16,0],aspero:.11,grito:.42,ar:.6,peito:.8});}],
-  'skarn-rugido':[2.5,.95,{v:3,pri:5,duck:.42,eco:.7},k=>{k.brado(2.4,1,{tons:[92,140,182,170,126,84,66],boca:[[360,860,2400],[720,1280,2700],[860,1460,2850],[720,1220,2650],[480,940,2400],[340,800,2200]],forca:[0,.75,1,.9,.6,.26,0],aspero:.11,grito:.42,ar:.55,peito:.7});}],
-  'skarn-brada':[1.25,.95,{v:3,pri:5,min:.25,duck:.3,eco:.55},k=>{k.brado(1.2,1,{tons:[118,188,170,108,78],boca:[[460,980,2500],[860,1440,2850],[700,1200,2650],[420,880,2300]],forca:[0,.95,1,.6,.22,0],aspero:.13,grito:.48,ar:.55,peito:.6});}],
-  'skarn-agonia':[3.3,.95,{v:1,pri:5,duck:.5,eco:.9},k=>{k.brado(1.75,1,{tons:[120,206,188,142,112],boca:[[460,1000,2500],[880,1500,2900],[780,1320,2750],[600,1080,2500]],forca:[0,.9,1,.85,.5,0],aspero:.14,grito:.55,ar:.55,peito:.6});k.brado(1.75,.6,{em:1.5,tons:[104,112,84,62,52],boca:[[480,940,2400],[420,860,2300],[340,760,2100],[290,700,2000]],forca:[0,.8,.6,.3,.12,0],aspero:.09,grito:.12,ar:.9,peito:.8});}],
-  'skarn-rosna':[1.05,1,{v:3,pri:4,min:.2,eco:.4},k=>{k.brado(1,.8,{tons:[84,96,118,138,120],boca:[[340,820,2300],[380,900,2400],[520,1080,2500],[600,1160,2600]],forca:[0,.6,.85,1,.55,0],aspero:.12,grito:.2,ar:.7,peito:.4});}],
+  // A voz é a gravação de um tigre, mais lenta e mais grave, escolhida pelo Léo em 25/12/2026. Nada sintetizado por cima.
+  'skarn-desperta':[3.7,1,{v:2,pri:5,duck:.5,eco:.8},k=>{k.fita('skarn-desperta',1.4);}],
+  'skarn-rugido':[2.85,1,{v:2,pri:5,duck:.42,eco:.7},k=>{k.fita('skarn-rugido',1.35);}],
+  'skarn-brada':[1.7,1,{v:3,pri:5,min:.25,duck:.3,eco:.55},k=>{k.fita('skarn-brada',1);}],
+  'skarn-agonia':[3.05,1,{v:1,pri:5,duck:.5,eco:.9},k=>{k.fita('skarn-agonia',1.15);}],
+  'skarn-rosna':[1.1,1,{v:3,pri:4,min:.2,eco:.4},k=>{k.fita('skarn-rosna',1.05);}],
   'skarn-puxa':[1.2,.8,{v:2,pri:4,min:.2,eco:.4},k=>{k.rui(1.1,.8,{de:300,ate:2400,q:1.1,at:.8});k.ton(130,1,.24,{ate:196,tipo:'triangle',at:.6});k.graos(7,.9,em=>k.modos(2100+900*k.sorte(),'osso',.05,.14,{em:.15+em}),1);}],
   'skarn-corta':[.6,.9,{v:2,pri:4,eco:.3},k=>{k.rui(.34,.95,{de:500,ate:1900,q:.9,at:.06});k.modos(1500,'osso',.16,.4,{em:.1});k.baque(110,.2,.7,{ate:44,em:.08});}],
   'skarn-morde':[.45,1,{v:2,pri:4,eco:.3},k=>{k.baque(120,.18,1,{ate:42});k.modos(760,'osso',.1,.6,{em:.01});k.rui(.07,.9,{de:2300,q:.8});}],
-  'skarn-esmaga':[1.2,1,{v:2,pri:5,eco:.5},k=>{k.baque(96,.45,1.1,{ate:34});k.rui(.5,.8,{de:1500,ate:240,q:.7});k.graos(9,.5,em=>k.modos(1300+1500*k.sorte(),'osso',.08,.24,{em:.05+em}),1);}],
-  'skarn-racha':[1,.9,{v:2,pri:4,eco:.5},k=>{k.graos(14,.55,em=>k.modos(1700+1700*k.sorte(),'osso',.09,.3,{em}),1);k.rui(.6,.7,{de:3800,ate:900,q:.8});k.baque(140,.2,.6,{ate:52,em:.03});}],
+  'skarn-esmaga':[1.2,1,{v:2,pri:5,eco:.5},k=>{k.baque(96,.45,1.1,{ate:34});k.rui(.5,.8,{de:1500,ate:240,q:.7});}],
+  'skarn-racha':[1,.9,{v:2,pri:4,eco:.5},k=>{k.modos(1700,'osso',.16,.5);k.modos(2500,'osso',.1,.3);k.rui(.6,.7,{de:3800,ate:900,q:.8});k.baque(140,.2,.6,{ate:52,em:.03});}],
   'skarn-trinca':[.7,.9,{v:3,pri:5,min:.1,eco:.4},k=>{k.graos(6,.3,em=>k.modos(2400+800*k.sorte(),'osso',.07,.5,{em}),1);k.ton(88,.6,.35,{ate:120,tipo:'triangle',at:.1});}],
-  'skarn-sopro':[1.9,.9,{v:1,pri:5,eco:.5},k=>{k.rui(1.8,.95,{de:1200,ate:2600,q:.6,at:.12});k.rui(1.6,.5,{de:4200,ate:5600,q:1.2,at:.2});k.brado(1.7,.42,{tons:[104,132,126,96],boca:[[520,1080,2500],[680,1260,2700],[620,1180,2600],[440,940,2400]],forca:[0,.8,1,.8,.4,0],aspero:.1,grito:.2,ar:.9,peito:.6});}],
+  'skarn-sopro':[1.9,.9,{v:1,pri:5,eco:.5},k=>{k.rui(1.8,.95,{de:1200,ate:2600,q:.6,at:.12});k.rui(1.6,.5,{de:4200,ate:5600,q:1.2,at:.2});k.fita('skarn-sopro',.55);}],
   'skarn-mergulha':[1.1,.9,{v:1,pri:4,eco:.5},k=>{k.baque(110,.3,.9,{ate:40});k.rui(.9,.8,{de:2200,ate:300,q:.7,at:.03});k.graos(8,.8,em=>k.ton(260+300*k.sorte(),.06,.2,{ate:700,em:.2+em,at:.01}));}],
   'skarn-pingo':[.5,.7,{v:4,pri:3,min:.05,eco:.3},k=>{k.modos(1900+500*k.sorte(),'osso',.18,.5,{});k.baque(150,.12,.6,{ate:60});k.rui(.2,.5,{de:4200,ate:1500,q:.9});}]
 });

@@ -35,7 +35,7 @@ function pedraHUD(){
     const h=hudPecas[n],poe=(k,v,faz)=>{if(h.visto[k]!==v){h.visto[k]=v;faz(v);}};
     const largura=(k,el,v)=>poe(k,Math.round(clamp(v,0,100)*2)/2,x=>{el.style.width=x+'%';});
     largura('vida',h.vida,100*p.hp/p.maxHp);largura('folego',h.folego,p.energy);if(h.mana)largura('mana',h.mana,p.mana);
-    poe('texto',p.dead?'Caído · fiquem perto':Math.ceil(Math.max(0,p.hp))+' / '+Math.round(p.maxHp)+(p.barrier>0?'  +'+Math.ceil(p.barrier):''),x=>{h.texto.textContent=x;});
+    poe('texto',p.dead?X.arena?'Caiu · volta já':'Caído · fiquem perto':Math.ceil(Math.max(0,p.hp))+' / '+Math.round(p.maxHp)+(p.barrier>0?'  +'+Math.ceil(p.barrier):''),x=>{h.texto.textContent=x;});
     poe('caido',p.dead,x=>h.el.classList.toggle('caido',x));
     poe('fraco',!p.dead&&p.hp<p.maxHp*.3,x=>h.el.classList.toggle('fraco',x));
     pedraSlots.forEach((k,j)=>{

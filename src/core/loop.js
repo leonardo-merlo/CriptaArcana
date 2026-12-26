@@ -46,6 +46,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (S.mode === 'menu' && menuPage === 'closed') { pollPads(); menuPads(); return; }
   for (let i = 0; i < DBG.steps; i++) tick(DBG.steps > 1 ? 0.05 : dt);
+  if (!DBG.noRender) leveQuadro();
   if (!DBG.noRender && !palcoDesenha(dt)) renderer.render(scene, camera);
 }
 const DBG = { steps: 1, noRender: false };

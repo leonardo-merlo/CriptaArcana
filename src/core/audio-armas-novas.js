@@ -12,13 +12,10 @@ Object.assign(pedraReceitas,{
   }],
   'martelo-golpe':[.42,.42,{v:3,pri:3,min:.05,duck:.12},k=>{
     k.rui(.018,.8,{de:2100,q:.6});k.baque(128,.24,1,{ate:40});k.modos(540,'osso',.12,.5);k.rui(.12,.55,{de:800,ate:200,filtro:'lowpass'});
-    k.graos(5,.16,em=>k.modos(2100+1700*k.sorte(),'vidro',.07,.1,{em:.02+em}));
   }],
   'martelo-esmaga':[1.15,.46,{v:2,pri:4,min:.08,duck:.4,eco:.34},k=>{
     k.rui(.03,1,{de:2400,q:.5});k.baque(84,.62,1.1,{ate:29});k.ton(52,.6,.7,{ate:31});
     k.rui(.38,.9,{de:1500,ate:140,filtro:'lowpass'});
-    k.graos(9,.34,em=>k.rui(.03,.42,{de:700+1500*k.sorte(),q:1.6,em:.03+em}));
-    k.graos(14,.6,em=>k.modos(1500+2700*k.sorte(),'vidro',.14,.13,{em:.03+em}));
   }],
   'martelo-gira':[.24,.42,{v:2,pri:1,min:.1},k=>{k.rui(.2,.8,{de:360,ate:760,q:2,at:.08});k.ton(118,.18,.3,{ate:96,at:.07});}],
   'martelo-pega':[.34,.5,{pri:3},k=>{
@@ -34,7 +31,7 @@ Object.assign(pedraReceitas,{
   }],
   'martelo-avalanche':[.95,.6,{pri:4,duck:.25},k=>{
     k.pulsa(19,.55).rui(.8,1.1,{de:180,ate:720,q:.8,filtro:'lowpass',at:.14});k.rui(.62,.42,{de:900,ate:3600,q:1.1,at:.3});
-    k.graos(16,.7,em=>k.modos(1700+2100*k.sorte(),'vidro',.08,.09,{em}),1);k.ton(70,.62,.45,{ate:48,at:.08});
+    k.ton(70,.62,.45,{ate:48,at:.08});
   }],
   // Flecha: só ar. Sem corda, sem ataque e sem varredura de agudos, que lembravam um chicote.
   'arco-tensao':[.36,.12,{v:3,pri:1},k=>{k.sopro(.34,1,{de:420,q:.8,pico:.6});}],
@@ -47,7 +44,6 @@ Object.assign(pedraReceitas,{
   'arco-lua':[1.9,.46,{pri:4,duck:.4,eco:.45},k=>{
     k.rui(.03,1,{de:2200,q:.5});k.baque(98,.5,.9,{ate:37});k.rui(.85,.75,{de:5200,ate:520,q:1.1,at:.012});
     [294,440,587,880].forEach((f,i)=>k.ton(f,1.55-.15*i,.2-.03*i,{at:.012,vib:.004,vibHz:5}));k.modos(587,'sino',1.7,.3,{em:.01});
-    k.graos(12,1.1,em=>k.modos(2100+2300*k.sorte(),'vidro',.16,.05,{em:.12+em}),1);
   }],
   'arco-laco':[1.1,.44,{pri:4,eco:.4},k=>{
     [0,.07,.14].forEach((em,i)=>{k.rui(.12,.5,{de:1500+600*i,ate:4200,q:2.6,at:.03,em});k.modos([784,988,1175][i],'sino',.75,.18,{em:em+.03});});

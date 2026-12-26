@@ -45,7 +45,12 @@ function jorVenceu(mapa,sala,lutas,chefe){
 // Tradução das salas de hoje para a chamada acima. Sala sem onda não paga.
 function jorSalaVencida(i){
   const fim=esgotos?ESG_FIM:9,ondas=deserto?DES_ROTEIRO:geleira?GEL_ROTEIRO:esgotos?ESG_ROTEIRO:pedraWaves;
-  if(ondas[i]?.length)jorVenceu(pedraOnde(),i,ondas.filter((o,k)=>o.length&&k!==fim).length,i===fim);
+  if(ondas[i]?.length){
+    jorVenceu(pedraOnde(),i,ondas.filter((o,k)=>o.length&&k!==fim).length,i===fim);
+    if(acaNova&&i===fim)acaGanhaChama(pedraOnde());
+    // Folha de Sylvara, prêmio da Floresta.
+    if(acaBonus().cura)pedraCura(acaBonus().cura);
+  }
 }
 
 /* ---------- inimigos ---------- */

@@ -7,21 +7,22 @@ const acaNova=emTeste&&expedicao&&gelNova&&!lutaDireta&&acaPede('acampamento');
 const acaProva=acaNova&&acaPede('prova');
 // fim = sala do chefe. depois = o que precisa estar vencido. lugar = onde o mapa fica na mesa de pedra.
 const ACA_MAPAS=[
-  {id:'prisao',nome:'Prisão de Pedra Negra',curto:'Prisão',fim:9,depois:[],lugar:[-1,.85],
+  {id:'prisao',nome:'Prisão de Pedra Negra',curto:'Prisão',fim:9,depois:[],lugar:[-1,.85],chama:0xb98cff,da:'da Prisão',
     premio:'Algema Partida',ganho:'Esquiva pronta 10% mais cedo',esquiva:.9,
-    conto:['O Carcereiro caiu e as celas estão abertas. Passei anos batendo ferro para ele, com esta algema no pulso.','Agora ela é de vocês. Nos esgotos, embaixo da prisão, corre a única estrada que sai daqui.']},
-  {id:'esgotos',nome:'Esgotos',curto:'Esgotos',fim:5,depois:['prisao'],lugar:[-.1,1.15],
+    conto:['O Carcereiro caiu e a primeira chama está de volta. Passei anos batendo ferro para ele, com esta algema no pulso. Agora ela é de vocês.','Embaixo da prisão, nos esgotos, corre a única estrada que sai daqui. É lá que está a próxima.']},
+  {id:'esgotos',nome:'Esgotos',curto:'Esgotos',fim:5,depois:['prisao'],lugar:[-.1,1.15],chama:0x54e8c4,da:'dos Esgotos',
     premio:'Escama da Vexa',ganho:'+10 de vida máxima',vida:10,
-    conto:['Sem a Vexa, a água baixou e as estradas apareceram. Olhem os quatro pedestais em volta da mesa. Já tiveram fogo.','Alguém levou as quatro chamas, uma para cada canto do mundo. Escolham por onde começar.']},
-  {id:'geleira',nome:'Geleira',curto:'Geleira',fim:5,depois:['esgotos'],lugar:[-1.05,-.35],chama:0x5fd0ff,
+    conto:['Sem a Vexa, a água baixou e as estradas apareceram. A segunda chama já arde ao lado da mesa.','As outras foram para longe, uma para cada canto do mundo. Escolham por onde começar.']},
+  {id:'geleira',nome:'Geleira',curto:'Geleira',fim:5,depois:['esgotos'],lugar:[-1.05,-.35],chama:0x5fd0ff,da:'da Geleira',
     premio:'Presa do Skarn',ganho:'+5% de dano',dano:.05,
     conto:['Skarn dormia em cima da chama azul. Era ela que mantinha o lago vivo embaixo do gelo.','Vejam como ela arde aqui. A noite ficou um pouco menos escura.']},
-  {id:'deserto',nome:'Templo no Deserto',curto:'Deserto',fim:5,depois:['esgotos'],lugar:[1.05,.75],chama:0xffc43d,
+  {id:'deserto',nome:'Templo no Deserto',curto:'Deserto',fim:5,depois:['esgotos'],lugar:[1.05,.75],chama:0xffc43d,da:'do Deserto',
     premio:'Olho de Sekhet',ganho:'Poderes prontos 5% mais cedo',poder:.95,
     conto:['O faraó roubou a chama dourada para acordar um sol partido. Ela não obedeceu a ele.','Guardei o olho de cobre que vocês trouxeram. Ele ainda aponta para o Cume.']},
-  {id:'floresta',nome:'Floresta',curto:'Floresta',fim:5,depois:['esgotos'],lugar:[1.12,-.3],chama:0x6fe08a,
-    premio:'Folha de Sylvara',ganho:'Cada sala vencida devolve 10 de vida',conto:['','']},
-  {id:'lava',nome:'Cavernas de Lava',curto:'Lava',fim:5,depois:['esgotos'],lugar:[.42,-1.2],chama:0xff5a3c,
+  {id:'floresta',nome:'Floresta Antiga',curto:'Floresta',fim:5,depois:['esgotos'],lugar:[1.12,-.3],chama:0x6fe08a,da:'da Floresta',
+    premio:'Folha de Sylvara',ganho:'Cada sala vencida devolve 10 de vida',cura:10,
+    conto:['Sylvara não era o monstro. Uma sombra morava no Coração dela, e vocês a soltaram.','A chama verde voltou e trouxe cheiro de folha. Fazia tempo que aqui só cheirava a carvão.']},
+  {id:'lava',nome:'Cavernas de Lava',curto:'Lava',fim:5,depois:['esgotos'],lugar:[.42,-1.2],chama:0xff5a3c,da:'da Lava',
     premio:'Brasa Eterna',ganho:'Último golpe da sequência 10% mais forte',conto:['','']},
   {id:'cume',nome:'Cume',curto:'Cume',fim:5,depois:['geleira','deserto','floresta','lava'],lugar:[0,.05],conto:['','']}
 ];
@@ -43,6 +44,9 @@ if(acaNova&&!jornada.voltas){
 }
 const acaVenceu=id=>!!jornada.voltas?.[id];
 const acaExiste=m=>m.id in PEDRA_REGIOES&&(m.id!=='deserto'||desNova);
+// O fechamento é provisório: vale para os mapas que já existem e aparece de novo quando outro entrar.
+const acaProntos=()=>ACA_MAPAS.filter(acaExiste),acaFalta=()=>acaProntos().filter(m=>!acaVenceu(m.id)).length;
+const acaFecha=()=>!acaFalta()&&jornada.fim!==acaProntos().length;
 const acaAberto=m=>acaExiste(m)&&m.depois.every(acaVenceu);
 // O caminho sugerido: o primeiro aberto que ainda não foi vencido. Com tudo vencido, a Prisão.
 const acaSugere=()=>ACA_MAPAS.find(m=>acaAberto(m)&&!acaVenceu(m.id))||ACA_MAPAS[0];
@@ -51,10 +55,10 @@ const acaNivel=id=>acaNova?Math.min(ACA_PRECO.length,jornada.loja?.[id]|0):0;
 // Soma do que a loja e os prêmios dão. Refeita só quando algo muda.
 let acaSoma=null;
 function acaBonus(){
-  if(!acaNova)return {dano:1,vida:0,poder:1,esquiva:1};
+  if(!acaNova)return {dano:1,vida:0,poder:1,esquiva:1,cura:0};
   if(acaSoma)return acaSoma;
-  const s={dano:1+.08*acaNivel('fio'),vida:10*acaNivel('couraca'),poder:1-.06*acaNivel('luvas'),esquiva:1};
-  for(const m of ACA_MAPAS)if(acaVenceu(m.id)){s.dano+=m.dano||0;s.vida+=m.vida||0;s.poder*=m.poder||1;s.esquiva*=m.esquiva||1;}
+  const s={dano:1+.08*acaNivel('fio'),vida:10*acaNivel('couraca'),poder:1-.06*acaNivel('luvas'),esquiva:1,cura:0};
+  for(const m of ACA_MAPAS)if(acaVenceu(m.id)){s.dano+=m.dano||0;s.vida+=m.vida||0;s.poder*=m.poder||1;s.esquiva*=m.esquiva||1;s.cura+=m.cura||0;}
   return acaSoma=s;
 }
 function acaCompra(id){
@@ -62,6 +66,23 @@ function acaCompra(id){
   if(preco===undefined||S.gold<preco)return false;
   S.gold-=preco;jornada.loja[id]=n+1;acaSoma=null;jorSalva();pedraSalva(true);
   return true;
+}
+// A história de abertura aparece uma vez, para quem ainda não venceu nada.
+const acaAbertura=()=>!jornada.abriu&&!Object.keys(jornada.voltas).length;
+// Do zero mesmo: nível, cartas, loja e mapas. A campanha anterior fica guardada em uma cópia.
+// A chama é ganha quando o chefe cai, antes da volta. Fica guardada na jornada, como os níveis.
+const acaTemChama=id=>acaVenceu(id)||!!jornada.chamas?.[id];
+const acaChamas=()=>acaProntos().filter(m=>acaTemChama(m.id)).length;
+function acaGanhaChama(id){
+  const nova=!acaTemChama(id);(jornada.chamas||={})[id]=1;jorSalva();
+  X.chama={id,nova,t:0};
+}
+function acaZera(){
+  try{
+    for(const k of [JORNADA_SALVO,PEDRA_SALVO]){const v=localStorage.getItem(k);if(v)localStorage.setItem(k+'-anterior',v);}
+  }catch{/* sem armazenamento */}
+  for(const k in jornada)delete jornada[k];
+  Object.assign(jornada,jorNova(),{loja:{},voltas:{}});acaSoma=null;S.gold=0;pedraApaga();jorSalva();
 }
 // O chefe caiu e o grupo atravessou a saída.
 function acaVolta(id){

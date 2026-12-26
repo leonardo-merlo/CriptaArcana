@@ -125,14 +125,14 @@
     34:{dur:1.12,toque:.15,ritmo:.3,estica:f=>f<.1||f>.9?0:1.6*Math.max(0,-Math.cos(TAU*(f-.1)/.112))}
   };
   ACOES.foice={
-    1:{k:1.3,toque:.38,ritmo:.75,roda:true,vento:'corrente-gira'},
+    1:{k:1.3,toque:.38,ritmo:.75,roda:true,vento:'foice-gira'},
     2:{k:.95,toque:.4,ritmo:.75,rastro:[.26,.58,.84],alcance:.95,largura:.62,cor:rubro},
     3:{k:1.45,toque:.45,ritmo:.55,rastro:[.32,.6,.86],alcance:1,largura:.75,cor:rubro},
-    35:{dur:.85,toque:.49,ritmo:.35,roda:true,vento:'corrente-gira'},
-    36:{dur:1,toque:.42,ritmo:.25,roda:true,vento:'corrente-gira'},
-    37:{dur:1.55,toque:.12,ritmo:.6,vento:'corrente-gira',gira:f=>TAU*4*f*(1.3-.3*f*f)},
+    35:{dur:.85,toque:.49,ritmo:.35,roda:true,vento:'foice-gira'},
+    36:{dur:1,toque:.42,ritmo:.25,roda:true,vento:'foice-gira'},
+    37:{dur:1.55,toque:.12,ritmo:.6,vento:'foice-gira',gira:f=>TAU*4*f*(1.3-.3*f*f)},
     38:{dur:.8,toque:.46,ritmo:.4,rastro:[.34,.58,.86],alcance:1.05,largura:.9,cor:rubro},
-    39:{dur:.95,toque:.22,ritmo:.01,ar:true,vento:'corrente-gira',rastro:[.68,.88,.98],alcance:.98,largura:.7,cor:rubro}
+    39:{dur:.95,toque:.22,ritmo:.01,ar:true,vento:'foice-gira',rastro:[.68,.88,.98],alcance:.98,largura:.7,cor:rubro}
   };
   FONTES.lanca=lanca;FONTES.foice=foiceP;TIPOS.push('lanca','foice');
 

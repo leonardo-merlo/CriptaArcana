@@ -49,14 +49,15 @@ window.__bot=(p,I)=>{
   return I;
 };
 // A Geleira usa o motor dos Esgotos: as duas ligam a mesma variável.
+globalThis.mata=()=>typeof floresta!=='undefined'&&floresta;
 globalThis.areia=()=>typeof deserto!=='undefined'&&deserto;
 globalThis.frio=()=>typeof geleira!=='undefined'&&geleira;
 // Próxima sala do roteiro, pelo caminho mais curto entre as portas.
 globalThis.rumo=()=>{
-  const metas=areia()?(N.des??=[1,2,4,3,5]):frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
+  const metas=mata()?(N.flr??=[1,3,2,4,5]):areia()?(N.des??=[1,2,4,3,5]):frio()?(N.gel??=[1,2,4,3,5]):esgotos?(N.esg??=[1,2,4,3,5]):(N.pri??=[1,2,4,3,5,6,7,8,9]);
   while(metas.length&&X.cleared.has(metas[0]))metas.shift();
   const portas=portasDaSala();if(!metas.length)return portas.find(q=>q.dest===-1);
-  const sai=esgotos?salDestinos:i=>pedraPlanta().saidas[i],de={[X.room]:-1},fila=[X.room];
+  const sai=mata()?flrDestinos:esgotos?salDestinos:i=>pedraPlanta().saidas[i],de={[X.room]:-1},fila=[X.room];
   for(const s of fila)for(const d of sai(s))if(!(d in de)&&(d!==9||X.key)){de[d]=s;fila.push(d);}
   let s=metas[0];if(!(s in de))return null;while(de[s]!==X.room)s=de[s];return portas.find(q=>q.dest===s);
 };
@@ -70,7 +71,7 @@ globalThis.joga=(segundos,grupo)=>{
       N.telas=(N.telas||0)+1;if(cartas())pedraMenuFecha();continue;
     }
     tick(1/30);
-    const chave=(areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
+    const chave=(mata()?'f':areia()?'d':frio()?'g':esgotos?'e':'p')+X.room;
     if(N.sala!==chave){N.sala=chave;N.entrou=S.time;N.caiu=false;N.idas=(N.idas||0)+1;(N.rota??=[]).push(chave);
       if(grupo>1&&N.idas===4){pedraSai(players.at(-1));}
       if(grupo>1&&N.idas===5&&players.length<grupo)N.volta?.();
@@ -85,7 +86,7 @@ globalThis.joga=(segundos,grupo)=>{
     if(k%15===0){
       const a=pedraActions().find(a=>!(N.feito??=new Set()).has(chave+a.label)&&!/Ouro insuf/.test(a.label));
       if(a){N.feito.add(chave+a.label);pedraAge(a);}
-      N.alvo=portasLivres()?(esgotos&&X.room===3&&!X.key?(frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
+      N.alvo=portasLivres()?(esgotos&&X.room===(mata()?2:3)&&!X.key?(mata()?FLR_CHAVE:frio()?GEL_CHAVE:{x:0,z:-1}):rumo()):null;
     }
   }
   return {modo:S.mode,onde:N.sala,tempo:Math.round(S.time),salas:(X.percorridas||0)+S.rooms,quedas:N.quedas,nivel:typeof jorNivel==='function'?jorNivel():1,telas:N.telas||0,cartas:typeof crtDe==='function'?players.map(p=>crtDe(p).length):[],pior:N.pior,soltas:N.soltas||0,rota:N.rota.join(' ')};
@@ -109,7 +110,7 @@ def noite(n, semente):
         print(n, 'jogadores, semente', semente, json.dumps(v, ensure_ascii=False), flush=True)
         assert not j.erros and not avisos, avisos[:3]
         assert j("pedraRig?.ctx.state==='running'"), 'O som precisa estar ligado'
-        return v.get('modo') == 'end' and v['salas'] == (28 if 'd0' in v['rota'].split() else 22 if 'g0' in v['rota'].split() else 16)
+        return v.get('modo') == 'end' and v['salas'] == (34 if 'f0' in v['rota'].split() else 28 if 'd0' in v['rota'].split() else 22 if 'g0' in v['rota'].split() else 16)
 
 if __name__ == '__main__':
     n, vezes, primeira = (int(sys.argv[i]) if len(sys.argv) > i else p for i, p in ((1, 4), (2, 1), (3, 1)))

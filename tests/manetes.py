@@ -23,8 +23,10 @@ with jogo(semente=7) as j:
         i = vez % 3
         j("pedraEnter(2,true)"); j.passo(1)
         saida = j(f"(()=>{{const q=portasDaSala(),a=q[{vez}%q.length],p=players.find(p=>p.input==={i});p.pos.set(a.x-a.ux*2.2,0,a.z-a.uz*2.2);collide(p.pos,p.r);return [a.dest,a.ux,a.uz];}})()")
-        j.passo(.3); j.page.evaluate(f'__eixo({i},{saida[1]},{saida[2]})'); j.passo(1.6); j.page.evaluate(f'__eixo({i},0,0)'); j.passo(1)
-        assert j('X.room') == saida[0], f'A manete {i} atravessa a porta para {saida[0]}'
+        j.passo(.3); j.page.evaluate(f'__eixo({i},{saida[1]},{saida[2]})'); j.passo(2.6); j.page.evaluate(f'__eixo({i},0,0)'); j.passo(1)
+        # Com as salas ligadas a porta não transporta: a alavanca passa por ela e segue pelo corredor.
+        alem = j(f"(()=>{{const a=portasDaSala().find(a=>a.dest==={saida[0]}),p=players.find(p=>p.input==={i});return X.room==={saida[0]}?9:a?(p.pos.x-a.x)*a.ux+(p.pos.z-a.z)*a.uz:0}})()")
+        assert alem > 1.5, f'A manete {i} atravessa a porta para {saida[0]}: {alem}'
     j("pedraEnter(2,true);nasce('chaves',0,-4);alvo.st.stun=99;S.time+=1"); j.passo(.2)
     for i in range(3):
         j(f"{{const p=players.find(p=>p.input==={i});p.pos.set(alvo.pos.x,0,alvo.pos.z+2.4);p.invuln=99;globalThis.antes=alvo.hp;}}")

@@ -62,7 +62,8 @@ async function pedraGrava(rig){
     if(prontas.length)rig.cache[nome]=prontas;
   }
 }
-function pedraRende(nome,variante=0){
+async function pedraRende(nome,variante=0){
+  await pedraFitasProntas;
   const taxa=44100,[dur,vol,,receita]=pedraReceitas[nome],off=new OfflineAudioContext(1,Math.ceil((dur+.05)*taxa),taxa);
   const g=off.createGain();g.gain.value=vol;g.connect(off.destination);
   receita(pedraMesa(off,g,0,1,variante+1));

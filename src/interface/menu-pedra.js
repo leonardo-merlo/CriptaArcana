@@ -164,7 +164,7 @@ function pmLendarios(p){
   return '<h2>Lendários</h2><div class="rel">'+pedraRelics.map((nome,i)=>{
     const tem=X.relics.has(i);
     return '<div class="'+(tem?'':'falta')+'"><span data-3d="rel:'+i+'"></span><b>'+(tem?nome:'Ainda perdido')+'</b><small>'+(tem?pedraInfo[15+i]:'')+'</small></div>';
-  }).join('')+'</div><div class="jor">'+(acampamento?'<span>Mapas vencidos <b>'+ACA_MAPAS.filter(m=>acaVenceu(m.id)).length+' de 7':'<span>Salas <b>'+S.rooms+' de '+pedraRooms.length)+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
+  }).join('')+'</div><div class="jor">'+(acampamento?'<span>Mapas vencidos <b>'+ACA_MAPAS.filter(m=>acaVenceu(m.id)).length+' de '+acaProntos().length:'<span>Salas <b>'+S.rooms+' de '+pedraRooms.length)+'</b></span><span>Ouro <b>'+S.gold+'</b></span><span>Tempo <b>'+fmtTime(S.time)+'</b></span></div>'+crtPessoaisPausa(p);
 }
 const pmPorcento=v=>v?Math.round(v*100)+'%':'desligado';
 const pmNiveis=()=>'<div class="dif">'+Object.entries(PEDRA_NIVEIS).map(([id,n])=>pmFio('nivel',n.n,'data-v="'+id+'" class="'+(pedraNivel()===n?'ouro':'')+'"')).join('')+'</div>';
@@ -189,6 +189,8 @@ function pmPausa(){
     '</div><aside class="dir">'+(pmEstado.aba==='ajustes'?pmAjustes():pmLendarios(foco))+'</aside><footer>'+pmVagas()+'</footer><nav>'+
     crtBotaoPausa()+pmFio('continua','Continuar','class="ouro"')+pmFio('aba',pmEstado.aba==='ajustes'?'Lendários':'Ajustes')+pmFio('sai','Sair para o menu')+'</nav>';
 }
+// Na campanha também dá para recomeçar quando só o nível ficou guardado.
+const pmTemNova=()=>X.inicio&&!!(X.retoma||acaNova&&(jornada.xp||Object.keys(jornada.voltas).length));
 function pmEscolha(){
   const linha=(p,campo,rotulo,valor)=>'<div class="troca'+(pmEstado.campo[p.slot]===campo?' foco':'')+'">'+pmFio('passo','‹','data-s="'+p.slot+'" data-c="'+campo+'" data-d="-1" aria-label="'+rotulo+' anterior"')+
     '<div><small>'+rotulo+'</small><b>'+valor+'</b></div>'+pmFio('passo','›','data-s="'+p.slot+'" data-c="'+campo+'" data-d="1" aria-label="Próximo: '+rotulo+'"')+'</div>';
@@ -205,7 +207,7 @@ function pmEscolha(){
     '</div><div class="fila" style="top:482px"><h3>Elenco</h3><div class="itens">'+pedraPersonagens().map(c=>mini(palcoFoto('rosto',c.id,'sword'),c.nome,players.find(p=>(p.corpo||'')===c.id))).join('')+
     '</div></div><div class="fila" style="top:592px"><h3>Armas</h3><div class="itens">'+pedraTypes.map(t=>mini(palcoFoto('arma','',t),ARSENAL[t].base.n,players.find(p=>p.weapon.type===t))).join('')+
     '</div></div><div class="pm-nivel"><h3>Dificuldade</h3>'+pmNiveis()+'<p class="d">'+pedraNivel().d+'</p></div><nav class="fim">'+
-    (X.inicio&&X.retoma?pmFio('nova',(players[0].input==='kb'?'':'Y · ')+(X.descarta?'Confirmar e perder a anterior':'Nova expedição'))+pmFio('continua','Continuar · '+pedraSalasDe(X.retoma)[X.retoma.sala]+', '+pedraVencidas(X.retoma)+(X.retoma.percorridas||pedraVencidas(X.retoma)>1?' salas vencidas':' sala vencida'),'class="ouro"'):
+    (pmTemNova()?pmFio('nova',(players[0].input==='kb'?'':'Y · ')+(X.descarta?acaNova?'Confirmar: nível, loja e mapas do zero':'Confirmar e perder a anterior':acaNova?'Nova campanha':'Nova expedição')):'')+(X.inicio&&X.retoma?pmFio('continua','Continuar · '+pedraSalasDe(X.retoma)[X.retoma.sala]+', '+pedraVencidas(X.retoma)+(X.retoma.percorridas||pedraVencidas(X.retoma)>1?' salas vencidas':' sala vencida'),'class="ouro"'):
       pmFio('continua',X.inicio?'Começar':'Voltar','class="ouro"'))+'</nav>';
 }
 function pmPinta(){
@@ -229,10 +231,12 @@ function pedraMenuAbre(tela='pausa'){
 function pedraMenuFecha(){
   if(!pmEstado.tela)return;
   if(pmEstado.tela==='aca-conto')X.acaConta=null;
+  if(pmEstado.tela==='aca-abertura'){jornada.abriu=1;jorSalva();}
+  if(pmEstado.tela==='aca-fim'){jornada.fim=acaProntos().length;jorSalva();}
   if(pmEstado.tela==='escolha'){
     pedraLembra();
     if(!X.inicio){pmEstado.tela='pausa';pmPinta();return;}
-    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)(lutaDireta==='skarn'?gelLutaSkarn:desLutaSekhet)();else{pedraEnter(0);jorComeco();}
+    X.inicio=false;S.mode='play';if(X.retoma)pedraRetoma();else if(lutaDireta)({skarn:gelLutaSkarn,sekhet:desLutaSekhet,sylvara:flrLutaSylvara})[lutaDireta]();else{pedraEnter(0);jorComeco();}
   }
   S.mode='play';pmEstado.tela=null;palco.vistas=[];document.activeElement?.blur?.();
   $('#pm').classList.add('hide');$('#hud').classList.remove('hide');
@@ -249,9 +253,10 @@ function pmFaz(b){
   if(a==='continua')return pedraMenuFecha();
   if(a==='sai')return toMenu();
   // Começar outra apaga a guardada, por isso pede dois toques.
-  if(a==='nova'){if(X.descarta){X.retoma=null;return pedraMenuFecha();}X.descarta=true;}else X.descarta=false;
+  if(a==='nova'){if(X.descarta){X.retoma=null;if(acaNova)acaZera();return pedraMenuFecha();}X.descarta=true;}else X.descarta=false;
   if(a==='aba')pmEstado.aba=pmEstado.aba==='ajustes'?'lendarios':'ajustes';
   if(a==='nivel')pedraGuarda('nivel',v);
+  if(a==='rapido')leveTroca();
   if(a==='escolha')pmEstado.tela='escolha';
   if(a==='controle')pedraTrocaControle();
   if(a==='tira'&&p)pedraSai(p);
@@ -294,7 +299,7 @@ function pedraMenuManetes(){
       if(dy){pmEstado.campo[p.slot]^=1;pmPinta();return;}
       if(b.has(1)){b.clear();if(p.slot)pedraSai(p);else pmVolta();pmPinta();return;}
       if(b.has(0)&&!p.slot){b.clear();pedraMenuFecha();return;}
-      if(b.has(3)&&!p.slot&&X.inicio&&X.retoma){b.clear();pmFaz(document.querySelector('#pm [data-a=nova]'));return;}
+      if(b.has(3)&&!p.slot&&pmTemNova()){b.clear();pmFaz(document.querySelector('#pm [data-a=nova]'));return;}
       continue;
     }
     if(p.slot!==pmEstado.foco&&(dx||dy)){pmEstado.foco=p.slot;pmPinta();}

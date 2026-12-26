@@ -74,9 +74,9 @@ function desMumia(e,dt,c){
 Object.assign(pedraReceitas,{
   'mumia-passo':[.3,.4,{v:3,pri:1,min:.12},k=>{k.rui(.2,.5,{de:700,ate:300,q:.8,at:.02});k.rui(.22,.25,{de:2600,ate:1500,q:1.2,em:.04,at:.05});}],
   'mumia-geme':[1.05,.65,{v:2,pri:3,min:.25,eco:.35},k=>{k.ton(196,.95,.24,{ate:262,tipo:'triangle',at:.25,vib:.025,vibHz:6});k.ton(294,.8,.1,{ate:350,tipo:'sine',at:.3,vib:.03,vibHz:7});k.rui(.95,.45,{de:600,ate:1500,q:2.2,at:.3});}],
-  'mumia-bate':[.65,.9,{v:2,pri:3,min:.06,eco:.25},k=>{k.baque(100,.26,.95,{ate:40});k.rui(.26,.8,{de:1500,ate:320,q:.7});k.graos(6,.35,em=>k.modos(900+700*k.sorte(),'osso',.05,.28,{em:.04+em}),1);}],
+  'mumia-bate':[.65,.9,{v:2,pri:3,min:.06,eco:.25},k=>{k.baque(100,.26,.95,{ate:40});k.rui(.26,.8,{de:1500,ate:320,q:.7});}],
   'mumia-varre':[.45,.6,{v:2,pri:3,min:.08},k=>{k.rui(.38,.85,{de:420,ate:1250,q:.85,at:.07});k.rui(.3,.25,{de:2600,ate:1800,q:1.4,em:.05,at:.05});}],
-  'mumia-pedras':[.6,.6,{v:2,pri:2,min:.1},k=>{k.graos(11,.4,em=>k.modos(760+800*k.sorte(),'osso',.05,.3,{em}),1);k.rui(.45,.5,{de:1800,ate:500,q:.8});}]
+  'mumia-pedras':[.6,.6,{v:2,pri:2,min:.1},k=>{k.modos(820,'osso',.12,.5);k.modos(1250,'osso',.08,.3);k.rui(.45,.5,{de:1800,ate:500,q:.8});}]
 });
 if(desNova){
   AI.mumia=desMumia;

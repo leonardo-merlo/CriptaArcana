@@ -107,7 +107,7 @@ function desEscaravelho(e,dt,c){
 Object.assign(pedraReceitas,{
   'escaravelho-arma':[.9,.6,{v:3,pri:3,min:.08},k=>{k.graos(9,.6,em=>k.modos(1500+700*k.sorte(),'osso',.03,.28,{em}),1);k.rui(.7,.4,{de:900,ate:2600,q:1.6,at:.35});}],
   'escaravelho-chuta':[.4,.75,{v:3,pri:3,min:.05},k=>{k.baque(170,.1,.7,{ate:70});k.rui(.28,.6,{de:1600,ate:500,q:.9,at:.01});k.modos(980,'osso',.06,.4,{});}],
-  'escaravelho-quebra':[.45,.65,{v:3,pri:2,min:.05},k=>{k.rui(.3,.8,{de:2100,ate:480,q:.7});k.graos(7,.25,em=>k.rui(.03,.35,{de:2600,q:1.6,em}));}],
+  'escaravelho-quebra':[.45,.65,{v:3,pri:2,min:.05},k=>{k.rui(.3,.8,{de:2100,ate:480,q:.7});k.modos(1100,'osso',.07,.35);}],
   'escaravelho-zumbe':[.6,.5,{v:3,pri:3,min:.1},k=>{k.ton(210,.5,.2,{ate:330,tipo:'triangle',at:.12,vib:.18,vibHz:46});k.rui(.45,.3,{de:2400,ate:4200,q:2,at:.15});}],
   'escaravelho-casca':[.25,.65,{v:3,pri:2,min:.05},k=>{k.modos(1320,'osso',.06,.5,{});k.modos(1840,'osso',.05,.35,{em:.04});k.rui(.08,.5,{de:3000,q:1.4});}]
 });

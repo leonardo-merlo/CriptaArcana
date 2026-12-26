@@ -90,7 +90,8 @@ function crtPessoaisPausa(p){
   const t=[...new Set(crtDe(p).filter(c=>c in CARTAS_PESSOAIS))];
   return t.length?'<div class="pess">'+t.map(c=>'<i class="foto" title="'+crtNome(c)+': '+crtFrase(c)+'">'+crtImagem(c)+'</i>').join('')+'</div>':'';
 }
-const crtAjuste=()=>jorLigada()?'<h3>Em teste</h3><div class="dif">'+pmFio('dois','Começar com dois poderes: '+(crtDois()?'ligado':'desligado'),'class="'+(crtDois()?'ouro':'')+'"')+'</div>':'';
+const crtAjuste=()=>emTeste?'<h3>Em teste</h3><div class="dif junto">'+pmFio('rapido','Modo rápido: '+(leveLigado()?'ligado':'desligado'),'class="'+(leveLigado()?'ouro':'')+'"')+
+  (jorLigada()?pmFio('dois','Começar com dois poderes: '+(crtDois()?'ligado':'desligado'),'class="'+(crtDois()?'ouro':'')+'"'):'')+'</div>':'';
 function crtNivelHUD(){
   if(!jorLigada())return '';
   const [n,tem,custo]=jorConta(),falta=players.some(crtFaltam);

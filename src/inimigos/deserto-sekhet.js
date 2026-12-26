@@ -199,10 +199,10 @@ Object.assign(pedraReceitas,{
   'sekhet-arma':[.95,.75,{v:2,pri:4,min:.2,eco:.4},k=>{k.ton(220,.8,.24,{ate:330,tipo:'triangle',at:.25,vib:.012,vibHz:7});k.rui(.8,.5,{de:500,ate:1700,q:1.3,at:.35});k.modos(620,'sino',.4,.16,{em:.05});}],
   'sekhet-sopra':[.8,.65,{v:2,pri:4,min:.2,eco:.4},k=>{k.rui(.75,.8,{de:700,ate:2300,q:1.5,at:.3});k.ton(330,.6,.12,{ate:262,tipo:'triangle',at:.2});}],
   'sekhet-corta':[.55,.9,{v:2,pri:4,min:.05,eco:.3},k=>{k.rui(.36,.95,{de:520,ate:2100,q:.9,at:.06});k.modos(980,'placa',.3,.22,{em:.08});k.baque(120,.14,.4,{ate:55,em:.07});}],
-  'sekhet-bate':[1.1,1,{v:2,pri:5,min:.05,eco:.5},k=>{k.baque(98,.4,1,{ate:36});k.rui(.45,.8,{de:1500,ate:260,q:.7});k.modos(440,'sino',.9,.22,{em:.01});k.graos(8,.5,em=>k.modos(900+900*k.sorte(),'osso',.06,.22,{em:.05+em}),1);}],
+  'sekhet-bate':[1.1,1,{v:2,pri:5,min:.05,eco:.5},k=>{k.baque(98,.4,1,{ate:36});k.rui(.45,.8,{de:1500,ate:260,q:.7});k.modos(440,'sino',.9,.22,{em:.01});}],
   'sekhet-carrega':[1.6,.85,{v:1,pri:5,min:.3,eco:.4},k=>{k.ton(330,1.45,.24,{ate:990,tipo:'triangle',at:.5,vib:.01,vibHz:11});k.ton(495,1.4,.12,{ate:1485,tipo:'sine',at:.7});k.rui(1.4,.35,{de:1500,ate:5200,q:1.8,at:.8});}],
   'sekhet-raio':[1.7,1,{v:1,pri:5,duck:.25,eco:.45},k=>{k.rui(.12,.9,{de:4200,ate:1400,q:.6});k.rui(1.5,.65,{de:2600,ate:1900,q:.7,at:.03});for(const f of [440,554,660])k.ton(f,1.3,.13,{ate:f*.94,tipo:'triangle',at:.02,vib:.02,vibHz:18});k.baque(130,.2,.6,{ate:50});}],
-  'sekhet-areia':[.6,.75,{v:4,pri:3,min:.05,eco:.25},k=>{k.rui(.45,.9,{de:480,ate:2400,q:.8,at:.03});k.baque(120,.14,.6,{ate:50});k.graos(6,.3,em=>k.rui(.03,.3,{de:2800,q:1.6,em:.1+em}));}],
+  'sekhet-areia':[.6,.75,{v:4,pri:3,min:.05,eco:.25},k=>{k.rui(.45,.9,{de:480,ate:2400,q:.8,at:.03});k.baque(120,.14,.6,{ate:50});}],
   'sekhet-passo':[.4,.55,{v:2,pri:2,min:.15,eco:.2},k=>{k.baque(92,.14,.7,{ate:46});k.rui(.16,.4,{de:900,ate:380,q:.8});k.modos(1150,'placa',.12,.12,{em:.03});}],
   'sekhet-racha':[1.3,.95,{v:2,pri:5,min:.1,eco:.5},k=>{k.graos(14,.8,em=>k.modos(620+900*k.sorte(),'osso',.09,.32,{em}),1);k.rui(.9,.8,{de:1900,ate:300,q:.7});k.modos(330,'sino',1.1,.25,{em:.05});}]
 });

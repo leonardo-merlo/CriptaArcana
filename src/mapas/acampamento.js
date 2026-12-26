@@ -16,8 +16,8 @@ const ACA_FOGO={x:0,z:3},ACA_MESA={x:0,z:-4.6},ACA_FORJA={x:-10.8,z:-2.7},ACA_BI
 // Peças baixas: a sombra delas não aparece e custaria desenhar tudo outra vez.
 const ACA_RASO=new Set(['capim','flor_roxa','flor_branca','rocha_c','piso_mesa','corda','escada','murete_c']);
 const ACA_FORMA=[[0,0,14.8,8.5,2.5],[0,-7.5,3,2.3,4]];
-// Pedestais em volta da mesa, na ordem das quatro chamas.
-const ACA_PEDESTAIS=[['geleira',-3.05,-6],['deserto',3.05,-6],['floresta',-3.05,-3.1],['lava',3.05,-3.1]];
+// Pedestais em volta da mesa, um para cada chama.
+const ACA_PEDESTAIS=[['prisao',-4.15,-4.55],['esgotos',4.15,-4.55],['geleira',-3.05,-6],['deserto',3.05,-6],['floresta',-3.05,-3.1],['lava',3.05,-3.1]];
 const ACA_ALVOS=[['treino_palha',7.6,-.3,-.5],['treino_aco',10.5,-1.3,-.35],['treino_palha',10.3,2.5,-.6],['treino_alvo',12.6,.2,-1]];
 
 /* ---------- alvos do treino ---------- */
@@ -186,7 +186,7 @@ function acaSala(R){
 
   // Mesa do mapa e os quatro pedestais.
   const {x:mx,z:mz}=ACA_MESA;por('piso_mesa',mx,.01,mz,0,1.12);por('mesa',mx,0,mz,0,1);R.obs(mx,mz,2.15);R.sombra(mx,mz+.5,3.1,2.6,.5);
-  for(const [id,x,z] of ACA_PEDESTAIS){por('pedestal',x,0,z,0,1.05);desObs(R,x,z,.62);if(acaVenceu(id))acaChama(R,x,1,z,acaMapaDe(id).chama);}
+  for(const [id,x,z] of ACA_PEDESTAIS){por('pedestal',x,0,z,0,1.05);desObs(R,x,z,.62);if(acaTemChama(id))acaChama(R,x,1,z,acaMapaDe(id).chama);}
   // Um brilho pequeno em cima do destino escolhido, no desenho da mesa.
   const marca=pedraJoint(R.g,mx,1.05,mz),pino=part(marca,G('aca-pino',()=>new THREE.ConeGeometry(.16,.42,6).rotateX(Math.PI)),pedraFixo('aca-pino',()=>new THREE.MeshBasicMaterial({color:0xffe27a,toneMapped:false})));pino.castShadow=false;
   R.fala(()=>{const [x,z]=acaDestino().lugar;marca.position.set(mx+x,1.5+.09*Math.sin(S.clock*3),mz+z);pino.rotation.y=S.clock*1.4;});
@@ -253,13 +253,15 @@ function acaFerreira(R){
 
 /* ---------- regras ---------- */
 // A câmera chega mais perto e não acompanha o grupo até a beira, para o acampamento ficar sempre no quadro.
-const acaFoco=c=>acampamento?{x:clamp(c.x,-6.5,6.5),z:clamp(c.z,-3.4,.6)}:c,acaZoom=()=>acampamento?.8:1;
+const acaFoco=c=>acampamento&&!X?.arena?{x:clamp(c.x,-6.5,6.5),z:clamp(c.z,-3.4,.6)}:c,acaZoom=()=>acampamento&&!X?.arena?.8:1;
 const ACA_FRASES=['O fogo está aceso'];
 if(acaNova)PEDRA_REGIOES.acampamento=[['Acampamento'],[[]],[acaSala],[[0xa6b4e6,0x4a4450,1.5,0xb9c4ff,1.5,0x11163a]],[{vento:.14,forno:.22,tocha:.55,agua:0,fundo:.05,ev:[]}],['ponte']];
 function acaTick(dt){
   for(const p of players){pedraSegura(p);p.mana=Math.min(100,p.mana+25*dt);}
   acaTreinoTick(dt);
-  if(X.acaConta&&!X.passa&&(X.acaConta.t-=dt)<=0)acaAbre('aca-conto');
+  if(!X.passa&&acaAbertura()&&(X.abreT=(X.abreT??.8)-dt)<=0)acaAbre('aca-abertura');
+  else if(X.acaConta&&!X.passa&&(X.acaConta.t-=dt)<=0)acaAbre('aca-conto');
+  else if(!X.acaConta&&!X.passa&&acaFecha())acaAbre('aca-fim');
 }
 function acaAcoes(){
   const L=[];
@@ -270,6 +272,6 @@ function acaAcoes(){
 }
 const acaObjetivo=()=>'Escolha o destino na mesa e desça a escada';
 const acaSaidas=()=>[{dest:-1,nome:acaDestino().nome,lado:'norte',run:acaParte}];
-const acaChamasHUD=()=>'<div class="aca-chamas">'+ACA_PEDESTAIS.map(([id])=>'<i title="'+acaMapaDe(id).nome+'" class="'+(acaVenceu(id)?'acesa':'')+'" style="--c:#'+acaMapaDe(id).chama.toString(16).padStart(6,'0')+'"></i>').join('')+'</div>';
-const acaMapaHUD=()=>'<b>Acampamento</b>'+acaChamasHUD()+'<span>Ouro '+S.gold+'</span>'+crtNivelHUD();
-if(acaNova&&!['esgotos','geleira','deserto'].some(acaPede))pedraRegiao('acampamento');
+const acaChamasHUD=()=>'<div class="aca-chamas">'+ACA_PEDESTAIS.map(([id])=>'<i title="'+acaMapaDe(id).nome+'" class="'+(acaTemChama(id)?'acesa':'')+'" style="--c:#'+acaMapaDe(id).chama.toString(16).padStart(6,'0')+'"></i>').join('')+'</div>';
+const acaMapaHUD=()=>X.arena?arnHUD():'<b>Acampamento</b>'+acaChamasHUD()+'<span>Ouro '+S.gold+'</span>'+crtNivelHUD();
+if(acaNova&&!['esgotos','geleira','deserto','floresta'].some(acaPede))pedraRegiao('acampamento');
