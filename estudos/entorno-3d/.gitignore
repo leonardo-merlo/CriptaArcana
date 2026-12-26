@@ -3,4 +3,5 @@ gerado/*
 !gerado/entorno.glb
 !gerado/entorno.json
 !gerado/vale.jpg
+!gerado/planta.txt
 __pycache__/

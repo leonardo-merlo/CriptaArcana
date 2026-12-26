@@ -1,6 +1,24 @@
 # Entorno 3D da Floresta, prova em cópia
 
-**Situação:** em teste, fora do jogo. Falta o ok do Léo em movimento. A página que o Léo tem para jogar é `estudos/entorno-3d/floresta.html`. Desde 25/12/2026 ela é a segunda versão, sobre a Floresta do commit f7ec70d. A primeira ficou ao lado, em `floresta-anterior.html`. A montagem sempre sai em `floresta-nova.html`, e só depois dos testes ela é copiada por cima. A tecla **O** troca entre o entorno de hoje e o novo.
+**Situação:** aprovado pelo Léo em 25/12/2026, depois de jogar ("ficou altíssimo nível"). Ainda fora do jogo. Levar aos outros mapas fica para depois da noite de 26/12. A página que o Léo tem para jogar é `estudos/entorno-3d/floresta.html`. Desde 25/12/2026 ela é a segunda versão, sobre a Floresta do commit f7ec70d. A primeira ficou ao lado, em `floresta-anterior.html`. A montagem sempre sai em `floresta-nova.html`, e só depois dos testes ela é copiada por cima. A tecla **O** troca entre o entorno de hoje e o novo.
+
+## Ligar na campanha
+
+1. Monte a página da campanha como sempre e guarde essa versão estável.
+2. Rode, da raiz do projeto: `node estudos/entorno-3d/ligar-campanha.mjs campanha.html campanha-com-cenario.html`. Ele lê a primeira, grava a segunda e não toca em `src/`.
+3. Se a planta da Floresta não for a mesma do cenário, ele para e avisa.
+
+**Chave:** F9 desliga e liga o cenário na hora, e a escolha fica guardada no navegador. Pelo console, `entTroca(false)` desliga. Se os dados do cenário não abrirem, a Floresta usa o fundo antigo sozinha. A tecla O da página de prova não vale aqui, porque no jogo ela troca a arma do segundo jogador no teclado.
+
+**Peso:** 2 MB a mais no arquivo e até 1,7 ms a mais por quadro na Floresta. Nos outros mapas nada é desenhado, mas os dados são abertos junto com o jogo.
+
+**Testado sem navegador:** a montagem sobre a `floresta.html` do commit f7ec70d, a sintaxe da página gerada e as duas paradas de segurança. **Falta testar na campanha:**
+- entrar na Floresta vindo do Deserto e do acampamento, sair para outro mapa e voltar a ela;
+- morrer na Floresta e continuar, e fechar a página e retomar;
+- F9 no meio de uma luta, com dois jogadores;
+- `python estudos/entorno-3d/abre-varias.py 12 pagina.html` aperta a tecla O, que aqui não troca o cenário. Para esta página, use `TECLA=F9`.
+
+**Cuidado:** a página de prova ficou com a tela parada em 1 de 46 aberturas, sem causa conhecida. Mantenha a versão sem o cenário ao lado, pronta para abrir.
 
 ## O que é
 
@@ -88,7 +106,7 @@ Cada mapa soma perto de 3 MB ao arquivo do jogo.
 
 ## Para entrar no jogo
 
-1. Ok do Léo em movimento.
+1. Ok do Léo em movimento: dado em 25/12/2026.
 2. Mover `entorno.js` e os dados para a fonte da Floresta e apagar o entorno antigo. Hoje a página carrega os dois, só para comparar.
 3. Repetir as medidas e os testes sobre a versão da Floresta que estiver valendo, com a câmera mais perto da outra frente.
 4. Anotar o entorno na ficha da Floresta, em `docs/fichas/floresta.md`.
