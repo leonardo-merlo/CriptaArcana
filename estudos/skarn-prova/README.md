@@ -1,6 +1,6 @@
 # Prova de acabamento com o Skarn
 
-**Situação:** pronta para o Léo jogar, em cópia (25/12/2026). Nada disso está no `testar.html` nem no `index.html`. Falta o ok dele.
+**Situação:** o Léo jogou em 25/12/2026 e achou o novo Skarn muito bom. Só o rugido não agradou, e ele está em outra frente. Continua fora do `testar.html` e do `index.html`: só entra depois de resolvida a tela preta na abertura.
 
 - Montar: `node estudos/skarn-prova/montar.mjs` gera `skarn.html`, que abre direto na luta. O jogo vem do commit fixo escrito em `montar.mjs` (`BASE=<commit>` troca). A partida guardada é separada.
 - Comparar: `skarn.html?antes` abre sem o acabamento. `?sem=nevoa,pano` tira só alguns itens (`cor`, `relevo`, `canto`, `particulas`, `nevoa`, `pano`, `entrada`).
@@ -42,6 +42,9 @@ A voz do Skarn está sendo refeita em outra frente. O urro da entrada é a const
 - O mapa ligado sem nada desta pasta abriu 39 de 39 vezes.
 - Com os consertos daqui, falhou 1 de 23 em uma série e mais duas vezes em testes seguintes.
 - Sem os consertos: completa 0 de 10, sem relevo 0 de 9, sem cor 2 de 10, sem os dois 3 de 9. Sem os dois e sem névoa 0 de 14, sem os dois e sem partículas 0 de 14, sem os dois e com o modelo antigo 1 de 14. Isso não aponta um culpado.
+- Duas versões mais leves (uma sem névoa e panos, outra também sem relevo) estavam em teste quando a série foi interrompida: 7 e 6 aberturas, sem falha. É pouco para concluir.
+- O Windows não registrou qual peça do Chrome caiu. O driver de vídeo do notebook é o Intel 30.0.101.2079, de maio de 2022. Um driver antigo é suspeito, sem prova.
+- Próximo passo: 70 aberturas de cada versão leve, com o notebook livre. Com falha de 1 em 23, 20 aberturas limpas ainda acontecem por sorte em 4 de cada 10 séries. 40 limpas, em 2 de cada 10. 70, em menos de 1 de cada 20.
 - Rede de segurança em `novos/acabamento-base.js`: se cair nos primeiros 90 segundos, a página se abre de novo sozinha, uma vez. Testada encerrando a placa do navegador de teste em dois momentos da abertura: voltou nas duas.
 - **Antes de levar qualquer item para o jogo**, abrir o `testar.html` com ele ao menos 20 vezes.
 
