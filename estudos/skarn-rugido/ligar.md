@@ -30,5 +30,5 @@ O script para sem gravar nada se algum trecho mudou. Ele leva 12 arquivos MP3 pa
 
 ## Pendente
 
-- Teste no navegador, os três do passo 3 e a abertura por `file:///`.
+- Repetir `sons.py` e `skarn.py` no arquivo final da campanha. Na cópia passaram em 25/12/2026, com `avisos.py`, `prova-voz.py` e `prova-avisos.py`, por `file:///`.
 - Ouvido do Léo na luta: volume, avisos e se algum trecho lembra ronco.
