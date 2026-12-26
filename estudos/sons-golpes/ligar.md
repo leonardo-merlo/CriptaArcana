@@ -33,3 +33,21 @@ Decisão da coordenação em 25/12/2026, fácil de desfazer. Pode ser ligada jun
 - **Ficou:** todos os avisos antes do golpe, os pingos de água, a couraça que se parte na troca de fase e as quedas na morte.
 - **Floresta, ainda em cópia:** `syl-bate`, `syl-raizes`, `syl-pes` e `javali-bate` têm o mesmo resto. Não foram alterados.
 - **Pendente:** teste no navegador, fichas dos inimigos e chefes e o ouvido do Léo.
+
+## Foice e Floresta
+
+Depois de tudo acima, nesta ordem:
+
+1. `python estudos/sons-golpes/trocas-foice.py .`
+2. `python estudos/sons-golpes/trocas-floresta.py estudos/floresta/novos`, ou `.` se a Floresta já estiver em `src`
+3. `git apply estudos/sons-golpes/teste-foice-floresta.patch`
+4. Montar e rodar o `tests/sons.py`, como acima
+
+- **Foice:** no arremesso e no giro, a corrente soltava de 4 a 15 tinidos ao acaso, e eles seguiam depois do acerto de perto. Agora é um tinido só, como no puxão.
+- **Carcereiro:** usa `corrente-gira` como aviso de golpe. Por isso a foice passou a ter o próprio `foice-gira`, e o aviso ficou igual.
+- **Floresta:** mudam `syl-bate`, `syl-raizes`, `syl-pes`, `javali-bate` e `ent-varre`. Os avisos e as quedas na morte ficam.
+- **Pendente:** teste no navegador e o ouvido do Léo.
+
+## Prova do chiado
+
+`python estudos/sons-golpes/eco.py <pasta do jogo>` monta `eco.html`, com o eco de hoje, um mais escuro e sem eco. É só prova: não vai para o jogo sem o ok do Léo. Falta abrir no navegador.

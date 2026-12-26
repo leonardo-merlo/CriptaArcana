@@ -66,7 +66,7 @@ Durações sem bônus. A raridade e os modificadores da arma, a página de poder
 
 - **Em chefe:** não é puxado nem arrastado, e qualquer atordoamento dura 0,42 s. Inimigos pesados vêm só metade do caminho.
 - **Interrupção:** esquivar corta a Ciranda e o Balanço. Depois do contato, o Elo, o Arpão e a Ceifa seguem sozinhos.
-- **Sons, parece com:** elos de ferro correndo e lâmina cortando pano. **Não pode parecer com:** molho de chaves, moeda, ronco ou grave trêmulo de criatura. Nem coisinhas caindo depois da batida. **25/12/2026, pronto em cópia:** a corrente tilinta solta só no arremesso e no giro. Ao acertar e puxar, um tinido só. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Sons, parece com:** elos de ferro correndo e lâmina cortando pano. **Não pode parecer com:** molho de chaves, moeda, ronco ou grave trêmulo de criatura. Nem coisinhas caindo depois da batida. **25/12/2026, pronto em cópia:** a corrente dá um tinido só no arremesso, no giro, ao acertar e ao puxar. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Imagem, modelo e situação:** [imagem](../referencias/foice-de-corrente-v2.png). Refeita no Blender. Aprovada em 23/12/2026: o Léo confiou na recomendação, **sem ver o vídeo**. Pacote para ligar em `estudos/armas-aprovadas`.
 
 ## Situação e pendências das duas
