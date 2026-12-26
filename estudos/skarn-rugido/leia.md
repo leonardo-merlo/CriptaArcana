@@ -2,7 +2,9 @@
 
 Em 25/12/2026 o Léo pediu um rugido mais parecido com o de um dragão de verdade. Foi o segundo pedido, então a abordagem mudou. Nada aqui está no jogo.
 
-Para ouvir, abra `ouvir.html`. O Léo escolhe a direção de ouvido.
+Para ouvir, abra `ouvir.html`.
+
+**Resultado:** o Léo ouviu e reprovou as quatro versões no mesmo dia: todas soam chiadas e longe de boa qualidade. O próximo passo é a versão com gravações reais de animais, à espera do ok dele para baixar os arquivos.
 
 ## Por que o rugido atual não convence
 
