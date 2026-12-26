@@ -34,6 +34,7 @@ Fontes: `src/mapas/expedicao.js`, `src/mapas/biomas/prisao.js`, `src/inimigos/ia
 
 - **Menor aviso no Difícil:** 0,70 s. Cumpre.
 - **Sons:** pedra que racha e ar de um corpo pesado. Não pode parecer ronco. O grave trêmulo e distorcido saiu em 23/12/2026. Aguarda o ouvido do Léo.
+- **Som das pancadas, 25/12/2026, testado em cópia:** `corrompido-impacto` sem os grãos soltos no fim. O aviso não mudou. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Imagem, modelo e situação:** [imagem](../referencias/inimigos-v1.png). Feito por código.
 
 ## Necromante

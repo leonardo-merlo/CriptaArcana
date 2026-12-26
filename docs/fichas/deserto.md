@@ -48,6 +48,7 @@ Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 
 - **Golpe · bote:** até 2,4 m. Abre as asas, zumbe por 0,62 a 0,78 s e salta com a cabeça, em uma faixa de 2,5 m, com 80% do dano.
 - **Como responder:** sair da linha da bola ou devolver com o escudo. Sem a bola ele precisa chegar perto.
 - **Sons:** `escaravelho-arma`, `-chuta`, `-quebra`, `-zumbe` e `-casca`.
+- **Som das pancadas, 25/12/2026, testado em cópia:** `escaravelho-quebra` com um estalo só. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** vira de barriga para cima, as patas encolhem e a bola se desfaz.
 
 ## Inimigo · Escorpião Gigante
@@ -59,6 +60,7 @@ Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 
 - **Golpe · cauda:** resposta a quem fica nas costas ou a dois jogadores perto. Enrola a cauda por 0,85 a 1 s e gira, em um círculo de 3,1 m.
 - **Como responder:** andar para o lado durante o jato e entrar pelo lado da garra pequena. Depois de cada golpe fica cerca de 0,9 s parado.
 - **Sons:** `escorpiao-pata`, `-estala`, `-carrega`, `-jorra`, `-fecha`, `-corta` e `-crava`.
+- **Som das pancadas, 25/12/2026, testado em cópia:** `escorpiao-corta` com um estalo só. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** as patas cedem e a cauda tomba por último.
 
 ## Inimigo · Múmia
@@ -70,6 +72,7 @@ Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 
 - **Golpe · varrida:** até 2,9 m, ou contra quem fica nas costas. Torce o corpo por 0,78 a 0,94 s e varre em volta, com 80% do dano.
 - **Como responder:** ver se o braço sobe ou se o corpo torce. Subiu, sair para o lado. Torceu, sair de perto.
 - **Sons:** `mumia-passo`, `-geme`, `-bate`, `-varre` e `-pedras`.
+- **Som das pancadas, 25/12/2026, testado em cópia:** `mumia-bate` sem grãos e `mumia-pedras` com uma rachadura só. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** cai de joelhos e depois de bruços.
 
 ## Inimigo · Sacerdote-Chacal
@@ -101,6 +104,7 @@ Cada sala é plana. A altura muda só no caminho entre elas. Degrau de cerca de 
 - **Segunda fase, com 55% da vida:** ele quebra o próprio trono, uma coluna cai na frente, à esquerda, e a areia abre nos dois cantos do fundo. O raio passa a varrer a sala por 1,5 s.
 - **Cansaço:** depois de quatro a seis golpes ele se apoia no cajado por 2,5 s. É a hora de bater.
 - **Sons:** onze próprios, `sekhet-*`.
+- **Som das pancadas, 25/12/2026, testado em cópia:** `sekhet-bate` e `sekhet-areia` sem grãos. `sekhet-racha` ficou, porque avisa um golpe. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** cai de joelhos, o disco apaga e se solta das costas, e ele tomba.
 
 ## Música e som ambiente
