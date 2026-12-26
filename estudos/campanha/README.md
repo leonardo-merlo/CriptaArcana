@@ -20,3 +20,5 @@ Todos com `LIGADA=<página> PYTHONUTF8=1 python estudos/campanha/<nome>.py`.
 - `cenario.py`: Floresta 3D, na página feita por `estudos/entorno-3d/ligar-campanha.mjs`.
 - `menu.py página`: menu só com a campanha, e `testar.html?teste` com todos os mapas e chefes.
 - `cajado.py`: luta curta com os cinco poderes do cajado.
+- `manete.py página`: entrar e jogar só com manetes, LB, LT, direcional por eixo e progresso.
+- `giro-som.py`: giro do corpo sem salto, golpe na direção exata, nenhum som de coisa caindo no ambiente e o trecho de mistério. Usa `PAGINA=testar.html` na pasta do jogo.

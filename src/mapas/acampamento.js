@@ -243,7 +243,7 @@ function acaFerreira(R){
     const batendo=!(perto&&t%1<.05)&&pausa<=0;
     if(batendo){
       const antes=t;t+=dt*.8;
-      if(antes%1<.62&&t%1>=.62){emit(bx,1.16,bz,0xffc45a,10,{speed:2.4,up:2.6,life:.45,size:.17,grav:-7});pedraSom('amb-bigorna',{x:bx,z:bz,vol:.3,tom:.96+.08*Math.random()});}
+      if(antes%1<.62&&t%1>=.62){emit(bx,1.16,bz,0xffc45a,10,{speed:2.4,up:2.6,life:.45,size:.17,grav:-7});}
       if(Math.floor(antes)<Math.floor(t)&&Math.floor(t)%3===0)pausa=2.6;
     }
     const q=batendo?ferreiraCurva(t%1):0;sobe+=(q-sobe)*(1-Math.exp(-30*dt));

@@ -196,7 +196,7 @@ const PEDRA_LISTAS=[pedraRooms,pedraWaves,pedraSalas,pedraLuzes,pedraAmbientes,p
 const PEDRA_REGIOES={prisao:PEDRA_LISTAS.map(l=>l.slice()),esgotos:[
   ESG_NOMES,ESG_ROTEIRO,[salBoca,salGaleria,salAntiga,salNinho,salCapela,cisSala],
   ESG_NOMES.map(()=>[0xcdcdc6,0x343a38,1.02,0xf1e8da,1.6,0x020607]),
-  [.35,.7,.6,.2,.25,.85].map(agua=>({vento:.07,agua,tocha:.12,fundo:.5,ev:[['amb-gota',1.2,4,.7,-9,6],['amb-gota',3,8,.6,9,-1],['amb-corrente',14,26,.2]]})),
+  [.35,.7,.6,.2,.25,.85].map(agua=>({vento:.07,agua,tocha:.12,fundo:.5,ev:[['gota',1.2,4,0,-9,6],['gota',3,8,0,9,-1]]})),
   ESG_NOMES.map(()=>'ponte')
 ]};
 // Troca o conteúdo das listas no lugar, porque o motor guarda referência a elas.

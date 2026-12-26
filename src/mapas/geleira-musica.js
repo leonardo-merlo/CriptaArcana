@@ -25,10 +25,10 @@ Object.assign(pedraReceitas,{
   'amb-rajada':[3.2,.55,{v:3},k=>{k.rui(2.9,.4,{de:380,ate:950+350*k.sorte(),q:1.6,at:1.1});k.rui(2.2,.12,{de:3600,ate:5200,q:.8,em:.5,at:.9});}]
 });
 PEDRA_REGIOES.geleira[4]=[
-  {vento:.42,tocha:.34,fundo:.25,ev:[['amb-rajada',11,22,.3],['amb-range',18,34,.18]]},
+  {vento:.42,tocha:.34,fundo:.25,ev:[['amb-rajada',11,22,.3]]},
   {vento:.6,tocha:.05,fundo:.3,ev:[['amb-rajada',7,15,.4],['lobo-uiva',26,48,.1]]},
   {vento:.16,agua:.45,tocha:.4,fundo:.15,ev:[['amb-rajada',20,38,.18]]},
-  {vento:.46,tocha:.05,fundo:.45,ev:[['amb-osso',9,19,.35],['amb-rajada',10,20,.3]]},
+  {vento:.46,tocha:.05,fundo:.45,ev:[['amb-rajada',10,20,.3]]},
   {vento:.3,tocha:.04,fundo:.45,ev:[['amb-gelo',6,14,.4],['amb-rajada',14,28,.25]]},
   {vento:.36,tocha:.22,fundo:.55,ev:[['amb-gelo',8,18,.35],['amb-rajada',13,26,.25]]}
 ];

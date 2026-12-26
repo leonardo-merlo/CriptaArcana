@@ -39,7 +39,7 @@ function pedraMontaRig(ctx){
   const eco=no(1,sala),cede=no(1,geral),cedeAmb=no(1,geral);
   const r={ctx,mudo,abafa,geral,eco,cede,cedeAmb,efeitos:no(1.15*pedraAjustes.efeitos/.9,geral),musica:no(.34*pedraAjustes.musica/.7,cede),ambiente:no(pedraAjustes.ambiente/.8,cedeAmb),
     vozes:[],ultimo:{},cache:{},sorte:pedraSorte(97),trilha:null,calado:false,baixo:false};
-  r.musica.connect(no(.3,eco));
+  r.trilhaCede=no(1,r.musica);r.musica.connect(no(.3,eco));
   return r;
 }
 function pedraMesaDeSom(){
@@ -134,17 +134,18 @@ function pedraNote(freq,dur,volume=.045){
 }
 
 // Camadas contínuas de cada sala e, em `ev`, os detalhes ocasionais [receita, espera mínima, espera máxima, volume].
+// Nada que lembre coisa caindo, a pedido do Léo em 26/12/2026: a gota só aparece, sem som.
 const pedraAmbientes=[
-  {vento:.1,tocha:.5,fundo:.3,ev:[['amb-corrente',9,18,.4],['amb-gota',5,11,.45,7.6,3]]},
-  {vento:.8,tocha:.14,fundo:.45,ev:[['amb-corrente',5,11,.5],['amb-range',9,19,.35]]},
-  {vento:.09,tocha:.2,fundo:.4,ev:[['amb-gota',.9,3.4,.8,-6.2,1.4],['amb-gota',2,6,.6,5.6,-2.2],['amb-corrente',8,16,.4],['amb-range',16,30,.25]]},
-  {vento:.26,tocha:.16,fundo:.65,ev:[['amb-osso',7,15,.45],['amb-gota',4,9,.5,6.8,2.2]]},
-  {vento:.05,forno:1,tocha:.85,fundo:.35,ev:[['amb-bigorna',6,13,.3],['amb-corrente',11,20,.3]]},
-  {vento:.05,agua:1,tocha:.16,ev:[['amb-gota',2.5,7,.3]]},
-  {vento:.09,tocha:1,fundo:.1,ev:[['amb-range',11,22,.22],['moeda',14,28,.1]]},
-  {vento:.05,tocha:.22,fundo:.5,ev:[['moeda',10,22,.15],['amb-gota',4,10,.5,-5.6,2.6]]},
-  {vento:.24,tocha:.42,fundo:.5,ev:[['amb-corrente',8,17,.35],['amb-range',15,28,.25]]},
-  {vento:.3,forno:.35,tocha:.3,fundo:.75,ev:[['amb-corrente',5,11,.45],['amb-bigorna',17,32,.16]]}
+  {vento:.1,tocha:.5,fundo:.3,ev:[['gota',5,11,0,7.6,3]]},
+  {vento:.8,tocha:.14,fundo:.45,ev:[]},
+  {vento:.09,tocha:.2,fundo:.4,ev:[['gota',.9,3.4,0,-6.2,1.4],['gota',2,6,0,5.6,-2.2]]},
+  {vento:.26,tocha:.16,fundo:.65,ev:[['gota',4,9,0,6.8,2.2]]},
+  {vento:.05,forno:1,tocha:.85,fundo:.35,ev:[]},
+  {vento:.05,agua:1,tocha:.16,ev:[]},
+  {vento:.09,tocha:1,fundo:.1,ev:[]},
+  {vento:.05,tocha:.22,fundo:.5,ev:[['gota',4,10,0,-5.6,2.6]]},
+  {vento:.24,tocha:.42,fundo:.5,ev:[]},
+  {vento:.3,forno:.35,tocha:.3,fundo:.75,ev:[]}
 ];
 function pedraMontaAmbiente(rig){
   const {ctx}=rig,r=pedraRuido(),agora=ctx.currentTime;
@@ -171,13 +172,10 @@ function pedraAmbienteTick(rig,agora){
   }
   for(const e of ar.ev)if(agora>=e.em){
     e.em=agora+e.a+(e.b-e.a)*rig.sorte();
+    if(e.nome==='gota'){if(S.mode==='play')pedraGota(e.x,e.z);continue;}
     const pan=rig.ctx.createStereoPanner(),envio=rig.ctx.createGain();
-    // Goteira com lugar certo: a gota cai de verdade e o som vem de onde ela bate.
-    const cai=e.x!==undefined&&S.mode==='play'?.42:.01;
-    if(cai>.1){pedraGota(e.x,e.z);const p=players[0].pos,l=Math.hypot(e.x-p.x,e.z-p.z);pan.pan.value=clamp((e.x-p.x)/10,-.8,.8);pan.channelCount=1;e.perto=1/(1+(l/8)**1.6);}
-    else{pan.pan.value=1.5*rig.sorte()-.75;e.perto=1;}
-    envio.gain.value=.6;pan.connect(rig.ambiente);pan.connect(envio).connect(rig.eco);
-    pedraToca(rig,e.nome,pan,agora+cai,e.vol*(e.perto*.75+.25)*(.6+.5*rig.sorte()),.88+.24*rig.sorte());
+    pan.pan.value=1.5*rig.sorte()-.75;envio.gain.value=.6;pan.connect(rig.ambiente);pan.connect(envio).connect(rig.eco);
+    pedraToca(rig,e.nome,pan,agora+.01,e.vol*(.6+.5*rig.sorte()),.88+.24*rig.sorte());
   }
 }
 function pedraGota(x,z){
@@ -204,7 +202,7 @@ function pedraAudioTick(dt){
     rig.geral.gain.setTargetAtTime(baixo?.32:1,agora,.09);rig.abafa.frequency.setTargetAtTime(baixo?620:20000,agora,.09);
   }
   if(!pedraAudivel(rig.ctx))return;
-  pedraTrilha(rig,pedraEstadoMusical(),agora);
+  const estado=pedraEstadoMusical();pedraTrilha(rig,estado,agora);pedraMisterio(rig,estado,agora);
   pedraAmbienteTick(rig,agora);
 }
 // Aba oculta congela o relógio de áudio: nada se acumula para tocar na volta.

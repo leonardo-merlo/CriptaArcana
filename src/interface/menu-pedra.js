@@ -198,7 +198,7 @@ function pmEscolha(){
     const p=players.find(q=>q.slot===i);
     if(!p)return '<div class="cj livre" style="--pc:'+PEDRA_CSS[i]+'"><i>+</i><b>Jogador '+(i+1)+'</b><small>'+pmComoEntra()+' para entrar</small></div>';
     const manetes=Object.keys(padState),livre=manetes.some(k=>!players.some(q=>q.input===+k));
-    const botao=i?pmFio('tira','Sair','data-s="'+i+'"'):p.input!=='kb'?pmFio('controle','Usar teclado'):manetes.length?pmFio('controle',livre?'Usar manete':'Só manetes'):'';
+    const botao=i?pmFio('tira','Sair','data-s="'+i+'"'):p.input!=='kb'?pmFio('controle','Usar teclado'):manetes.length?pmFio('controle',livre?'Usar manete':'Só manetes'):'<small class="sem-manete">Para jogar com manete, aperte L1 nela</small>';
     return '<div class="cj" style="'+pmCor(p)+'"><div class="foto"><span data-3d="carta:'+i+'"></span><b class="q">Jogador '+(i+1)+' · '+pmControle(p)+'</b>'+botao+'</div>'+
       linha(p,0,'Personagem',pedraNomeCorpo(p))+linha(p,1,'Arma',ARSENAL[p.weapon.type].base.n)+'</div>';
   }).join('');

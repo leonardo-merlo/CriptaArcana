@@ -7,7 +7,7 @@ from prova import vaga
 from playwright.sync_api import sync_playwright
 alvo = Path(sys.argv[1]).resolve().as_uri(); fotos = Path(__file__).parent/'rascunho'; fotos.mkdir(exist_ok=True)
 # A manete 1 é a padrão. A 2 manda o direcional pelo eixo 9.
-MANETES = """window.__m=[0,1].map(i=>({index:i,id:'manete',connected:true,mapping:i?'':'standard',axes:i?[0,0,0,0,0,0,0,0,0,9/7]:[0,0,0,0],buttons:Array.from({length:i?12:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;"""
+MANETES = """window.__m=[0,1].map(i=>({index:i,id:'manete',connected:true,mapping:i?'':'standard',axes:i?[0,0,0,0,0,0,0,0,0,9/7]:[0,0,0,0],buttons:Array.from({length:i?12:17},()=>({pressed:false,value:0}))}));window.__some=true;navigator.getGamepads=()=>window.__some?[]:__m;"""
 with vaga(), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as perfil, sync_playwright() as a:
     b = a.chromium.launch_persistent_context(perfil, channel='chrome', headless=True, viewport=dict(width=1280, height=720), args=['--use-angle=d3d11', '--ignore-gpu-blocklist'])
     p = b.pages[0]; erros = []; p.on('pageerror', lambda e: erros.append(str(e)[:200])); p.add_init_script(MANETES)
@@ -18,7 +18,11 @@ with vaga(), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as perfil, 
     poderes = lambda i: p.locator('#pedraBar .hj').nth(i).locator('.pod').evaluate_all('l=>l.map(x=>x.title)')
     escudo = lambda i: p.evaluate('i=>!!__game.players[i].shielding', i)
     p.goto(alvo, wait_until='commit'); p.locator('#acampamento').click(timeout=90000); botao('Começar').wait_for(timeout=90000); p.wait_for_timeout(1500)
-    print('no começo:', entradas(), botao('Usar manete').count()); aperta(0, 0); aperta(1, 0); print('as duas entraram:', entradas()); assert entradas() == ['kb', 0, 1]
+    aviso = p.locator('#pm .sem-manete'); assert aviso.is_visible() and not botao('Usar manete').count(); p.screenshot(path=str(fotos/'sem-manete.png'))
+    p.evaluate('__some=false'); aperta(0, 4); assert entradas() == ['kb'] and not aviso.count(), 'L1 não pode entrar como jogador 2'
+    print('no começo:', entradas(), botao('Usar manete').count()); assert botao('Usar manete').is_visible(); p.screenshot(path=str(fotos/'usar-manete.png'))
+    botao('Usar manete').click(); p.wait_for_timeout(300); assert entradas() == [0], 'sozinho com a manete'; botao('Usar teclado').click(); p.wait_for_timeout(300)
+    aperta(0, 0); aperta(1, 0); print('as duas entraram:', entradas()); assert entradas() == ['kb', 0, 1]
     p.screenshot(path=str(fotos/'so-manetes.png')); botao('Só manetes').click(); p.wait_for_timeout(300); print('só manetes:', entradas()); assert entradas() == [0, 1]
     assert botao('Usar teclado').is_visible(); p.screenshot(path=str(fotos/'so-manetes-depois.png'))
     aperta(0, 0); p.get_by_text('A última fogueira').wait_for(timeout=20000); p.wait_for_timeout(500); botao('Começar').click(); p.wait_for_timeout(1500)

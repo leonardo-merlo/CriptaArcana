@@ -27,7 +27,7 @@ Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acamp
 
 - **Treino:** todo golpe e todo poder vale nos bonecos. Eles balançam para longe do golpe e nunca caem. Um segundo e meio depois do último golpe aparece a soma do dano e o tempo da sequência.
 - **O que muda de uma partida para outra:** as chamas acesas e o destino marcado na mesa.
-- **Som ambiente:** vento fraco, fogueira e forja. A batida do martelo usa o som de bigorna que o jogo já tem, a 30% do volume.
+- **Som ambiente:** vento fraco, sopro de fogueira e forja. O martelo do ferreiro só solta faíscas, sem batida. Em todos os mapas, nenhum som de coisa caindo toca sozinho, a pedido do Léo em 26/12/2026. De vez em quando, fora de luta, um trecho de 20 segundos de música de mistério sobe e volta para o fundo. Falta o ouvido do Léo.
 - **Espaço:** o meio fica livre. A corda do treino tem uma abertura de cerca de 4 m do lado da fogueira. O vão que a imagem mostra no muro da frente foi fechado com pedras.
 - **Câmera:** 20% mais perto que nas salas de luta. Ela não acompanha o grupo até a beira.
 - **De um a quatro jogadores:** loja, mesa e fogueira valem para todos. Qualquer um abre e escolhe.

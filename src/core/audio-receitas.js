@@ -20,20 +20,13 @@ function pedraRuido(){
     for(let i=0;i<x;i++){const a=i/x;d[i]=d[i]*Math.sqrt(a)+gera(n+i)*Math.sqrt(1-a);}
     return b;
   };
-  let grave=0,estalo=0,tomEstalo=0,fase=0,bolha=0,altura=0,giro=0;
+  let grave=0,chama=0,agua=0;const onda=(i,s,n)=>Math.sin(TAU*n*i/(s*taxa));
   return pedraRuidos={
     branco:laco(2,()=>sorte()*2-1),
     grave:laco(4,()=>(grave=grave*.985+(sorte()*2-1)*.13)),
-    tocha:laco(6,()=>{
-      if(sorte()<.00016){estalo=.25+.75*sorte();tomEstalo=.12+.35*sorte();}
-      estalo*=.9955;fase+=tomEstalo;
-      return estalo*estalo*(sorte()*1.4-.7+.5*Math.sin(fase));
-    }),
-    agua:laco(5,()=>{
-      if(sorte()<.00034){bolha=.2+.6*sorte();altura=.05+.11*sorte();}
-      bolha*=.9991;altura*=1.00006;giro+=altura;
-      return bolha*Math.sin(giro)*.55+(sorte()*2-1)*.035;
-    })
+    // Sopro de chama e correnteza, sem estalos nem bolhas soltas: o laço contínuo não pode lembrar coisa caindo.
+    tocha:laco(6,i=>(chama=chama*.93+(sorte()*2-1)*.07)*.4*(1+.35*onda(i,6,5)+.25*onda(i,6,13))),
+    agua:laco(5,i=>(agua=agua*.86+(sorte()*2-1)*.14)*.34*(1+.3*onda(i,5,2)+.2*onda(i,5,7)))
   };
 }
 // Resposta da sala: reflexões próximas da pedra e cauda que escurece. A convolução exige a taxa do contexto.
@@ -194,7 +187,6 @@ const pedraReceitas={
   }],
   'passo-pedra':[.17,0.15,{v:4,pri:0,min:.12,eco:.3},k=>{
     k.ton(105+20*k.sorte(),.055,.8,{ate:58});k.rui(.045,.65,{de:1700,ate:500,filtro:'lowpass'});
-    k.graos(4,.07,em=>k.rui(.012,.17,{de:2300+2600*k.sorte(),q:2.5,em:.012+em}));
   }],
   'ferido':[.5,0.41,{v:2,pri:5,min:.2,duck:.3},k=>{
     k.baque(140,.2,1,{ate:44});k.rui(.09,.5,{de:1200,ate:320,filtro:'lowpass'});
@@ -423,7 +415,7 @@ const pedraReceitas={
   // Grum: pé descalço e pesado, voz grave e curta. Tom liso, sem tremor.
   'grum-passo':[.24,.15,{v:4,pri:0,min:.12,eco:.3},k=>{
     k.baque(92+10*k.sorte(),.11,.8,{ate:42});k.rui(.07,.7,{de:760,ate:240,filtro:'lowpass',at:.004});
-    k.rui(.03,.22,{de:1500,q:1.2,em:.012});k.graos(3,.09,em=>k.rui(.012,.1,{de:1900+1500*k.sorte(),q:2.5,em:.03+em}));
+    k.rui(.03,.22,{de:1500,q:1.2,em:.012});
   }],
   // As vogais vêm de sopros em curva de sino: a voz abre e fecha, sem virar batida.
   'grum-esforco':[.5,.33,{v:3,pri:3,min:.5,eco:.3},k=>{
@@ -444,7 +436,6 @@ const pedraReceitas={
   // Brasa: bota com um estalo de brasa, voz média e solta, com ar de fogo.
   'brasa-passo':[.2,.15,{v:4,pri:0,min:.12,eco:.3},k=>{
     k.ton(118+16*k.sorte(),.055,.75,{ate:62});k.rui(.045,.6,{de:1600,ate:520,filtro:'lowpass'});
-    k.graos(3,.12,em=>k.rui(.009,.16,{de:3200+2400*k.sorte(),q:3,em:.03+em}));
   }],
   'brasa-asas':[.42,.34,{v:3,pri:2,min:.1,eco:.3},k=>{
     k.sopro(.2,1.1,{de:420,ate:950,q:.9,pico:.35});k.sopro(.2,.8,{de:700,ate:300,q:.9,pico:.4,em:.18});k.sopro(.34,.3,{de:1500,ate:2800,q:1.1,pico:.4});
@@ -515,16 +506,4 @@ const pedraReceitas={
     k.modos(622,'placa',.75,.3);k.modos(1866,'lamina',.32,.12);k.rui(.012,.45,{de:4300});k.baque(170,.09,.4,{ate:90});
   }],
   'mus-elo':[.16,1.588,{v:3},k=>{k.graos(3,.035,em=>k.modos(2300+1500*k.sorte(),'placa',.05,.24,{em}));k.rui(.04,.22,{de:5600,q:1.4});}],
-  // Detalhes de ambiente
-  'amb-gota':[.4,1.161,{v:3},k=>{
-    const f=950+700*k.sorte();k.ton(f,.05,.5,{ate:f*1.9,at:.004});k.ton(f*1.35,.11,.3,{ate:f*2.1,em:.055,at:.004});k.rui(.008,.14,{de:4600});
-  }],
-  'amb-corrente':[1.7,1.576,{v:3},k=>{
-    k.graos(15,1.25,em=>k.modos(720+950*k.sorte(),'placa',.12,.19,{em}),1);k.rui(.8,.1,{de:520,q:2,at:.3});
-  }],
-  'amb-range':[1.25,29.712,{v:2},k=>{
-    for(let i=0;i<22;i++)k.rui(.03,.42,{de:310+190*Math.sin(i*.24)+30*k.sorte(),q:12,em:.05*i+.012*k.sorte()});
-  }],
-  'amb-bigorna':[1.35,0.486,{v:2},k=>{k.modos(784,'placa',1.1,.32);k.modos(2093,'lamina',.45,.12);k.modos(784,'placa',.4,.12,{em:.21});}],
-  'amb-osso':[.6,1.068,{v:3},k=>{k.graos(6,.42,em=>k.modos(520+720*k.sorte(),'osso',.055,.34,{em}),1);}]
 };

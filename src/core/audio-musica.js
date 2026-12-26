@@ -146,6 +146,27 @@ function pedraEstadoMusical(){
   if(X.room===5&&!enemies.length)return 'capela';
   return enemies.some(e=>!e.dead)||!limpo&&pedraWaves[X.room].length?'levada:'+pedraTrilhaSala[X.room]:'passeio:'+X.room;
 }
+// Mistério: de vez em quando, na exploração, a trilha recua e um trecho lento sobe, chega perto e volta para o fundo.
+// Um manto e um sino, em lá menor com a sexta e a segunda abaixadas. Nunca entra em luta nem em chefe, e sai logo se uma começar.
+const pedraMisterios=[[[1,12],[4.5,15],[7,14],[11,20],[14.5,19]],[[1.5,7],[5.5,8],[9.5,13],[13,12]],[[1,0],[5,7],[8.5,8],[10,7],[14.5,3]]];
+const pedraMisterioDura=20,pedraTrilhaCalma=estado=>/^passeio:|calma|oasis|refugio|druida|^capela/.test(estado);
+function pedraMisterio(rig,estado,agora){
+  const m=rig.misterio??={em:0,vez:0,toca:null},calma=pedraTrilhaCalma(estado);
+  if(!calma)m.em=0;else if(!m.em)m.em=agora+9+7*rig.sorte();
+  if(m.toca&&(!calma||agora>m.toca.fim)){
+    const {g,fim}=m.toca;m.toca=null;
+    if(agora<fim){g.gain.cancelAndHoldAtTime?.(agora);g.gain.setTargetAtTime(0,agora,.35);rig.trilhaCede.gain.cancelAndHoldAtTime?.(agora);rig.trilhaCede.gain.setTargetAtTime(1,agora,.3);}
+    setTimeout(()=>g.disconnect(),3000);
+  }
+  if(m.toca||!calma||agora<m.em)return;
+  const g=rig.ctx.createGain(),i=pedraInstrumentos(rig,g),t=agora+.05,v=g.gain,c=rig.trilhaCede.gain,fim=t+pedraMisterioDura;
+  v.setValueAtTime(0,t);v.linearRampToValueAtTime(.42,t+5);v.linearRampToValueAtTime(.75,t+11);v.linearRampToValueAtTime(0,fim);
+  c.setValueAtTime(1,t);c.linearRampToValueAtTime(.18,t+3.5);c.setValueAtTime(.18,fim-4);c.linearRampToValueAtTime(1,fim+2);
+  g.connect(rig.musica);
+  [[-12,-5,0],[-12,-4,0],[-11,-4,1],[-12,-5,0]].forEach((notas,n)=>i.manto(notas,t+4.4*n,4.4,.055));
+  for(const [em,n] of pedraMisterios[m.vez++%pedraMisterios.length])i.bate('sino',t+em,.3,2**((n-12)/12));
+  m.toca={g,fim};m.em=fim+28+32*rig.sorte();
+}
 // Agenda as notas dos próximos instantes. Trocas de estado esperam a próxima batida da camada em curso.
 function pedraTrilha(rig,estado,agora){
   const m=rig.trilha??={atual:null,saindo:[]};
@@ -161,7 +182,7 @@ function pedraTrilha(rig,estado,agora){
       velha.fim=t+sai*7;m.saindo.push(velha);
     }
     const e=pedraTema(estado),vol=e.vol||1,g=rig.ctx.createGain();
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+e.entra);g.connect(rig.musica);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+e.entra);g.connect(rig.trilhaCede);
     m.atual={nome:estado,g,t0:t,passo:0,vol,entra:e.entra,i:pedraInstrumentos(rig,g)};
   }
   for(let i=m.saindo.length-1;i>=0;i--)if(agora>m.saindo[i].fim){m.saindo[i].g.disconnect();m.saindo.splice(i,1);}

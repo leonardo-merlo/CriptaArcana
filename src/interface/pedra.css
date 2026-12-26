@@ -71,7 +71,7 @@
 #pm .esc{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:absolute;left:44px;right:44px;top:108px}
 #pm .cj{border:2px solid var(--pc);border-radius:14px;overflow:hidden;text-align:center;padding-bottom:10px;background:linear-gradient(transparent 250px,rgba(11,20,41,.92) 250px)}
 #pm .cj .foto{height:250px;position:relative;background:radial-gradient(circle at 50% 40%,rgba(43,70,128,.35),rgba(12,20,41,.1))}#pm .cj .foto span{position:absolute;inset:0}
-#pm .cj .q{position:absolute;left:12px;top:8px;color:var(--pc);text-shadow:0 1px 4px #000}#pm .cj .foto button{position:absolute;right:8px;top:6px;padding:3px 10px;font-size:12px}#pm .cj .foto button[data-a=controle]{top:34px}
+#pm .cj .q{position:absolute;left:12px;top:8px;color:var(--pc);text-shadow:0 1px 4px #000}#pm .cj .foto button{position:absolute;right:8px;top:6px;padding:3px 10px;font-size:12px}#pm .cj .foto button[data-a=controle]{top:34px}#pm .cj .sem-manete{position:absolute;left:12px;top:34px;color:#dfe6f5;font-size:12px;text-shadow:0 1px 4px #000}
 #pm .cj.livre{min-height:366px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed #41557f;background:rgba(10,18,38,.6)}#pm .cj.livre i{font:400 54px/1 Nunito,sans-serif;color:var(--pc)}#pm .cj.livre b{color:var(--pc);font-size:16px}
 #pm .troca{display:flex;align-items:center;justify-content:space-between;margin:6px 8px 0;border-radius:9px;border:1px solid transparent}#pm .troca.foco{border-color:color-mix(in srgb,var(--pc) 55%,transparent);background:rgba(90,140,255,.09)}
 #pm .troca button{background:none;border:0;padding:4px 14px 8px;font:400 28px/1 Nunito,sans-serif;color:var(--pc)}#pm .troca b{font:800 17px/1.2 Cinzel,serif;color:#ffe2a0;display:block}

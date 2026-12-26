@@ -385,17 +385,21 @@ function travelerPose(hero,torso,arm,elbow,free,offElbow,head,scarf,braid) {
     let dx=x-est.x,dz=z-est.z;
     est.reset=!(Math.hypot(dx,dz)<Math.max(.7,dt*45));
     if(est.reset){dx=dz=0;est.face=face;}
+    // O corpo acompanha a direção em poucos quadros, sem salto. pl.face continua exata: é ela que decide golpe, defesa e projétil.
+    const age=pl.cut||pl.windup||pl.obra||pl.slice||pl.gesture;
+    est.giro=pl.dead||est.giro===undefined?face:est.giro+travAngulo(face-est.giro)*(1-Math.exp(-(age?60:pl.shielding?36:22)*dt));
+    const giro=est.giro;
     est.x=x;est.z=z;
 
     if(pl.dash)est.dashA=Math.atan2(pl.dash.dx,pl.dash.dz);
     est.dash+=((pl.dash?1:0)-est.dash)*(1-Math.exp(-(pl.dash?55:15)*dt));
-    if(!pl.dead)hero.rotation.y=face+travAngulo(est.dashA-face)*est.dash;
+    if(!pl.dead)hero.rotation.y=giro+travAngulo(est.dashA-giro)*est.dash;
     const act=pl.dead?null:choose(pl,alvo);
     if(act?.giro)hero.rotation.y+=act.giro;
     const attacking=!!act?.q;
-    est.lag=clamp(est.lag+travAngulo(face-est.face),-1,1)*Math.exp(-(attacking||pl.shielding?26:11)*dt);
+    est.lag=clamp(est.lag+travAngulo(giro-est.face),-1,1)*Math.exp(-(attacking||pl.shielding?26:11)*dt);
     const turned=est.reset?0:travAngulo(hero.rotation.y-(est.yaw??hero.rotation.y));
-    est.face=face;est.yaw=hero.rotation.y;
+    est.face=giro;est.yaw=hero.rotation.y;
 
     const yaw=hero.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw);
     const quickV=1-Math.exp(-24*dt),slowV=1-Math.exp(-7*dt);

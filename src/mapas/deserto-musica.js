@@ -16,10 +16,6 @@ Object.assign(pedraEstados,{
 Object.assign(pedraReceitas,{
   // Rajada seca: grãos de areia correndo por cima da pedra.
   'amb-areal':[3.4,.5,{v:3},k=>{k.rui(3.1,.32,{de:520,ate:1200+400*k.sorte(),q:1.2,at:1.2});k.rui(2.5,.13,{de:4200,ate:6200,q:.7,em:.5,at:.9});}],
-  // Fio de areia que cai de uma fresta do teto.
-  'amb-escorre':[2.1,.5,{v:3},k=>{k.rui(1.9,.28,{de:3400,ate:2500,q:1.1,at:.25});k.graos(9,1.5,em=>k.rui(.03,.2,{de:2600+1800*k.sorte(),q:2,em}));}],
-  // Laje antiga que se acomoda ao longe.
-  'amb-laje':[1.6,.5,{v:3,eco:.6},k=>{k.rui(.9,.4,{de:420,ate:240,q:1.3,at:.2});k.modos(520+160*k.sorte(),'osso',.12,.2,{em:.75});}],
   'areia-puxa':[1.1,.5,{v:2,pri:2,min:.5},k=>{k.rui(1,.6,{de:1400,ate:500,q:1,at:.2});k.graos(8,.8,em=>k.rui(.03,.25,{de:2400,q:1.8,em}));}],
   'areia-sai':[.5,.5,{v:2,pri:2,min:.2},k=>{k.rui(.4,.7,{de:600,ate:1900,q:.9,at:.05});}],
   'lanca-clique':[.35,.75,{v:3,pri:3,min:.1},k=>{k.modos(1450,'osso',.05,.6,{});k.modos(2100,'placa',.08,.25,{em:.09});k.rui(.2,.35,{de:700,ate:400,q:1,em:.05});}],
@@ -27,11 +23,11 @@ Object.assign(pedraReceitas,{
 });
 PEDRA_REGIOES.deserto[4]=[
   {vento:.5,tocha:.05,fundo:.2,ev:[['amb-areal',9,19,.32]]},
-  {vento:.62,tocha:.04,fundo:.28,ev:[['amb-areal',6,13,.42],['amb-escorre',12,24,.3]]},
+  {vento:.62,tocha:.04,fundo:.28,ev:[['amb-areal',6,13,.42]]},
   {vento:.24,agua:.4,tocha:.3,fundo:.15,ev:[['amb-areal',18,34,.2]]},
-  {vento:.12,tocha:.38,fundo:.42,ev:[['amb-escorre',8,17,.4],['amb-laje',14,28,.35]]},
-  {vento:.08,tocha:.34,fundo:.5,ev:[['amb-escorre',10,20,.35],['amb-laje',12,26,.35]]},
-  {vento:.2,tocha:.34,fundo:.5,ev:[['amb-escorre',11,22,.35],['amb-areal',16,32,.2]]}
+  {vento:.12,tocha:.38,fundo:.42,ev:[]},
+  {vento:.08,tocha:.34,fundo:.5,ev:[]},
+  {vento:.2,tocha:.34,fundo:.5,ev:[['amb-areal',16,32,.2]]}
 ];
 // Enquanto ele dorme, a sala fica quase muda.
 const desMusica=limpo=>X.boss&&!X.boss.dead?'des-sekhet'+(X.boss.phase||1):!limpo&&X.room!==ESG_FIM&&DES_ROTEIRO[X.room].length?'des-luta':X.room===2?'des-oasis':'des-calma';
