@@ -1,6 +1,6 @@
 # Ficha da arena de treino
 
-Feita em 25/12/2026, a pedido do Léo: um lugar no acampamento para um jogador lutar contra o outro. **Em cópia, passou no teste automático com 1, 2 e 4 jogadores. Falta o ok do Léo.** Não está no `testar.html` nem no `index.html`. Modelo e regras no [padrão de produção](../padrao-de-producao.md). O código e os números estão em `estudos/arena/arena.js`.
+Feita em 25/12/2026, a pedido do Léo: um lugar no acampamento para um jogador lutar contra o outro. **No `testar.html` desde 26/12/2026, em teste. Passou no teste automático com 1, 2 e 4 jogadores, inclusive fechar a página lá dentro e voltar. Falta o ok do Léo.** Não está no `index.html`. Modelo e regras no [padrão de produção](../padrao-de-producao.md). O código e os números estão em `estudos/arena/arena.js`.
 
 ## Mapa · Arena de treino
 - **Identidade:** uma roda de areia cercada de muro caído, no mesmo morro do acampamento, à noite. É o único lugar do jogo em que um jogador fere o outro.

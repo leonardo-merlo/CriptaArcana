@@ -6,8 +6,9 @@ Feitas em 24/12/2026. **Em teste.** O Léo jogou em 25/12/2026 e gostou do acamp
 - **Identidade:** o lugar para onde o grupo volta entre um mapa e outro. Ruína no alto de um morro, à noite. O frio é azul e o quente é o fogo. Só aqui existem a mesa do mapa, o treino e a forja aberta.
 - **Regra própria:** não tem luta e ninguém perde vida. A mana volta em quatro segundos, para testar poderes sem esperar.
 - **Ritmo:** descanso. O grupo chega, lê um pedaço da história, gasta o ouro, testa os golpes, escolhe o destino e desce a escada. Quem tem pressa pode descer direto: a mesa já vem com o próximo mapa escolhido.
-- **Caminho entre os mapas:** Prisão, depois Esgotos. Com os dois vencidos, abrem Geleira, Deserto, Floresta e Lava, em qualquer ordem. Com as quatro chamas acesas, abre o Cume. Floresta, Lava e Cume aparecem fechados, porque ainda não existem.
-- **Chamas:** cada um dos quatro mapas acende um dos pedestais em volta da mesa. Azul para a Geleira, dourada para o Deserto, verde para a Floresta e vermelha para a Lava.
+- **Caminho entre os mapas:** Prisão, depois Esgotos. Com os dois vencidos, abrem Geleira, Deserto e Floresta, em qualquer ordem. Lava e Cume aparecem na mesa como "Em breve". Com as chamas da Geleira, do Deserto, da Floresta e da Lava, abre o Cume, quando ele existir.
+- **Chamas:** cada mapa tem a sua, ganha quando o chefe cai. Violeta para a Prisão, verde-água para os Esgotos, azul para a Geleira, dourada para o Deserto e verde para a Floresta. A vermelha é da Lava. Acendem os seis pedestais em volta da mesa. Os da Prisão e dos Esgotos são de 25/12/2026 e não estão na imagem aprovada.
+- **Momento da chama:** 1,7 segundo depois da vitória aparece "Chama do Deserto", ou a do mapa, com a conta de quantas voltaram. Dura 4,2 segundos. A saída e as cartas de nível esperam. Repetir o mapa mostra que ela já arde no acampamento.
 - **Segredos:** nenhum por enquanto.
 - **Música:** `aca-calma`, a 58 batidas por minuto, com a melodia da feira, sem tambor. Usa instrumentos que o jogo já tem. **Ninguém ouviu ainda.**
 - **Imagem:** [acampamento-v1](../referencias/acampamento-v1.png) e [lado a lado](../../estudos/acampamento/comparacao-acampamento.jpg).
@@ -56,14 +57,18 @@ A primeira vitória dá 100 de ouro e o prêmio. Repetir o mapa dá 50 de ouro. 
 | Esgotos | Escama da Vexa | +10 de vida máxima | Funciona |
 | Geleira | Presa do Skarn | +5% de dano | Funciona |
 | Deserto | Olho de Sekhet | Poderes prontos 5% mais cedo | Funciona |
-| Floresta | Folha de Sylvara | Cada sala vencida devolve 10 de vida | Só no papel, o mapa não existe |
+| Floresta | Folha de Sylvara | Cada sala vencida devolve 10 de vida | Funciona |
 | Lava | Brasa Eterna | Último golpe da sequência 10% mais forte | Só no papel, o mapa não existe |
 
-## História na volta
-Na primeira vitória de cada mapa a ferreira conta um trecho de duas frases curtas. São quatro trechos escritos: Prisão, Esgotos, Geleira e Deserto. Todos esperam a leitura do Léo.
+## História
+- **Começo:** a tela "A última fogueira" conta em três frases por que o grupo parte. Aparece uma vez por campanha e fecha com um botão.
+- **Volta:** na primeira vitória de cada mapa a ferreira conta um trecho de duas partes curtas. São cinco: Prisão, Esgotos, Geleira, Deserto e Floresta.
+- **Fim provisório:** com os cinco mapas vencidos, a tela "Cinco chamas acesas" fecha esta parte e avisa que falta a Lava. Mostra nível, tempo e inimigos derrotados. Volta a aparecer quando entrar um mapa novo.
+- Todos os textos esperam a leitura do Léo.
 
 ## Partida guardada
 - Loja, prêmios e mapas vencidos ficam junto com o nível do grupo. Cair não apaga.
+- **Nova campanha:** botão na tela Escolha, com dois toques. Zera nível, cartas, loja, chamas e mapas. A campanha anterior fica em uma cópia no navegador.
 - O acampamento tem partida guardada própria. Abrir um mapa direto pelo menu do testar.html não apaga a do acampamento. O nível e as cartas são os mesmos nos dois.
 - O ouro continua na partida, como já era. Ao cair, o grupo volta ao começo do mapa com o ouro que tinha ao entrar.
 - Voltar à Prisão começa a Prisão de novo: a ferreira está presa outra vez nas Celas, os eventos voltam, e as bênçãos ganhas nela saem para não somarem sem fim.
@@ -81,7 +86,7 @@ Na primeira vitória de cada mapa a ferreira conta um trecho de duas frases curt
 - **Comparação:** [lado a lado](../../estudos/acampamento/comparacao-ferreira.jpg), com a imagem e com a aventureira.
 
 ## Interface
-As três telas, loja, mapa e volta, usam a caixa da pausa. **Não têm imagem aprovada**, então estão fora do padrão nesse ponto. Os desenhos dentro dos círculos são provisórios.
+As cinco telas, começo, loja, mapa, volta e fim, e o aviso da chama usam a caixa da pausa. **Não têm imagem aprovada**, então estão fora do padrão nesse ponto. Os desenhos dentro dos círculos são provisórios.
 
 ## Decisões do Léo
 - **A ferreira fica sempre no acampamento**, mesmo que o grupo não a tenha salvado nas Celas. Decidido em 25/12/2026.

@@ -15,3 +15,6 @@ Todos com `LIGADA=<página> PYTHONUTF8=1 python estudos/campanha/<nome>.py`.
 - `chama.py`: chama de cada chefe, passagem trancada e campanha nova.
 - `rapido.py`: a mesma cena com e sem o modo rápido.
 - `velocidade.py`: quadros por segundo com o jogo correndo. Só vale com a máquina livre.
+- `abre.py página [vezes]`: abre pelo arquivo, joga e escolhe Nova campanha, sem ajuda de teste.
+- `junta.py antiga nova`: progresso de uma versão na outra, e fechar a página dentro da arena.
+- `cenario.py`: Floresta 3D, na página feita por `estudos/entorno-3d/ligar-campanha.mjs`.

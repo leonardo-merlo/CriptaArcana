@@ -1,6 +1,6 @@
 # Fichas da Floresta Antiga
 
-Começadas em 24/12/2026 pela frente de mapa. **Em produção, ainda fora do `testar.html` e do `index.html`.** Modelo e regras no [padrão de produção](../padrao-de-producao.md), direção em [direcao-do-jogo.md](../direcao-do-jogo.md). Números medidos em cópia. Continuam em teste até o ok do Léo.
+Começadas em 24/12/2026 pela frente de mapa. **No `testar.html` desde 26/12/2026, em teste, com salas ligadas e como quinto mapa da campanha.** Fora do `index.html`. Modelo e regras no [padrão de produção](../padrao-de-producao.md), direção em [direcao-do-jogo.md](../direcao-do-jogo.md). Números medidos em cópia. Continuam em teste até o ok do Léo.
 
 ## Mapa
 - **Identidade:** floresta antiga e úmida, com troncos enormes, musgo e luz verde e dourada entre as copas. A corrupção aparece em rachaduras escuras com brilho magenta. Em volta, encosta, troncos e copas no lugar do escuro.
@@ -75,7 +75,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Como responder:** ficar de costas para um toco e sair da linha no fim do preparo.
 - **Dificuldades:** no Fácil ele não corrige a direção. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026. No Normal e no Difícil ele acompanha o alvo até a trava, e então a direção não muda mais.
 - **Sons:** `javali-raspa`, `-corre`, `-bate`, `-cabeca` e `-bufa`. O bufo é curto e soprado, sem parecer ronco.
-- **Som das pancadas, 25/12/2026, testado em cópia:** `javali-bate` sem grãos. Medido, sem luta no mapa. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Som das pancadas, 25/12/2026, no `testar.html` desde 26/12:** `javali-bate` sem grãos. Medido e tocado em luta automática nas seis salas. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** dobra as patas da frente, escorrega e tomba de lado. A veia apaga.
 
 ## Inimigo · Cogumelo Velho
@@ -114,7 +114,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Como responder:** entrar pelo lado do braço curto na varrida e sair de perto no pisão. **A hora de bater** é o 1 s depois de cada golpe.
 - **Dificuldades:** vida, dano, ritmo e pausa seguem a dificuldade. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026.
 - **Sons:** `ent-passo`, `-acorda`, `-range`, `-varre`, `-pisa`, `-racha` e `-tomba`. São rangidos de madeira.
-- **Som das pancadas, 25/12/2026, testado em cópia:** `ent-varre` sem grãos. Medido, sem luta no mapa. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Som das pancadas, 25/12/2026, no `testar.html` desde 26/12:** `ent-varre` sem grãos. Medido e tocado em luta automática nas seis salas. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** os olhos fecham, as pernas cedem e ele tomba de lado, como árvore cortada.
 
 ## Chefe · Sylvara, o Coração da Floresta
@@ -133,7 +133,7 @@ Cada sala é plana. A altura muda só no caminho entre elas, ao ar livre, e o gr
 - **Dificuldades:** no Fácil ela cansa a cada 4 golpes e não emenda a segunda linha. O chão não mostra a área em nenhuma dificuldade, a pedido do Léo em 25/12/2026. Vida, dano, ritmo e pausa seguem a dificuldade.
 - **Golpes em sequência:** a volta da varrida, a segunda linha e a queda do toco têm rangido próprio.
 - **Sons:** `syl-acorda`, `-passo`, `-canto`, `-range`, `-varre`, `-bate`, `-raizes`, `-pes`, `-parte` e `-dorme`. São madeira, folhas e notas longas.
-- **Som das pancadas, 25/12/2026, testado em cópia:** `syl-bate`, `syl-raizes` e `syl-pes` com um estalo de madeira só. Medido, sem luta no mapa. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
+- **Som das pancadas, 25/12/2026, no `testar.html` desde 26/12:** `syl-bate`, `syl-raizes` e `syl-pes` com um estalo de madeira só. Medido e tocado em luta automática nas seis salas. Nada pode parecer coisinhas caindo depois da batida, por pedido do Léo. Falta o ouvido do Léo ([detalhes](../../estudos/sons-golpes/ligar.md)).
 - **Queda:** o lado doente pisca e apaga, a saia assenta, os olhos fecham e ela volta a dormir entre pétalas.
 
 ## Música e som ambiente
