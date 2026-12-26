@@ -4,6 +4,8 @@
 const ARENA={ligada:true,
   // Parte do dano que vale contra outro jogador.
   dano:.5,
+  // Acerto por arma, para todas levarem um tempo parecido até derrubar. As que faltam valem 1.
+  arma:{cajado:.65,arco:1.3,foice:1.2},
   // Ninguém perde mais que `teto` da vida de uma vez. O limite se refaz a `folga` da vida por segundo.
   teto:.35,folga:.25,
   // Tempo entre um dano e o próximo, e quanto dura no máximo o atordoamento.
@@ -45,7 +47,7 @@ function arnFere(e,a,cls){
   if(cls==='s'){const d=Math.min(a*ARENA.dano,v.hp-1);if(d>0&&!(v.invuln>0)){v.hp-=d;floatText(v.pos.x,2.4,v.pos.z,'-'+Math.ceil(d),'#ffae6a','s');}return;}
   // Defesa que devolve dano responde uma vez só. Sem isto, dois escudos ficariam devolvendo um ao outro.
   if(!q||arnFundo>1)return;
-  const dano=Math.min(a*ARENA.dano,ARENA.teto*v.maxHp-(v.arnCarga||0));
+  const dano=Math.min(a*ARENA.dano*(ARENA.arma[q.weapon.type]||1),ARENA.teto*v.maxHp-(v.arnCarga||0));
   if(dano<1)return;
   // Quem prepara magia é interrompido uma vez e depois tem um respiro para conseguir lançar.
   const w=v.windup,firme=w&&S.time<(v.arnFirme||0),antes=v.hp;
@@ -112,7 +114,7 @@ function arnComeca(){
 function arnVence(){
   const A=X.arena,p=pedraVivos()[0];
   if(A.fase!=='luta')return;
-  A.fase='fim';A.t=ARENA.fim;
+  A.fase='fim';A.t=ARENA.fim;A.venceu=p?arnNome(p)+' venceu · ':'';
   if(p){A.pontos[p.slot]=(A.pontos[p.slot]||0)+1;banner(arnNome(p)+' venceu','A próxima rodada já começa');}
 }
 function arnTick(dt){
@@ -149,8 +151,8 @@ function arnSai(){
   players.forEach((p,i)=>{p.pos.set(5.2+(i%2)*1.3,0,-4.9+(i>>1)*1.3);collide(p.pos,p.r);p.bom=null;p.mesh.position.copy(p.pos);});
   snapCam();
 }
-const arnObjetivo=()=>{const A=X.arena;return A.fase==='so'?'Falta um adversário · aperte A em outro controle ou ponto no teclado':A.fase==='conta'?'Começa em '+Math.ceil(A.t):A.fase==='luta'?'Lutem! · saída pela escada ao norte':'Próxima rodada em '+Math.ceil(A.t);};
-const arnHUD=()=>'<b>Arena de treino</b>'+players.map(p=>'<span style="color:'+p.css+'">'+arnNome(p)+' · '+(X.arena.pontos[p.slot]||0)+'</span>').join('')+'<span>Treinar não custa nada</span>';
+const arnObjetivo=()=>{const A=X.arena;return A.fase==='so'?'Falta um adversário · aperte A em outro controle ou ponto no teclado':A.fase==='conta'?'Começa em '+Math.ceil(A.t):A.fase==='luta'?'Lutem! · saída pela escada ao norte':A.venceu+'próxima rodada em '+Math.ceil(A.t);};
+const arnHUD=()=>'<b>Arena de treino</b>'+players.map(p=>'<span style="display:block;color:'+p.css+'">'+arnNome(p)+' · '+(X.arena.pontos[p.slot]||0)+'</span>').join('')+'<small>Treinar não custa nada</small>';
 
 /* ---------- a sala ---------- */
 function arnPecas(R,lotes){
@@ -212,13 +214,13 @@ function arnSala(R){
 if(arnTem()){
   for(const L of [PEDRA_REGIOES.acampamento[2],...acampamento?[pedraSalas]:[]]){const antes=L[0];L[0]=R=>{if(X.arena)return arnSala(R);antes(R);arnPorta(R);};}
   const destinos=pedraDestinos,entra=pedraEnter,salva=pedraSalva,tica=pedraTick,vez=acaTick,acoes=acaAcoes,alvo=pedraObjetivo,musica=pedraEstadoMusical,cartas=crtTick,
-    inimigos=updEnemies,tiros=updProjs,atira=shoot,tira=dealDamage,cai=playerDie,muro=pedraWallHit;
+    frase=ACA_FRASES[0],inimigos=updEnemies,tiros=updProjs,atira=shoot,tira=dealDamage,cai=playerDie,muro=pedraWallHit;
   pedraDestinos=i=>!acampamento?destinos(i):X.arena?[{dest:-1,nome:'Voltar ao acampamento',lado:'norte',run:arnSai}]:[...destinos(i),{dest:-2,nome:'Arena de treino',lado:'norte',run:arnEntra}];
   // Qualquer troca de lugar que não seja da própria arena a desliga antes. O dano entre jogadores não tem como sair daqui.
   pedraEnter=function(...a){
     if(X.arena&&!arnMinha)arnDesliga();
     if(!X.arena)arnTiraDubles();
-    if(acampamento)pedraRooms[0]=X.arena?'Arena de treino':PEDRA_REGIOES.acampamento[0][0];
+    if(acampamento)pedraRooms[0]=X.arena?'Arena de treino':PEDRA_REGIOES.acampamento[0][0],ACA_FRASES[0]=X.arena?'Quem cai volta na rodada seguinte':frase;
     entra(...a);
   };
   pedraSalva=c=>{if(!X?.arena)salva(c);};

@@ -21,6 +21,7 @@ def abre(antes_de_abrir=''):
         with prova.jogo('expedicao', AQUI, 7) as j:
             j.passo(1.5); j('if(S.mode==="pause")pedraMenuFecha()'); j.passo(1.5); j('if(S.mode==="pause")pedraMenuFecha()')
             assert j('S.mode') == 'play', 'o acampamento não começou: '+str(j('pmEstado.tela'))
+            j("globalThis.__m=[0,1,2].map(i=>({index:i,id:'manete',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));navigator.getGamepads=()=>__m;tick(1/60)")
             j('''globalThis.bate=(a,b,d)=>pedraVez(a,()=>{b.invuln=0;dealDamage(enemies.find(e=>e.duplo===b),d)});
               globalThis.mais=n=>{for(let i=players.length;i<n;i++)pedraEntra(i-1);};
               globalThis.ate=(f,s=8)=>{for(let i=0;i<s*60;i++){if(X.arena&&X.arena.fase===f)return true;tick(1/60);}return false;};
@@ -74,7 +75,7 @@ def armas():
         j('''readInput=(o=>pl=>{const r=o(pl);if(X.arena)pl.aim.copy(players[1-players.indexOf(pl)].pos);return r;})(readInput);
           globalThis.prova1=(t,s,pg,dist)=>{const [a,b]=players;arnZera(a);arnZera(b);X.arena.fase='luta';X.arena.pontos={};
             for(const e of enemies)for(const k in e.st)e.st[k]=0;X.effects.forEach(pedraFxEnd);X.effects.length=0;for(const q of projs)scene.remove(q.m);projs.length=0;
-            a.pos.set(-dist/2,0,0);b.pos.set(dist/2,0,0);pedraVez(a,()=>equipWeapon(a,a.weapons.find(w=>w.type===t)));a.pd.page[pedraTypes.indexOf(t)]=pg;
+            a.pos.set(-dist/2,0,0);b.pos.set(dist/2,0,0);pedraVez(a,()=>equipWeapon(a,a.weapons.find(w=>w.type===t)));a.pd.page[pedraTypes.indexOf(t)]=pg;a.aim.copy(b.pos);
             let maior=0,antes=b.hp,total=0,cai=0,n=0;const seg=s==='basic'?12:4;b.hp=antes=b.maxHp;
             for(let i=0;i<seg*60;i++){if(s==='basic'){a.mana=100;b.pos.set(a.pos.x+dist,0,a.pos.z);b.kb.set(0,0,0);pedraVez(a,()=>pedraCast(a,'basic'));}else if(!i)pedraVez(a,()=>pedraCast(a,s));
               tick(1/60);if(b.hp<antes){maior=Math.max(maior,antes-b.hp);total+=antes-b.hp;n++;}antes=b.hp;if(b.dead){cai=i/60;break;}}
@@ -104,7 +105,7 @@ def grupo():
         j(SAI); ok(j, '!X.arena&&S.mode==="play"', 'quem está só consegue sair')
         # Luta solta de quatro robôs por um minuto de jogo: nada quebra e o tempo por passo fica à mostra.
         j('mais(4)'); j(ENTRA); assert j('ate("luta")')
-        ms = j('''(()=>{const ts=pedraTypes;players.forEach((p,i)=>pedraVez(p,()=>equipWeapon(p,p.weapons[(i*2)%ts.length])));let t=performance.now();
+        ms = j('''(()=>{const ts=pedraTypes;readInput=(o=>pl=>{const r=o(pl),q=players.filter(x=>x!==pl&&!x.dead)[0];if(X.arena&&q){pl.aim.copy(q.pos);const x=q.pos.x-pl.pos.x,z=q.pos.z-pl.pos.z,l=Math.hypot(x,z);if(l>1.6){r.mx=x/l;r.mz=z/l;}}return r;})(readInput);players.forEach((p,i)=>pedraVez(p,()=>equipWeapon(p,p.weapons[(i*2)%ts.length])));let t=performance.now();
           for(let i=0;i<3600;i++){for(const p of players){if(p.dead)continue;const o=players.filter(q=>q!==p&&!q.dead)[0];if(!o)continue;p.aim.copy(o.pos);if(i%7===0)pedraVez(p,()=>{p.mana=100;pedraCast(p,['basic','basic','q','e','r'][(i/7)%5])});}tick(1/60);}
           return (performance.now()-t)/3600;})()''')
         print(f'um minuto com quatro: rodada {j("X.arena.rodada")}, {ms:.2f} ms por passo')

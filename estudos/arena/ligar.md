@@ -1,6 +1,6 @@
 # Arena de treino: como ligar
 
-**Situação:** em cópia, em 25/12/2026. Monta sobre o commit `23c750e` e sobre a base da campanha, a que já tem a Floresta. Falta o teste no navegador. Regras e números na [ficha](../../docs/fichas/arena.md).
+**Situação:** em cópia, em 25/12/2026. Monta sobre o commit `23c750e` e sobre a base da campanha, a que já tem a Floresta. Passou nas quatro partes do teste em 26/12/2026. Falta o ok do Léo. Regras e números na [ficha](../../docs/fichas/arena.md).
 
 ## Ligar
 1. Copiar `arena.js` para `src/mapas/arena.js`.
@@ -8,6 +8,8 @@
 3. Aplicar as quatro trocas de `ligacoes.mjs`: três em `src/mapas/acampamento.js` e uma em `src/interface/hud-pedra.js`.
 
 Os três passos juntos, em uma cópia: `FONTE=<pasta com src e build.mjs> node estudos/arena/montar.mjs`. Ele só lê a pasta e grava `estudos/arena/arena.html`.
+
+**Quem já ligou o commit `7f23b21`:** só `arena.js` mudou. As trocas e a ordem são as mesmas.
 
 ## Desligar
 `ligada:false` na primeira linha de `ARENA`. A porta some e o acampamento volta a ser o de antes.
