@@ -1,6 +1,6 @@
 # Como ligar o acabamento do Skarn no testar.html
 
-**Só ligar depois da tela preta resolvida.** O andamento está no `README.md` desta pasta.
+A tela preta de 25/12 não se repetiu em quase 300 aberturas, mas a causa não foi provada. Leia essa parte no `README.md` antes de ligar.
 
 1. Conferir, sem gravar nada: `node estudos/skarn-prova/ligar.mjs`. Se algum trecho do jogo mudou, ele diz qual e para.
 2. Ligar: `node estudos/skarn-prova/ligar.mjs --aplicar`.

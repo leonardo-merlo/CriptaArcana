@@ -8,7 +8,7 @@ import {join,dirname,basename,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LIGACOES,NOVOS,SO_PROVA} from './ligacoes.mjs';
 const t0=Date.now(),hora=n=>console.log(((Date.now()-t0)/1000).toFixed(1)+' s',n);
-const BASE=process.env.BASE||'812fbb1',aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-skarn-'));
+const BASE=process.env.BASE||'5518ef4',aqui=dirname(fileURLToPath(import.meta.url)),raiz=join(aqui,'..','..'),tmp=mkdtempSync(join(tmpdir(),'cripta-skarn-'));
 try{
   writeFileSync(join(tmp,'jogo.tar'),execFileSync('git',['archive',BASE,'src','build.mjs'],{cwd:raiz,maxBuffer:1e9}));
   execFileSync('tar',['-xf','jogo.tar'],{cwd:tmp});

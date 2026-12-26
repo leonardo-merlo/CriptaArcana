@@ -1,6 +1,6 @@
 # Prova de acabamento com o Skarn
 
-**Situação:** o Léo jogou em 25/12/2026 e achou o novo Skarn muito bom. Só o rugido não agradou, e ele está em outra frente. Continua fora do `testar.html` e do `index.html`: só entra depois de resolvida a tela preta na abertura.
+**Situação:** o Léo jogou em 25/12/2026 e achou o novo Skarn muito bom. Só o rugido não agradou, e ele está em outra frente. Continua fora do `testar.html` e do `index.html`: o pacote para ligar está pronto em `ligar.md`.
 
 - Montar: `node estudos/skarn-prova/montar.mjs` gera `skarn.html`, que abre direto na luta. O jogo vem do commit fixo escrito em `montar.mjs` (`BASE=<commit>` troca). A partida guardada é separada.
 - Comparar: `skarn.html?antes` abre sem o acabamento. `?sem=nevoa,pano` tira só alguns itens (`cor`, `relevo`, `canto`, `particulas`, `nevoa`, `pano`, `entrada`).
@@ -36,17 +36,26 @@ A medida varia mais do que os itens custam (tirar o relevo não pode deixar o qu
 
 A voz do Skarn está sendo refeita em outra frente. O urro da entrada é a constante `ACB_RUGIDO`, em `novos/acabamento-skarn.js`: basta trocar o nome do som. O som novo do gelo, `skarn-gelo`, foi conferido só por medida (volume e duração). Ninguém o ouviu ainda.
 
-## Tela preta na abertura: não resolvida na origem
+## Tela preta na abertura: não se repetiu, causa não provada
 
-- A parte 3D do Chrome cai (código -1073741819) em algumas aberturas desta cópia. Em um registro, a queda veio enquanto um material novo era preparado no meio de um quadro.
-- O mapa ligado sem nada desta pasta abriu 39 de 39 vezes.
-- Com os consertos daqui, falhou 1 de 23 em uma série e mais duas vezes em testes seguintes.
-- Sem os consertos: completa 0 de 10, sem relevo 0 de 9, sem cor 2 de 10, sem os dois 3 de 9. Sem os dois e sem névoa 0 de 14, sem os dois e sem partículas 0 de 14, sem os dois e com o modelo antigo 1 de 14. Isso não aponta um culpado.
-- Duas versões mais leves (uma sem névoa e panos, outra também sem relevo) estavam em teste quando a série foi interrompida: 7 e 6 aberturas, sem falha. É pouco para concluir.
-- O Windows não registrou qual peça do Chrome caiu. O driver de vídeo do notebook é o Intel 30.0.101.2079, de maio de 2022. Um driver antigo é suspeito, sem prova.
-- Próximo passo: 70 aberturas de cada versão leve, com o notebook livre. Com falha de 1 em 23, 20 aberturas limpas ainda acontecem por sorte em 4 de cada 10 séries. 40 limpas, em 2 de cada 10. 70, em menos de 1 de cada 20.
-- Rede de segurança em `novos/acabamento-base.js`: se cair nos primeiros 90 segundos, a página se abre de novo sozinha, uma vez. Testada encerrando a placa do navegador de teste em dois momentos da abertura: voltou nas duas.
-- **Antes de levar qualquer item para o jogo**, abrir o `testar.html` com ele ao menos 20 vezes.
+Em 25/12/2026, entre 17:50 e 21:00, a parte 3D do Chrome caiu (código -1073741819) em parte das aberturas desta cópia. Em 26/12, das 0:14 às 2:30, foram quase 300 aberturas e nenhuma queda:
+
+| Página | Como | Quedas |
+|---|---|---|
+| Final, com os consertos | uma por vez | 0 em 79 |
+| Final, com os consertos | lutas inteiras, com mais dois navegadores ao lado | 0 em 42 |
+| Sem os consertos | uma por vez | 0 em 61 |
+| Antiga, sem relevo e sem cor (a que mais caía: 3 em 9 no dia 25) | uma por vez | 0 em 30 |
+| A mesma | três ao mesmo tempo | 0 em 30 |
+| A mesma, com o roteiro exato do dia 25 | três ao mesmo tempo | 0 em 30 |
+| A mesma, com o roteiro exato do dia 25 | com duas lutas de 4 jogadores ao lado | 0 em 24 |
+
+- **O que isso mostra:** a mesma página e o mesmo roteiro caíam no dia 25 e não caem no dia 26. Então a página sozinha não explica a queda. Algo no estado do computador naquele período participou. Não sei o quê: o Chrome e o driver são os mesmos, o computador não foi reiniciado e a troca entre tomada e bateria não coincide.
+- **O que isso não mostra:** que os meus consertos resolveram. Sem eles também não caiu.
+- 0 em 79 deixa como possível, com 95% de confiança, uma falha de até cerca de 4%.
+- Nenhuma tela vazia com a página viva nas 79 aberturas da versão final, que já tem a correção do primeiro quadro em `loop.js`.
+- Continuam na página a espera dos materiais e a rede de segurança: se a parte 3D cair nos primeiros 90 segundos, ela se abre de novo sozinha, uma vez.
+- Se voltar a acontecer: anotar a hora e o que estava aberto, e rodar `aberturas.py`, que guarda em `quedas/` o registro do Chrome com a peça que caiu.
 
 ## Achado no jogo atual
 

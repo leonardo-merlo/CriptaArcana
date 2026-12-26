@@ -1,7 +1,7 @@
 """Abre uma página muitas vezes, uma por vez, e conta quantas a parte 3D do Chrome cai. Guarda o registro da queda.
     PYTHONUTF8=1 python estudos/skarn-prova/aberturas.py arquivo.html nome vezes [para]     "para" encerra na primeira queda
 Separa os três casos: "caiu" (o processo de vídeo do Chrome), "vazia" (página viva, cenário fora da câmera) e "aberta".
-O jogo roda normalmente, desenhando, como quem joga.
+O jogo roda normalmente, desenhando, como quem joga. PARADO=1 não desenha depois de abrir, como nas primeiras séries.
 """
 import json, os, re, shutil, struct, sys, tempfile, time
 from pathlib import Path
@@ -26,7 +26,7 @@ def onde(dump):
 
 def main(arquivo, nome, vezes, para=False):
     h = Path(arquivo).read_text(encoding='utf8'); fim = 'requestAnimationFrame(frame);'; i = h.rindex(fim)
-    h = h[:i]+"window.__cena=()=>({cam:Math.round(camera.position.length()),tri:renderer.info.render.triangles,modo:S.mode});window.__cai=()=>renderer.getContext().isContextLost();window.__pronto=true;"+h[i:]
+    h = h[:i]+("DBG.steps=0;DBG.noRender=true;" if os.getenv('PARADO') else "")+"window.__cena=()=>({cam:Math.round(camera.position.length()),tri:renderer.info.render.triangles,modo:S.mode});window.__cai=()=>renderer.getContext().isContextLost();window.__pronto=true;"+h[i:]
     h = h.replace('!sessionStorage.acbDeNovo', 'false')
     saida = RAIZ/'estudos/skarn-prova/quedas'; saida.mkdir(exist_ok=True); reg = saida/'aberturas.jsonl'
     pasta = Path(tempfile.mkdtemp(prefix='cripta-abre-')); (pasta/'p.html').write_text(h, encoding='utf8'); quedas = 0
@@ -42,7 +42,7 @@ def main(arquivo, nome, vezes, para=False):
                 p.wait_for_function('window.__pronto===true', timeout=90000); p.wait_for_timeout(700); cenas = []
                 for _ in range(4): cenas.append(p.evaluate('__cena()')); p.wait_for_timeout(1000)
                 if perdeu or p.evaluate('__cai()'): r = 'caiu'
-                elif any(not c['cam'] or c['cam'] > 500 or c['tri'] < 1000 for c in cenas): r = 'vazia'; p.screenshot(path=str(saida/f'{nome}-{v}.jpg'), type='jpeg')
+                elif not os.getenv('PARADO') and any(not c['cam'] or c['cam'] > 500 or c['tri'] < 1000 for c in cenas): r = 'vazia'; p.screenshot(path=str(saida/f'{nome}-{v}.jpg'), type='jpeg')
                 elif v == 1: p.screenshot(path=str(saida/f'{nome}-1.jpg'), type='jpeg')
             except Exception as e: r = 'caiu' if perdeu else 'nao abriu: '+str(e)[:80]
             c.close()
