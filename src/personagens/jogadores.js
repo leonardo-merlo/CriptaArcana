@@ -18,7 +18,14 @@ function makePlayer(slot, input, char) {
   return pl;
 }
 function removePlayers() {
-  for (const pl of players) { scene.remove(pl.mesh, pl.ring, pl.aimRing, pl.revRing); pl.ring.material.dispose(); pl.aimRing.material.dispose(); pl.revRing.material.dispose(); pl.light.intensity = 0; }
+  for (const pl of players) {
+    const trail=pl.mesh.userData.trail;
+    if(trail){ trail.geometry.dispose(); trail.material.dispose(); }
+    pl.mesh.userData.limpa?.();
+    scene.remove(pl.mesh, pl.ring, pl.aimRing, pl.revRing);
+    pl.ring.material.dispose(); pl.aimRing.material.dispose(); pl.revRing.material.dispose();
+    pl.light.intensity = 0;
+  }
   players.length = 0;
 }
 function placePlayers() {
@@ -26,6 +33,7 @@ function placePlayers() {
   players.forEach((pl, i) => { pl.pos.set(cx + (i - (players.length - 1) / 2) * 2, 0, z); pl.kb.set(0, 0, 0); pl.padDir = [0, -1]; });
 }
 function updPlayer(dt, I) {
+  if (CT.ligado) ctAlt(P, dt); else P.alt = 0;
   for (const k in P.cd) if (P.cd[k] > 0) P.cd[k] -= dt;
   if (P.invuln > 0) P.invuln -= dt;
   P.lockT -= dt; P.vampT -= dt; if (P.vampT <= 0) { P.vampT = 1; P.vamp = 0; }
@@ -35,25 +43,34 @@ function updPlayer(dt, I) {
   P.mx = I.mx; P.mz = I.mz;
   const ml = Math.hypot(I.mx, I.mz);
   if (P.dead) {
+    if (P.cut) cancelTravelerCut(P);
+    if (P.mesh.userData.animateTraveler) {
+      P.windup = P.slice = P.gesture = P.solta = null; P.mesh.visible = true; P.shield.visible = P.aimRing.visible = false;
+      P.mesh.position.set(P.pos.x, P.alt, P.pos.z); P.ring.position.set(P.pos.x, P.alt + 0.04, P.pos.z); P.light.position.set(P.pos.x, P.alt + 2.4, P.pos.z);
+      P.mesh.userData.animateTraveler(P, 0, dt); return;
+    }
     P.mesh.rotation.z = Math.min(Math.PI / 2, P.mesh.rotation.z + dt * 4); P.shield.visible = false; P.aimRing.visible = false;
-    P.mesh.position.set(P.pos.x, 0.2, P.pos.z); P.ring.position.set(P.pos.x, 0.04, P.pos.z); P.light.position.set(P.pos.x, 2.4, P.pos.z); return;
+    P.mesh.position.set(P.pos.x, P.alt + 0.2, P.pos.z); P.ring.position.set(P.pos.x, P.alt + 0.04, P.pos.z); P.light.position.set(P.pos.x, P.alt + 2.4, P.pos.z); return;
   }
   P.mesh.rotation.z = 0;
   if (I.q) tryCast('q');
   if (I.e) tryCast('e');
   if (I.r) tryCast('r');
-  if (I.dash) tryDash();
+  if (I.dash) {
+    const before = P.dash; tryDash();
+    if (expedicao && P.dash !== before) pedraSom('esquiva', { x: P.pos.x, z: P.pos.z });
+  }
   const want = I.shield && !P.leap && !P.dash && !P.charge;
   if (weaponProfile(P) === 'kael' && want && !P.guardHeld && P.energy >= 15) P.parryUntil = S.clock + (hasMod(P,'vigilia') ? 0.6 : 0.3);
   P.guardHeld = want;
-  if (want && (P.shielding ? P.energy > 0 : P.energy >= 15)) { P.shielding = true; P.energy = Math.max(0, P.energy - 26 * P.shieldCost * dt); }
+  if (want && (P.shielding ? P.energy > 0 : P.energy >= 15)) { P.shielding = true; P.energy = Math.max(0, P.energy - 26 * custoGuarda(P) * dt); }
   else { P.shielding = false; P.energy = Math.min(100, P.energy + 20 * dt); }
   const groundStep = !P.leap && !P.dash && !P.charge && !P.dead && ml > 0;
   if (P.leap) {
     const L = P.leap; L.t += dt; const k = Math.min(1, L.t / L.dur);
     P.pos.x = L.sx + (L.tx - L.sx) * k; P.pos.z = L.sz + (L.tz - L.sz) * k;
-    P.mesh.position.set(P.pos.x, Math.sin(k * Math.PI) * 3.2, P.pos.z);
-    emit(P.pos.x, P.mesh.position.y + 1, P.pos.z, 0x5ff2e0, 2, { speed: 0.5, up: 0, life: 0.3, size: 0.5, grav: 0 });
+    P.mesh.position.set(P.pos.x, P.alt + Math.sin(k * Math.PI) * 3.2, P.pos.z);
+    emit(P.pos.x, P.mesh.position.y - P.alt + 1, P.pos.z, 0x5ff2e0, 2, { speed: 0.5, up: 0, life: 0.3, size: 0.5, grav: 0 });
     if (k >= 1) {
       P.leap = null; collide(P.pos, P.r);
       aoe(P.pos.x, P.pos.z, 3.6, 32, { status: 'stun', dur: 1.2, knock: 2.5, color: '#ffd86a' });
@@ -63,7 +80,8 @@ function updPlayer(dt, I) {
   } else if (P.dash) {
     P.dash.t -= dt; const st = 34 * dt / 3;
     for (let k = 0; k < 3; k++) { P.pos.x += P.dash.dx * st; P.pos.z += P.dash.dz * st; collide(P.pos, P.r); }
-    emit(P.pos.x, 1, P.pos.z, P.color, 3, { speed: 0.5, up: 0.5, life: 0.35, size: 0.6, grav: 0 });
+    if (expedicao) emit(P.pos.x, 0.16, P.pos.z, 0xa59a90, 2, { speed: 1, up: 1.1, life: 0.4, size: 0.5, grav: 2, spread: 0.5 });
+    else emit(P.pos.x, 1, P.pos.z, P.color, 3, { speed: 0.5, up: 0.5, life: 0.35, size: 0.6, grav: 0 });
     if (P.dash.t <= 0) P.dash = null;
   } else if (P.charge) {
     const C = P.charge; C.t -= dt; const nx = P.pos.x + C.dx * 26 * dt, nz = P.pos.z + C.dz * 26 * dt;
@@ -72,14 +90,15 @@ function updPlayer(dt, I) {
     for (const e of enemies) if (!e.dead && e.spawnT <= 0 && !C.hit.has(e) && d2(e.pos, P.pos) < (e.r + P.r + 0.6) ** 2) { C.hit.add(e); hurtEnemy(e, 20, { status: 'stun', dur: 1.0, knock: 2.2, color: '#cfd8e3' }); shake(0.12); }
     if (C.t <= 0 || stop) { P.charge = null; ringFx(P.pos.x, P.pos.z, 0xcfd8e3, 2); }
   } else {
-    const sp = P.speed * (P.shielding ? 0.45 : 1) * (P.slowT > 0 ? P.slowK : 1) * (P.speedMul || 1) * (P.runeHasteUntil>S.clock ? 1.18 : 1);
+    const sp = P.speed * (expedicao && P.windup ? .37 : 1) * (P.shielding ? 0.45 : 1) * (P.slowT > 0 ? P.slowK : 1) * (P.speedMul || 1) * (P.runeHasteUntil>S.clock ? 1.18 : 1);
     if (P.iceT > 0) { P.iceT -= dt; const a = 1 - Math.exp(-2.4 * dt); P.iv.x += (I.mx * sp * 1.15 - P.iv.x) * a; P.iv.z += (I.mz * sp * 1.15 - P.iv.z) * a; }
     else P.iv.set(I.mx * sp, 0, I.mz * sp);
+    DESLIZA.x = P.pos.x; DESLIZA.z = P.pos.z; DESLIZA.anda = ml > 0;
     P.pos.x += P.iv.x * dt; P.pos.z += P.iv.z * dt;
     if (ml) P.walk += dt * sp;
   }
   P.kb.multiplyScalar(Math.exp(-9 * dt)); P.pos.x += P.kb.x * dt; P.pos.z += P.kb.z * dt;
-  collide(P.pos, P.r);
+  collide(P.pos, P.r); desliza(P, dt);
   if (P.storm > 0) {
     P.storm -= dt; P.stormT -= dt;
     const a = S.clock * 7; emit(P.pos.x + Math.sin(a) * 1.3, 1.2, P.pos.z + Math.cos(a) * 1.3, 0x8fd0ff, 1, { speed: 0.2, up: 0.5, life: 0.4, size: 0.5, grav: 0 });
@@ -90,25 +109,30 @@ function updPlayer(dt, I) {
     }
   }
   const [ax, az] = aimDir(); P.face = Math.atan2(ax, az);
-  if (!P.leap) P.mesh.position.set(P.pos.x, 0, P.pos.z);
+  if (!P.leap) P.mesh.position.set(P.pos.x, P.alt, P.pos.z);
   P.mesh.rotation.y = P.face + (P.spinT > 0 ? P.spinA || 0 : 0);
   walkModel(P.mesh,dt,groundStep || (!P.leap && !P.dash && !P.charge && !ml && P.kb.lengthSq()<.1 && P.iceT<=0));
   P.mesh.visible = !(P.invuln > 0 && !P.leap && !P.dash && !P.charge && P.invuln < 0.35 && Math.floor(S.clock * 20) % 2);
+  // Na expedição o herói não pisca: o recuo do golpe precisa aparecer inteiro.
+  if (expedicao) P.mesh.visible = true;
   P.castT = Math.max(0, P.castT - dt);
   const ud = P.mesh.userData;
+  ud.animateTraveler?.(P,ml,dt);
   if (ud.orb) ud.orb.scale.setScalar(1 + P.castT * 5 + Math.sin(S.clock * 6) * 0.1);
   if (ud.spin) for (const s of ud.spin) { s.rotation.x += dt * 2.2; s.rotation.y += dt * 3; }
   if (ud.sats) ud.sats.forEach((s, i) => { const a = S.clock * 3 + i * Math.PI; s.position.set(ud.satC[0] + Math.sin(a) * 0.32, ud.satC[1] + Math.cos(a * 0.7) * 0.08, ud.satC[2] + Math.cos(a) * 0.32); });
   if (ud.cape) ud.cape.rotation.x = 0.12 + (ml ? 0.35 + Math.sin(P.walk * 4.4) * 0.08 : Math.sin(S.clock * 1.6 + P.slot) * 0.04);
   P.punch = Math.max(0, P.punch - dt);
   if (ud.fists) ud.fists.forEach((f, i) => { f.position.z = 0.32 + (i === P.punchSide ? P.punch * 4 : 0); });
-  if (ud.sword) { const k = P.punch > 0 ? 1 - Math.min(1, P.punch / 0.14) : 1, sd = P.punchSide ? 1 : -1; ud.sword.rotation.x = 1.0 + (P.punch > 0 ? (k - 0.4) * 2.4 : Math.sin(P.walk * 0.5) * 0.04); ud.sword.rotation.z = P.punch > 0 ? sd * (0.9 - k * 1.5) : 0.12; }
+  if (ud.sword && !ud.grip) { const k = P.punch > 0 ? 1 - Math.min(1, P.punch / 0.14) : 1, sd = P.punchSide ? 1 : -1; ud.sword.rotation.x = 1.0 + (P.punch > 0 ? (k - 0.4) * 2.4 : Math.sin(P.walk * 0.5) * 0.04); ud.sword.rotation.z = P.punch > 0 ? sd * (0.9 - k * 1.5) : 0.12; }
   if (ud.hammer) ud.hammer.rotation.x = P.punch > 0 ? -1.6 + (0.22 - P.punch) * 10 : 0;
   P.shield.visible = P.shielding;
+  // Com broquel ou arma cruzada, a cúpula é só um véu.
+  if (expedicao) { const veil = P.weapon.type === 'sword' ? 0.35 : 0.65; P.shield.children[0].material.opacity = 0.16 * veil; P.shield.children[1].material.opacity = 0.2 * veil; }
   if (P.shielding) { P.shield.rotation.y += dt * 1.5; P.shield.scale.setScalar(1 + Math.sin(S.clock * 12) * 0.03); }
-  P.light.position.set(P.pos.x, 2.4, P.pos.z);
-  P.ring.position.set(P.pos.x, 0.04, P.pos.z);
-  P.aimRing.visible = true; P.aimRing.position.set(P.aim.x, 0.05, P.aim.z);
+  P.light.position.set(P.pos.x, P.alt + 2.4, P.pos.z);
+  P.ring.position.set(P.pos.x, P.alt + 0.04, P.pos.z);
+  P.aimRing.visible = true; P.aimRing.position.set(P.aim.x, chaoY(P.aim.x, P.aim.z) + 0.05, P.aim.z);
   if (I.fire && !P.shielding) tryCast('basic');
 }
 function centroid(list) { if (!list.length) return { x: 0, z: 0 }; let x = 0, z = 0; for (const p of list) { x += p.pos.x; z += p.pos.z; } return { x: x / list.length, z: z / list.length }; }
@@ -117,7 +141,7 @@ function revive(pl, frac) {
   floatText(pl.pos.x, 2.6, pl.pos.z, 'De pé!', '#5aff8a', 'big'); emit(pl.pos.x, 1, pl.pos.z, 0x5aff8a, 30, { speed: 3, up: 3, life: 0.6, size: 0.5 });
 }
 function updPlayers(dt) {
-  for (const pl of players) { P = pl; updPlayer(dt, readInput(pl)); }
+  for (const pl of players) { P = pl; updPlayer(dt, flrControle(pl, readInput(pl))); }
   kbQueue.length = 0;
   for (let i = 0; i < players.length; i++) for (let j = i + 1; j < players.length; j++) {
     const a = players[i], b = players[j]; if (a.leap || b.leap) continue;
@@ -125,7 +149,9 @@ function updPlayers(dt) {
     if (d < m && d > 1e-3) { const p = (m - d) / 2; a.pos.x -= dx / d * p; a.pos.z -= dz / d * p; b.pos.x += dx / d * p; b.pos.z += dz / d * p; }
   }
   const alive = players.filter(p => !p.dead);
-  if (alive.length > 1) {
+  // Com as portas abertas ninguém é puxado de volta: quem fica parado longe não pode prender o grupo na sala.
+  if (alive.length > 1 && CT.ligado && CT.aberto) ctGrupo(dt, alive);
+  else if (alive.length > 1 && !(X && portasLivres())) {
     const c = centroid(alive);
     for (const pl of alive) { const dx = pl.pos.x - c.x, dz = pl.pos.z - c.z, d = Math.hypot(dx, dz); if (d > 13) { pl.pos.x = c.x + dx / d * 13; pl.pos.z = c.z + dz / d * 13; collide(pl.pos, pl.r); } }
   }
@@ -133,7 +159,7 @@ function updPlayers(dt) {
     if (!pl.dead) { pl.revRing.visible = false; continue; }
     const helper = players.some(o => !o.dead && d2(o.pos, pl.pos) < 1.9 ** 2);
     pl.revT = helper ? pl.revT + dt : Math.max(0, pl.revT - dt * 0.5);
-    pl.revRing.visible = pl.revT > 0; pl.revRing.position.set(pl.pos.x, 0.06, pl.pos.z); pl.revRing.scale.setScalar(0.4 + 1.4 * Math.min(1, pl.revT / 2.5));
+    pl.revRing.visible = pl.revT > 0; pl.revRing.position.set(pl.pos.x, (pl.alt || 0) + 0.06, pl.pos.z); pl.revRing.scale.setScalar(0.4 + 1.4 * Math.min(1, pl.revT / 2.5));
     if (helper && Math.random() < dt * 14) emit(pl.pos.x + rand(-0.8, 0.8), 0.3, pl.pos.z + rand(-0.8, 0.8), 0x5aff8a, 1, { speed: 0.2, up: 1.5, life: 0.6, size: 0.4, grav: 0 });
     if (pl.revT >= 2.5) revive(pl, 0.4);
   }

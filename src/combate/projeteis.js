@@ -2,12 +2,16 @@
 function shoot(o) {
   const size = o.size || 0.3;
   let m;
-  if (o.arrow) { m = new THREE.Group(); const sh = new THREE.Mesh(G('arrowSh', () => { const ge = new THREE.CylinderGeometry(0.5, 0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); sh.scale.set(size * 0.45, size * 0.45, 2.2);
+  if(o.src?.mesh?.userData.archer){
+    m=new THREE.Mesh(archerModel.getObjectByName('shaft').geometry,BM(0xffc14a));
+    m.rotation.set(Math.PI/2,Math.atan2(o.dx,o.dz),0,'YXZ');
+  }
+  else if (o.arrow) { m = new THREE.Group(); const sh = new THREE.Mesh(G('arrowSh', () => { const ge = new THREE.CylinderGeometry(0.5, 0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); sh.scale.set(size * 0.45, size * 0.45, 2.2);
     const aura = new THREE.Mesh(sh.geometry, BM(o.trail ?? o.color)); aura.scale.set(size * 0.9, size * 0.9, 2.4); aura.material = aura.material.clone(); aura.material.transparent = true; aura.material.opacity = 0.45;
     const tip = new THREE.Mesh(G('arrowTip', () => { const ge = new THREE.ConeGeometry(0.5, 1, 6); ge.rotateX(Math.PI / 2); return ge; }), BM(0xffffff)); tip.scale.set(size * 0.9, size * 0.9, 0.5); tip.position.z = 1.35;
     m.add(sh, aura, tip); m.rotation.y = Math.atan2(o.dx, o.dz); }
   else { m = new THREE.Mesh(G('proj', () => new THREE.SphereGeometry(1, 12, 10)), BM(o.color)); m.scale.setScalar(size); }
-  m.position.set(o.x, 1, o.z); scene.add(m);
+  m.position.set(o.x, 1 + chaoY(o.x, o.z), o.z); scene.add(m);
   projs.push({ m, x: o.x, z: o.z, vx: o.dx * o.speed, vz: o.dz * o.speed, dmg: o.dmg, r: size + 0.18, life: o.life ?? 1.5, owner: o.owner || 'p', status: o.status, dur: o.dur || 0, trail: o.trail ?? o.color, pierce: o.pierce || 0, hit: o.hit || new Set(), color: o.color, knock: o.knock || 0, src: o.src, size, onEnd: o.onEnd, basic: !!o.basic, pl: o.pl, weaponCrit: o.weaponCrit, splash: o.splash || 0, bounce: o.bounce || 0, web: !!o.web, homing: o.homing || 0, child: !!o.child, grow: !!o.grow });
 }
 function nearestEnemy(x, z, range, skip) {
@@ -19,9 +23,9 @@ function updProjs(dt) {
   for (let i = projs.length - 1; i >= 0; i--) {
     const p = projs[i];
     if (p.homing && p.owner === 'p') { const t = nearestEnemy(p.x, p.z, 11, p.hit); if (t) { const sp = Math.hypot(p.vx, p.vz), a = Math.atan2(p.vx, p.vz); let da = Math.atan2(t.pos.x - p.x, t.pos.z - p.z) - a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; const na = a + clamp(da, -p.homing * dt, p.homing * dt); p.vx = Math.sin(na) * sp; p.vz = Math.cos(na) * sp; } }
-    p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt; p.m.position.set(p.x, 1, p.z);
+    p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt; p.m.position.set(p.x, 1 + chaoY(p.x, p.z), p.z);
     emit(p.x, 1, p.z, p.trail, 1, { speed: 0.5, up: 0.3, life: 0.3, size: p.size * 2.6, grav: 0 });
-    let dead = p.life <= 0 || blocked(p.x, p.z, 0.05);
+    let dead = p.life <= 0 || blocked(p.x, p.z, 0.05) || (expedicao&&pedraWallHit(p));
     if (!dead && emberTrap && !emberTrap.armed && d2(p,emberTrap) < (.9+p.r)**2) triggerEmberTrap();
     if (!dead && p.owner === 'p') {
       for (const e of enemies) {
@@ -47,6 +51,7 @@ function updProjs(dt) {
         if (pl.leap || pl.dead || d2(pl.pos, p) >= (pl.r + p.r) ** 2) continue;
         P = pl;
         if (pl.shielding && (weaponProfile(pl) !== 'kael' || S.clock < pl.parryUntil)) {
+          if(expedicao)pedraCounter(pl);
           let dx = p.x - pl.pos.x, dz = p.z - pl.pos.z;
           if (p.src && !p.src.dead) { dx = p.src.pos.x - p.x; dz = p.src.pos.z - p.z; }
           const l = Math.hypot(dx, dz) || 1, sp = Math.max(10, Math.hypot(p.vx, p.vz) * 1.5);
@@ -59,7 +64,8 @@ function updProjs(dt) {
             }
           }
           p.color = pl.color; p.trail = 0xffffff; p.m.material = BM(pl.color);
-          pl.energy = Math.max(0, pl.energy - 5 * pl.shieldCost);
+          if(p.src?.mesh?.userData.archer) p.m.rotation.y=Math.atan2(p.vx,p.vz);
+          pl.energy = Math.max(0, pl.energy - 5 * custoGuarda(pl));
           emit(p.x, 1, p.z, pl.color, 12, { speed: 4, up: 2, life: 0.35, size: 0.5 });
           if (!S.hints.reflectFirst) { S.hints.reflectFirst = true; floatText(pl.pos.x, 2.6, pl.pos.z, 'Refletido!', '#8fd0ff', 'big'); }
         } else { const r = hurtPlayer(p.dmg, p); if (p.web && r === true) { pl.slowT = Math.max(pl.slowT, 1.6); hint('web', 'Dica: a teia deixa vocês lentos por um tempo. Use a esquiva para escapar.'); } dead = true; }

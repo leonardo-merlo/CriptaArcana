@@ -1,10 +1,14 @@
 /* ---------- salvamento ---------- */
 const SAVE_KEY = 'cripta-arcana-v2';
+const salaTeste = new URLSearchParams(location.search).has('sala');
+// Verdadeiro só no testar.html, que mostra também o que ainda espera o ok do Léo.
+const emTeste = __EM_TESTE__;
 const META = (() => {
   const d = { crystals: 0, chap: 1, won: false, nightmareWon: false, prisonCleared: false, modeChapters: {}, up: {}, diff: 'normal' };
+  if (salaTeste) return d;
   try { return Object.assign(d, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return d; }
 })();
-function saveMeta() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(META)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
+function saveMeta() { if (salaTeste) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(META)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
 const upL = k => META.up[k] || 0;
 
 /* ---------- dificuldade e escala ---------- */
@@ -49,12 +53,12 @@ const DIFF = () => DIFFS[S.diff] || DIFFS.normal;
 function diffMul(k) { return DIFF()[k]; }
 /* nos primeiros mapas a dificuldade entra pela metade e sobe até o pleno no 4º mapa, para o começo não ser uma parede */
 const tempoNow = () => diffRamp('tempo');
-function diffRamp(k) { const v = DIFF()[k], f = Math.min(1, 0.30 + 0.14 * lvlOf()); return 1 + (v - 1) * f; }
+function diffRamp(k) { if (expedicao) return pedraNivel()[k] ?? 1; const v = DIFF()[k], f = Math.min(1, 0.30 + 0.14 * lvlOf()); return 1 + (v - 1) * f; }
 /* vida dos monstros: curva suave pela posição do mapa na campanha (14 mapas), dificuldade e jogadores */
 function enemyHpMul(T) {
   const n = NP() - 1;
   if (T.ai === 'boss') return diffRamp('hp') * diffMul('boss') * (1 + 0.6 * n) * routeMul();
-  return diffRamp('hp') * (1 + 0.12 * lvlOf()) * (1 + 0.3 * n) * routeMul();
+  return (expedicao && T.hp > 900 ? pedraNivel().chefe : diffRamp('hp')) * (1 + 0.12 * lvlOf()) * (1 + 0.3 * n) * routeMul();
 }
 const waveMul = () => (1 + 0.5 * (NP() - 1)) * diffRamp('count') * Math.min(1.10, 0.78 + 0.045 * lvlOf());
 /* com 3 ou mais jogadores o chefe ganha um ataque a mais em cada fase */

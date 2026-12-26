@@ -6,6 +6,7 @@ const ARSENAL = {
     base:{n:'Espada de viagem',d:'Corte frontal equilibrado.',dmg:12,cd:0.36,reach:2.8,crit:0.05,critMult:1.65},
     basic(pl) {
       if (pl.tier > 1) return CAST.nyra.basic();
+      if (pl.mesh.userData.grip) return startTravelerCut(pl);
       swingWeapon(pl, 0.95, 0.6);
     }
   },

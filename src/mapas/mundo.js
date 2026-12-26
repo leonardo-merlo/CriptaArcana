@@ -312,7 +312,7 @@ function lockBoss(rooms) {
 function buildBiome(b) {
   clearRoom();
   const B = BIOMES[b]; seed(1234 + b * 7919);
-  const layout = dungeonLayout(B,S.runSeed ?? 0);
+  const layout = salaTeste ? salaPedraNegra : dungeonLayout(B,S.runSeed ?? 0);
   const rooms = layout.rooms.map(r => ({ ...r, state: (r.t === 'combat' || r.t === 'boss') ? 'idle' : 'calm', seen: false, visited: false, doorCells: [], doorGroups: [], gates: [], signs: [] }));
   for(const r of rooms) if(r.shape && r.shape!=='hall'){
     r.floorRows=[];
@@ -344,6 +344,11 @@ function buildBiome(b) {
       const out = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] }[c[2]];
       r.doorGroups.push({ side: c[2], cells: run, cx, cz, ox: out[0], oz: out[1] });
     }
+  }
+  if (salaTeste) {
+    setLighting(MAP.start.light, true);
+    montarPedraNegra();
+    return;
   }
   setLighting(B.light, true);
   const tick = B.theme(MAP);

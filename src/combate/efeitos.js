@@ -15,7 +15,8 @@ function bolt(a, b, color = 0xfff3a0) {
   emit(b.x, b.y, b.z, 0xffe96a, 10, { speed: 4, up: 3, life: 0.35, size: 0.4 });
 }
 function ringFx(x, z, color, r, life = 0.4) {
-  const m = new THREE.Mesh(ringGeo(), fadeMat(color, 0.9)); m.position.set(x, 0.06, z); m.scale.setScalar(0.3); scene.add(m);
+  if (CT.desl) { x += CT.desl.x; z += CT.desl.z; }
+  const m = new THREE.Mesh(ringGeo(), fadeMat(color, 0.9)); m.position.set(x, 0.06 + chaoY(x, z), z); m.scale.setScalar(0.3); scene.add(m);
   fxs.push({ o: m, life, max: life, r, kind: 'ring' });
 }
 function spike(x, z) {
@@ -92,12 +93,13 @@ function telegraph(x, z, r, dur, color, onDone, onTick) {
   const g = new THREE.Group();
   const ring = new THREE.Mesh(discGeo(), fadeMat(color, .49)); ring.material.map=warningMap('radial'); ring.scale.setScalar(r);
   const fill = new THREE.Mesh(ringGeo(), fadeMat(color, .12)); fill.scale.setScalar(0.01);
+  g.visible = pedraMarca();
   g.add(ring, fill); g.position.set(x, 0.04, z); scene.add(g);
   teles.push({ g, ring, fill, x, z, r, t: 0, dur, onDone, onTick });
 }
 function teleLine(x, z, dx, dz, len, w, dur, color, onDone) {
   dur = Math.max(0.42, dur / (tempoNow()));
-  const m = new THREE.Mesh(flatPlane(), trailMaterial(color, .38)); m.position.set(x + dx * len / 2, 0.045, z + dz * len / 2); m.rotation.y = Math.atan2(dx, dz); m.scale.set(w, 1, len); scene.add(m);
+  const m = new THREE.Mesh(flatPlane(), trailMaterial(color, .38)); m.position.set(x + dx * len / 2, 0.045, z + dz * len / 2); m.rotation.y = Math.atan2(dx, dz); m.scale.set(w, 1, len); m.visible = pedraMarca(); scene.add(m);
   teles.push({ g: m, line: true, t: 0, dur, onDone, x, z });
 }
 function updTeles(dt) {

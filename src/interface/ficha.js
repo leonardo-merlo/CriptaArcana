@@ -59,11 +59,11 @@ function sheetHTML(pl, compact) {
   d.innerHTML = '<div class="mbox"><h1 style="font-size:clamp(30px,4.5vw,48px)">Ficha dos heróis</h1><p class="lead">O jogo está pausado. Esc ou Select fecham.</p><div class="sgrid" id="sheetG"></div></div>';
   document.body.appendChild(d);
 })();
-function openSheet() { if (S.mode !== 'play' || !players.length) return; S.mode = 'sheet'; S.sheetSeen = true; mouseL = mouseR = false; for (const k in keys) keys[k] = false; $('#sheetG').innerHTML = players.map(pl => sheetHTML(pl, false)).join(''); $('#sheetScr').classList.remove('hide'); }
+function openSheet() { if (S.mode !== 'play' || !players.length) return; if (expedicao) { setPause(true); return; } S.mode = 'sheet'; S.sheetSeen = true; mouseL = mouseR = false; for (const k in keys) keys[k] = false; $('#sheetG').innerHTML = players.map(pl => sheetHTML(pl, false)).join(''); $('#sheetScr').classList.remove('hide'); }
 function closeSheet() { if (S.mode !== 'sheet') return; S.mode = 'play'; $('#sheetScr').classList.add('hide'); }
 addEventListener('keydown', e => {
   if (e.code === 'Tab' && S.mode === 'play') { e.preventDefault(); openSheet(); return; }
-  if (S.mode === 'sheet' && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); closeSheet(); }
+  if (S.mode === 'sheet' && ((expedicao && e.code === 'Tab') || e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); closeSheet(); }
 });
 $('#sheetG').addEventListener('click', e => {
   const button = e.target.closest('[data-equip-player]');
@@ -79,7 +79,7 @@ let pauseSheetOn = false;
   requestAnimationFrame(sheetLoop);
   if (S.mode === 'play') { for (const k in padState) if (padState[k].pressed && padState[k].pressed.has(8)) { openSheet(); break; } }
   else if (S.mode === 'sheet') { for (const k in padState) if (padState[k].pressed && (padState[k].pressed.has(8) || padState[k].pressed.has(1) || padState[k].pressed.has(9))) { closeSheet(); break; } }
-  const wantP = S.mode === 'pause' && players.length > 0;
+  const wantP = S.mode === 'pause' && players.length > 0 && !expedicao;
   if (wantP && !pauseSheetOn) {
     let ps = $('#psheet'); if (!ps) { ps = document.createElement('div'); ps.id = 'psheet'; const box = $('#pause .mbox'), row = box && box.querySelector('.row'); if (box) box.insertBefore(ps, row); }
     ps.innerHTML = players.map(pl => sheetHTML(pl, true)).join(''); pauseSheetOn = true;

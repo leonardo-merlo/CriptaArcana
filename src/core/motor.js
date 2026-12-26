@@ -39,7 +39,7 @@ const PCOL = [0x5aa0ff, 0xff5a6a, 0x6aff8a, 0xffd04a], PCSS = ['#5aa0ff', '#ff6a
 const pLights = PCOL.map(() => { const l = new THREE.PointLight(0xffffff, 0, 8, 1.5); scene.add(l); return l; });
 const flashes = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 14, 1.5); scene.add(l); return l; });
 let flashI = 0;
-function flashAt(x, z, color, i = 60) { const l = flashes[flashI++ % 2]; l.position.set(x, 2, z); l.color.set(color); l.intensity = i; }
+function flashAt(x, z, color, i = 60) { const l = flashes[flashI++ % 2]; l.position.set(x, 2 + chaoY(x, z), z); l.color.set(color); l.intensity = i; }
 const tmpC = new THREE.Color();
 let lightGoal = null;
 function setLighting(p, instant) {
@@ -71,10 +71,13 @@ pts.frustumCulled = false; scene.add(pts);
 const tc = new THREE.Color();
 function emit(x, y, z, color, n, o = {}) {
   const sp = o.speed ?? 3, up = o.up ?? 1.5, life = o.life ?? 0.6, size = o.size ?? 0.5, grav = o.grav ?? -3, spread = o.spread ?? 0;
+  let ch;
+  if (CT.desl) { x += CT.desl.x; z += CT.desl.z; ch = CT.desl.y; if (Math.abs(x - camTarget.x) > 26 || Math.abs(z - camTarget.z) > 22) return; } else ch = chaoY(x, z);
+  y += ch;
   tc.set(color).convertLinearToSRGB();
   for (let i = 0; i < n && parts.length < PMAX; i++) {
     const a = Math.random() * TAU, s = Math.random() * sp, l = life * (0.6 + Math.random() * 0.6);
-    parts.push({ x: x + (Math.random() - 0.5) * spread, y, z: z + (Math.random() - 0.5) * spread, vx: Math.cos(a) * s, vy: (o.down ? -1 : 1) * (o.down ? up * (0.7 + Math.random() * 0.3) : Math.random() * up), vz: Math.sin(a) * s, life: l, max: l, r: tc.r, g: tc.g, b: tc.b, size: size * (0.6 + Math.random() * 0.7), grav });
+    parts.push({ ch, x: x + (Math.random() - 0.5) * spread, y, z: z + (Math.random() - 0.5) * spread, vx: Math.cos(a) * s, vy: (o.down ? -1 : 1) * (o.down ? up * (0.7 + Math.random() * 0.3) : Math.random() * up), vz: Math.sin(a) * s, life: l, max: l, r: tc.r, g: tc.g, b: tc.b, size: size * (0.6 + Math.random() * 0.7), grav });
   }
 }
 function updParticles(dt) {
@@ -84,7 +87,7 @@ function updParticles(dt) {
     if (p.life <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
     p.vy += p.grav * dt; p.vx *= drag; p.vz *= drag;
     p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-    if (p.y < 0.03) { p.y = 0.03; p.vy *= -0.3; }
+    if (p.y < (p.ch || 0) + 0.03) { p.y = (p.ch || 0) + 0.03; p.vy *= -0.3; }
   }
   for (let j = 0; j < parts.length; j++) {
     const p = parts[j], a = p.life / p.max;

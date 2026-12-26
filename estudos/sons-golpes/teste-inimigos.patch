@@ -1,0 +1,23 @@
+--- a/tests/sons.py
++++ b/tests/sons.py
+@@ -18,9 +18,10 @@
+         vistos[nome] = f.name
+ assert repetidos <= TROCAS, f'Som com nome repetido: {repetidos-TROCAS}'
+ 
+-# Depois da batida não sobra som de coisa caindo, a pedido do Léo em 25/12/2026. Grãos soltos ficam fora de todo golpe do jogador.
++# Depois da batida não sobra som de coisa caindo, a pedido do Léo em 25/12/2026. Grãos soltos ficam fora de todo golpe do jogador e das pancadas dos inimigos.
+ # Exceções: o gelo se formando, o estalo e o eco grave do trovão e a corrente da foice enquanto está solta no ar.
+-SEM_RESTO = re.compile(r'acerto-|bloqueio|corte-|adaga|cajado-|safira-|poder-|raio|gelo-quebra|meteoro-|implosao|espada-celeste|retaliacao|explosao-rubi|martelo-|arco-(?!tensiona)|lanca-(?!clique|sobe)|foice-|corrente-(fisga|puxa)')
++SEM_RESTO = re.compile(r'acerto-|bloqueio|corte-|adaga|cajado-|safira-|poder-|raio|gelo-quebra|meteoro-|implosao|espada-celeste|retaliacao|explosao-rubi|martelo-|arco-(?!tensiona)|lanca-(?!clique|sobe)|foice-|corrente-(fisga|puxa|impacto)'
++    r'|corrompido-impacto|machado-impacto|onda-chao|mumia-(bate|pedras)|sekhet-(bate|areia)|escaravelho-quebra|escorpiao-corta|skarn-(esmaga|racha)')
+ 
+ with jogo('expedicao', semente=3) as j:
+     v = j.page.evaluate("""async()=>__J(`(async()=>{const ruins=[];let n=0;
+@@ -34,6 +35,6 @@
+       return {n,ruins};})()`)""")
+     soltos = [n for n in j('Object.entries(pedraReceitas).filter(([,r])=>/\\bgraos\\(|\\belos\\(/.test(r[3])).map(([n])=>n)') if SEM_RESTO.match(n)]
+ print(v)
+-assert not soltos, f'Resto de coisa caindo no golpe: {soltos}'
++assert not soltos, f'Resto de coisa caindo na pancada: {soltos}'
+ assert v['n'] > 100 and not v['ruins']
+ print('Sons OK')

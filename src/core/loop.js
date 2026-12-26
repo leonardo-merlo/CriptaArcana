@@ -1,20 +1,22 @@
 /* ---------- câmera e laço ---------- */
 const camTarget = new THREE.Vector3();
-function sunFollow() { sun.position.set(camTarget.x + 8, 22, camTarget.z + 10); sun.target.position.set(camTarget.x, 0, camTarget.z); }
+function sunFollow() { sun.position.set(camTarget.x + 8, camTarget.y + 22, camTarget.z + 10); sun.target.position.copy(camTarget); }
 function updCamera(dt) {
   if (S.mode === 'menu' || !players.length) {
     const r = MAP.start, cx = r.x + r.w / 2, cz = r.z + r.h / 2, a = S.clock * 0.07;
     camera.position.set(cx + Math.sin(a) * 18, 17, cz + Math.cos(a) * 16); camera.lookAt(cx, 0, cz - 2); camTarget.set(cx, 0, cz); sunFollow(); return;
   }
-  const al = players.filter(p => !p.dead), c = centroid(al.length ? al : players);
+  const al = players.filter(p => !p.dead), c = acaFoco(centroid(al.length ? al : players));
   let spread = 0; for (const p of players) spread = Math.max(spread, Math.hypot(p.pos.x - c.x, p.pos.z - c.z));
-  const zk = clamp(1 + (spread - 5) / 14, 1, 1.6) + cameraDistanceOffset;
+  const zk = clamp(1 + (spread - 5) / 14, ctPerto(), 1.6) * acaZoom() + cameraDistanceOffset;
   S.zoom = (S.zoom || 1) + (zk - (S.zoom || 1)) * (1 - Math.exp(-3 * dt));
   camTarget.x += (c.x - camTarget.x) * (1 - Math.exp(-7 * dt));
   camTarget.z += (c.z - camTarget.z) * (1 - Math.exp(-7 * dt));
+  const vivos = al.length ? al : players, alto = CT.ligado ? vivos.reduce((t, p) => t + (p.alt || 0), 0) / vivos.length : 0;
+  camTarget.y += (alto - camTarget.y) * (1 - Math.exp(-5 * dt));
   const s = S.shake;
-  camera.position.set(camTarget.x + (Math.random() - 0.5) * s, CAM_OFF.y * S.zoom + (Math.random() - 0.5) * s, camTarget.z + CAM_OFF.z * S.zoom + (Math.random() - 0.5) * s);
-  camera.lookAt(camTarget.x, 0, camTarget.z);
+  camera.position.set(camTarget.x + (Math.random() - 0.5) * s, camTarget.y + CAM_OFF.y * S.zoom + (Math.random() - 0.5) * s, camTarget.z + CAM_OFF.z * S.zoom + (Math.random() - 0.5) * s);
+  camera.lookAt(camTarget);
   S.shake *= Math.exp(-7 * dt);
   sunFollow();
 }
@@ -33,7 +35,7 @@ function ambient(dt) {
     t.l.intensity = s.base * t.k * (s.flame ? 0.82 + 0.12 * Math.sin(S.clock * 9 + t.ph) + 0.08 * Math.sin(S.clock * 23 + t.ph * 2) : 0.9 + 0.1 * Math.sin(S.clock * 2 + t.ph));
   }
   if (MAP) for (const s of MAP.spots) if (s.flame && Math.abs(s.x - camTarget.x) < 26 && Math.abs(s.z - camTarget.z) < 20 && Math.random() < dt * 26)
-    emit(s.x + (s.lx || 0) * 0.45, s.y + 0.05, s.z + (s.lz || 0) * 0.45, Math.random() < 0.5 ? 0xff9a3a : 0xffd060, 1, { speed: 0.3, up: 1.8, life: 0.45, size: 0.55, grav: 1.5 });
+    emit(s.x + (s.lx || 0) * 0.45, s.y + 0.05 - chaoY(s.x, s.z), s.z + (s.lz || 0) * 0.45, Math.random() < 0.5 ? 0xff9a3a : 0xffd060, 1, { speed: 0.3, up: 1.8, life: 0.45, size: 0.55, grav: 1.5 });
   for (const l of flashes) l.intensity *= Math.exp(-9 * dt);
   for (const f of ticks) f(dt);
   updGates(dt); updLighting(dt);
@@ -41,38 +43,44 @@ function ambient(dt) {
 let last = performance.now(), infoT = 0, miniT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; // o primeiro quadro pode ser anterior ao fim da abertura
   if (S.mode === 'menu' && menuPage === 'closed') { pollPads(); menuPads(); return; }
   for (let i = 0; i < DBG.steps; i++) tick(DBG.steps > 1 ? 0.05 : dt);
-  if (!DBG.noRender) renderer.render(scene, camera);
+  if (!DBG.noRender) leveQuadro();
+  if (!DBG.noRender && !palcoDesenha(dt)) renderer.render(scene, camera);
 }
 const DBG = { steps: 1, noRender: false };
 function tick(dt) {
   pollPads();
+  if (expedicao) pedraManetes();
   if (S.mode === 'menu') { menuPads(); infoT -= dt; if (infoT <= 0) { infoT = 0.5; updPadInfo(); } }
   else if (S.mode === 'play') { if (anyPadPressed(9)) setPause(true); }
   else if (S.mode === 'choice') choicePads();
   else if (S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'sanct' || S.mode === 'route') flowPads();
+  else if (S.mode === 'pause' && expedicao) pedraMenuManetes();
   else if (S.mode === 'pause') { if (anyPadPressed(9) || anyPadPressed(0)) setPause(false); else if (anyPadPressed(8)) toMenu(); }
   else if (S.mode === 'end') { if (anyPadPressed(0) || anyPadPressed(9)) startGame(); else if (anyPadPressed(1)) toMenu(); }
   if (S.mode !== 'pause') {
     S.clock += dt; ambient(dt);
     if (S.mode === 'play') {
+      if (CT.ligado) aimPlane.constant = -1 - (players.find(p => p.input === 'kb')?.alt || 0);
       ray.setFromCamera(ndc, camera); if (ray.ray.intersectPlane(aimPlane, hitV)) mouseAim.copy(hitV);
       S.time += S.endT > 0 || S.loseT > 0 ? 0 : dt;
-      updPlayers(dt); updateEmberTrap(dt); updEnemies(dt); updProjs(dt); updGadgets(dt); updTeles(dt); updHazards(dt); updDrops(dt); updRooms(dt); updFlow(dt); updSay(dt);
+      updPlayers(dt); updateEmberTrap(dt); updEnemies(dt); if(salaTeste)quedasTick(dt); updProjs(dt); updGadgets(dt); updTeles(dt); updHazards(dt); updDrops(dt); if(expedicao){pedraTick(dt);pedraTraps(dt);}else{updRooms(dt); updFlow(dt);} updSay(dt);
     }
     updFx(dt); updParticles(dt); updFloats(dt);
   }
   updCamera(dt);
-  if (S.mode === 'play' || S.mode === 'pause' || S.mode === 'choice' || S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'route') { updHUD(); miniT -= dt; if (miniT <= 0) { miniT = 0.1; drawMini(); } }
+  if(expedicao)pedraAudioTick(dt);
+  if (S.mode === 'play' || S.mode === 'pause' || S.mode === 'choice' || S.mode === 'dialog' || S.mode === 'shop' || S.mode === 'route') { updHUD();if(expedicao)pedraHUD(); miniT -= dt; if (miniT <= 0) { miniT = 0.1; if(!emTeste||!expedicao)drawMini(); } }
 }
 window.__game = { S, players, enemies, get MAP() { return MAP; }, startGame, loadBiome, roomAt, chests, lobby, get CHO() { return CHO; }, choose, hurtEnemy, killEnemy, BIOMES, camTarget, joinLobby, DBG, tick, renderer, render: () => renderer.render(scene, camera) };
 Object.assign(window.__game, GAME_EXPORTS);
 assembleCampaign();
-buildBiome(0);
+if (!salaTeste) buildBiome(0);
 renderMenu();
 $('#load').classList.add('hide');
 $('#menu').classList.remove('hide');
+if (salaTeste) startGame();
 requestAnimationFrame(frame);
 }

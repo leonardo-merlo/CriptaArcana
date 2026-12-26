@@ -106,7 +106,61 @@ function walkModel(model, dt, walking=true) {
   }
   return true;
 }
+// Luz de recorte calculada por vértice, só no elenco da sala de teste.
+function prisonFinish(roughness){
+  const mat=std(0xffffff,{vertexColors:true,roughness,metalness:.09});
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      float rim = 1.0 - abs(normalize(transformedNormal).z);
+      float warm = max(0.0, dot(normalize(transformedNormal),vec3(-.81,.55,.18)));
+      vColor.rgb *= vec3(1.35,1.04,.94);
+      vColor.rgb += vec3(.46,.19,.065) * warm * (.15 + rim*rim);
+      vColor.rgb += vec3(.07,.1,.16) * rim*rim;
+    `);
+  };
+  return mat;
+}
+function prepareTraveler(model) {
+  // Menos azul no pano: a luz fria da prisão puxava o vermelho para o magenta.
+  const cloth=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xffc060});
+  const armor=prisonFinish(.5);
+  model.traverse(m=>{
+    if(!m.isMesh) return;
+    m.castShadow=true;
+    m.material=m.name==='scarf'?cloth:armor;
+  });
+  bindOrderLegs(model);
+}
+function bindOrderLegs(model){
+  for(const name of ['leg','boot','knee']){
+    const mesh=model.getObjectByName(name);
+    mesh.geometry.userData.gaitRole=name==='boot'?'foot':name;
+    const other=mesh.clone();
+    other.position.x*=-1; model.add(other);
+  }
+}
+function buildTravelerPreview() {
+  const hero=travelerModel.clone();
+  const piece=name=>hero.getObjectByName(name);
+  hero.userData.travelBlade=piece('travelBlade');
+  hero.remove(hero.userData.travelBlade);
+  const torso=new THREE.Group();
+  torso.position.y=.8;
+  hero.add(torso);
+  for(const name of ['coat','head','braid','scarf','weaponArm','freeArm']) torso.attach(piece(name));
+  const arm=piece('weaponArm'), free=piece('freeArm'), elbow=piece('swordElbow');
+  // Só a Dara nova tem ombreiras soltas do braço. O rabo de cavalo dela nasce no alto da cabeça e anda com ela.
+  hero.userData.ombreiras=[['ombreiraArma',arm],['ombreiraLivre',free]].filter(([n])=>piece(n)).map(([n,b])=>{torso.attach(piece(n));return [piece(n),b,.6];});
+  hero.userData.rabo=hero.userData.ombreiras.length>0;
+  arm.attach(elbow);
+  free.attach(piece('freeElbow'));
+  hero.userData.grip=elbow;
+  hero.userData.animateTraveler=travelerPose(hero,torso,arm,elbow,free,piece('freeElbow'),piece('head'),piece('scarf'),piece('braid'));
+  return hero;
+}
 function buildAdventurer() {
+  if(travelerModel) return buildTravelerPreview();
   const g=new THREE.Group(),cloth=std(0x546150), leather=std(0x50392d),skin=std(0xbd8769);
   for(const side of [-1,1]) {
     part(g,gaitGeometry('leg','travelerLeg',()=>new THREE.CylinderGeometry(.11,.12,.7,9)),leather,side*.16,.35,0);
@@ -373,13 +427,20 @@ function nyraSword(w, u, t, v) {
 }
 function setWeapon(pl) {
   const ud = pl.mesh.userData;
-  if (ud.wpn) pl.mesh.remove(ud.wpn);
+  if (ud.wpn) ud.wpn.removeFromParent();
   const model=equippedType(pl).model;
   const g=new THREE.Group();
-  for(const {geometry,material} of courtyardModels()[model] || []){
+  if(ud.travelBlade && pl.weapon.type==='sword') g.add(ud.travelBlade);
+  else if(!expedicao)for(const {geometry,material} of courtyardModels()[model] || []){
     const mesh=new THREE.Mesh(geometry,material); mesh.castShadow=true; g.add(mesh);
   }
   g.position.set(0.48,1.05,0.26);
   g.scale.setScalar(0.83); g.rotation.x=0.28;
-  pl.mesh.add(g); ud.wpn=g; ud.sword=g;
+  if (ud.grip) {
+    if(pl.cut) cancelTravelerCut(pl);
+    g.position.set(0,-.317,0);
+    if(pl.weapon.type==='sword') g.scale.setScalar(1.06);
+  }
+  (ud.grip || pl.mesh).add(g); ud.wpn=g; ud.sword=g;
+  if(expedicao)pedraLoadout(pl);
 }

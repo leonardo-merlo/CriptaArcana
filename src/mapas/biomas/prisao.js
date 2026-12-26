@@ -555,10 +555,17 @@
         if (e.prBell) return prisonRunToBell(e, dt, c);
         e.atk -= dt * c.slow; e.t += dt;
         if (e.wind > 0) {
-          e.wind -= dt * c.slow; e.face = Math.atan2(e.prAx, e.prAz);
+          e.wind -= dt * c.slow;
+          if (expedicao) {
+            const falta = e.wind / tempoNow(), d = pedraNivel().antecipa && falta > pedraNivel().trava ? pedraVolta(Math.atan2(e.prAx, e.prAz), (q => Math.atan2(q.x - e.pos.x, q.z - e.pos.z))(pedraPreve(P, falta + c.dist / 18))) : 0;
+            if (d) { const g = Math.atan2(e.prAx, e.prAz) + d; e.prAx = Math.sin(g); e.prAz = Math.cos(g); e.prVolley = e.prVolley.map(a => a + d); }
+          }
+          e.face = Math.atan2(e.prAx, e.prAz);
           if (e.wind <= 0) {
             for (const angle of e.prVolley) enemyShot(e,Math.sin(angle),Math.cos(angle),16,e.T.dmg,0xffb060,.26,{life:1.3});
-            e.atk = e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1);
+            if(e.mesh.userData.archer) e.release=.32;
+            if(expedicao)pedraSom('flecha-inimiga',{x:e.pos.x,z:e.pos.z});
+            e.atk = (e.prVolley.length > 1 ? 3.1 : rand(2.3,3.1)) * (expedicao ? pedraNivel().pausa : 1);
           }
           return;
         }
@@ -569,9 +576,11 @@
         moveE(e, mx, mz, e.T.speed * c.slow, dt);
         if (e.atk <= 0 && c.dist < 15) {
           e.wind = 0.8; e.prAx = c.ux; e.prAz = c.uz;
+          if(expedicao)pedraSom('arco-tensiona',{x:e.pos.x,z:e.pos.z});
           const angle = Math.atan2(c.ux,c.uz);
           e.prFork = !e.prFork;
           e.prVolley = e.prFork ? [angle] : [angle-.20,angle+.20];
+          if(e.mesh.userData.archer) return; // A mira acompanha o arco e some ao interromper.
           for (const a of e.prVolley) {
             const dx = Math.sin(a), dz = Math.cos(a);
             teleLine(e.pos.x+dx*.7,e.pos.z+dz*.7,dx,dz,15,.35,.8/c.slow,0xffa040,()=>{});
