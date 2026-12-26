@@ -11,13 +11,21 @@ function stick(x, y) {
   const m = Math.hypot(x, y); if (m < 0.22) return [0, 0, 0];
   const mag = Math.min(1, (m - 0.22) / 0.7); return [x / m * mag, y / m * mag, mag];
 }
+// Manete fora do mapeamento padrão manda o direcional no eixo 9: de -1 (cima) a 1, em sete passos no sentido horário. Solto, fica fora desses valores.
+const PAD_CRUZ = [[12], [12, 15], [15], [15, 13], [13], [13, 14], [14], [14, 12]];
+function padCruz(g) {
+  if (g.mapping === 'standard' || !(g.axes.length > 9)) return [];
+  const v = (g.axes[9] + 1) * 3.5, i = Math.round(v);
+  return Math.abs(v - i) < 0.1 && PAD_CRUZ[i] || [];
+}
 function pollPads() {
   const seen = new Set();
   for (const g of getPads()) {
     seen.add(g.index);
     const st = padState[g.index] || (padState[g.index] = { prev: [], flick: 0 });
     st.g = g; st.pressed = new Set();
-    g.buttons.forEach((b, i) => { const on = b.pressed || b.value > 0.4; if (on && !st.prev[i]) st.pressed.add(i); st.prev[i] = on; });
+    const cruz = padCruz(g);
+    for (let i = 0; i < Math.max(16, g.buttons.length); i++) { const on = btnOn(g, i) || cruz.includes(i); if (on && !st.prev[i]) st.pressed.add(i); st.prev[i] = on; }
     const ax = g.axes[0] || 0, f = ax > 0.6 ? 1 : ax < -0.6 ? -1 : 0;
     st.flickNew = f !== 0 && f !== st.flick ? f : 0; st.flick = f;
     const ay = g.axes[1] || 0, fy = ay > 0.6 ? 1 : ay < -0.6 ? -1 : 0;
@@ -65,7 +73,7 @@ function readInput(pl) {
     if (rm > 0) { const l = Math.hypot(rx, ry); pl.padDir = [rx / l, ry / l]; pl.aimDist = 3 + rm * 9; }
     else if (lx || ly) { const l = Math.hypot(lx, ly); pl.padDir = [lx / l, ly / l]; pl.aimDist = 6; }
     I.fire = btnOn(st.g, 7) || rm > 0.8;
-    I.shield = btnOn(st.g, 6) || btnOn(st.g, 4);
+    I.shield = btnOn(st.g, 6) || (!expedicao && btnOn(st.g, 4)); // na expedição o LB gira os poderes
     const pr = st.pressed;
     I.dash = pr.has(0); I.q = pr.has(2); I.e = pr.has(3); I.r = pr.has(1) || pr.has(5);
   }

@@ -70,12 +70,16 @@ function pedraSai(p){
 const pedraManete=p=>typeof p.input==='number'?padState[p.input]:null;
 const pedraTemManete=()=>players.some(pedraManete);
 // Passa o jogador 1 do teclado para a primeira manete livre e de volta.
+// Sem manete livre, ninguém fica no teclado e mouse: o jogador 1 assume a primeira manete, cada um passa para a seguinte e o último, sem controle, sai.
 function pedraTrocaControle(){
   const p=players[0];
   if(p.input!=='kb'){p.input='kb';return true;}
   const livre=Object.keys(padState).map(Number).find(i=>!players.some(q=>q.input===i));
-  if(livre===undefined)return false;
-  p.input=livre;return true;
+  if(livre!==undefined){p.input=livre;return true;}
+  const grupo=players.filter(pedraManete),manetes=grupo.map(q=>q.input);
+  if(!grupo.length)return false;
+  [p,...grupo].forEach((q,i)=>{if(i<manetes.length)q.input=manetes[i];else pedraSai(q);});
+  return true;
 }
 function pedraArma(p,passo){
   const j=pedraTypes.indexOf(p.weapon.type);
@@ -92,7 +96,7 @@ function pedraManetes(){
     if(p.dead)continue;
     if(b.has(14))pedraArma(p,-1);
     if(b.has(15))pedraArma(p,1);
-    if(b.has(12))pedraViraPagina(p);
+    if(b.has(12)||b.has(4))pedraViraPagina(p);
     const acoes=pedraActions();
     if(!acoes.length)continue;
     if(b.has(13))X.escolha=((X.escolha||0)+1)%acoes.length;

@@ -153,12 +153,12 @@ const pmComoEntra=()=>'Aperte A na manete'+(!players.some(p=>p.input==='kb2')?' 
 const pmFio=(a,rotulo,extra='')=>'<button data-a="'+a+'" '+extra+'>'+rotulo+'</button>';
 const pmTeclas=p=>p.input==='kb'?['Q','E','R']:p.input==='kb2'?['K','L','Ç']:['X','Y','B'];
 function pmPoderes(p){
-  const i=pedraTypes.indexOf(p.weapon.type),base=pedraPrimeiro(i),pag=p.pd.page[i],tecla=pmTeclas(p),gira=p.input==='kb'?'X':p.input==='kb2'?'I':'▲',arma=ARSENAL[p.weapon.type].base;
+  const i=pedraTypes.indexOf(p.weapon.type),base=pedraPrimeiro(i),pag=p.pd.page[i],tecla=pmTeclas(p),gira=p.input==='kb'?'X':p.input==='kb2'?'I':'LB',arma=ARSENAL[p.weapon.type].base;
   return '<h2>'+arma.n+'</h2><p class="d">'+(arma.d||'')+'</p><ul>'+[0,1,2,3,4].map(j=>{
     const id=base+j,vez=(j-pag+5)%5;
     return '<li class="'+(vez<3?'':'fora')+'"><div class="mol"><img alt="" src="'+pedraIcones[id]+'"></div><div><b>'+pedraNames[id]+'</b><small>'+pedraInfo[id]+
       (id>=10&&id<15?' · '+arcaneCost[id-10]+' de mana':'')+'</small>'+crtSelos(p,id)+'</div><kbd>'+(crtFechado(p,id)?'fechado':tecla[crtDois()?pedraSlots.findIndex(k=>pedraIndex(p,k)===id):vez]||gira)+'</kbd></li>';
-  }).join('')+'</ul><p class="d troca-dica">'+(p.input==='kb'?'<kbd>Z</kbd> troca a arma · <kbd>X</kbd> gira os poderes':p.input==='kb2'?'<kbd>O</kbd> troca a arma · <kbd>I</kbd> gira os poderes':'<kbd>◄ ►</kbd> troca a arma · <kbd>▲</kbd> gira os poderes')+'</p>';
+  }).join('')+'</ul><p class="d troca-dica">'+(p.input==='kb'?'<kbd>Z</kbd> troca a arma · <kbd>X</kbd> gira os poderes':p.input==='kb2'?'<kbd>O</kbd> troca a arma · <kbd>I</kbd> gira os poderes':'<kbd>◄ ►</kbd> troca a arma · <kbd>LB</kbd> ou <kbd>▲</kbd> gira os poderes')+'</p>';
 }
 function pmLendarios(p){
   return '<h2>Lendários</h2><div class="rel">'+pedraRelics.map((nome,i)=>{
@@ -197,8 +197,8 @@ function pmEscolha(){
   const cartas=[0,1,2,3].map(i=>{
     const p=players.find(q=>q.slot===i);
     if(!p)return '<div class="cj livre" style="--pc:'+PEDRA_CSS[i]+'"><i>+</i><b>Jogador '+(i+1)+'</b><small>'+pmComoEntra()+' para entrar</small></div>';
-    const livre=Object.keys(padState).some(k=>!players.some(q=>q.input===+k));
-    const botao=i?pmFio('tira','Sair','data-s="'+i+'"'):p.input!=='kb'?pmFio('controle','Usar teclado'):livre?pmFio('controle','Usar manete'):'';
+    const manetes=Object.keys(padState),livre=manetes.some(k=>!players.some(q=>q.input===+k));
+    const botao=i?pmFio('tira','Sair','data-s="'+i+'"'):p.input!=='kb'?pmFio('controle','Usar teclado'):manetes.length?pmFio('controle',livre?'Usar manete':'Só manetes'):'';
     return '<div class="cj" style="'+pmCor(p)+'"><div class="foto"><span data-3d="carta:'+i+'"></span><b class="q">Jogador '+(i+1)+' · '+pmControle(p)+'</b>'+botao+'</div>'+
       linha(p,0,'Personagem',pedraNomeCorpo(p))+linha(p,1,'Arma',ARSENAL[p.weapon.type].base.n)+'</div>';
   }).join('');
