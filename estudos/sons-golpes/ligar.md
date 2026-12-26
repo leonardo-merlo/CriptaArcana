@@ -32,7 +32,8 @@ Decisão da coordenação em 25/12/2026, fácil de desfazer. Pode ser ligada jun
 - **Mudou:** as pancadas do Corrompido, Executor, Carcereiro, Múmia, Escaravelho, Escorpião, Sekhet e Skarn. São 12 sons, mais a batida do Carcereiro na parede. Vexa e Escafandrista usam dois deles.
 - **Ficou:** todos os avisos antes do golpe, os pingos de água, a couraça que se parte na troca de fase e as quedas na morte.
 - **Floresta, ainda em cópia:** `syl-bate`, `syl-raizes`, `syl-pes` e `javali-bate` têm o mesmo resto. Não foram alterados.
-- **Pendente:** teste no navegador, fichas dos inimigos e chefes e o ouvido do Léo.
+- **Testado em cópia:** `sons.py` e `avisos.py`. Antes e depois em `ouvir-inimigos.html`.
+- **Pendente:** fichas dos inimigos e chefes e o ouvido do Léo.
 
 ## Foice e Floresta
 
@@ -46,7 +47,8 @@ Depois de tudo acima, nesta ordem:
 - **Foice:** no arremesso e no giro, a corrente soltava de 4 a 15 tinidos ao acaso, e eles seguiam depois do acerto de perto. Agora é um tinido só, como no puxão.
 - **Carcereiro:** usa `corrente-gira` como aviso de golpe. Por isso a foice passou a ter o próprio `foice-gira`, e o aviso ficou igual.
 - **Floresta:** mudam `syl-bate`, `syl-raizes`, `syl-pes`, `javali-bate` e `ent-varre`. Os avisos e as quedas na morte ficam.
-- **Pendente:** teste no navegador e o ouvido do Léo.
+- **Testado em cópia:** golpe comum e cinco poderes da foice, com dano e sons certos. Os sons da Floresta foram gravados e medidos, sem uma luta no mapa.
+- **Pendente:** o ouvido do Léo.
 
 ## Prova do chiado
 

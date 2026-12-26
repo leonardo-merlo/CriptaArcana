@@ -1,11 +1,12 @@
 """Grava cada som alterado, seco e pela mesa do jogo, antes e depois, mede o resto depois da batida e monta ouvir.html.
 
     python estudos/sons-golpes/gravar.py <pasta do jogo antes> <pasta do jogo depois>
+Com --inimigos no fim, faz o mesmo com a foice, os inimigos e a Floresta e monta ouvir-inimigos.html. As duas pastas precisam ter os arquivos da Floresta.
 Não abre o jogo inteiro. Quem decide se ficou bom é o ouvido do Léo.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import base64, html, subprocess, sys
+import base64, html, re, subprocess, sys
 import numpy as np
 AQUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI), str(AQUI.parents[1]/'tools')]
@@ -23,6 +24,26 @@ CENAS = [
     ('Foice', [('Gancho e puxão', [['corrente-fisga', 0, 1, 1], ['corrente-puxa', 0, 1, 1]]), ('Elo de Sangue', [['foice-elo', 0, 1, 1], ['foice-elo-quebra', 1.35, 1, 1]])]),
     ('Arco', [('Flecha da Lua', [['arco-lua', 0, 1, 1]])]),
 ]
+PARTE2 = '--inimigos' in sys.argv
+um = lambda n, s, tom=1: (n, [[s, 0, 1, tom]])
+if PARTE2:
+    SONS = ['corrente-lanca', 'corrente-roda', 'foice-gira', 'corrompido-impacto', 'machado-impacto', 'corrente-impacto', 'onda-chao', 'mumia-bate', 'mumia-pedras', 'sekhet-bate', 'sekhet-areia', 'escaravelho-quebra', 'escorpiao-corta', 'skarn-esmaga', 'skarn-racha', 'syl-bate', 'syl-raizes', 'syl-pes', 'javali-bate', 'ent-varre']
+    CENAS = [
+        ('Foice', [('Arremesso, acerto e puxão', [['foice-gira', 0, 1, 1], ['corrente-lanca', .3, 1, 1], ['corrente-fisga', .4, 1, 1], ['corrente-puxa', .4, 1, 1]]),
+                   ('Ciranda Rubra', [['foice-gira', 0, 1, .7]]+[[s, .2+.225*i, v, t] for i in range(5) for s, v, t in (('foice-corta', .65, 1.15), ('corrente-roda', 1, 1))])]),
+        ('Prisão', [um('Corrompido', 'corrompido-impacto'), um('Executor', 'machado-impacto'), um('Carcereiro, corrente', 'corrente-impacto'), um('Carcereiro, onda no chão', 'onda-chao'), um('Carcereiro bate na parede', 'parede', .6)]),
+        ('Deserto', [('Múmia', [['mumia-bate', 0, 1, 1], ['mumia-pedras', 0, 1, 1]]), um('Escaravelho', 'escaravelho-quebra'), um('Escorpião', 'escorpiao-corta'), um('Sekhet', 'sekhet-bate'), um('Sekhet, areia', 'sekhet-areia')]),
+        ('Geleira', [um('Skarn, pancada', 'skarn-esmaga'), um('Skarn, gelo rachando', 'skarn-racha')]),
+        ('Floresta', [um('Sylvara, pancada', 'syl-bate'), um('Sylvara, raízes', 'syl-raizes'), um('Sylvara, pisada', 'syl-pes'), um('Javali', 'javali-bate'), um('Ent, varrida', 'ent-varre')]),
+    ]
+def codigo(raiz, lado):
+    src = Path(raiz)/'src'; t = ''.join((src/'core'/f'audio-{f}.js').read_text(encoding='utf8')+'\n' for f in ('pedra', 'receitas', 'armas-novas', 'alvorada'))
+    if PARTE2:
+        for f in ('deserto-mumia', 'deserto-sekhet', 'deserto-escaravelho', 'deserto-escorpiao', 'geleira-skarn', 'floresta-sylvara', 'floresta-javali', 'floresta-ent'):
+            t += re.search(r'Object\.assign\(pedraReceitas,\{.*?\n\}\);', (src/'inimigos'/f'{f}.js').read_text(encoding='utf8').replace('\r', ''), re.S)[0]+'\n'
+        # Nomes que só existem de um lado.
+        t += "pedraReceitas['foice-gira']??=pedraReceitas['corrente-gira'];pedraReceitas.parede=pedraReceitas['"+('queda-metal' if lado == 'antes' else 'bloqueio')+"'];"
+    return t
 BASE = 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,pedraAjustes={musica:.7,ambiente:.8,efeitos:.9};let X;'
 JS = '''
 const b64=f=>{const u=new Uint8Array(f.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s);};
@@ -46,7 +67,7 @@ with vaga(), sync_playwright() as a:
     b = a.chromium.launch(channel='chrome')
     for lado, raiz in zip(('antes', 'depois'), sys.argv[1:3]):
         page = b.new_page(); erros = []; page.on('pageerror', lambda e: erros.append(str(e)))
-        page.add_script_tag(content=BASE+''.join((Path(raiz)/'src/core'/f'audio-{f}.js').read_text(encoding='utf8') for f in ('pedra', 'receitas', 'armas-novas', 'alvorada'))+JS)
+        page.add_script_tag(content=BASE+codigo(raiz, lado)+JS)
         assert not erros, erros
         grava[lado] = ({n: [le(t) for t in v] for n, v in page.evaluate('n=>secos(n)', SONS).items()},
                        [le(page.evaluate('([l,d])=>cena(l,d)', [c, 3.6])).reshape(-1, 2) for *_, c in nomes])
@@ -71,11 +92,12 @@ for g, l in CENAS:
     for r, _ in l:
         corpo += f'<div class="l"><span>{html.escape(r)}</span><button class="r" data-s="antes-{i}">Antes</button><button data-s="depois-{i}">Depois</button></div>'; i += 1
 audios = ''.join(f'<audio id="{l}-{k}" src="data:audio/mpeg;base64,{s}"></audio>' for l in sons for k, s in enumerate(sons[l]))
-(AQUI/'ouvir.html').write_text('''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Som dos golpes</title>
+saida = AQUI/('ouvir-inimigos.html' if PARTE2 else 'ouvir.html')
+saida.write_text('''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Som dos golpes</title>
 <style>body{margin:0;background:#101922;color:#e8f1f7;font:18px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:28px 18px 60px}h1{font-size:32px;margin:0 0 6px}h2{font-size:22px;margin:30px 0 8px}p{margin:4px 0;color:#b4c6d3}
 .l{display:grid;grid-template-columns:1fr 130px 130px;gap:12px;align-items:center;background:#1a2733;border-radius:12px;padding:12px 16px;margin-top:8px}button{font:600 18px system-ui,sans-serif;min-height:52px;border:0;border-radius:10px;background:#9fdcff;color:#08202f;cursor:pointer}button.r{background:#33475a;color:#e8f1f7}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button.toca{background:#ffd27a;color:#2b1c00}
 @media(max-width:600px){.l{grid-template-columns:1fr 1fr}.l span{grid-column:1/-1}}</style><main><h1>Som dos golpes</h1><p>Clique para ouvir como estava e como ficou, com o volume e o eco do jogo.</p>'''+corpo+'</main>'+audios+'''<script>
 let botao,som;function para(){if(som){som.onended=null;som.pause();som.currentTime=0;}botao?.classList.remove('toca');botao=som=null;}
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const mesmo=b===botao;para();if(mesmo)return;botao=b;som=document.getElementById(b.dataset.s);b.classList.add('toca');som.onended=para;som.play();});
 </script></html>''', encoding='utf8')
-print(f"ouvir.html {(AQUI/'ouvir.html').stat().st_size/1e6:.1f} MB")
+print(f"{saida.name} {saida.stat().st_size/1e6:.1f} MB")
