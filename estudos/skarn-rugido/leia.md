@@ -4,7 +4,7 @@ Em 25/12/2026 o Léo pediu um rugido mais parecido com o de um dragão de verdad
 
 Para ouvir, abra `ouvir.html`.
 
-**Resultado:** o Léo ouviu e reprovou as quatro versões no mesmo dia: todas soam chiadas e longe de boa qualidade. O próximo passo é a versão com gravações reais de animais, à espera do ok dele para baixar os arquivos.
+**Resultado:** o Léo ouviu e reprovou as quatro versões no mesmo dia: todas soam chiadas e longe de boa qualidade. Ele ouviu as gravações e liberou baixar só a do tigre, a mais parecida com o que quer. `ouvir.html` agora traz três versões feitas dela, ao lado do rugido de hoje, à espera da escolha.
 
 ## Por que o rugido atual não convence
 
@@ -31,13 +31,23 @@ Para ouvir, abra `ouvir.html`.
 - A versão escolhida vale para `skarn-desperta`, `skarn-rugido`, `skarn-brada`, `skarn-rosna`, `skarn-agonia` e o urro do `skarn-sopro`.
 - Passar em `tests/sons.py` de verdade, atualizar a ficha e pedir o ok do Léo na luta.
 
-## Gravações reais, nada baixado
+## Versões com o tigre
 
-Todas pedem o ok do Léo antes de baixar.
+`tigre.py` corta três trechos da gravação e os toca mais devagar, com o mesmo tigre mais grave por baixo. Não há som sintetizado.
 
-| Som | Licença | Conta |
-|---|---|---|
-| [Tigre, schots](https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav) | CC0 | não |
-| [Urso-pardo, Yellowstone](https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Grizzly_Bear_vocalizations_-_001.mp3) | domínio público | não |
-| [Lionroar.wav](https://commons.wikimedia.org/wiki/File:Lionroar.wav) | CC BY 4.0, a confirmar na página | não |
-| [Leões, craigsmith](https://freesound.org/people/craigsmith/sounds/437980/) | CC0 | sim |
+| Versão | Velocidade | Camada grave | Peso no jogo |
+|---|---|---|---|
+| Tigre de verdade | natural | não | 103 KB |
+| Tigre gigante | 0,76 | 0,50 | 134 KB |
+| Dragão | 0,62 | 0,42 | 164 KB |
+
+**Falta conferir:** os botões da página no navegador, o compressor do jogo (`python mesa.py --mesa` e `python pagina.py`) e, de ouvido, se as versões mais lentas lembram ronco. A oscilação grave do volume é de 0,18 a 0,24, contra cerca de 0,10 no rugido de hoje.
+
+**Ao ligar ao jogo:** o padrão diz que todo som é uma receita sem gravação. O rugido será a primeira exceção, então registrar isso no padrão junto com o ok do Léo.
+
+## Origem da gravação
+
+- **Arquivo:** [439280_schots_angry-tiger.wav](https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav), de schots, publicado antes no [Freesound](https://freesound.org/people/schots/sounds/439280/).
+- **Licença:** CC0 1.0, uso livre sem citar o autor. Conferida na página em 25/12/2026.
+- **Baixado em** 25/12/2026, com ok do Léo, para `gravacoes/tigre-schots-439280.wav`. Fica fora do git. SHA-1 `d23e3cd7a0a8348c88313cd9f252eaff1740fea2`, igual ao da página.
+- Urso-pardo e leão não foram baixados nem liberados.

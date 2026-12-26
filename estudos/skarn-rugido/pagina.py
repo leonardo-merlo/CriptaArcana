@@ -6,10 +6,9 @@ from medidas import media, mede
 AQUI = Path(__file__).resolve().parent; MOMENTOS = {'entrada': 'Chegada', 'golpe': 'Golpe', 'queda': 'Queda'}
 VERSOES = [
     ('atual', 'O de hoje', 'O rugido que está no jogo agora, para comparar.'),
-    ('leao', '1. Leão gigante', 'Cheio e rouco, como um leão muito maior.'),
-    ('cinema', '2. Dragão de cinema', 'Três vozes juntas: uma grave, uma rasgada e um grito por cima.'),
-    ('alado', '3. Dragão alado', 'Mais agudo, um grito cortante e rasgado.'),
-    ('antigo', '4. Monstro antigo', 'Grave, longo e com muito ar, como se saísse de uma caverna.'),
+    ('tigre', '1. Tigre de verdade', 'A gravação no tamanho natural, só limpa e cortada.'),
+    ('tigrao', '2. Tigre gigante', 'O mesmo tigre mais lento e mais grave, para soar maior.'),
+    ('dragao', '3. Dragão', 'O mais grave e pesado dos três, ainda com o tigre bem claro.'),
 ]
 def forte(y):
     e = media((y**2).mean(1), 4410)[::441]; return float(np.sqrt(np.sort(e)[-60:].mean()))
@@ -33,10 +32,17 @@ body{margin:0;background:#101922;color:#e8f1f7;font:18px/1.5 system-ui,sans-seri
 h1{font-size:32px;margin:0 0 6px}h2{font-size:24px;margin:0}p{margin:4px 0 14px;color:#b4c6d3}section{background:#1a2733;border-radius:14px;padding:20px;margin-top:18px}section.atual{background:none;outline:2px solid #33475a;outline-offset:-2px}
 .b{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}button{font:600 20px system-ui,sans-serif;min-height:72px;border:0;border-radius:12px;background:#9fdcff;color:#08202f;cursor:pointer}
 button:hover{background:#c3eaff}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button.r{background:#33475a;color:#e8f1f7}button.toca{background:#ffd27a;color:#2b1c00}@media(max-width:600px){.b{grid-template-columns:1fr 1fr}}
-</style><main><h1>Rugido do Skarn</h1><p>Clique para ouvir. Todos estão no mesmo volume e com o eco que o jogo usa. Clicar de novo no mesmo botão para o som.</p>'''+cartoes+'</main>'+audios+'''<script>
+</style><main><h1>Rugido do Skarn</h1><p>Clique para ouvir. Todos estão no mesmo volume e com o eco do jogo. Os três novos vêm da gravação do tigre. Clicar de novo no mesmo botão para o som.</p>'''+cartoes+'</main>'+audios+'''<script>
 let botao,som,resta=0;
 function para(){if(som){som.onended=null;som.pause();som.currentTime=0;}if(botao)botao.classList.remove('toca');botao=som=null;}
 function toca(){som.currentTime=0;som.play();som.onended=()=>--resta>0?toca():para();}
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const mesmo=b===botao;para();if(mesmo)return;botao=b;som=document.getElementById(b.dataset.s);resta=+(b.dataset.n||1);b.classList.add('toca');toca();});
 </script></html>''', encoding='utf8')
 print(f"ouvir.html {(AQUI/'ouvir.html').stat().st_size/1e6:.1f} MB")
+# Peso no jogo: os três momentos em um canal, como o jogo guardaria, já em texto dentro do HTML.
+for v, *_ in VERSOES[1:]:
+    t = 0
+    for m in MOMENTOS:
+        c = ['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', str(AQUI/'seco'/f'{v}-{m}.f32'), '-b:a', '96k', '-f', 'mp3', '-']
+        t += len(base64.b64encode(subprocess.run(c, capture_output=True, check=True).stdout))
+    print(f'{v}: {t/1000:.0f} KB no jogo')
