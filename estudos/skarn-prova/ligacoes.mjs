@@ -1,11 +1,11 @@
 // O que a prova muda nos arquivos do jogo: [arquivo, [antes, depois, vezes], ...]. Se um trecho mudar no jogo, a montagem para e diz qual.
 export const NOVOS=[['core/acabamento-base.js','core/leve.js'],['mapas/acabamento-skarn.js','inimigos/geleira-skarn.js']];
-export const LIGACOES=[
-  // A partida e os ajustes guardados da prova não se misturam com os do testar.html.
+// Só da cópia: a partida e os ajustes guardados não se misturam com os do testar.html. Não vai para o jogo.
+export const SO_PROVA=[
   ['mapas/salva-pedra.js',["(emTeste?'-teste':'')","'-prova-skarn'",2]],
-  // A Geleira ainda não está ligada no jogo, só nesta cópia.
-  ['mapas/continuo-base.js',['CT_LIGADOS.includes(nome)','true']],
-  ['config/jornada.js',["(emTeste?'-teste':'')","'-prova-skarn'"]],
+  ['config/jornada.js',["(emTeste?'-teste':'')","'-prova-skarn'"]]
+];
+export const LIGACOES=[
   ['core/loop.js',
     ['updFx(dt); updParticles(dt);','updFx(dt); updParticles(dt); acbTick(dt);'],
     ['+ cameraDistanceOffset;','+ cameraDistanceOffset - (spread < 7 ? .13 * ACB.perto : 0);']],
